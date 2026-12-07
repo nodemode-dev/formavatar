@@ -3,10 +3,11 @@ import { characterStore, type CharacterNode, type CharacterView } from '../io/ch
 import { el, patchList, q, setAttr, setClass, setDisabled, setHidden, setText, setTitle } from './dom';
 import { icon } from './icons';
 import { runCommand } from './run';
+import { Stage } from './stage';
 
 const VIEW = `<div class="ui-char-head"><h1 class="ui-char-title">No character</h1><span class="ui-char-where"></span>
 <div class="ui-char-tools"><button class="ui-icon-btn ui-char-undo" type="button" title="Undo the last character edit" aria-label="Undo the last character edit" disabled>${icon('undo')}</button><button class="ui-icon-btn ui-char-redo" type="button" title="Redo the character edit" aria-label="Redo the character edit" disabled>${icon('redo')}</button></div></div>
-<div class="ui-char-body"><div class="ui-char-scroll" hidden><ol class="ui-char-tree" aria-label="Parts in drawing order"></ol></div></div>`;
+<div class="ui-char-work"><div class="ui-char-stage-host"></div><div class="ui-char-body"><div class="ui-char-layers-head">Layers</div><div class="ui-char-scroll" hidden><ol class="ui-char-tree" aria-label="Layers, in drawing order"></ol></div></div></div>`;
 
 const ROW = `<li class="ui-char-row"><button class="ui-icon-btn ui-char-eye" type="button"></button><span class="ui-char-name" spellcheck="false"></span><span class="ui-char-kind"></span></li>`;
 
@@ -112,6 +113,10 @@ onShellMounted(({ hosts }) => {
 
   undo.addEventListener('click', () => { void runCommand('character.undo'); });
   redo.addEventListener('click', () => { void runCommand('character.redo'); });
+
+  const stage = new Stage();
+  q(main, '.ui-char-stage-host').append(stage.root);
+  void characterStore.ready.then(() => { if (characterStore.view().state.open) void stage.load(); });
 
   characterStore.onChange(paint);
   paint(characterStore.view());
