@@ -4,8 +4,8 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 
 ## Contents
 
-- MCP tools: the 49 tools an agent sees, each with whether it only reads.
-- Commands: the 43 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 58 tools an agent sees, each with whether it only reads.
+- Commands: the 52 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -17,18 +17,25 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `formavatar_redo` | no | Redo changes that formavatar_undo took back, one step each. A new change after an undo empties what can be redone. Returns {revision, labels, label}. |
 | `formavatar_status` | yes | Read what this FormAvatar is: its version, the document's revision and note count, how many commands there are, its data folder, whether the window's engine is running, and the person's standing choice for outside agents (ask, allowed or blocked). Call it first. |
 | `formavatar_undo` | no | Undo the last changes, one step per command. Returns {revision, labels, label}: the new revision and the titles of the commands taken back, newest first. Nothing to undo answers an empty labels list. |
+| `cmd_character_add_expression` | no | Keep the open character's current pose as a named expression, such as happy: its controls where they are mapped, its params elsewhere. A name already used is replaced. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_check` | yes | List what the open character's model check finds, each with the node it names when it names one; an empty list means nothing was found. Only reads. |
 | `cmd_character_clips` | yes | List the open character's animation clips, each with its name and its length in frames and in seconds. Only reads. |
 | `cmd_character_close` | no | Close the open character without saving it. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_character_control_values` | yes | Read the value of every standard control the open character maps, -1 to 1 (0 to 1 for a one-sided control such as mouth_open), worked out from the pose. Only reads. |
 | `cmd_character_controls` | yes | List the standard controls the open character maps, such as its head turn, gaze and blink, each with the param it drives and that param's values at the control's -1, 0 and 1. Only reads. |
 | `cmd_character_expressions` | yes | List the open character's expressions (faces such as happy) and its visemes (mouth shapes for speech) by name. Only reads. |
 | `cmd_character_history` | yes | Say how many edits of the open character can be undone and redone, and whether it has unsaved edits. Only reads. |
+| `cmd_character_map_control` | no | Map one standard control, such as head_yaw, onto one param of the open character; its -1, 0 and 1 become the param's minimum, rest value and maximum. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_character_map_standard` | no | Map every standard control the open character has a param for (by the control's own name or its usual alias) and mark its head and body zones, leaving mappings it already has. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_node` | yes | Read one node of the open character by its id: its name, kind, parent, whether it shows and its depth. Only reads. |
 | `cmd_character_open` | no | Open a character file (.clm) from its full path, in place of the character that is open. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_open_sample` | no | Open one of the demo characters by its name, as character.samples lists it, in place of the character that is open. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_params` | yes | List the open character's params, each with its id, name, range, default and current value. Only reads. |
 | `cmd_character_pose` | no | Set one param of the open character to a value, kept inside the param's range; the character file is not changed. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_character_pose_controls` | no | Set standard controls of the open character, such as head_yaw 0.5 and mouth_open 1, in one step that Undo takes back. Values are -1 to 1 (0 to 1 for a one-sided control); the character file is not changed. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_character_pose_params` | no | Set params of the open character in one step that Undo takes back, each kept inside its range; the character file is not changed. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_redo` | no | Put back the character edit that was last undone. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_character_remove_expression` | no | Remove one expression of the open character by name. Undo puts it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_rename_node` | no | Give one node of the open character a new name; its id stays the same. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_rename_param` | no | Give one param of the open character a new display name; its id, which controls and agents use, stays the same. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_reset` | no | Return every param of the open character to its default and stop its moving parts. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
@@ -41,6 +48,8 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `cmd_character_summary` | yes | Count the open character's nodes, params and textures and list its root nodes. Only reads. |
 | `cmd_character_tree` | yes | List the open character's nodes in drawing order, each with its id, name, kind, parent, whether it is enabled and its z order. Only reads. |
 | `cmd_character_undo` | no | Take back the open character's last edit (a rename, show or hide, depth or rest value). Poses are not edits and are not undone. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_character_unmap_control` | no | Take one standard control's mapping off the open character. Undo puts it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_character_zones` | yes | List the zones the open character marks, such as head and full_body, with the nodes each covers. Only reads. |
 | `cmd_library_empty_trash` | no | Forget every project in Trash. No file is deleted; the projects only leave FormAvatar's lists. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_library_pin` | no | Pin a project to the top of Recent, or unpin it. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_library_recent` | yes | List the FormAvatar projects (.fav) opened or saved lately, pinned first then newest, each with its path, name, when it was last opened, whether it is pinned and whether the file still exists; and the projects in Trash. Only reads. |
@@ -65,18 +74,25 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 
 | Command | Title | Reads only | Parameters | What it does |
 | --- | --- | --- | --- | --- |
+| `character.add_expression` | Make Expression from Pose | no | `name` (string) | Keep the open character's current pose as a named expression, such as happy: its controls where they are mapped, its params elsewhere. A name already used is replaced. Undo takes it back. |
 | `character.check` | Check Character | yes | none | List what the open character's model check finds, each with the node it names when it names one; an empty list means nothing was found. |
 | `character.clips` | Character Clips | yes | none | List the open character's animation clips, each with its name and its length in frames and in seconds. |
 | `character.close` | Close Character | no | none | Close the open character without saving it. |
+| `character.control_values` | Control Values | yes | none | Read the value of every standard control the open character maps, -1 to 1 (0 to 1 for a one-sided control such as mouth_open), worked out from the pose. |
 | `character.controls` | Character Controls | yes | none | List the standard controls the open character maps, such as its head turn, gaze and blink, each with the param it drives and that param's values at the control's -1, 0 and 1. |
 | `character.expressions` | Character Expressions | yes | none | List the open character's expressions (faces such as happy) and its visemes (mouth shapes for speech) by name. |
 | `character.history` | Character Edit History | yes | none | Say how many edits of the open character can be undone and redone, and whether it has unsaved edits. |
+| `character.map_control` | Map Control | no | `control` (string), `param` (string) | Map one standard control, such as head_yaw, onto one param of the open character; its -1, 0 and 1 become the param's minimum, rest value and maximum. Undo takes it back. |
+| `character.map_standard` | Map Standard Controls | no | none | Map every standard control the open character has a param for (by the control's own name or its usual alias) and mark its head and body zones, leaving mappings it already has. Undo takes it back. |
 | `character.node` | Character Node | yes | `node` (string) | Read one node of the open character by its id: its name, kind, parent, whether it shows and its depth. |
 | `character.open` | Open Character | no | `path` (string) | Open a character file (.clm) from its full path, in place of the character that is open. |
 | `character.open_sample` | Open Demo Character | no | `name` (string) | Open one of the demo characters by its name, as character.samples lists it, in place of the character that is open. |
 | `character.params` | Character Params | yes | none | List the open character's params, each with its id, name, range, default and current value. |
 | `character.pose` | Pose Character | no | `param` (string), `value` (number) | Set one param of the open character to a value, kept inside the param's range; the character file is not changed. |
+| `character.pose_controls` | Pose by Controls | no | `values` (object) | Set standard controls of the open character, such as head_yaw 0.5 and mouth_open 1, in one step that Undo takes back. Values are -1 to 1 (0 to 1 for a one-sided control); the character file is not changed. |
+| `character.pose_params` | Pose by Params | no | `values` (object) | Set params of the open character in one step that Undo takes back, each kept inside its range; the character file is not changed. |
 | `character.redo` | Redo Character Edit | no | none | Put back the character edit that was last undone. |
+| `character.remove_expression` | Remove Expression | no | `name` (string) | Remove one expression of the open character by name. Undo puts it back. |
 | `character.rename_node` | Rename Node | no | `node` (string), `name` (string) | Give one node of the open character a new name; its id stays the same. Undo takes it back. |
 | `character.rename_param` | Rename Param | no | `param` (string), `name` (string) | Give one param of the open character a new display name; its id, which controls and agents use, stays the same. Undo takes it back. |
 | `character.reset` | Reset Pose | no | none | Return every param of the open character to its default and stop its moving parts. |
@@ -89,6 +105,8 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `character.summary` | Character Summary | yes | none | Count the open character's nodes, params and textures and list its root nodes. |
 | `character.tree` | Character Tree | yes | none | List the open character's nodes in drawing order, each with its id, name, kind, parent, whether it is enabled and its z order. |
 | `character.undo` | Undo Character Edit | no | none | Take back the open character's last edit (a rename, show or hide, depth or rest value). Poses are not edits and are not undone. |
+| `character.unmap_control` | Unmap Control | no | `control` (string) | Take one standard control's mapping off the open character. Undo puts it back. |
+| `character.zones` | Character Zones | yes | none | List the zones the open character marks, such as head and full_body, with the nodes each covers. |
 | `library.empty_trash` | Empty Trash | no | none | Forget every project in Trash. No file is deleted; the projects only leave FormAvatar's lists. |
 | `library.pin` | Pin Project | no | `path` (string), `pinned` (boolean) | Pin a project to the top of Recent, or unpin it. |
 | `library.recent` | Recent Projects | yes | none | List the FormAvatar projects (.fav) opened or saved lately, pinned first then newest, each with its path, name, when it was last opened, whether it is pinned and whether the file still exists; and the projects in Trash. |
