@@ -4,8 +4,8 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 
 ## Contents
 
-- MCP tools: the 13 tools an agent sees, each with whether it only reads.
-- Commands: the 7 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 14 tools an agent sees, each with whether it only reads.
+- Commands: the 8 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -21,6 +21,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `cmd_character_open` | no | Open a character file (.clm) from its full path, in place of the character that is open. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_status` | yes | Say whether a character is open, and if so its file name, path and size in bytes. Only reads. |
 | `cmd_character_summary` | yes | Count the open character's nodes, params and textures and list its root nodes. Only reads. |
+| `cmd_character_tree` | yes | List the open character's nodes in drawing order, each with its id, name, kind, parent, whether it is enabled and its z order. Only reads. |
 | `cmd_note_add` | no | Add a note with the given text to the end of the list. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_note_clear` | no | Remove every note from the list. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_note_remove` | no | Remove the note with the given id from the list. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
@@ -33,6 +34,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `character.open` | Open Character | no | `path` (string) | Open a character file (.clm) from its full path, in place of the character that is open. |
 | `character.status` | Character Status | yes | none | Say whether a character is open, and if so its file name, path and size in bytes. |
 | `character.summary` | Character Summary | yes | none | Count the open character's nodes, params and textures and list its root nodes. |
+| `character.tree` | Character Tree | yes | none | List the open character's nodes in drawing order, each with its id, name, kind, parent, whether it is enabled and its z order. |
 | `note.add` | Add Note | no | `text` (string) | Add a note with the given text to the end of the list. |
 | `note.clear` | Clear Notes | no | none | Remove every note from the list. |
 | `note.remove` | Remove Note | no | `id` (string) | Remove the note with the given id from the list. |

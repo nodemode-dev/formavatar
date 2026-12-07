@@ -45,3 +45,14 @@ def close(_doc) -> dict:
 )
 def summary(_doc) -> dict:
     return dict(service.current().summary())
+
+
+@command(
+    "character.tree",
+    "Character Tree",
+    "List the open character's nodes in drawing order, each with its id, name, kind, parent, whether it is enabled and its z order.",
+    read_only=True,
+    own_state=True,
+)
+def tree(_doc) -> dict:
+    return {"nodes": [dict(row) for row in service.current().tree()]}

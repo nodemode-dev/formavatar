@@ -14,6 +14,7 @@
       "cmd_character_open",
       "cmd_character_status",
       "cmd_character_summary",
+      "cmd_character_tree",
       "cmd_note_add",
       "cmd_note_clear",
       "cmd_note_remove"
@@ -23,7 +24,8 @@
       "formavatar_list_commands",
       "formavatar_status",
       "cmd_character_status",
-      "cmd_character_summary"
+      "cmd_character_summary",
+      "cmd_character_tree"
     ],
     "approval_gated": [
       "formavatar_execute",
