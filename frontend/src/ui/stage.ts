@@ -8,7 +8,7 @@ import { onTools, tools } from './stage-tools';
 
 const RELOAD = new Set(['opened', 'shown', 'hidden', 'moved', 'undone', 'redone', 'param_default', 'reset']);
 
-const VIEW = `<div class="ui-stage" aria-label="Stage"><div class="ui-stage-canvases"></div>
+const VIEW = `<div class="ui-stage" aria-label="Stage"><div class="ui-stage-canvases"></div><div class="ui-stage-zones" aria-hidden="true" hidden></div>
 <div class="ui-stage-tools" role="toolbar" aria-label="Stage"><div class="ui-segmented" role="group" aria-label="Framing"><button type="button" data-zone="">Whole</button><button type="button" data-zone="head">Head</button></div><span class="ui-stage-gap"></span><button class="ui-icon-btn" type="button" data-zoom="-1" title="Zoom out" aria-label="Zoom out">${icon('zoomOut')}</button><span class="ui-stage-zoom">100%</span><button class="ui-icon-btn" type="button" data-zoom="1" title="Zoom in" aria-label="Zoom in">${icon('zoomIn')}</button><button class="ui-icon-btn" type="button" data-fit title="Fit the framing again" aria-label="Fit">${icon('fit')}</button></div>
 <p class="ui-stage-note" role="status" hidden></p></div>`;
 
@@ -20,6 +20,9 @@ export class Stage {
   private canvas: HTMLCanvasElement | null = null;
   private readonly note: HTMLElement;
   private readonly zoomText: HTMLElement;
+  private readonly zones: HTMLElement;
+  private readonly zoneBoxes = new Map<string, HTMLElement>();
+  private zoneRaf = 0;
   private player: Player | null = null;
   private tester: Promise<HitTester> | null = null;
   private testerOf: Player | null = null;
@@ -36,6 +39,7 @@ export class Stage {
     this.host = q(this.root, '.ui-stage-canvases');
     this.note = q(this.root, '.ui-stage-note');
     this.zoomText = q(this.root, '.ui-stage-zoom');
+    this.zones = q(this.root, '.ui-stage-zones');
     this.root.addEventListener('click', (e) => {
       const z = (e.target as HTMLElement).closest<HTMLElement>('[data-zoom]');
       if (z) { this.zoom = Math.max(0.5, Math.min(4, this.zoom * (z.dataset.zoom === '1' ? 1.25 : 0.8))); this.fit(this.player); return; }
@@ -93,7 +97,33 @@ export class Stage {
     setText(this.zoomText, `${Math.round(this.zoom * 100)}%`);
   }
 
+  private zonesFrame(): void {
+    this.zoneRaf = 0;
+    const player = this.player;
+    if (!tools().zones || !player) { setHidden(this.zones, true); return; }
+    setHidden(this.zones, false);
+    const seen = new Set<string>();
+    for (const name of player.zones()) {
+      const r = player.zoneRect(name);
+      if (!r) continue;
+      seen.add(name);
+      let box = this.zoneBoxes.get(name);
+      if (!box) {
+        box = el('<div class="ui-stage-zone"><span class="ui-stage-zone-name"></span></div>');
+        setText(q(box, '.ui-stage-zone-name'), name.replace(/_/g, ' '));
+        this.zoneBoxes.set(name, box);
+        this.zones.append(box);
+      }
+      box.style.transform = `translate(${r.x}px, ${r.y}px)`;
+      box.style.width = `${r.width}px`;
+      box.style.height = `${r.height}px`;
+    }
+    for (const [name, box] of this.zoneBoxes) setHidden(box, !seen.has(name));
+    this.zoneRaf = requestAnimationFrame(() => this.zonesFrame());
+  }
+
   private live(player: Player | null): void {
+    if (tools().zones && !this.zoneRaf) this.zoneRaf = requestAnimationFrame(() => this.zonesFrame());
     if (!player) return;
     const s = tools();
     player.setBlinking(s.blink);
