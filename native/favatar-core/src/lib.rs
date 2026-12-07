@@ -4,6 +4,7 @@ mod edit;
 mod error;
 mod humanoid;
 mod parts;
+mod render;
 mod rig;
 mod voice;
 
@@ -103,5 +104,7 @@ fn favatar_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(rig::rig_layers, m)?)?;
     m.add_function(wrap_pyfunction!(rig::rig_psd, m)?)?;
     m.add_function(wrap_pyfunction!(voice::listen_py, m)?)?;
+    m.add_class::<render::Render>()?;
+    m.add_function(wrap_pyfunction!(render::gpu, m)?)?;
     Ok(())
 }
