@@ -40,6 +40,7 @@ export class Stage {
   private offset: [number, number] = [0, 0];
   private drag: { id: number; x: number; y: number; from: [number, number] } | null = null;
   private dragged = false;
+  private scrub: { id: number; y: number; z0: number; x0: number; y0: number } | null = null;
   private space = false;
   private ticket = 0;
   private camera: Camera | null = null;
@@ -111,6 +112,7 @@ export class Stage {
       this.player.lookAt(e.clientX - box.left, e.clientY - box.top);
     });
     this.host.addEventListener('pointerleave', () => { if (tools().look) this.player?.lookAt(); });
+    this.bindNavigation();
     new ResizeObserver(() => this.fit(this.player)).observe(this.root);
     live.on('character', (msg) => this.receive(msg));
   }
@@ -128,6 +130,74 @@ export class Stage {
     this.offset = [px - k * (px - this.offset[0]), py - k * (py - this.offset[1])];
     this.zoom = z;
     this.fit(this.player);
+  }
+
+  /** FormVis's navigation, on the Stage: the wheel and a two-finger scroll pan (Shift turns a vertical wheel sideways);
+   *  Ctrl or Cmd with the wheel, a trackpad pinch (Ctrl+wheel with fractional steps in Chromium, gesture events in
+   *  WebKit, the desktop app's engine) and Alt with the wheel zoom about the pointer; two fingers on a touch screen
+   *  zoom about their midpoint and pan with it; Ctrl or Cmd with Space, dragged up or down, zooms about where it began. */
+  private bindNavigation(): void {
+    const host = this.host;
+    host.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? host.clientHeight : 1;
+      if (e.ctrlKey || e.metaKey || e.altKey) {
+        this.zoomAt(this.zoom * Math.exp(-(e.deltaY || e.deltaX) * unit * (e.ctrlKey && !Number.isInteger(e.deltaY) ? 0.01 : 0.0025)), e.clientX, e.clientY);
+        return;
+      }
+      const sideways = e.shiftKey && !e.deltaX;
+      this.panBy(-(sideways ? e.deltaY : e.deltaX) * unit, -(sideways ? 0 : e.deltaY) * unit);
+    }, { passive: false });
+    let pinch: { z0: number } | null = null;
+    type Gesture = Event & { scale: number; clientX: number; clientY: number };
+    host.addEventListener('gesturestart', (e) => { e.preventDefault(); pinch = { z0: this.zoom }; });
+    host.addEventListener('gesturechange', (e) => {
+      e.preventDefault();
+      const g = e as Gesture;
+      if (pinch && g.scale > 0) this.zoomAt(pinch.z0 * g.scale, g.clientX, g.clientY);
+    });
+    host.addEventListener('gestureend', (e) => { e.preventDefault(); pinch = null; });
+    const fingers = new Map<number, { x: number; y: number }>();
+    let spread: { d: number; z: number; mx: number; my: number } | null = null;
+    const measure = (): { d: number; mx: number; my: number } => {
+      const [a, b] = Array.from(fingers.values());
+      return { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
+    };
+    host.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch') {
+        fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (fingers.size === 2) { const m = measure(); spread = { d: Math.max(1, m.d), z: this.zoom, mx: m.mx, my: m.my }; this.drag = null; }
+        return;
+      }
+      if (this.space && (e.ctrlKey || e.metaKey) && e.button === 0) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        host.setPointerCapture(e.pointerId);
+        this.scrub = { id: e.pointerId, y: e.clientY, z0: this.zoom, x0: e.clientX, y0: e.clientY };
+      }
+    }, { capture: true });
+    host.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch' && fingers.has(e.pointerId)) {
+        fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (spread && fingers.size === 2) {
+          const m = measure();
+          this.panBy(m.mx - spread.mx, m.my - spread.my);
+          this.zoomAt(spread.z * (m.d / spread.d), m.mx, m.my);
+          spread.mx = m.mx;
+          spread.my = m.my;
+        }
+        return;
+      }
+      const s = this.scrub;
+      if (s && s.id === e.pointerId) { this.dragged = true; this.zoomAt(s.z0 * Math.exp((s.y - e.clientY) * 0.01), s.x0, s.y0); }
+    });
+    const lift = (e: PointerEvent): void => {
+      fingers.delete(e.pointerId);
+      if (fingers.size < 2) spread = null;
+      if (this.scrub?.id === e.pointerId) this.scrub = null;
+    };
+    host.addEventListener('pointerup', lift);
+    host.addEventListener('pointercancel', lift);
   }
 
   zoomStep(inward: boolean): void { this.zoomAt(this.zoom * (inward ? ZOOM_STEP : 1 / ZOOM_STEP)); }
