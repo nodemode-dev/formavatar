@@ -42,6 +42,8 @@
       "cmd_note_add",
       "cmd_note_clear",
       "cmd_note_remove",
+      "cmd_prefs_read",
+      "cmd_prefs_rendering",
       "cmd_project_open",
       "cmd_project_save",
       "cmd_project_status"
@@ -62,6 +64,7 @@
       "cmd_character_summary",
       "cmd_character_tree",
       "cmd_library_recent",
+      "cmd_prefs_read",
       "cmd_project_status"
     ],
     "approval_gated": [
@@ -88,6 +91,7 @@
       "cmd_note_add",
       "cmd_note_clear",
       "cmd_note_remove",
+      "cmd_prefs_rendering",
       "cmd_project_open",
       "cmd_project_save"
     ],

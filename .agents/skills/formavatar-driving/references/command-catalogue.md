@@ -4,8 +4,8 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 
 ## Contents
 
-- MCP tools: the 41 tools an agent sees, each with whether it only reads.
-- Commands: the 35 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 43 tools an agent sees, each with whether it only reads.
+- Commands: the 37 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -49,6 +49,8 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `cmd_note_add` | no | Add a note with the given text to the end of the list. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_note_clear` | no | Remove every note from the list. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_note_remove` | no | Remove the note with the given id from the list. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_prefs_read` | yes | Read FormAvatar's preferences: the renderer the Stage asks for, the data folder and where it came from, and what FormAvatar sends over the network. Only reads. |
+| `cmd_prefs_rendering` | no | Choose the renderer the Stage asks for: auto (WebGPU where the computer has it, else WebGL2), webgpu or webgl2. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_project_open` | no | Open a FormAvatar project (.fav) from its full path, in place of the character that is open. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_project_save` | no | Save the open character as a FormAvatar project (.fav) at a full path. It may replace the open project's own file, never another existing file. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_project_status` | yes | Say which project is open, if any, and whether the open character has unsaved edits. Only reads. |
@@ -89,6 +91,8 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `note.add` | Add Note | no | `text` (string) | Add a note with the given text to the end of the list. |
 | `note.clear` | Clear Notes | no | none | Remove every note from the list. |
 | `note.remove` | Remove Note | no | `id` (string) | Remove the note with the given id from the list. |
+| `prefs.read` | Read Preferences | yes | none | Read FormAvatar's preferences: the renderer the Stage asks for, the data folder and where it came from, and what FormAvatar sends over the network. |
+| `prefs.rendering` | Set Renderer | no | `choice` (string) | Choose the renderer the Stage asks for: auto (WebGPU where the computer has it, else WebGL2), webgpu or webgl2. |
 | `project.open` | Open Project | no | `path` (string) | Open a FormAvatar project (.fav) from its full path, in place of the character that is open. |
 | `project.save` | Save Project | no | `path` (string) | Save the open character as a FormAvatar project (.fav) at a full path. It may replace the open project's own file, never another existing file. |
 | `project.status` | Project Status | yes | none | Say which project is open, if any, and whether the open character has unsaved edits. |
