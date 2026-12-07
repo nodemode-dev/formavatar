@@ -122,7 +122,8 @@
         "laws-and-logs",
         "native-module",
         "project-file",
-        "verify"
+        "verify",
+        "window-views"
       ]
     }
   ],
