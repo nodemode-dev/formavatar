@@ -4,14 +4,13 @@ import { comboOf, commands } from './ui/commands';
 import { anyDialogOpen } from './ui/dialogs';
 import { enhanceAllSelects } from './ui/dropdown';
 import { q, revealApp } from './ui/dom';
-import { ICONS } from './ui/icons';
 import { keysFor } from './ui/keymap';
 import { invoke } from './ui/run';
 import { bindViews } from './ui/views';
 
 const SHELL = `<div class="ui-app" data-view="home">
 <header class="ui-topbar">
-<button class="ui-brand" type="button" data-cmd="view.home" title="Home" aria-label="FormAvatar, Home"><span class="ui-brand-mark" aria-hidden="true">${ICONS.brand}</span>FormAvatar</button>
+<button class="ui-brand" type="button" data-cmd="view.home" title="Home" aria-label="FormAvatar, Home"><span class="ui-brand-mark" aria-hidden="true"><img src="/brand/formavatar-mark.png" alt="" width="18" height="18" decoding="async"></span>FormAvatar</button>
 <nav class="ui-menu-wrap" aria-label="Main menu"><button class="ui-icon-btn ui-menu-btn" type="button" hidden></button><div class="ui-menu" role="menu" aria-label="Menu" hidden></div></nav>
 <div class="ui-topbar-tools"></div>
 <p class="ui-topbar-title" aria-live="polite">FormAvatar</p>
