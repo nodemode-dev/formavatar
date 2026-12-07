@@ -8,6 +8,8 @@ Between the 980 px break (where the side column still sits beside the Stage) and
 
 `details` drew the engine's own marker: a text triangle in Chromium and WebKit's marker in the desktop window. `.ui-disclosure` hides both (`list-style: none` and `::-webkit-details-marker`) and draws one triangle from `currentColor` borders that turns a quarter when open; the mouth chart and the rig dialog's two sections carry it.
 
+At the desktop window's smallest size (720 by 480, `MIN_SIZE` in the shell) the stage column is 223 px tall, and the timeline's own 220 px took all of it: the Stage measured 0 and never drew. The timeline row is now `min(var(--tl-h), 60%)`, so the Stage keeps at least two fifths of the column (83 px there, in WebKit and Chromium) and a dragged height still holds wherever there is room (908 by 466 Stage over a 220 px timeline at 1280 by 800).
+
 Verified under throttling (Chromium, CPU 4x, 150 ms latency, 200 kB/s): at a 1024 by 700 window the Clip menu opened and closed three times and the mouth chart folded four times with a layout shift of 0 and no node removed from the timeline head or the side column.
 
 ## The desktop's WebKit, drawn expressions, a part in FormVis, projects from the system · 0.10.0 (styles/controls.css, styles/timeline.css, styles/export.css, ui/tl-layout.ts, ui/rig-dialog.ts, ui/layer-tools.ts, ui/open-files.ts, ui/mouth-chart.ts)
