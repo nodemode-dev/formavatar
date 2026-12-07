@@ -2,6 +2,29 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.13.0
+
+The Form family's dock, look and menus, file pickers, a Layers and Mesh workspace with mesh editing, real arm and head movement, character looks, a stronger timeline, and a voice that installs on any computer.
+
+For the person using it:
+
+- The local voice installs on every Mac, Linux and Windows computer: FormAvatar looks for a Python 3.10 to 3.13 by version and, when there is none (a Mac often has only 3.9 or 3.14), downloads a checked standalone Python 3.12 as part of Install. A failed install from 0.12.0 heals on the next press.
+- Panels live in FormVFX's dock: tab groups you can drag, split, maximize and put back. Four workspaces switch from the top right: Animate, Layers and Mesh, Character and Voice.
+- Layers and Mesh: pick a part and Edit the mesh. Drag vertices on the Stage, drag a box to pick, Shift to add, double-click to add a vertex, Delete to remove, E to join two with an edge, Contour or Grid automesh, undo and redo inside the draft, then Apply (one undo step; the part's faces and clips follow the new mesh) or Cancel. Properties shows the picked layer and colours one part.
+- Movement: Add arm movement gives a character rigged without it a raise and a swing on each arm. Nine motions (idle, nod, shake, look around, wave, arms up, shrug, talk, jump) write keys into the clip at the playhead with a strength.
+- Character: eight built-in looks and your own saved ones; recolour hair, eyes, skin, brows and each garment keeping their shading; head size and width, eye size and body width.
+- The timeline colours lanes by group, draws runs of keys as bars, and selects keys by click, Shift and box; drag moves them, Delete removes them, Ctrl or Cmd with C and V copies and pastes them.
+- Every path is chosen: the system's Open and Save dialogs in the app, a file browser in a browser, Choose buttons in every form; drop a file on the window to open or import it.
+- On a Mac the menus are in the global menu bar; on Linux and Windows the in-window bar keeps under the title bar, to three quarters of the window, with a more-below hint. A Help menu has Keyboard Shortcuts (Ctrl or Cmd with /) and About.
+- The family's look: FormVis's thirty appearances including AMOLED Black, FormDeck's icons, the document's name centred in the title bar.
+
+For developers:
+
+- New commands: `rig.add_arms`, `motion.list`, `motion.add`, `look.read`, `look.color`, `look.shape`, `look.apply`, `look.save`, `character.set_tint`, `character.tint`, `mesh.begin`, `mesh.state`, `mesh.move`, `mesh.add`, `mesh.delete`, `mesh.edge`, `mesh.auto`, `mesh.undo`, `mesh.redo`, `mesh.apply`, `mesh.cancel`, `clip.move_keys`, `clip.remove_keys`, `clip.paste_keys`. Routes `/api/fs/roots` and `/api/fs/list`, window key only.
+- Native module: `add_motion_param`, `rest_bounds`, `set_tints`, `tint`, and mesh drafts (`meshedit.rs`) on catchlight-editor-core's `MeshDraft` with `set_mesh_with_refit` on Apply.
+- Taken from the family with credit (spec/PROVENANCE.md B19): FormVFX's dock, file dialog and native menu, FormVis's theme table, FormDeck's icons. `side-dock.ts` is gone.
+- Skills: the driving pack gains movement-and-looks and meshes; the harness pack covers the dock, pickers, the global menu and mesh drafts.
+
 ## 0.12.0
 
 A voice built in, the family's title bar, Back to the Stage, and FormVis's navigation on the Stage.
