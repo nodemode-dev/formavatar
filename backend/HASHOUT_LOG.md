@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Save writes whole or not at all, and never replaces another file · 0.2.0 (app/character/service.py, app/cmd/commands/character.py)
+
+`character.save` writes the open character's `.clm` bytes to an absolute path ending in `.clm` in a folder that exists. It writes a `.part-<pid>` file beside the target and renames it over the target, so a full disk or a crash leaves the old file whole. It replaces only the open character's own file; any other existing file is refused with a sentence asking for another name, since an agent naming a wrong path must not destroy the person's work (the catchlight review found its own `extract -o <input>` could do exactly that). After a save the open character's path is the new one, so a later save replaces the file just written. Not read-only: an outside agent's call waits for the person.
+
 ## Posing changes the open character's pose, never its file · 0.2.0 (app/cmd/commands/character.py, app/character/service.py)
 
 `character.pose` sets one param through the native module, which clamps it to the param's range and refuses what is not a finite number; the answer carries the value actually set, so an agent that asked for 99 on a -30 to 30 head turn reads 30. A pose lives in the puppet and is not part of the character, so it is lost on close and never written by save; the timeline keeps poses from 0.7.0. It is not read-only, because it changes what the window will show, so an outside agent's call waits for the person like any change. `service.native_call` turns the module's coded refusal into the sentence after the code, capitalised.

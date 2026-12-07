@@ -1,3 +1,4 @@
+import os
 import threading
 from pathlib import Path
 
@@ -70,6 +71,33 @@ def open_path(path: str) -> dict:
     if size > MAX_BYTES:
         raise CommandError("%s is %d MB, more than the %d MB a character file may be." % (file.name, size // (1024 * 1024), MAX_BYTES // (1024 * 1024)))
     return open_bytes(file.read_bytes(), file.name, str(file))
+
+
+def save_path(path: str) -> dict:
+    file = Path(path).expanduser()
+    if not file.is_absolute():
+        raise CommandError("Give the full path to save to, such as /Users/you/characters/lan.clm.")
+    if file.suffix.lower() != SUFFIX:
+        raise CommandError("A character is saved as a .clm file; %s is not one." % file.name)
+    if not file.parent.is_dir():
+        raise CommandError("There is no folder %s to save into." % file.parent)
+    with _lock:
+        character = current()
+        opened = _open["path"]
+    if file.exists() and str(file) != opened:
+        raise CommandError("%s already exists and is not the open character's file, so it was not replaced. Choose another name." % file)
+    data = native_call(character.save)
+    part = file.with_name(file.name + ".part-%d" % os.getpid())
+    try:
+        part.write_bytes(data)
+        os.replace(part, file)
+    except OSError as exc:
+        part.unlink(missing_ok=True)
+        raise CommandError("%s could not be written: %s." % (file, exc.strerror or exc)) from exc
+    with _lock:
+        if _open["character"] is character:
+            _open.update(path=str(file), name=file.name, bytes=len(data))
+    return {"saved": str(file), "bytes": len(data)}
 
 
 def close() -> dict:

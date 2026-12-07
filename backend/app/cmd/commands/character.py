@@ -139,3 +139,14 @@ def expressions(_doc) -> dict:
 def clips(_doc) -> dict:
     found = [dict(row) for row in service.current().clips()]
     return {"clips": found, "count": len(found)}
+
+
+@command(
+    "character.save",
+    "Save Character",
+    "Save the open character to a .clm file at a full path; the open character's own file may be replaced, any other existing file is refused. A pose is not saved.",
+    params=(Param("path", "string", "The full path of the .clm file to write.", True, PATH_MAX),),
+    own_state=True,
+)
+def save(_doc, path: str) -> dict:
+    return service.save_path(path)
