@@ -15,7 +15,7 @@ import { time } from './tl-clock';
 
 const VIEW = `<div class="ui-voice-script"><textarea class="ui-input ui-voice-text" rows="3" maxlength="2000" placeholder="Type a line for the character to say" aria-label="Line to say"></textarea>
 <div class="ui-group-bar"><select class="ui-input ui-voice-pick" aria-label="Voice"></select><input class="ui-num ui-voice-speed" type="number" min="0.5" max="2" step="0.1" value="1" aria-label="Speed" title="Speed, 0.5 to 2"><span class="ui-grow"></span><button class="ui-btn ui-btn-primary ui-voice-speak" type="button">${icon('voice')}<span class="ui-voice-speak-label">Speak</span></button></div>
-<p class="ui-note ui-voice-where"></p></div>
+<p class="ui-note ui-voice-where"></p><button class="ui-btn ui-voice-install" type="button" hidden>${icon('voice')}<span>Install the local voice</span></button></div>
 <div class="ui-group-bar"><button class="ui-btn ui-btn-ghost" type="button" data-act="import">${icon('folder')}<span>Import a take...</span></button><span class="ui-grow"></span><button class="ui-icon-btn ui-voice-mic" type="button" title="Mouth follows the microphone" aria-label="Mouth follows the microphone">${icon('voice')}</button></div>
 <h4 class="ui-group-sub">Takes</h4>
 <ol class="ui-voice-list" aria-label="Voice takes"></ol>
@@ -37,17 +37,29 @@ onCharacterView(({ voice, stage }) => {
   const none = q(voice, '[data-empty="none"]');
   const closed = q(voice, '[data-empty="closed"]');
   const mic = q<HTMLButtonElement>(voice, '.ui-voice-mic');
+  const installHere = q<HTMLButtonElement>(voice, '.ui-voice-install');
+  installHere.addEventListener('click', () => { installHere.disabled = true; void runCommand('voice.install_local'); });
+  live.on('voice_install', (m) => {
+    installHere.disabled = m.running === true;
+    if (m.running === true) setText(where, `${typeof m.phase === 'string' ? m.phase : 'Installing'}... ${Math.round(Number(m.done ?? 0) * 100)}%`);
+    else void loadVoices();
+  });
+  live.on('preferences', () => { void loadVoices(); });
   let open = false;
   let sync: LipSync | null = null;
   let playing: { id: string; audio: HTMLAudioElement; url: string } | null = null;
 
   const loadVoices = async (): Promise<void> => {
     try {
-      const r = ((await api.run('voice.voices')) as { result?: { voices: string[]; voice: string; server: string; listed: boolean } }).result;
+      const r = ((await api.run('voice.voices')) as { result?: { voices: string[]; voice: string; server?: string; listed: boolean; engine?: string; local?: { ready: boolean } } }).result;
       if (!r) return;
-      pick.replaceChildren(...r.voices.map((v) => new Option(v, v)));
+      const names = r.voices.map((v) => v).join('|');
+      if (pick.dataset.names !== names) { pick.dataset.names = names; pick.replaceChildren(...r.voices.map((v) => new Option(v, v))); }
       pick.value = r.voice;
-      setText(where, r.listed ? `Voice server: ${r.server}` : `No voice server answered at ${r.server}. Start one on this computer, or set it in Preferences, Voice.`);
+      const local = r.engine === 'local';
+      setHidden(installHere, !local || r.local?.ready === true);
+      if (local) setText(where, r.local?.ready ? 'The local voice, on this computer.' : 'The local voice is not installed yet. Install it once (about 350 MB), or choose a voice server in Preferences, Voice.');
+      else setText(where, r.listed ? `Voice server: ${r.server}` : `No voice server answered at ${r.server}. Start one on this computer, or set it in Preferences, Voice.`);
     } catch { setText(where, 'The voices could not be read.'); }
   };
 

@@ -22,6 +22,8 @@
 .ui-voice-text { height: auto; min-height: 64px; padding: 6px 8px; resize: vertical; font-size: var(--fs-13); line-height: 1.4; }
 .ui-voice-pick { max-width: 60%; height: var(--ctl-md); font-size: var(--fs-12); }
 .ui-voice-where { margin: 0; }
+.ui-voice-install { justify-self: start; }
+.ui-voice-install[hidden] { display: none; }
 .ui-voice-speed { width: 56px; height: var(--ctl-md); }
 .ui-voice-list { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .ui-voice-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto auto; align-items: center; gap: 2px; height: 36px; padding-right: 4px; border: var(--line-w) solid var(--line-1); border-radius: var(--radius-md); background: var(--surface-2); }
