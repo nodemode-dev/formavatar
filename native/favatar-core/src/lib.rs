@@ -6,7 +6,19 @@ use pyo3::prelude::*;
 use pyo3::types::PyDict;
 
 const METHODS: [&str; 13] = [
-    "summary", "tree", "params", "pose", "pose_many", "value", "reset", "tick", "save", "check", "controls", "expressions", "clips",
+    "summary",
+    "tree",
+    "params",
+    "pose",
+    "pose_many",
+    "value",
+    "reset",
+    "tick",
+    "save",
+    "check",
+    "controls",
+    "expressions",
+    "clips",
 ];
 
 #[pyfunction]

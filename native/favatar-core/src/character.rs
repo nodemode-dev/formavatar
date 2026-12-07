@@ -35,7 +35,9 @@ impl Character {
     fn tree<'py>(&self, py: Python<'py>) -> PyResult<Vec<Bound<'py, PyDict>>> {
         let mut out = Vec::with_capacity(self.model.node_count());
         for id in self.model.nodes_in_order() {
-            let Some(node) = self.model.node(&id) else { continue };
+            let Some(node) = self.model.node(&id) else {
+                continue;
+            };
             let row = PyDict::new(py);
             row.set_item("id", id.as_str())?;
             row.set_item("name", node.properties.name.as_str())?;
@@ -51,14 +53,19 @@ impl Character {
     fn params<'py>(&self, py: Python<'py>) -> PyResult<Vec<Bound<'py, PyDict>>> {
         let mut out = Vec::with_capacity(self.model.param_ids().len());
         for id in self.model.param_ids() {
-            let Some(param) = self.model.param(id) else { continue };
+            let Some(param) = self.model.param(id) else {
+                continue;
+            };
             let row = PyDict::new(py);
             row.set_item("id", id.as_str())?;
             row.set_item("name", param.name.as_str())?;
             row.set_item("min", param.min)?;
             row.set_item("max", param.max)?;
             row.set_item("default", param.default)?;
-            row.set_item("value", self.puppet.param_value(id).unwrap_or(param.default))?;
+            row.set_item(
+                "value",
+                self.puppet.param_value(id).unwrap_or(param.default),
+            )?;
             out.push(row);
         }
         Ok(out)
@@ -67,7 +74,10 @@ impl Character {
     fn pose(&mut self, param: &str, value: f64) -> PyResult<f32> {
         let id = self.param_id(param)?;
         if !value.is_finite() {
-            return Err(refused("not_a_number", format!("{param} cannot be set to {value}")));
+            return Err(refused(
+                "not_a_number",
+                format!("{param} cannot be set to {value}"),
+            ));
         }
         let range = self.model.param(&id).map_or((0.0, 0.0), |p| (p.min, p.max));
         let set = (value as f32).clamp(range.0, range.1);
@@ -80,7 +90,10 @@ impl Character {
         for (param, value) in &values {
             let id = self.param_id(param)?;
             if !value.is_finite() {
-                return Err(refused("not_a_number", format!("{param} cannot be set to {value}")));
+                return Err(refused(
+                    "not_a_number",
+                    format!("{param} cannot be set to {value}"),
+                ));
             }
             let range = self.model.param(&id).map_or((0.0, 0.0), |p| (p.min, p.max));
             checked.push((id, (*value as f32).clamp(range.0, range.1)));
@@ -105,13 +118,22 @@ impl Character {
 
     fn tick(&mut self, seconds: f64) -> PyResult<bool> {
         if !seconds.is_finite() || !(0.0..=1.0).contains(&seconds) {
-            return Err(refused("bad_step", format!("a step is 0 to 1 second, not {seconds}")));
+            return Err(refused(
+                "bad_step",
+                format!("a step is 0 to 1 second, not {seconds}"),
+            ));
         }
-        Ok(self.puppet.tick(&self.model, seconds as f32).motion_responses)
+        Ok(self
+            .puppet
+            .tick(&self.model, seconds as f32)
+            .motion_responses)
     }
 
     fn save<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyBytes>> {
-        let data = self.model.to_clm_bytes().map_err(|why| refused("unwritable", why))?;
+        let data = self
+            .model
+            .to_clm_bytes()
+            .map_err(|why| refused("unwritable", why))?;
         Ok(PyBytes::new(py, &data))
     }
 
@@ -144,7 +166,10 @@ impl Character {
     fn expressions<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
         let out = PyDict::new(py);
         let (faces, visemes): (Vec<&str>, Vec<&str>) = match self.model.extension::<Expressions>() {
-            Ok(set) => (set.names(Group::Expression).collect(), set.names(Group::Viseme).collect()),
+            Ok(set) => (
+                set.names(Group::Expression).collect(),
+                set.names(Group::Viseme).collect(),
+            ),
             Err(_) => (Vec::new(), Vec::new()),
         };
         out.set_item("expressions", faces)?;
@@ -173,7 +198,10 @@ impl Character {
     fn param_id(&self, param: &str) -> PyResult<ParamId> {
         let id = ParamId::new(param).map_err(|why| refused("unknown_param", why))?;
         if self.model.param(&id).is_none() {
-            return Err(refused("unknown_param", format!("the character has no param {param}")));
+            return Err(refused(
+                "unknown_param",
+                format!("the character has no param {param}"),
+            ));
         }
         Ok(id)
     }
