@@ -1,6 +1,7 @@
 import { api } from '../io/api';
 import { clipStore, type ClipView } from '../io/clips';
 import { commands } from './commands';
+import { notice, noticeError } from './notice';
 import { el, q, setAttr, setClass, setText, store, stored } from './dom';
 import { icon } from './icons';
 import { runCommand } from './run';
@@ -106,7 +107,17 @@ onTimeline(({ head, body, stage }) => {
     const c = clip();
     const takes = takeLanes();
     if (!c || !takes.length) return;
-    for (const t of takes) await runCommand('clip.record', { clip: c.name, kind: t.kind, target: t.target, samples: t.samples });
+    const kept: string[] = [];
+    for (const t of takes) {
+      try {
+        const reply = (await api.run('clip.record', { clip: c.name, kind: t.kind, target: t.target, samples: t.samples })) as { result?: { take?: { keys: number; frames: number } } };
+        const take = reply.result?.take;
+        if (take) kept.push(`${t.target.replace(/_/g, ' ')} ${take.keys} keys over ${take.frames} frames`);
+      } catch (err) {
+        noticeError(err);
+      }
+    }
+    if (kept.length) notice(`Take recorded: ${kept.join(', ')}.`, 'ok');
   };
 
   const pause = (at?: number): void => {
