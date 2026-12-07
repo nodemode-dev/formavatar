@@ -43,4 +43,9 @@ select.ui-input:hover { border-color: var(--line-3); }
 
 .ui-note { color: var(--text-muted); font-size: var(--fs-11); line-height: var(--lh); }
 
+.ui-disclosure > summary { display: flex; align-items: center; gap: var(--space-2); list-style: none; }
+.ui-disclosure > summary::-webkit-details-marker { display: none; }
+.ui-disclosure > summary::before { content: ""; flex: none; border-block: 4px solid transparent; border-left: 5px solid currentColor; }
+.ui-disclosure[open] > summary::before { transform: rotate(90deg); }
+
 :focus-visible { outline: var(--space-hair) solid var(--accent-line); outline-offset: var(--line-w); }
