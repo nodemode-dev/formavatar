@@ -1,4 +1,4 @@
-import { Player } from '@catchlight/player';
+import { Player, type HitTester } from '@catchlight/player';
 import { api, binary } from '../io/api';
 import { live } from '../io/live';
 import { playerRuntime } from '../io/runtime';
@@ -17,6 +17,8 @@ export class Stage {
   private readonly canvases: HTMLCanvasElement[];
   private readonly note: HTMLElement;
   private player: Player | null = null;
+  private tester: Promise<HitTester> | null = null;
+  private testerOf: Player | null = null;
   private front = 0;
   private zone = '';
   private ticket = 0;
@@ -33,8 +35,22 @@ export class Stage {
       for (const t of Array.from(this.root.querySelectorAll<HTMLElement>('[data-zone]'))) setClass(t, 'is-active', t === b);
     });
     setClass(q(this.root, '[data-zone=""]'), 'is-active', true);
+    q(this.root, '.ui-stage-canvases').addEventListener('click', (e) => { void this.pick(e); });
     new ResizeObserver(() => { this.player?.frame(this.zone || undefined); }).observe(this.root);
     live.on('character', (msg) => this.receive(msg));
+  }
+
+  private async pick(e: MouseEvent): Promise<void> {
+    const player = this.player;
+    if (!player) return;
+    const box = this.canvases[this.front].getBoundingClientRect();
+    if (this.testerOf !== player) { this.testerOf = player; this.tester = player.hitTester(); }
+    let tester: HitTester;
+    try { tester = await (this.tester as Promise<HitTester>); } catch { return; }
+    if (player !== this.player) return;
+    const touch = tester.touch(e.clientX - box.left, e.clientY - box.top);
+    const part = touch?.parts[0];
+    this.root.dispatchEvent(new CustomEvent('stage-pick', { detail: part ? part.id : null, bubbles: true }));
   }
 
   private say(text: string): void {
