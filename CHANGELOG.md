@@ -2,7 +2,7 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
-## Unreleased
+## 0.5.0
 
 Rigging and the Stage: FormAvatar now rigs a character from a FormVis document and draws it.
 
