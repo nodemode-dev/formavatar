@@ -49,6 +49,7 @@
 .ui-prefs-group .ui-note { margin: 0; }
 .ui-prefs-choices { display: flex; gap: var(--space-4); }
 .ui-prefs-choice { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-primary); font-size: var(--fs-13); cursor: pointer; }
+.ui-prefs-choice input { accent-color: var(--accent-color); }
 .ui-prefs-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, 46%); align-items: center; column-gap: 12px; color: var(--text-secondary); font-size: var(--fs-12); }
 .ui-prefs-rendering { height: 30px; }
 .ui-prefs-agents { justify-self: start; align-self: flex-start; }
