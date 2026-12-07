@@ -177,7 +177,7 @@ def wav(info: dict, voice: tuple, out: Path) -> None:
         raise CommandError("FFmpeg could not write the voice: %s" % done.stderr.decode("utf-8", "replace").strip()[-300:])
 
 
-def clip_export(fmt: str, clip: str, path: str | None = None, first: int | None = None, last: int | None = None, width: int | None = None, height: int | None = None, preset: str | None = None, background: str | None = None, voice: bool = True, folder_name: str | None = None) -> dict:
+def clip_export(fmt: str, clip: str, path: str | None = None, first: int | None = None, last: int | None = None, width: int | None = None, height: int | None = None, preset: str | None = None, background: str | None = None, voice: bool = True, folder_name: str | None = None, then=None, kind: str | None = None) -> dict:
     if fmt not in FORMATS:
         raise CommandError("An export format is %s." % ", ".join(FORMATS))
     spec = FORMATS[fmt]
@@ -240,9 +240,12 @@ def clip_export(fmt: str, clip: str, path: str | None = None, first: int | None 
                 shutil.rmtree(part, ignore_errors=True)
                 raise
             files = sorted(str(p) for p in out.iterdir())
-        return {"path": str(out), "files": len(files), "first_file": files[0] if files else None, "seconds": round(count * step, 3), "fps": round(fps, 4), "size": [w, h], "took": round(time.monotonic() - started, 1), "voice": voiced}
+        result = {"path": str(out), "files": len(files), "first_file": files[0] if files else None, "seconds": round(count * step, 3), "fps": round(fps, 4), "size": [w, h], "took": round(time.monotonic() - started, 1), "voice": voiced}
+        if then:
+            result.update(then(result, progress))
+        return result
 
-    return jobs.start(fmt, title, work)
+    return jobs.start(kind or fmt, title, work)
 
 
 def still(path: str | None = None, width: int | None = None, height: int | None = None, preset: str | None = None, background: str | None = None) -> dict:
