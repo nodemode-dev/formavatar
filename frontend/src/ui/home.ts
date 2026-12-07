@@ -4,6 +4,8 @@ import { characterStore, type CharacterSample } from '../io/character';
 import { libraryStore, type Library, type LibraryEntry } from '../io/library';
 import { live } from '../io/live';
 import { catalogue } from '../io/catalogue';
+import { MENU_PAD } from './menu-fit';
+import { PointMenu } from './point-menu';
 import { openPreferences } from './preferences';
 import { invoke, runCommand } from './run';
 import { showView } from './views';
@@ -93,10 +95,34 @@ export function mountHome(app: HTMLElement): HTMLElement {
     q(home, '.ui-home-main').scrollTop = 0;
   };
 
+  const menu = new PointMenu('Project');
+  const cardMenu = (card: HTMLElement | null, x: number, y: number, opener: HTMLElement | null): void => {
+    const path = card?.dataset.key;
+    const entry = libraryStore.value.recent.find((e) => e.path === path);
+    if (!path || !entry) return;
+    menu.openAt(x, y, [
+      { label: 'Open', icon: 'folder', run: () => { void runCommand('project.open', { path }); } },
+      { label: entry.pinned ? 'Unpin' : 'Pin to the top', icon: 'pin', run: () => { void runCommand('library.pin', { path, pinned: !entry.pinned }); } },
+      { label: 'Remove from Recent', icon: 'trash', run: () => { void runCommand('library.remove', { path }); } },
+    ], opener);
+  };
+  home.addEventListener('contextmenu', (e) => {
+    const card = (e.target as HTMLElement).closest<HTMLElement>('.ui-card');
+    if (!card?.dataset.key || card.dataset.key.startsWith('sample:')) return;
+    e.preventDefault();
+    cardMenu(card, e.clientX, e.clientY, q(card, '.ui-card-more'));
+  });
+
   home.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
     const to = t.closest<HTMLElement>('[data-page-to]')?.dataset.pageTo as Page | undefined;
     if (to) { show(to); return; }
+    const more = t.closest<HTMLElement>('.ui-card-more');
+    if (more) {
+      const r = more.getBoundingClientRect();
+      cardMenu(more.closest<HTMLElement>('.ui-card'), r.left, r.bottom + MENU_PAD, more);
+      return;
+    }
     const open = t.closest<HTMLElement>('.ui-card-open');
     const key = open?.closest<HTMLElement>('.ui-card')?.dataset.key;
     if (key) {
