@@ -7,15 +7,16 @@ description: Installs, boots and diagnoses a FormAvatar checkout through the ./f
 
 ## Prerequisites
 
-`./formavatar doctor` is the authority; its rules live in `setup/doctor` and `setup/lib.sh`. Today: Node 22.12 or newer with npm, Python 3.12 or newer, and for desktop builds Rust (`https://rustup.rs`) plus `libwebkit2gtk-4.1-dev` on Linux. When the README and the doctor disagree, follow the doctor.
+`./formavatar doctor` is the authority; its rules live in `setup/doctor` and `setup/lib.sh`. Today: Node 22.12 or newer with npm, Python 3.12 or newer, Rust (`https://rustup.rs`) for the character module that install builds, and for desktop builds `libwebkit2gtk-4.1-dev` on Linux as well. When the README and the doctor disagree, follow the doctor.
 
 ## Install order
 
 | Command | Effect |
 | --- | --- |
 | `chmod +x formavatar formavatar_oc_install build_app` | One time, on macOS and Linux, if the checkout lost the bits. |
-| `./formavatar install` | Same as `./formavatar_oc_install`: the engine venv in `backend/venv` from `backend/requirements.txt`, then the window's packages with `npm ci`. Asks nothing; stops at the first error. |
+| `./formavatar install` | Same as `./formavatar_oc_install`: the engine venv in `backend/venv` from `backend/requirements.txt`, then the character module built into it (`setup/build_native`, about a minute cold), then the window's packages with `npm ci`. Asks nothing; stops at the first error. |
 | `./formavatar install --lite` | Accepted for formcompiler's sake and installs the same: FormAvatar has no optional heavy part. |
+| `./formavatar install-native [--dev]` | Rebuilds only the character module, after a change under `native/` (see `sub-skills/native-module/SUB-SKILL.md`). |
 | `./formavatar install-desktop` | Installs PyInstaller into the engine venv and checks the Rust and Tauri toolchain. |
 
 Windows uses the `.bat` twins: `formavatar_oc_install.bat`, `formavatar.bat`, `build_app.bat`.
@@ -30,7 +31,7 @@ Windows uses the `.bat` twins: `formavatar_oc_install.bat`, `formavatar.bat`, `b
 | `./formavatar build` then `./formavatar serve` | The window built into `frontend/dist`, served by the engine on 8320. |
 | `./formavatar desktop dev` | The Tauri shell with the frozen engine beside it (freezes once if there is none). |
 | `./formavatar mcp` | The MCP server on stdio (the formavatar-driving pack). |
-| `./formavatar cli <command> [args]` | One catalogue command from the shell. |
+| `./formavatar cli [command] [args]` | One catalogue command from the shell; options such as `--compact` go after the command's words, because a first word that is an option starts the engine instead. |
 
 After booting, `python3 skills/formavatar-harness/scripts/health_probe.py --wait 30` waits for `GET /api/health`. A busy port stops the boot with a sentence. Move the engine with `FORMAVATAR_PORT` (the window's proxy follows it) instead of stopping a process you did not start; other agents may boot from the same tree.
 

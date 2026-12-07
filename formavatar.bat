@@ -16,6 +16,7 @@ if /i "%CMD%"=="boot" ( call setup\boot_all.bat & goto :done )
 if /i "%CMD%"=="dev" ( call setup\boot_all.bat & goto :done )
 if /i "%CMD%"=="install" ( call setup\install_all.bat %2 %3 %4 %5 %6 %7 %8 %9 & goto :done )
 if /i "%CMD%"=="install-desktop" ( call setup\install_desktop.bat & goto :done )
+if /i "%CMD%"=="install-native" ( call setup\build_native.bat %2 & goto :done )
 if /i "%CMD%"=="backend" ( call setup\boot_backend.bat & goto :done )
 if /i "%CMD%"=="frontend" ( call setup\boot_frontend.bat & goto :done )
 if /i "%CMD%"=="build" ( call setup\build_frontend.bat & goto :done )
@@ -52,6 +53,6 @@ for /f "tokens=2 delims='" %%v in ('findstr /b /c:"export const VERSION" fronten
 exit /b 0
 :usage
 echo formavatar.bat [command]
-echo   boot ^| install [--lite] ^| install-desktop ^| backend ^| frontend ^| build ^| serve ^| freeze
+echo   boot ^| install [--lite] ^| install-desktop ^| install-native [--dev] ^| backend ^| frontend ^| build ^| serve ^| freeze
 echo   desktop dev ^| desktop build [--config file] ^| doctor ^| mcp ^| cli [command] ^| agents sync^|check^|status^|install [--dry-run] ^| claude^|codex^|cursor^|antigravity [--print-config] ^| clean [--all] ^| version ^| help
 exit /b 0

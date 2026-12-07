@@ -34,6 +34,9 @@ fi
 if [ -x "$FORMAVATAR_ROOT/frontend/node_modules/.bin/tauri" ]; then ok "tauri command line"; else warn "tauri command line" "desktop builds need ./formavatar install-desktop"; fi
 venv_py="$FORMAVATAR_ROOT/backend/venv/bin/python"
 [ -x "$venv_py" ] || venv_py="$FORMAVATAR_ROOT/backend/venv/Scripts/python.exe"
+if [ -x "$venv_py" ]; then
+  if native="$("$venv_py" -c 'import favatar_core as c; k = c.capabilities(); print(k["module"], "file format", k["file_format"])' 2>/dev/null)"; then ok "character module $native"; else bad "character module" "the engine cannot start without it: run ./formavatar install-native (needs Rust from https://rustup.rs)"; fi
+fi
 if [ -x "$venv_py" ] && "$venv_py" -c "import PyInstaller" 2>/dev/null; then ok "pyinstaller in the engine venv"; else warn "pyinstaller" "freezing the engine for a desktop build needs ./formavatar install-desktop"; fi
 if [ -n "$(ls "$FORMAVATAR_ROOT/src-tauri/icons" 2>/dev/null)" ]; then ok "desktop icons"; else warn "desktop icons" "src-tauri/icons is empty; the desktop bundle needs the app's icons"; fi
 for port in "$FORMAVATAR_WINDOW_PORT" "$FORMAVATAR_PREVIEW_PORT" "$FORMAVATAR_PORT"; do

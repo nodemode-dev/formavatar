@@ -48,19 +48,43 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-      - name: Install
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+        with:
+          toolchain: stable
+      - name: Install the engine and build the character module
+        working-directory: .
         run: |
-          python -m pip install pip==26.3
-          pip install -r requirements.txt
+          setup/install_backend
+          setup/build_native --dev
       - name: Compile every module
-        run: python -m compileall -q app formavatar_engine.py
+        run: venv/bin/python -m compileall -q app formavatar_engine.py
       - name: Self check
-        run: python formavatar_engine.py --selfcheck
+        run: venv/bin/python formavatar_engine.py --selfcheck
       - name: Boot the engine and probe it
         run: |
-          python -m uvicorn app.main:app --host 127.0.0.1 --port 8320 &
+          venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8320 &
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:8320/api/health && break; sleep 1; done
           curl -sf http://127.0.0.1:8320/api/health
+
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: native/favatar-core
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+        with:
+          toolchain: stable
+      - name: Install the crate's pinned Rust
+        run: rustup toolchain install --no-self-update
+      - name: Format
+        run: cargo fmt --check
+      - name: Lint
+        run: cargo clippy --locked --all-targets -- -D warnings
 
   scripts:
     runs-on: ubuntu-24.04

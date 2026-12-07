@@ -9,6 +9,8 @@ def run(name: str, params=None) -> dict:
         raise LookupError("There is no command %s. The catalogue lists every command." % name)
     clean = entry.clean(params)
     doc = document()
+    if entry.own_state:
+        return {"ok": True, "command": entry.name, "result": entry.run(None, **clean), "revision": doc.revision}
     if entry.read_only:
         with doc.lock:
             result = entry.run(doc, **clean)

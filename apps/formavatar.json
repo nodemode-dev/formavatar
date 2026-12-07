@@ -15,7 +15,7 @@
     "python": "3.12",
     "rust": true,
     "rust_targets": "",
-    "rust_cache": ["src-tauri"],
+    "rust_cache": ["native/favatar-core", "src-tauri"],
     "go": "",
     "linux_packages": "",
     "windows_msvc": false
@@ -66,5 +66,5 @@
       "linux": "glibc 2.35"
     }
   },
-  "notes_for_owner": "Made from FormAnything's template. Windows runs ./formavatar in Git Bash; if that fails on its first run, set windows_shell to cmd (formavatar.bat passes --config on). install_args --lite installs everything, as the app has no optional part. The bundle needs the app's icons in src-tauri/icons. minimum_os repeats FormCAD's, built by the same pipeline."
+  "notes_for_owner": "Made from FormAnything's template. From 0.2.0 install builds a Rust extension, native/favatar-core, with maturin into the engine's venv (as FormVFX builds fvx-core); its rust-toolchain.toml pins Rust 1.100.1, which rustup installs where cargo runs. Windows runs ./formavatar in Git Bash; if that fails on its first run, set windows_shell to cmd (formavatar.bat passes --config on). install_args --lite installs everything, as the app has no optional part. The bundle needs the app's icons in src-tauri/icons. minimum_os repeats FormCAD's, built by the same pipeline."
 }

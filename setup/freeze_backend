@@ -39,6 +39,7 @@ flatten_engine() {
 
 app_venv
 python -c "import PyInstaller" 2>/dev/null || app_die "PyInstaller missing, run ./formavatar install-desktop"
+python -c "import favatar_core" 2>/dev/null || app_die "the character module is not built, run ./formavatar install-native"
 [ -f "$FORMAVATAR_ROOT/frontend/dist/index.html" ] || "$FORMAVATAR_ROOT/setup/build_frontend"
 cd "$FORMAVATAR_ROOT/backend"
 sep=":"
@@ -54,7 +55,7 @@ rm -rf build/pyinstaller dist-engine
 PYTHONPATH="$src/backend${PYTHONPATH:+$sep$PYTHONPATH}" pyinstaller --noconfirm --clean --onedir --name formavatar-engine \
   --distpath dist-engine --workpath build/pyinstaller --specpath build/pyinstaller \
   --add-data "$src/frontend/dist${sep}frontend_dist" --add-data "$src/skills${sep}skills" \
-  --paths "$src/backend" --collect-submodules app --collect-submodules uvicorn \
+  --paths "$src/backend" --collect-submodules app --collect-submodules uvicorn --collect-all favatar_core \
   ${extra[@]+"${extra[@]}"} \
   "$src/backend/formavatar_engine.py"
 out="$FORMAVATAR_ROOT/src-tauri/engine"

@@ -1,0 +1,208 @@
+use catchlight_core::{Model, ParamId, Puppet};
+use catchlight_extension_animations::Animations;
+use catchlight_extension_expressions::{Expressions, Group};
+use catchlight_extension_humanoid::Humanoid;
+use pyo3::prelude::*;
+use pyo3::types::{PyBytes, PyDict};
+
+use crate::error::refused;
+
+#[pyclass(module = "favatar_core")]
+pub struct Character {
+    pub(crate) model: Model,
+    pub(crate) puppet: Puppet,
+}
+
+#[pymethods]
+impl Character {
+    #[new]
+    fn open(data: &[u8]) -> PyResult<Self> {
+        let model = Model::from_clm_bytes(data).map_err(|why| refused("unreadable", why))?;
+        let puppet = Puppet::new(&model);
+        Ok(Self { model, puppet })
+    }
+
+    fn summary<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
+        let out = PyDict::new(py);
+        out.set_item("nodes", self.model.node_count())?;
+        out.set_item("params", self.model.param_ids().len())?;
+        out.set_item("textures", self.model.texture_ids().len())?;
+        let roots: Vec<&str> = self.model.roots().iter().map(|id| id.as_str()).collect();
+        out.set_item("roots", roots)?;
+        Ok(out)
+    }
+
+    fn tree<'py>(&self, py: Python<'py>) -> PyResult<Vec<Bound<'py, PyDict>>> {
+        let mut out = Vec::with_capacity(self.model.node_count());
+        for id in self.model.nodes_in_order() {
+            let Some(node) = self.model.node(&id) else {
+                continue;
+            };
+            let row = PyDict::new(py);
+            row.set_item("id", id.as_str())?;
+            row.set_item("name", node.properties.name.as_str())?;
+            row.set_item("kind", node.kind.name())?;
+            row.set_item("parent", node.parent().map(|p| p.as_str()))?;
+            row.set_item("enabled", node.properties.enabled)?;
+            row.set_item("z", node.properties.z_order)?;
+            out.push(row);
+        }
+        Ok(out)
+    }
+
+    fn params<'py>(&self, py: Python<'py>) -> PyResult<Vec<Bound<'py, PyDict>>> {
+        let mut out = Vec::with_capacity(self.model.param_ids().len());
+        for id in self.model.param_ids() {
+            let Some(param) = self.model.param(id) else {
+                continue;
+            };
+            let row = PyDict::new(py);
+            row.set_item("id", id.as_str())?;
+            row.set_item("name", param.name.as_str())?;
+            row.set_item("min", param.min)?;
+            row.set_item("max", param.max)?;
+            row.set_item("default", param.default)?;
+            row.set_item(
+                "value",
+                self.puppet.param_value(id).unwrap_or(param.default),
+            )?;
+            out.push(row);
+        }
+        Ok(out)
+    }
+
+    fn pose(&mut self, param: &str, value: f64) -> PyResult<f32> {
+        let id = self.param_id(param)?;
+        if !value.is_finite() {
+            return Err(refused(
+                "not_a_number",
+                format!("{param} cannot be set to {value}"),
+            ));
+        }
+        let range = self.model.param(&id).map_or((0.0, 0.0), |p| (p.min, p.max));
+        let set = (value as f32).clamp(range.0, range.1);
+        self.puppet.set_param_value(&id, set);
+        Ok(set)
+    }
+
+    fn pose_many(&mut self, values: Vec<(String, f64)>) -> PyResult<Vec<f32>> {
+        let mut checked = Vec::with_capacity(values.len());
+        for (param, value) in &values {
+            let id = self.param_id(param)?;
+            if !value.is_finite() {
+                return Err(refused(
+                    "not_a_number",
+                    format!("{param} cannot be set to {value}"),
+                ));
+            }
+            let range = self.model.param(&id).map_or((0.0, 0.0), |p| (p.min, p.max));
+            checked.push((id, (*value as f32).clamp(range.0, range.1)));
+        }
+        let mut set = Vec::with_capacity(checked.len());
+        for (id, value) in checked {
+            self.puppet.set_param_value(&id, value);
+            set.push(value);
+        }
+        Ok(set)
+    }
+
+    fn value(&self, param: &str) -> PyResult<f32> {
+        let id = self.param_id(param)?;
+        let default = self.model.param(&id).map_or(0.0, |p| p.default);
+        Ok(self.puppet.param_value(&id).unwrap_or(default))
+    }
+
+    fn reset(&mut self) {
+        self.puppet = Puppet::new(&self.model);
+    }
+
+    fn tick(&mut self, seconds: f64) -> PyResult<bool> {
+        if !seconds.is_finite() || !(0.0..=1.0).contains(&seconds) {
+            return Err(refused(
+                "bad_step",
+                format!("a step is 0 to 1 second, not {seconds}"),
+            ));
+        }
+        Ok(self
+            .puppet
+            .tick(&self.model, seconds as f32)
+            .motion_responses)
+    }
+
+    fn save<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyBytes>> {
+        let data = self
+            .model
+            .to_clm_bytes()
+            .map_err(|why| refused("unwritable", why))?;
+        Ok(PyBytes::new(py, &data))
+    }
+
+    fn check<'py>(&self, py: Python<'py>) -> PyResult<Vec<Bound<'py, PyDict>>> {
+        let mut out = Vec::new();
+        for warning in self.model.check() {
+            let row = PyDict::new(py);
+            row.set_item("node", warning.node.as_ref().map(|n| n.as_str()))?;
+            row.set_item("message", warning.message)?;
+            out.push(row);
+        }
+        Ok(out)
+    }
+
+    fn controls<'py>(&self, py: Python<'py>) -> PyResult<Vec<Bound<'py, PyDict>>> {
+        let Ok(humanoid) = self.model.extension::<Humanoid>() else {
+            return Ok(Vec::new());
+        };
+        let mut out = Vec::with_capacity(humanoid.len());
+        for (control, mapping) in humanoid.mappings() {
+            let row = PyDict::new(py);
+            row.set_item("control", control)?;
+            row.set_item("param", mapping.param.as_str())?;
+            row.set_item("stops", mapping.stops.to_vec())?;
+            out.push(row);
+        }
+        Ok(out)
+    }
+
+    fn expressions<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
+        let out = PyDict::new(py);
+        let (faces, visemes): (Vec<&str>, Vec<&str>) = match self.model.extension::<Expressions>() {
+            Ok(set) => (
+                set.names(Group::Expression).collect(),
+                set.names(Group::Viseme).collect(),
+            ),
+            Err(_) => (Vec::new(), Vec::new()),
+        };
+        out.set_item("expressions", faces)?;
+        out.set_item("visemes", visemes)?;
+        Ok(out)
+    }
+
+    fn clips<'py>(&self, py: Python<'py>) -> PyResult<Vec<Bound<'py, PyDict>>> {
+        let Ok(animations) = self.model.extension::<Animations>() else {
+            return Ok(Vec::new());
+        };
+        let mut out = Vec::new();
+        for clip in animations.clips() {
+            let row = PyDict::new(py);
+            row.set_item("name", clip.name.as_str())?;
+            row.set_item("frames", clip.length)?;
+            row.set_item("seconds_per_frame", clip.timestep)?;
+            row.set_item("seconds", clip.timestep * clip.length as f32)?;
+            out.push(row);
+        }
+        Ok(out)
+    }
+}
+
+impl Character {
+    fn param_id(&self, param: &str) -> PyResult<ParamId> {
+        let id = ParamId::new(param).map_err(|why| refused("unknown_param", why))?;
+        if self.model.param(&id).is_none() {
+            return Err(refused(
+                "unknown_param",
+                format!("the character has no param {param}"),
+            ));
+        }
+        Ok(id)
+    }
+}

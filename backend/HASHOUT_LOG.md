@@ -2,6 +2,38 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The demo characters are read from the engine's own data folder, by name only · 0.2.0 (app/character/service.py, app/cmd/commands/character.py, app/data/characters/)
+
+The three CC0 characters live in `backend/app/data/characters/`, which `setup/freeze_backend` already packs as `app/data` when the folder exists, so the service finds them beside its own module in a checkout and in a frozen engine alike. `character.samples` lists them by file stem; `character.open_sample` takes only a name from that list, never a path, so it cannot be steered at another file. A demo character opens with no path of its own: saving it needs a path the person chooses, and its bundled file is never replaced.
+
+## The self-check fails without the character module · 0.2.0 (formavatar_engine.py)
+
+`--selfcheck` imports `favatar_core` and reports its version and file format as `character_module`, or `missing: ...`, which makes the exit non-zero like any other missing part. The command modules import the native module only when a character opens, so without this line a frozen engine that lacked the module would pass its self-check and fail at the person's first open; the freeze's last step is this self-check, and CI's engine job runs it too.
+
+## Every character change goes out on the live stream as one character event · 0.2.0 (app/character/service.py, app/cmd/commands/character.py)
+
+Opening, saving, closing, posing and resetting each publish `{"type": "character", "change": ..., open, path, name, bytes}` through `app/doc/events.py`, the stream the window and the agent feed already follow; a pose adds the param and the value set. The window's live client hands a typed message only to listeners of that type, so the template's window ignores it until the Stage listens in a later version, and the notes' `doc` events are untouched. Closing when nothing is open publishes nothing.
+
+## Save writes whole or not at all, and never replaces another file · 0.2.0 (app/character/service.py, app/cmd/commands/character.py)
+
+`character.save` writes the open character's `.clm` bytes to an absolute path ending in `.clm` in a folder that exists. It writes a `.part-<pid>` file beside the target and renames it over the target, so a full disk or a crash leaves the old file whole. It replaces only the open character's own file; any other existing file is refused with a sentence asking for another name, since an agent naming a wrong path must not destroy the person's work (the catchlight review found its own `extract -o <input>` could do exactly that). After a save the open character's path is the new one, so a later save replaces the file just written. Not read-only: an outside agent's call waits for the person.
+
+## Posing changes the open character's pose, never its file · 0.2.0 (app/cmd/commands/character.py, app/character/service.py)
+
+`character.pose` sets one param through the native module, which clamps it to the param's range and refuses what is not a finite number; the answer carries the value actually set, so an agent that asked for 99 on a -30 to 30 head turn reads 30. A pose lives in the puppet and is not part of the character, so it is lost on close and never written by save; the timeline keeps poses from 0.7.0. It is not read-only, because it changes what the window will show, so an outside agent's call waits for the person like any change. `service.native_call` turns the module's coded refusal into the sentence after the code, capitalised.
+
+## Character commands live in one module and keep their own state · 0.2.0 (app/cmd/commands/character.py)
+
+Every character command is declared in `app/cmd/commands/character.py` with `own_state=True`, so it runs against the character service and never against the notes. The commands are named `character.*`, the MCP tools `cmd_character_*`, in FormAvatar's own words (CLAUDE.md law 10). `character.open` changes what is open, so it is not read-only: an outside agent's call waits for the person in the window, as every change does. It takes a path, not bytes, because an agent names a file the person can see, and the engine is the one place that reads it.
+
+## The character service holds one open character and imports the native module only when it opens one · 0.2.0 (app/character/service.py)
+
+FormAvatar 0.2.0 has one open character at a time, held in memory by `app/character/service.py` behind a lock; the editing host of 0.3.0 replaces it with sessions. `favatar_core` is imported inside `_native()`, on the first open, not at module load: the catalogue, `agents sync` and the `agents` CI job load every command module, and none of them needs Rust. When the module is missing, opening a character says how to build it. A file is opened only from an absolute path ending in `.clm`, no larger than 256 MB (catchlight's reader caps one section at 512 MB, and the largest character we have is 13 MB), and whose first eight bytes are the character file's, checked before the whole file goes to the reader. The native module's coded refusals (`unreadable: ...`) reach the person as the sentence after the code. The engine reads the file and hands bytes over; the module never touches the disk.
+
+## A command may keep its own state outside the notes document · 0.2.0 (app/cmd/registry.py, app/cmd/runner.py)
+
+The runner ran every changing command inside the notes document's `change()`, which snapshots the notes for undo and bumps their revision. A character command changes the open character, not the notes, so going through `change()` would put a useless step in the notes' undo history and tell the window the notes changed. A command declared `own_state=True` is run directly with no document (its first argument is `None`) and answers with the notes' unchanged revision. Read-only and window-only rules, parameter checks and the MCP approval gate are untouched: the gate asks for every command that is not read-only, whatever its state. The character gets its own undo when the editing host arrives in 0.3.0.
+
 ## A command only the window may run is refused before any question, and a question says what will run · 0.9.0 (app/cmd/registry.py, app/automation/mcp.py, app/automation/cli.py, app/services/consent.py)
 
 A made app had a command that only the person may start (a fetch from the network), refused by the engine only once it ran; over MCP the server first asked the person to allow it, so the agent waited up to the full two minutes for a question whose answer could not matter. A command can now be declared `window_only=True`: its catalogue entry says `windowOnly`, the MCP server refuses it at once with a sentence naming it and saying to ask the person to run it in the window, before parameters are read or anyone is asked, and the command line refuses it the same way before reaching the engine. The window runs it as before. Parameters are also checked before the question now, so a call that would fail never asks.

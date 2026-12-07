@@ -1,0 +1,71 @@
+# HASHOUT_LOG · native module (native/favatar-core/)
+
+Why the native character module is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
+
+## catchlight's notices are carried whole, as text files · 0.2.0 (../../NOTICE.md, ../../LICENSES/)
+
+Every catchlight crate ships the same `THIRD-PARTY-NOTICES.md`, holding the licence texts of inochi2d, nijilive, inox2d and inmath, whose work parts of catchlight-core and catchlight-extension-animations derive from. `LICENSES/catchlight-THIRD-PARTY-NOTICES.txt` is that file byte for byte, and `LICENSES/catchlight-LICENSE-MIT.txt` keeps catchlight's copyright line (its Apache text has none, and FormAvatar's own `LICENSE` is the same Apache text). They are `.txt`, not `.md`, because the notices use the em dash, which no markdown file in this tree may hold (contract 9.8), and editing a licence notice to remove one is not ours to do. The rows reached `NOTICE.md` here, after the crates landed earlier in this version's series: from now on a dependency's row lands in the same commit as the dependency.
+
+## The three official extensions are registered when the module loads · 0.2.0 (src/lib.rs)
+
+Reading an extension needs no registry, but catchlight's model check does: without one it reports every extension a character carries as "not checked: this program has not registered" it, which the first run of `character.check` showed on Lan, han-chuan and tang-yue. The module now registers the humanoid, expressions and animations extensions with `register_official` before it adds anything else. catchlight's registry is process-wide and registration is idempotent for the same type, so loading the module twice is harmless; a failure stops the import with an `extension:` refusal rather than leaving a module that checks half of a character.
+
+## CI holds the crate to rustfmt's defaults and clippy with warnings as errors · 0.2.0 (../../.github/workflows/ci.yml)
+
+The `native` job installs the Rust this crate pins, then runs `cargo fmt --check` and `cargo clippy --locked --all-targets -- -D warnings`. rustfmt's defaults are the family's (no `rustfmt.toml` in FormVFX's crate or here), and `--locked` fails when `Cargo.lock` was not updated with `Cargo.toml`. A format fix is made by hand like any edit (CLAUDE.md law 1), never by running `cargo fmt` over the tree.
+
+## Several params are posed all or none · 0.2.0 (src/character.rs, src/lib.rs)
+
+`pose_many([(param, value), ...])` checks every pair (a known id, a finite number) before it sets any, so a pose an agent sends in one call either lands whole or changes nothing. A head turn is several params moving together, and half of one is a broken face.
+
+## The module says what it can do, and sniffs a file before reading it · 0.2.0 (src/lib.rs)
+
+`capabilities()` gives the module's version, the character file format it writes (6, and that it reads the one before), the file's first eight bytes and the list of `Character` methods. The engine's self-check and doctor print it, so a frozen engine that carries an old module shows it. `METHODS` is kept by hand beside the methods; add a name there in the same commit as the method. `is_character(data)` only compares the first eight bytes, so the engine can tell a character file from anything else before it hands over a large file for a full read.
+
+## Clips are listed with their length in frames and in seconds · 0.2.0 (Cargo.toml, src/character.rs)
+
+catchlight's animations extension keeps named clips of keyframes, timed in frames at a fixed seconds-per-frame step. `clips()` gives each clip's name, its length in frames, its step and its length in seconds, so neither the engine nor an agent has to know which unit a clip counts in. Playing a clip comes with the timeline in 0.7.0.
+
+## Expressions and visemes are listed apart · 0.2.0 (Cargo.toml, src/character.rs)
+
+catchlight's expressions extension keeps two groups: expressions (a face such as happy, made of control and param settings) and visemes (a mouth shape for lip sync, up to 21 from the rigger). `expressions()` lists both by name, in their blending order, because a person picks a face and a voice drives the mouth, and the two never share a list in FormAvatar's window. A character without the extension has two empty lists. This crate brings catchlight's lip-sync code into the build too; FormAvatar does not call it before 0.8.0, and its `shapes.bin` weights stay an open question in the plan.
+
+## Controls come from the character's humanoid extension, and none is not an error · 0.2.0 (Cargo.toml, src/character.rs)
+
+catchlight's humanoid extension maps standard controls (head turn, gaze, blink and the rest) onto each character's own params, with three stops per control. `controls()` lists those mappings so an agent can pose any character by the same names. A character made by hand may carry no humanoid extension at all, or one this version cannot read; both give an empty list rather than a refusal, since nothing about the character is wrong. The extension is read straight off the model, which needs no registry.
+
+## Save writes the model, never the pose · 0.2.0 (src/character.rs)
+
+`save()` gives the character's `.clm` bytes as catchlight's writer makes them: deterministic, and byte for byte the file that was opened when nothing was edited (checked on Lan, han-chuan and tang-yue). A pose is the puppet's and is not part of the character, so posing and saving leaves the file unchanged; the engine writes the bytes, so this crate never writes a file.
+
+## A tick is 0 to 1 second and says whether anything still moves · 0.2.0 (src/character.rs)
+
+`tick(seconds)` advances the puppet: springs, bindings, mesh groups, welds. It gives back catchlight's motion flag, true while a spring is still settling, so a caller knows whether another frame is needed. A negative step is refused (the catchlight review found its animation player mis-handles a negative time), and so is a step over a second, which can only be a caller's mistake and would let the springs jump.
+
+## Reset makes a new puppet · 0.2.0 (src/character.rs)
+
+`reset()` returns the character to its rest pose by making a fresh puppet from the model, which also zeroes the springs, rather than walking every param back to its default and leaving hair still swinging.
+
+## A pose is clamped to the param's range, and a value that is not a number is refused · 0.2.0 (src/character.rs)
+
+`pose(param, value)` sets the puppet's value and gives back the value it set. It clamps to the param's own min and max, as catchlight's sliders do, so an agent asking for 2 on a -1 to 1 param gets 1 and sees it. NaN and infinities are refused as `not_a_number` before they reach the puppet: the catchlight review found that its own patch path lets NaN through and could not say whether the core rejects it everywhere. An id the model does not have is `unknown_param`, checked against the model rather than left to the puppet, which ignores an unknown id without a word.
+
+## The tree is a flat list in pre-order, each row naming its parent · 0.2.0 (src/character.rs)
+
+`tree()` lists every node once, in the order catchlight's `.clm` writer and renderer walk them (roots first, children after their parent, siblings in order), with its id, name, kind, parent, enabled flag and z order. A flat list with parents is what the window's Layers panel patches row by row in a later version, and it crosses into Python as plain dicts without a recursive structure to rebuild.
+
+## A Character holds the model and its own puppet · 0.2.0 (src/character.rs, src/lib.rs)
+
+`Character(data)` reads `.clm` bytes with catchlight's reader, which checks every section's bounds and its load budget before it allocates, and a file it cannot read is refused as `unreadable` with the reader's own sentence. The model is the character as authored and is never changed by posing; the puppet beside it holds every posed value and the springs' state, as catchlight keeps them apart. The engine passes bytes, never a path, so this crate reads no file and the engine stays the one place that decides what may be opened.
+
+## Every refusal is a ValueError that starts with a code · 0.2.0 (src/error.rs)
+
+The engine turns a refusal into a sentence for the person and a code for an agent. A Rust error crossing into Python as one exception type, `ValueError`, whose text begins with a short code and a colon (`unreadable: ...`, `unknown_param: ...`), lets the engine's character service split the two without a class per error, and keeps catchlight's own error types inside this crate.
+
+## Rust 1.100.1 is pinned for this crate alone, and its lock file is kept · 0.2.0 (rust-toolchain.toml, Cargo.lock)
+
+catchlight's crates need Rust 1.98 or newer (`rust-version = "1.98"`, edition 2024) and are built by their authors with 1.100.1. formcompiler installs Rust `stable` and then honours a `rust-toolchain.toml` where cargo runs, so the file sits in this crate's folder, not at the root: the Tauri shell in `src-tauri/` keeps building with whatever stable the machine has. `Cargo.lock` is committed, as the shell's is, so a release builds the exact tree that was checked.
+
+## The native module is a Python extension built on catchlight's published crates · 0.2.0 (Cargo.toml, pyproject.toml, src/lib.rs)
+
+The engine owns the character (contract 4.12), and the character's runtime is catchlight's: its model, pose and save are Rust, published on crates.io at 0.8.0 under MIT OR Apache-2.0 and taken under Apache-2.0 by the owner's ruling of 6 December 2026. A Rust crate compiled as a CPython extension with PyO3 and built by maturin puts that runtime inside the engine's own process, the shape FormVFX's `native/fvx-core` already ships through formcompiler. It is built for the stable ABI from Python 3.10 (`abi3-py310`), so one build serves every Python the engine runs on. catchlight's crates and PyO3 are pinned to exact versions, since catchlight renamed things between minor versions seven times in two weeks; each bump is its own change. The crate forbids `unsafe` and denies `unwrap`, `expect` and `panic`, as catchlight's own workspace does, so a character file never takes the engine down. The crate's name and module name are FormAvatar's own (`favatar-core`, `favatar_core`); catchlight's name appears only in the dependency lines (CLAUDE.md law 10).

@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -e
+source "$(dirname "$0")/lib.sh"
+app_venv
+app_rust_env
+command -v cargo >/dev/null 2>&1 || app_die "Rust is required for the character module (native/favatar-core): install it from https://rustup.rs, then run ./formavatar install-native"
+profile=(--release)
+for arg in "$@"; do
+  case "$arg" in
+    --dev) profile=() ;;
+    *) app_die "the only option of install-native is --dev, not $arg" ;;
+  esac
+done
+python -c "import maturin" 2>/dev/null || pip install maturin==1.15.0
+cd "$FORMAVATAR_ROOT/native/favatar-core"
+if command -v rustup >/dev/null 2>&1; then rustup toolchain install --no-self-update >/dev/null; fi
+maturin develop ${profile[@]+"${profile[@]}"}
+python -c "import favatar_core as c; k = c.capabilities(); print('[formavatar] character module', k['module'], 'ready: file format', k['file_format'], 'with', len(k['methods']), 'methods')"

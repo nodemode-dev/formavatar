@@ -20,9 +20,30 @@ FormAvatar was made from FormAnything's app template, which is FormCAD's skeleto
 | FormVis (nodemode-dev/formvis): the design tokens, theme boot, shell, splash and window state | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `frontend/`, `src-tauri/` |
 | The family's shared agent dock module, copied unchanged and listed file by file in its `MANIFEST.json` | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `frontend/src/dock/` |
 
-### Character work (from 0.2.0)
+### Character work
 
-FormAvatar 0.1.0 carries no character code yet. From 0.2.0 it carries catchlight (https://github.com/hyperlogue/catchlight, Copyright the catchlight authors, MIT OR Apache-2.0, used under Apache-2.0) as Rust crates in the engine's native module and as packages in the window, and with it the notices catchlight carries for the works its code derives from: inochi2d, nijilive and inox2d (BSD-2-Clause), inmath (MIT), and the results of OpenCV (Apache-2.0), SciPy and NumPy (BSD-3-Clause) and Pillow (MIT-CMU) that its rigger reproduces. Each lands here as a row, with its full licence text in `LICENSES/`, in the same commit as the code that uses it. `spec/PROVENANCE.md` lists what each source established.
+FormAvatar's character runtime is catchlight (https://github.com/hyperlogue/catchlight), Copyright (c) 2026 The catchlight authors, offered under MIT OR Apache-2.0 and used here under the Apache License 2.0. Its crates are linked into the engine's native module, `native/favatar-core`, unmodified, from crates.io. catchlight's MIT text is kept in `LICENSES/catchlight-LICENSE-MIT.txt` for its copyright line, and its own third-party notices, which every one of its crates ships, are carried whole in `LICENSES/catchlight-THIRD-PARTY-NOTICES.txt`: they credit inochi2d, nijilive and inox2d (BSD-2-Clause) and inmath (MIT), from which parts of catchlight-core and catchlight-extension-animations derive, and hold those licences' texts. `spec/PROVENANCE.md` lists what each source established.
+
+| Work | Licence | Where |
+| --- | --- | --- |
+| catchlight-core 0.8.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: the character model, its file format, posing and saving |
+| catchlight-extension-humanoid 0.8.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: standard controls |
+| catchlight-extension-expressions 0.8.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: expressions and visemes |
+| catchlight-extension-animations 0.8.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: animation clips |
+| inochi2d, nijilive, inox2d (through catchlight) | BSD-2-Clause | texts in `LICENSES/catchlight-THIRD-PARTY-NOTICES.txt` |
+| inmath (through catchlight) | MIT | text in `LICENSES/catchlight-THIRD-PARTY-NOTICES.txt` |
+| pyo3 0.29.3 | MIT OR Apache-2.0 | `native/favatar-core/Cargo.toml`: the Python binding |
+| The crates these pull in (glam, ciborium, serde, png, fdeflate, smallvec, bytemuck and others, exact versions in `native/favatar-core/Cargo.lock`) | permissive only, 78 crates: MIT OR Apache-2.0 for most, the others MIT, Apache-2.0, Zlib, Unicode-3.0, Apache-2.0 WITH LLVM-exception, or a choice that includes MIT or Apache-2.0; none GPL, MPL or unlicensed (read from `cargo metadata` at this version) | linked into the native module |
+
+### Characters
+
+The demo characters FormAvatar carries. Each is dedicated to the public domain by its authors under CC0 1.0 Universal; the credit is given anyway.
+
+| Work | Licence | Where |
+| --- | --- | --- |
+| Lan, catchlight's sample character (hyperlogue/catchlight, `tests/models/lan.clm` at commit c6bb2f4, 11,513,086 bytes) | CC0-1.0 | `backend/app/data/characters/lan.clm` |
+| han-chuan, a catchlight sample character (hyperlogue/catchlight, `assets/characters/han-chuan.clm` at commit c6bb2f4, 7,459,710 bytes) | CC0-1.0 | `backend/app/data/characters/han-chuan.clm` |
+| tang-yue, a catchlight sample character (hyperlogue/catchlight, `assets/characters/tang-yue.clm` at commit c6bb2f4, 13,115,072 bytes) | CC0-1.0 | `backend/app/data/characters/tang-yue.clm` |
 
 ### Window (frontend)
 
@@ -42,6 +63,7 @@ FormAvatar 0.1.0 carries no character code yet. From 0.2.0 it carries catchlight
 | ptyprocess 0.7.0 | ISC; pure Python, the agent dock's pseudo-terminals on macOS and Linux | `backend/requirements.txt` (macOS and Linux only) |
 | pywinpty 3.0.5 | MIT; the agent dock's pseudo-terminals on Windows | `backend/requirements.txt` (Windows only) |
 | PyInstaller 6.22.3 | GPL-2.0-or-later with the bootloader exception | build tool only; the exception covers the bootloader inside the frozen engine |
+| maturin 1.15.0 | MIT OR Apache-2.0 | build tool only: builds `native/favatar-core` into the engine's venv; not frozen into the engine |
 
 ### Desktop shell
 

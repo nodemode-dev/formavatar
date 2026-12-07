@@ -2,6 +2,30 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## CI's engine job builds the character module before it checks the engine · 0.2.0 (../.github/workflows/ci.yml)
+
+The engine's self-check now fails without `favatar_core`, so the backend job installs Rust (the same `dtolnay/rust-toolchain` commit formcompiler's release workflow pins), installs the engine with `setup/install_backend` rather than a bare `pip install`, and builds the module with `setup/build_native --dev`; a debug build is enough to prove it links and is several times faster. Compiling, the self-check and the boot then use the venv's Python, where the module is. No Rust cache action is added: none is pinned anywhere in the family to a full commit, and clause 3.8 asks for that. The job's timeout of 15 minutes holds a cold debug build of the crate (about a minute here).
+
+## The freeze carries the character module whole · 0.2.0 (freeze_backend, freeze_backend.bat)
+
+PyInstaller finds `favatar_core` through the engine's import, but `--collect-all favatar_core`, as FormVFX freezes `fvx_core`, also takes the package's metadata and the compiled library under whatever name maturin gave it on that platform. The freeze refuses before it starts when the module is not in the venv, rather than producing an engine whose self-check fails at the end. The engine's self-check reports the module (see `backend/HASHOUT_LOG.md`), so the freeze's last step proves it was packed. maturin is a build tool and is not collected.
+
+## The doctor fails when the engine's venv lacks the character module · 0.2.0 (doctor, doctor.bat)
+
+Once the venv exists, the doctor imports `favatar_core` with the venv's Python and prints its version and file format, or a FAIL line: the engine's first command needs the module, so a venv without it is broken, not merely incomplete. Before the venv exists it says nothing about the module; the venv's own warning comes first. The `.bat` twin prints the same line without the version (one `-c` there keeps its quoting simple). Not run on Windows.
+
+## Install builds the character module between the engine and the window · 0.2.0 (install_all, install_all.bat)
+
+The engine cannot start without `favatar_core`, so `install` (and `install --lite`, what formcompiler runs) builds it right after the engine's venv exists and before the window's packages, and stops with a sentence naming the doctor when it fails. formcompiler's registry entry already asks for Rust (`"rust": true`), so a release machine has cargo. A person installing from source now needs Rust too; the README says so.
+
+## build_native.bat does the same under cmd · 0.2.0 (build_native.bat)
+
+The Windows twin takes the same steps in the same order with `cmd`'s words: the venv's `activate.bat`, `where cargo`, `maturin develop` with `PROFILE` set from the arguments, and the same refusal of an unknown option. Every step ends the script with its own exit code on failure, and `pushd` is undone before an early exit so the caller's folder is left as it was. Not run: there is no Windows here.
+
+## build_native builds the character module into the engine's venv · 0.2.0 (build_native)
+
+`setup/build_native` follows FormVFX's script of the same name (Apache-2.0, `setup/build_native` at FormVFX 0.62.1): activate the engine's venv, make sure cargo and maturin are there, `maturin develop` in `native/favatar-core` (release by default, `--dev` for a quick debug build), then import the module and print its capabilities, so a build that did not land in the venv fails here and not at the engine's first start. Two things differ. When rustup is on the machine it first runs `rustup toolchain install` in the crate's folder, which installs the Rust named by the crate's `rust-toolchain.toml` (1.100.1); rustup 1.28.0 stopped doing that by itself on first use, and without it a fresh machine fails with an unhelpful cargo error. An option other than `--dev` is refused with a sentence, as `install_all` refuses one other than `--lite`.
+
 ## The doctor says when the running engine is older than its code · 0.9.0 (doctor, doctor.bat)
 
 When something answers on the engine's port, the doctor asks its `/api/health` with the engine venv's Python and says `ok` when the engine runs the code on disk, or warns that it started before its code last changed and should be restarted (see `backend/HASHOUT_LOG.md`). It is a warning, not a failure: the app works, only with the old code. Nothing is said when no engine answers or the answer is another app's. Checked: `./formdemo doctor` in an app made by `new`, with its engine running on a lane port and one engine file touched, printed the warning and still ended "ready". The `.bat` twin does the same through `for /f`; not run, as no Windows is available here.
