@@ -8,7 +8,7 @@ use pyo3::types::{PyBytes, PyDict};
 use crate::edit::{Edits, carry_pose, name, node_id};
 use crate::error::refused;
 use crate::humanoid;
-use crate::{clips, parts, voice};
+use crate::{clips, mesh, parts, voice};
 
 #[pyclass(module = "favatar_core")]
 pub struct Character {
@@ -398,6 +398,11 @@ impl Character {
         let mut next = self.model.clone();
         clips::remove(&mut next, name)?;
         self.commit(next)
+    }
+
+    fn mesh(&self, node: &str) -> PyResult<mesh::Wire> {
+        let id = node_id(&self.model, node)?;
+        mesh::wire(&self.model, &self.puppet, &id)
     }
 
     fn sample_clip(&self, name: &str, frame: f64) -> PyResult<Vec<(String, String, f32)>> {

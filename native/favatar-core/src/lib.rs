@@ -3,6 +3,7 @@ mod clips;
 mod edit;
 mod error;
 mod humanoid;
+mod mesh;
 mod parts;
 mod render;
 mod rig;
@@ -16,7 +17,7 @@ use catchlight_extension_humanoid::Humanoid;
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 
-const METHODS: [&str; 43] = [
+const METHODS: [&str; 44] = [
     "summary",
     "tree",
     "params",
@@ -60,6 +61,7 @@ const METHODS: [&str; 43] = [
     "move_node",
     "add_standard_visemes",
     "sample_lane",
+    "mesh",
 ];
 
 #[pyfunction]
