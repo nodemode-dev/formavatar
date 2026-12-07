@@ -122,6 +122,13 @@ export class Stage {
     this.zoneRaf = requestAnimationFrame(() => this.zonesFrame());
   }
 
+  private async holdControls(player: Player | null): Promise<void> {
+    if (!player) return;
+    const reply = (await api.run('character.control_values')) as { result?: { values?: Record<string, number> } };
+    if (player !== this.player && player.closed) return;
+    for (const [control, value] of Object.entries(reply.result?.values ?? {})) player.setControl(control, Math.abs(value) < 1e-4 ? undefined : value);
+  }
+
   liveControl(control: string, value: number | undefined): void {
     this.player?.setControl(control, value);
   }
@@ -168,6 +175,7 @@ export class Stage {
     if (change === 'posed' && typeof msg.param === 'string' && typeof msg.value === 'number') { this.player?.setParam(msg.param, msg.value); return; }
     if (change === 'posed_many' && msg.values && typeof msg.values === 'object') {
       for (const [param, value] of Object.entries(msg.values as Record<string, unknown>)) if (typeof value === 'number') this.player?.setParam(param, value);
+      void this.holdControls(this.player);
       return;
     }
     if (RELOAD.has(change)) void this.load();
@@ -198,6 +206,7 @@ export class Stage {
       if (ticket !== this.ticket) { player.dispose(); back.remove(); return; }
       const reply = (await api.run('character.params')) as { result?: { params?: ParamRow[] } };
       for (const p of reply.result?.params ?? []) if (p.value !== p.default) player.setParam(p.id, p.value);
+      await this.holdControls(player);
       this.fit(player);
       this.live(player);
       requestAnimationFrame(() => {
