@@ -9,7 +9,7 @@ import { PointMenu } from './point-menu';
 import { openPreferences } from './preferences';
 import { invoke, runCommand } from './run';
 import { showView } from './views';
-import { el, patchList, q, setAttr, setClass, setDisabled, setHidden, setText, setTitle } from './dom';
+import { el, patchList, q, setAttr, setClass, setDisabled, setHidden, setText, setTitle, store, stored } from './dom';
 import { icon } from './icons';
 
 type Page = 'start' | 'recent' | 'characters' | 'trash';
@@ -31,6 +31,9 @@ ${NAV_ITEM('trash', 'trash', 'Trash', 'trash')}
 <button class="ui-home-nav-item" type="button" data-home-act="prefs" aria-haspopup="dialog">${icon('settings')}<span class="ui-home-nav-label">Preferences</span></button>
 </div>
 </nav>
+<div class="ui-home-resizer" role="separator" aria-orientation="vertical" aria-label="Resize the side panel"></div>
+<button class="ui-icon-btn ui-home-nav-hide" type="button" title="Hide the side panel" aria-label="Hide the side panel">${icon('chevronLeft')}</button>
+<button class="ui-icon-btn ui-home-nav-show" type="button" title="Show the side panel" aria-label="Show the side panel">${icon('chevronRight')}</button>
 <div class="ui-home-main">
 <div class="ui-home-page" data-page="start">
 <div class="ui-home-back" hidden><button class="ui-btn" type="button" data-home-act="back">${icon('chevronLeft')}<span class="ui-home-back-label">Back to the character</span></button></div>
@@ -79,8 +82,46 @@ function fillTrash(row: HTMLElement, e: LibraryEntry): void {
   setText(q(row, '.ui-card-meta'), e.exists ? e.path : `${e.path} (not there any more)`);
 }
 
+const NAV_W = 'formavatar.homeNav';
+const NAV_HIDDEN = 'formavatar.homeNavHidden';
+
+function sidePanel(home: HTMLElement): void {
+  const w = stored(NAV_W);
+  if (w && /^\d+px$/.test(w)) home.style.setProperty('--home-nav-w', w);
+  if (stored(NAV_HIDDEN) === '1') home.classList.add('is-nav-hidden');
+  const save = (): void => {
+    store(NAV_W, home.style.getPropertyValue('--home-nav-w'));
+    store(NAV_HIDDEN, home.classList.contains('is-nav-hidden') ? '1' : '0');
+  };
+  const hide = (on: boolean): void => { setClass(home, 'is-nav-hidden', on); save(); };
+  q(home, '.ui-home-nav-hide').addEventListener('click', () => hide(true));
+  q(home, '.ui-home-nav-show').addEventListener('click', () => hide(false));
+  const bar = q(home, '.ui-home-resizer');
+  bar.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    const x0 = e.clientX;
+    const start = q(home, '.ui-home-nav').getBoundingClientRect().width;
+    setClass(bar, 'is-dragging', true);
+    const move = (ev: PointerEvent): void => {
+      const raw = start + ev.clientX - x0;
+      const collapse = raw < 120;
+      setClass(home, 'is-nav-hidden', collapse);
+      if (!collapse) home.style.setProperty('--home-nav-w', `${Math.round(Math.max(180, Math.min(420, raw)))}px`);
+    };
+    const up = (): void => {
+      setClass(bar, 'is-dragging', false);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      save();
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  });
+}
+
 export function mountHome(app: HTMLElement): HTMLElement {
   const home = el(HOME);
+  sidePanel(home);
   app.append(home);
   const pages = Array.from(home.querySelectorAll<HTMLElement>('[data-page]'));
   const items = Array.from(home.querySelectorAll<HTMLElement>('.ui-home-nav [data-page-to]'));

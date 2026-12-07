@@ -1,4 +1,16 @@
-.ui-home { --home-nav-w: 232px; display: grid; grid-template-columns: var(--home-nav-w) minmax(0, 1fr); min-height: 0; background: var(--bg-primary); }
+.ui-home { --home-nav-w: 232px; position: relative; display: grid; grid-template-columns: var(--home-nav-w) minmax(0, 1fr); min-height: 0; background: var(--bg-primary); }
+.ui-home > .ui-home-nav { grid-column: 1; grid-row: 1; }
+.ui-home > .ui-home-main { grid-column: 2; grid-row: 1; }
+.ui-home.is-nav-hidden { grid-template-columns: 0 minmax(0, 1fr); }
+.ui-home.is-nav-hidden > .ui-home-nav { visibility: hidden; }
+.ui-home-resizer { position: absolute; top: 0; bottom: 0; left: calc(var(--home-nav-w) - 3px); width: 6px; z-index: var(--z-raised); cursor: col-resize; }
+.ui-home-resizer:hover, .ui-home-resizer.is-dragging { background: var(--accent-color-dim); }
+.ui-home.is-nav-hidden > .ui-home-resizer { display: none; }
+.ui-home-nav-hide, .ui-home-nav-show { position: absolute; bottom: var(--space-3); z-index: var(--z-raised); }
+.ui-home-nav-hide { left: calc(var(--home-nav-w) - var(--ctl) - var(--space-2)); opacity: 0; }
+.ui-home-nav:hover ~ .ui-home-nav-hide, .ui-home-nav-hide:hover, .ui-home-nav-hide:focus-visible { opacity: 1; }
+.ui-home-nav-show { left: var(--space-2); }
+.ui-home:not(.is-nav-hidden) > .ui-home-nav-show, .ui-home.is-nav-hidden > .ui-home-nav-hide { display: none; }
 .ui-home-nav { display: flex; flex-direction: column; gap: var(--space-1); min-height: 0; overflow-y: auto; padding: var(--space-3) var(--space-2); border-right: var(--line-w) solid var(--line-1); background: var(--bg-secondary); }
 .ui-home-nav-item { display: grid; grid-template-columns: var(--icon-lg) minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-2); min-height: var(--ctl-md); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-secondary); font-size: var(--fs-13); text-align: left; cursor: pointer; }
 .ui-home-nav-item:hover, .ui-home-nav-item:focus-visible { outline: none; background: var(--bg-tertiary); color: var(--text-primary); }
