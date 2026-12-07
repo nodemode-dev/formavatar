@@ -13,6 +13,7 @@ A `.fav` is a zip written and read only by `backend/app/project/service.py`. It 
 | --- | --- |
 | `project.json` | `format` `ai.nodemode.formavatar.project`, `version` 1, `app` (the FormAvatar version that wrote it), `name`, `character` (the member name), `source.formvis` (the FormVis document the character came from, null until rigging lands), `created`, `saved` |
 | `character.clm` | the character, exactly as the native module saves it, stored without recompression |
+| `takes/[id].wav` | since 0.8.0, each voice take's audio; `project.json` carries `takes`, a list of the take records (id, name, source, text, seconds, trim, clip and start). Opening unpacks them into the data folder's takes, restoring a WAV that was deleted there; a reader that does not know `takes` ignores the member and the key, so the format version stays 1 |
 
 ## Rules
 

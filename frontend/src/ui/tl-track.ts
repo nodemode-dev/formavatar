@@ -4,8 +4,8 @@ import { icon } from './icons';
 import { onTime, time } from './tl-clock';
 import { onTimeline } from './timeline';
 
-const BODY = `<div class="ui-tl-names"><div class="ui-tl-corner">Lanes</div><ol class="ui-tl-name-list"></ol></div>
-<div class="ui-tl-track"><div class="ui-tl-ruler"></div><div class="ui-tl-loop"></div><ol class="ui-tl-lane-list"></ol><div class="ui-tl-end"></div><div class="ui-tl-playhead"></div></div>`;
+const BODY = `<div class="ui-tl-names"><div class="ui-tl-corner">Lanes</div><ol class="ui-tl-audio-names"></ol><ol class="ui-tl-name-list"></ol></div>
+<div class="ui-tl-track"><div class="ui-tl-ruler"></div><div class="ui-tl-loop"></div><ol class="ui-tl-audio-lanes"></ol><ol class="ui-tl-lane-list"></ol><div class="ui-tl-end"></div><div class="ui-tl-playhead"></div></div>`;
 
 const NAME = `<li class="ui-tl-name"><span class="ui-tl-name-label"><span class="ui-tl-name-kind"></span><span class="ui-tl-name-text"></span></span><select class="ui-input ui-tl-ease" aria-label="Ease"><option>Cubic</option><option>Linear</option><option>Stepped</option><option>Nearest</option></select><button class="ui-icon-btn ui-tl-drop" type="button">${icon('close')}</button></li>`;
 

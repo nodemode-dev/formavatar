@@ -11,6 +11,7 @@ interface Preview { name: string; width: number; height: number; parts: Row[]; s
 const BODY = `<section class="ui-rig-way is-primary"><h3 class="ui-rig-head">${icon('layers')}<span>From FormVis</span></h3>
 <p class="ui-note">The default way in: a FormVis document (.fvd) with one layer for each part that moves, named as the rigger reads them (face, front hair, eyewhite-l and so on).</p>
 <div class="ui-rig-row"><input class="ui-input ui-rig-fvd" type="text" placeholder="/Users/you/art/character.fvd" aria-label="FormVis document path" spellcheck="false"><button class="ui-btn" type="button" data-rig="preview">Preview</button><button class="ui-btn ui-btn-primary" type="button" data-rig="formvis">Rig</button></div>
+<label class="ui-field"><span>Whole drawing (optional)</span><input class="ui-input ui-rig-drawing" type="text" placeholder="/Users/you/art/character-flat.png" aria-label="Whole drawing PNG path" spellcheck="false"><span class="ui-field-note">The character as one flat PNG, exported from FormVis; it helps the rigger fill parts hidden behind others.</span></label>
 <div class="ui-rig-report" hidden></div></section>
 <details class="ui-rig-other"><summary>Other ways in</summary>
 <div class="ui-rig-way"><h3 class="ui-rig-head">A layered PSD</h3><div class="ui-rig-row"><input class="ui-input ui-rig-psd" type="text" placeholder="/Users/you/art/character.psd" aria-label="PSD path" spellcheck="false"><button class="ui-btn" type="button" data-rig="psd">Rig</button></div></div>
@@ -67,7 +68,8 @@ class RigDialog extends Dialog {
           setText(this.status, p.problems.length ? 'Fix the problems in FormVis, save, and preview again.' : 'Ready to rig.');
         }
       } else {
-        await api.run(act === 'formvis' ? 'rig.formvis' : act === 'psd' ? 'rig.psd' : 'rig.folder', { path });
+        const drawing = q<HTMLInputElement>(this.body, '.ui-rig-drawing').value.trim();
+        await api.run(act === 'formvis' ? 'rig.formvis' : act === 'psd' ? 'rig.psd' : 'rig.folder', { path, ...(act === 'formvis' && drawing ? { drawing } : {}) });
         setText(this.status, '');
         this.close();
       }

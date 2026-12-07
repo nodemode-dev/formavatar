@@ -4,7 +4,7 @@ description: "Use when asked to install, boot, verify, debug or extend the FormA
 license: Apache-2.0
 metadata:
   product: FormAvatar
-  pack-version: "0.7.0"
+  pack-version: "0.8.0"
   audience: developer agent
 ---
 
@@ -30,6 +30,7 @@ The pack never repeats what the code can tell you. Command names come from the c
 | The Stage, thumbnails, and rigging from a FormVis document, a PSD or a layer folder | `sub-skills/stage-and-rig/SUB-SKILL.md` |
 | The Form family's look: tokens, appearances, the boot, the rail, groups, controls, menus, dialogs, posing panels, the design audit | `sub-skills/family-look/SUB-SKILL.md` |
 | The timeline, clips, keys, playback and scrubbing, recording takes, Layers' bar and locks, the Motion tab | `sub-skills/timeline/SUB-SKILL.md` |
+| Voice takes, Speak, Bake, live lip sync, the voice rows, the graph editor, the mouth chart, keeping Kokoro outside | `sub-skills/voice-and-lipsync/SUB-SKILL.md` |
 
 For any task that edits files, load `laws-and-logs` as well as the specialist. It is short and its rules are not negotiable.
 

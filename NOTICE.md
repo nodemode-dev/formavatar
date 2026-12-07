@@ -29,7 +29,7 @@ FormAvatar's character runtime is catchlight (https://github.com/hyperlogue/catc
 | --- | --- | --- |
 | catchlight-core 0.8.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: the character model, its file format, posing and saving |
 | catchlight-extension-humanoid 0.8.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: standard controls |
-| catchlight-extension-expressions 0.8.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: expressions and visemes |
+| catchlight-extension-expressions 0.8.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: expressions, visemes, the standard viseme set and lip sync from sound (Bake) |
 | catchlight-extension-animations 0.8.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: animation clips, edited and sampled for the timeline |
 | serde_json 1.0.156 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: clips passed to the engine as JSON (already in the tree through catchlight-core) |
 | catchlight-editor-core 0.8.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: the edit history behind undo and redo |
@@ -79,3 +79,7 @@ The demo characters FormAvatar carries. Each is dedicated to the public domain b
 | tauri-build 2 | MIT OR Apache-2.0; build tool only, run by `src-tauri/build.rs` | `src-tauri/Cargo.toml` (`build-dependencies`), exact version in `src-tauri/Cargo.lock` |
 | windows-sys 0.61.2 (Windows) | MIT OR Apache-2.0 | `src-tauri/Cargo.toml` |
 | objc2, objc2-app-kit (macOS) | MIT OR Apache-2.0 OR Zlib | `src-tauri/Cargo.toml` |
+
+### Voice servers (not bundled)
+
+Speak talks over HTTP on 127.0.0.1 to a speech server the user runs, such as FormMorpheus's voice or Kokoro-FastAPI. Nothing of those servers is in FormAvatar, its engine, its venv or its desktop bundle. Kokoro's model weights are Apache-2.0, but its usual loader pulls in eSpeak NG, which is GPL-3.0, so it stays a separate program and is never vendored or installed by FormAvatar. Takes are read with Python's own `wave` module; no audio library is added.

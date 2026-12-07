@@ -20,11 +20,14 @@ def preview_formvis(_doc, path: str) -> dict:
     "rig.formvis",
     "Rig a FormVis Document",
     "Rig a character from a FormVis document (.fvd), the default way in: one layer per moving part, named as the rigger reads them. The new character opens unsaved, in place of the open one.",
-    params=(Param("path", "string", "The full path of the .fvd file.", True, PATH_MAX),),
+    params=(
+        Param("path", "string", "The full path of the .fvd file.", True, PATH_MAX),
+        Param("drawing", "string", "Optional: the full path of the whole character as one flat PNG (the rigger's src_img), which helps it place parts hidden behind others.", False, PATH_MAX),
+    ),
     own_state=True,
 )
-def rig_formvis(_doc, path: str) -> dict:
-    return service.rig_formvis(path)
+def rig_formvis(_doc, path: str, drawing: str | None = None) -> dict:
+    return service.rig_formvis(path, drawing)
 
 
 @command(

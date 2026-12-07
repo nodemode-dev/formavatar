@@ -95,6 +95,34 @@ pub fn target_name(target: &LaneTarget) -> (&'static str, String) {
     }
 }
 
+pub fn sample_lane(
+    model: &Model,
+    name: &str,
+    kind: &str,
+    target: &str,
+    frames: &[f64],
+) -> PyResult<Vec<f32>> {
+    let clip = read(model, name)?;
+    let lane = clip
+        .lanes
+        .iter()
+        .find(|l| {
+            let (k, t) = target_name(&l.target);
+            k == kind && t == target
+        })
+        .ok_or_else(|| refused("no_lane", format!("{name} has no lane for {kind} {target}")))?;
+    if frames.len() > 20_000 {
+        return Err(refused(
+            "too_many",
+            "at most 20000 frames are sampled at once",
+        ));
+    }
+    Ok(frames
+        .iter()
+        .map(|f| lane.value_at((*f as f32).clamp(0.0, clip.length as f32)))
+        .collect())
+}
+
 pub fn sample(model: &Model, name: &str, frame: f64) -> PyResult<Vec<(String, String, f32)>> {
     let clip = read(model, name)?;
     if !frame.is_finite() {

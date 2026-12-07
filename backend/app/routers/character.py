@@ -37,6 +37,18 @@ def sample(name: str) -> Response:
     return Response(content=data, media_type="application/octet-stream")
 
 
+@router.get("/takes/{take_id}")
+def take_audio(take_id: str) -> Response:
+    from app.voice import takes
+
+    try:
+        takes.get(take_id)
+        data = takes.file_of(take_id).read_bytes()
+    except (CommandError, OSError) as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return Response(content=data, media_type="audio/wav", headers={"Cache-Control": "no-store"})
+
+
 def _thumb_file(key: str):
     if not KEY.match(key):
         raise HTTPException(status_code=400, detail="A thumbnail key is lowercase letters, digits and hyphens.")

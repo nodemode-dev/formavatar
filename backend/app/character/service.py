@@ -52,7 +52,7 @@ def state() -> dict:
             "bytes": _open["bytes"],
             "project": _open["project"],
             "source": ((_open["manifest"] or {}).get("source") or {}),
-            "unsaved": history["entry"] != _open["saved"],
+            "unsaved": history["entry"] != _open["saved"] or bool(_open.get("dirty")),
             "undo": history["undo"] + poses["undo"],
             "redo": history["redo"] + poses["redo"],
         }
@@ -74,7 +74,7 @@ def open_bytes(data: bytes, name: str, path: str | None, project: str | None = N
     except ValueError as exc:
         raise CommandError("%s could not be read: %s" % (name, _sentence(exc))) from exc
     with _lock:
-        _open.update(character=character, path=path, name=name, bytes=len(data), saved=0, project=project, manifest=manifest)
+        _open.update(character=character, path=path, name=name, bytes=len(data), saved=0, project=project, manifest=manifest, dirty=False)
         _forget_steps()
     changed("opened")
     return state()
@@ -148,7 +148,7 @@ def snapshot() -> tuple[bytes, dict]:
 def saved_as_project(path: str, manifest: dict, size: int) -> None:
     with _lock:
         character = current()
-        _open.update(project=path, manifest=manifest, name=manifest.get("name"), bytes=size, saved=character.history()["entry"])
+        _open.update(project=path, manifest=manifest, name=manifest.get("name"), bytes=size, saved=character.history()["entry"], dirty=False)
     changed("saved")
 
 
@@ -166,8 +166,25 @@ def set_locked(node: str, locked: bool) -> list:
         held.add(node) if locked else held.discard(node)
         manifest["locks"] = sorted(held)
         _open["manifest"] = manifest
+        _open["dirty"] = True
     changed("locked" if locked else "unlocked", node=node)
     return sorted(held)
+
+
+def manifest_get(key: str, default=None):
+    with _lock:
+        current()
+        return (_open["manifest"] or {}).get(key, default)
+
+
+def manifest_set(key: str, value, change: str, **detail) -> None:
+    with _lock:
+        current()
+        manifest = dict(_open["manifest"] or {"name": _open["name"]})
+        manifest[key] = value
+        _open["manifest"] = manifest
+        _open["dirty"] = True
+    changed(change, **detail)
 
 
 def unlocked(node: str) -> None:
@@ -246,7 +263,7 @@ def open_sample(name: str) -> dict:
 def close() -> dict:
     with _lock:
         was = _open["name"]
-        _open.update(character=None, path=None, name=None, bytes=0, saved=0, project=None, manifest=None)
+        _open.update(character=None, path=None, name=None, bytes=0, saved=0, project=None, manifest=None, dirty=False)
         _forget_steps()
     if was is not None:
         changed("closed")

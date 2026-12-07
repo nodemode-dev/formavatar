@@ -4,8 +4,8 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 
 ## Contents
 
-- MCP tools: the 80 tools an agent sees, each with whether it only reads.
-- Commands: the 74 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 93 tools an agent sees, each with whether it only reads.
+- Commands: the 87 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -18,6 +18,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `formavatar_status` | yes | Read what this FormAvatar is: its version, the document's revision and note count, how many commands there are, its data folder, whether the window's engine is running, and the person's standing choice for outside agents (ask, allowed or blocked). Call it first. |
 | `formavatar_undo` | no | Undo the last changes, one step per command. Returns {revision, labels, label}: the new revision and the titles of the commands taken back, newest first. Nothing to undo answers an empty labels list. |
 | `cmd_character_add_expression` | no | Keep the open character's current pose as a named expression, such as happy: its controls where they are mapped, its params elsewhere. A name already used is replaced. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_character_add_standard_visemes` | no | Give the open character catchlight's 21 standard visemes (mouth shapes made from the mouth controls) where it has none of that name, so lip sync and Bake can drive its mouth. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_blend_modes` | yes | List the blend modes a part can draw with, such as Normal, Multiply and Screen. Only reads. |
 | `cmd_character_check` | yes | List what the open character's model check finds, each with the node it names when it names one; an empty list means nothing was found. Only reads. |
 | `cmd_character_clips` | yes | List the open character's animation clips, each with its name and its length in frames and in seconds. Only reads. |
@@ -58,6 +59,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `cmd_character_undo` | no | Take back the open character's last edit (a rename, show or hide, depth or rest value). Poses are not edits and are not undone. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_unmap_control` | no | Take one standard control's mapping off the open character. Undo puts it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_zones` | yes | List the zones the open character marks, such as head and full_body, with the nodes each covers. Only reads. |
+| `cmd_clip_curve` | yes | Read one lane of a clip as values at evenly spaced frames, for drawing its curve. Only reads. |
 | `cmd_clip_duplicate` | no | Copy one clip under a new name. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_clip_get` | yes | Read one clip: its rate, length, loop range and each lane with its ease and keys as [frame, value]. Only reads. |
 | `cmd_clip_key_pose` | no | Key the current pose into a clip at a time: every standard control that is off rest, and every control that already has a lane, in one step that Undo takes back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
@@ -82,6 +84,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `cmd_note_remove` | no | Remove the note with the given id from the list. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_prefs_read` | yes | Read FormAvatar's preferences: the renderer the Stage asks for, the data folder and where it came from, and what FormAvatar sends over the network. Only reads. |
 | `cmd_prefs_rendering` | no | Keep a renderer choice for the Stage: auto, webgpu or webgl2. Today the Stage always uses WebGPU where the computer has it, else WebGL2; the choice applies once the character runtime lets FormAvatar choose. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_prefs_voice` | no | Keep where Speak finds its voice: an OpenAI-compatible speech server on this computer (such as Kokoro-FastAPI at http://127.0.0.1:8880/v1), its model and the voice to use. A server elsewhere is refused. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_project_open` | no | Open a FormAvatar project (.fav) from its full path, in place of the character that is open. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_project_save` | no | Save the open character as a FormAvatar project (.fav) at a full path. It may replace the open project's own file, never another existing file. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_project_status` | yes | Say which project is open, if any, and whether the open character has unsaved edits. Only reads. |
@@ -91,12 +94,23 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `cmd_rig_open_in_formvis` | no | Open the FormVis document the open character was rigged from, in FormVis (the program this computer opens .fvd files with), to change its parts; then rig again. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_rig_preview_formvis` | yes | Read a FormVis document (.fvd) without rigging it: the part layers the rigger will use, with their places, the layers it leaves out and why, the problems that would stop a rig, and what it does not use (masks, opacity, blend modes, styles). Only reads. |
 | `cmd_rig_psd` | no | Rig a character from a layered PSD, a way in after FormVis: one layer per moving part, named as the rigger reads them. The new character opens unsaved, in place of the open one. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_take_bake` | no | Read a placed take's voice with catchlight's lip sync and write the mouth into its clip: visemes (ae, iy, uw, ss lanes; the character needs those visemes) or mouth (one mouth_open lane). Keys inside the take are replaced. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_take_import` | no | Bring a WAV voice take into the open character, such as one saved by FormMorpheus. It is kept with the project. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_take_list` | yes | List the open character's voice takes: id, name, length, where it sits on a clip, its trim and the line it says. Only reads. |
+| `cmd_take_peaks` | yes | Read a take's waveform as the loudest sample in each of a number of slices. Only reads. |
+| `cmd_take_place` | no | Put a take on a clip at a time, so it plays with the clip and Bake can read it; a clip of null takes it off. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_take_remove` | no | Take a voice take off the open character. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_take_rename` | no | Give one take a new name. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_take_trim` | no | Leave out the start or the end of a take, in seconds. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_voice_speak` | no | Have the voice server on this computer say a line and keep it as a take of the open character; optionally place it on a clip at a time. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_voice_voices` | yes | List the voices of the voice server Speak uses, with the server and model in preferences. Only reads. |
 
 ## Commands
 
 | Command | Title | Reads only | Parameters | What it does |
 | --- | --- | --- | --- | --- |
 | `character.add_expression` | Make Expression from Pose | no | `name` (string) | Keep the open character's current pose as a named expression, such as happy: its controls where they are mapped, its params elsewhere. A name already used is replaced. Undo takes it back. |
+| `character.add_standard_visemes` | Add Standard Visemes | no | none | Give the open character catchlight's 21 standard visemes (mouth shapes made from the mouth controls) where it has none of that name, so lip sync and Bake can drive its mouth. Undo takes it back. |
 | `character.blend_modes` | Blend Modes | yes | none | List the blend modes a part can draw with, such as Normal, Multiply and Screen. |
 | `character.check` | Check Character | yes | none | List what the open character's model check finds, each with the node it names when it names one; an empty list means nothing was found. |
 | `character.clips` | Character Clips | yes | none | List the open character's animation clips, each with its name and its length in frames and in seconds. |
@@ -137,6 +151,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `character.undo` | Undo Character Edit | no | none | Take back the open character's last edit (a rename, show or hide, depth or rest value). Poses are not edits and are not undone. |
 | `character.unmap_control` | Unmap Control | no | `control` (string) | Take one standard control's mapping off the open character. Undo puts it back. |
 | `character.zones` | Character Zones | yes | none | List the zones the open character marks, such as head and full_body, with the nodes each covers. |
+| `clip.curve` | Lane Curve | yes | `clip` (string), `kind` (string), `target` (string), `points` (integer, optional) | Read one lane of a clip as values at evenly spaced frames, for drawing its curve. |
 | `clip.duplicate` | Duplicate Clip | no | `clip` (string), `name` (string) | Copy one clip under a new name. Undo takes it back. |
 | `clip.get` | Read Clip | yes | `clip` (string) | Read one clip: its rate, length, loop range and each lane with its ease and keys as [frame, value]. |
 | `clip.key_pose` | Key the Pose | no | `clip` (string), `time` (number) | Key the current pose into a clip at a time: every standard control that is off rest, and every control that already has a lane, in one step that Undo takes back. |
@@ -161,12 +176,23 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `note.remove` | Remove Note | no | `id` (string) | Remove the note with the given id from the list. |
 | `prefs.read` | Read Preferences | yes | none | Read FormAvatar's preferences: the renderer the Stage asks for, the data folder and where it came from, and what FormAvatar sends over the network. |
 | `prefs.rendering` | Set Renderer | no | `choice` (string) | Keep a renderer choice for the Stage: auto, webgpu or webgl2. Today the Stage always uses WebGPU where the computer has it, else WebGL2; the choice applies once the character runtime lets FormAvatar choose. |
+| `prefs.voice` | Set Voice Server | no | `server` (string, optional), `model` (string, optional), `voice` (string, optional) | Keep where Speak finds its voice: an OpenAI-compatible speech server on this computer (such as Kokoro-FastAPI at http://127.0.0.1:8880/v1), its model and the voice to use. A server elsewhere is refused. |
 | `project.open` | Open Project | no | `path` (string) | Open a FormAvatar project (.fav) from its full path, in place of the character that is open. |
 | `project.save` | Save Project | no | `path` (string) | Save the open character as a FormAvatar project (.fav) at a full path. It may replace the open project's own file, never another existing file. |
 | `project.status` | Project Status | yes | none | Say which project is open, if any, and whether the open character has unsaved edits. |
 | `rig.again` | Rig Again from the Source | no | none | Rig the open character again from the FormVis document (or the PSD or layer folder) it was rigged from, after the person changed it there. Edits made here since are not kept. |
 | `rig.folder` | Rig a Layer Folder | no | `path` (string) | Rig a character from a folder of part pictures with an info.json (the layer folder some layer-separation tools write), a way in after FormVis. The new character opens unsaved, in place of the open one. |
-| `rig.formvis` | Rig a FormVis Document | no | `path` (string) | Rig a character from a FormVis document (.fvd), the default way in: one layer per moving part, named as the rigger reads them. The new character opens unsaved, in place of the open one. |
+| `rig.formvis` | Rig a FormVis Document | no | `path` (string), `drawing` (string, optional) | Rig a character from a FormVis document (.fvd), the default way in: one layer per moving part, named as the rigger reads them. The new character opens unsaved, in place of the open one. |
 | `rig.open_in_formvis` | Open in FormVis | no | none | Open the FormVis document the open character was rigged from, in FormVis (the program this computer opens .fvd files with), to change its parts; then rig again. |
 | `rig.preview_formvis` | Preview a FormVis Document | yes | `path` (string) | Read a FormVis document (.fvd) without rigging it: the part layers the rigger will use, with their places, the layers it leaves out and why, the problems that would stop a rig, and what it does not use (masks, opacity, blend modes, styles). |
 | `rig.psd` | Rig a Layered PSD | no | `path` (string) | Rig a character from a layered PSD, a way in after FormVis: one layer per moving part, named as the rigger reads them. The new character opens unsaved, in place of the open one. |
+| `take.bake` | Bake Lip Sync | no | `take` (string), `mode` (string, optional) | Read a placed take's voice with catchlight's lip sync and write the mouth into its clip: visemes (ae, iy, uw, ss lanes; the character needs those visemes) or mouth (one mouth_open lane). Keys inside the take are replaced. Undo takes it back. |
+| `take.import` | Import a Take | no | `path` (string), `name` (string, optional) | Bring a WAV voice take into the open character, such as one saved by FormMorpheus. It is kept with the project. |
+| `take.list` | Voice Takes | yes | none | List the open character's voice takes: id, name, length, where it sits on a clip, its trim and the line it says. |
+| `take.peaks` | Take Waveform | yes | `take` (string), `buckets` (integer, optional) | Read a take's waveform as the loudest sample in each of a number of slices. |
+| `take.place` | Place Take | no | `take` (string), `clip` (string), `start` (number, optional) | Put a take on a clip at a time, so it plays with the clip and Bake can read it; a clip of null takes it off. |
+| `take.remove` | Remove Take | no | `take` (string) | Take a voice take off the open character. |
+| `take.rename` | Rename Take | no | `take` (string), `name` (string) | Give one take a new name. |
+| `take.trim` | Trim Take | no | `take` (string), `trim_in` (number, optional), `trim_out` (number, optional) | Leave out the start or the end of a take, in seconds. |
+| `voice.speak` | Speak a Line | no | `text` (string), `voice` (string, optional), `name` (string, optional), `clip` (string, optional), `start` (number, optional), `speed` (number, optional) | Have the voice server on this computer say a line and keep it as a take of the open character; optionally place it on a clip at a time. |
+| `voice.voices` | Voices | yes | none | List the voices of the voice server Speak uses, with the server and model in preferences. |
