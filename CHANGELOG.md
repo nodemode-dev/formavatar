@@ -2,7 +2,7 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
-## Unreleased
+## 0.2.0
 
 The character core: FormAvatar now opens, reads, poses, checks and saves 2.5D characters. Agents and the command line reach all of it; the window does not draw a character yet, which arrives with editing.
 
