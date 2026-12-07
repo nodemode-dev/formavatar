@@ -20,7 +20,7 @@ const group = (label: string, inner: string): string => `<section class="ui-pref
 const SECTIONS: Section[] = [
   { name: 'Appearance', glyph: 'sun', body: group('Appearance', '<div class="ui-prefs-swatches" role="radiogroup" aria-label="Appearance"></div><p class="ui-note">The Form family\'s appearances, the same in every Form app. Kept on this computer for the next start.</p>') + group('Accent', '<div class="ui-prefs-accents" role="radiogroup" aria-label="Accent colour"></div><label class="ui-prefs-row"><span>Accent strength</span><input class="ui-range ui-prefs-intensity" type="range" min="0" max="150" step="5" aria-label="Accent strength"></label>') },
   { name: 'Rendering', glyph: 'layers', body: group('Renderer', '<label class="ui-prefs-row"><span>Draw the character with</span><select class="ui-input ui-prefs-rendering" aria-label="Renderer"></select></label><p class="ui-note">The Stage chooses for itself today: WebGPU where this computer has it, else WebGL2. Your choice is kept and will apply once the character runtime lets FormAvatar choose.</p>') },
-  { name: 'Voice', glyph: 'voice', body: group('Voice server', '<label class="ui-prefs-row"><span>Server on this computer</span><input class="ui-input ui-prefs-voice" data-voice="server" type="text" spellcheck="false" aria-label="Voice server address"></label><label class="ui-prefs-row"><span>Model</span><input class="ui-input ui-prefs-voice" data-voice="model" type="text" spellcheck="false" aria-label="Voice model"></label><label class="ui-prefs-row"><span>Voice</span><input class="ui-input ui-prefs-voice" data-voice="voice" type="text" spellcheck="false" aria-label="Voice name"></label><p class="ui-note">Speak asks an OpenAI-compatible speech server on this computer, such as FormMorpheus\'s voice or Kokoro-FastAPI, for each line. Kokoro runs as its own program, outside FormAvatar. Takes from FormMorpheus or any recorder come in as WAV under Voice, Import.</p>') },
+  { name: 'Voice', glyph: 'voice', body: group('Voice server', '<label class="ui-prefs-row"><span>Server on this computer</span><input class="ui-input ui-prefs-voice" data-voice="server" type="text" spellcheck="false" aria-label="Voice server address"></label><label class="ui-prefs-row"><span>Model</span><input class="ui-input ui-prefs-voice" data-voice="model" type="text" spellcheck="false" aria-label="Voice model"></label><label class="ui-prefs-row"><span>Voice</span><input class="ui-input ui-prefs-voice" data-voice="voice" type="text" spellcheck="false" aria-label="Voice name"></label><div class="ui-prefs-row"><button class="ui-btn ui-btn-ghost ui-prefs-voice-test" type="button">Test the server</button><span class="ui-note ui-prefs-voice-said" aria-live="polite"></span></div><p class="ui-note">Speak asks an OpenAI-compatible speech server on this computer, such as FormMorpheus\'s voice or Kokoro-FastAPI, for each line. Kokoro runs as its own program, outside FormAvatar. Takes from FormMorpheus or any recorder come in as WAV under Voice, Import.</p>') },
   { name: 'Agents', glyph: 'agent', body: group('Outside agents', '<p class="ui-note">Whether agents outside this window, such as Claude Code, Codex, Cursor or Antigravity in a terminal, may change your character without asking.</p><button class="ui-btn ui-prefs-agents" type="button">Outside agents...</button>') },
   { name: 'Data folder', glyph: 'folder', body: group('Where FormAvatar keeps its data', '<p class="ui-prefs-path"></p><p class="ui-note ui-prefs-source"></p>') },
   { name: 'Network', glyph: 'offline', body: group('What FormAvatar sends', '<p class="ui-note ui-prefs-network">FormAvatar sends nothing over the network.</p>') },
@@ -242,6 +242,22 @@ class Preferences extends Dialog {
           api.run('prefs.voice', { [input.dataset.voice ?? 'voice']: input.value }).catch((err: unknown) => { noticeError(err); void this.load(); });
         });
       }
+    }
+    const test = q<HTMLButtonElement>(this.pages, '.ui-prefs-voice-test');
+    if (!test.dataset.bound) {
+      test.dataset.bound = '1';
+      test.addEventListener('click', () => {
+        const said = q(this.pages, '.ui-prefs-voice-said');
+        test.disabled = true;
+        setText(said, 'Asking...');
+        api.run('voice.voices')
+          .then((r) => {
+            const v = (r as { result?: { voices: string[]; server: string; listed: boolean } }).result;
+            setText(said, v?.listed ? `Answered with ${v.voices.length} voices.` : `No answer from ${v?.server ?? 'the server'}.`);
+          })
+          .catch(() => setText(said, 'The server could not be asked.'))
+          .finally(() => { test.disabled = false; });
+      });
     }
   }
 
