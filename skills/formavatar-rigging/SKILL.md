@@ -20,7 +20,7 @@ A FormAvatar character is drawn layer by layer in FormVis, one layer for each pa
 | A mouth sheet, a closed-eyes picture, visemes from the artist's own mouths, a blink | `sub-skills/drawn-expressions/SUB-SKILL.md` |
 | Previewing, rigging, a rig that failed, a part that does not move, checking controls, visemes and the mesh, the fix loop | `sub-skills/checking-a-rig/SUB-SKILL.md` |
 
-`references/layer-names.md` lists every name the rigger reads, with what it is.
+`references/layer-names.md` lists every name the rigger reads, with what it is. `EVALS.json` holds three evaluations and a trigger set for this pack.
 
 ## The loop
 

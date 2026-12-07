@@ -71,3 +71,5 @@ Run them, do not read them into context. Both use the Python standard library on
 ## Reference
 
 `references/ports-and-env.md` holds the port table, every `FORMAVATAR_*` variable with who reads it, and what the engine keeps in its data folder. Load it when you need an exact variable or path.
+
+`EVALS.json` holds three evaluations and a trigger set for this pack; run them after changing it.

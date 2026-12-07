@@ -13,7 +13,7 @@ Read `docs/RELEASE.md` and the 0.10.0 entries of `src-tauri/HASHOUT_LOG.md` and 
 2. `./build_app --no-install` (Linux and macOS) or `build_app.bat` (Windows): window build, engine freeze into `src-tauri/engine` (with `favatar_core` and wgpu inside), Tauri bundle. Its log is `build_app.log`.
 3. `src-tauri/engine/formavatar-engine --selfcheck` must exit 0 with `window`, `packs` and `web_player` ok.
 
-formcompiler runs the same through `./formavatar install --lite`, `./formavatar install-desktop` and `./formavatar desktop build --config <file>`; keep those three unattended.
+formcompiler runs the same through `./formavatar install --lite`, `./formavatar install-desktop` and `./formavatar desktop build --config [file]`; keep those three unattended.
 
 ## Run it with no network
 

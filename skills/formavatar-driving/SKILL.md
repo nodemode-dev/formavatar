@@ -65,4 +65,4 @@ FormAvatar keeps one document, a list of notes, in its engine. The window, the c
 
 ## Scripts and reference
 
-`scripts/list_tools.py` starts the server and prints each tool with a read or write tag and its arguments (exit 2 when the launcher is not found). `references/command-catalogue.md` is written from the catalogue by `./formavatar agents sync`; never edit it by hand.
+`scripts/list_tools.py` starts the server and prints each tool with a read or write tag and its arguments (exit 2 when the launcher is not found). `references/command-catalogue.md` is written from the catalogue by `./formavatar agents sync`; never edit it by hand. `EVALS.json` holds three evaluations and a trigger set for this pack.
