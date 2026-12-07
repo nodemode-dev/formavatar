@@ -10,7 +10,7 @@ MAX_BYTES = 256 * 1024 * 1024
 SAMPLES = Path(__file__).resolve().parents[1] / "data" / "characters"
 
 _lock = threading.RLock()
-_open: dict = {"character": None, "path": None, "name": None, "bytes": 0}
+_open: dict = {"character": None, "path": None, "name": None, "bytes": 0, "saved": 0}
 
 
 def _native():
@@ -42,7 +42,16 @@ def state() -> dict:
     with _lock:
         if _open["character"] is None:
             return {"open": False}
-        return {"open": True, "path": _open["path"], "name": _open["name"], "bytes": _open["bytes"]}
+        history = _open["character"].history()
+        return {
+            "open": True,
+            "path": _open["path"],
+            "name": _open["name"],
+            "bytes": _open["bytes"],
+            "unsaved": history["revision"] != _open["saved"],
+            "undo": history["undo"],
+            "redo": history["redo"],
+        }
 
 
 def current():
@@ -61,7 +70,7 @@ def open_bytes(data: bytes, name: str, path: str | None) -> dict:
     except ValueError as exc:
         raise CommandError("%s could not be read: %s" % (name, _sentence(exc))) from exc
     with _lock:
-        _open.update(character=character, path=path, name=name, bytes=len(data))
+        _open.update(character=character, path=path, name=name, bytes=len(data), saved=0)
     changed("opened")
     return state()
 
@@ -103,7 +112,7 @@ def save_path(path: str) -> dict:
         raise CommandError("%s could not be written: %s." % (file, exc.strerror or exc)) from exc
     with _lock:
         if _open["character"] is character:
-            _open.update(path=str(file), name=file.name, bytes=len(data))
+            _open.update(path=str(file), name=file.name, bytes=len(data), saved=character.history()["revision"])
     changed("saved")
     return {"saved": str(file), "bytes": len(data)}
 
@@ -125,7 +134,7 @@ def open_sample(name: str) -> dict:
 def close() -> dict:
     with _lock:
         was = _open["name"]
-        _open.update(character=None, path=None, name=None, bytes=0)
+        _open.update(character=None, path=None, name=None, bytes=0, saved=0)
     if was is not None:
         changed("closed")
     return {"closed": was}
