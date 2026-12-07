@@ -64,6 +64,12 @@ class ExportDialog extends Dialog {
     q(this.foot, '[data-close]').addEventListener('click', () => this.close());
     q(this.foot, '.ui-export-folder').addEventListener('click', () => { void runCommand('export.show'); });
     this.go.addEventListener('click', () => { void this.start(); });
+    this.frame.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || !(e.metaKey || e.ctrlKey) || this.go.disabled) return;
+      e.preventDefault();
+      void this.start();
+    });
+    setTitle(this.go, 'Export (Ctrl or Cmd and Enter)');
     this.body.addEventListener('click', (e) => this.click(e.target as HTMLElement));
     this.body.addEventListener('input', (e) => {
       const t = e.target as HTMLElement;
