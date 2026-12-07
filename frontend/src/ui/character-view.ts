@@ -69,6 +69,13 @@ onShellMounted(({ hosts }) => {
   again.addEventListener('click', () => { void runCommand('rig.again'); });
   const exporting = q<HTMLButtonElement>(main, '.ui-char-export');
   exporting.addEventListener('click', openExport);
+  const titleTools = document.querySelector<HTMLElement>('.ui-topbar-tools');
+  if (titleTools) {
+    titleTools.prepend(undo, redo, el('<span class="ui-topbar-sep" aria-hidden="true"></span>'));
+    titleTools.append(exporting);
+    setClass(exporting, 'ui-btn-ghost', false);
+    setClass(exporting, 'ui-topbar-export', true);
+  }
   const scroll = q(main, '.ui-char-scroll');
   const tree = q<HTMLOListElement>(main, '.ui-char-tree');
   let editing: string | null = null;

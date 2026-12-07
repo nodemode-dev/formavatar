@@ -1,11 +1,10 @@
 import { onShellMounted } from '../app';
 import { CommandPalette } from './command-palette';
 import { commands, keyLabel } from './commands';
-import { el, setHtml, setTitle } from './dom';
+import { el, q, setAttr } from './dom';
 import { icon } from './icons';
 import { runCommand } from './run';
 import { currentView, onView, showView, type View } from './views';
-import { currentTheme, onTheme, type Theme } from './themes';
 
 let palette: CommandPalette | null = null;
 
@@ -58,17 +57,11 @@ function button(id: string): HTMLButtonElement {
 }
 
 onShellMounted(({ hosts }) => {
-  const theme = button('theme.toggle');
-  theme.dataset.part = 'theme';
-  const home = button('view.home');
-  hosts.tools.append(home, el('<span class="ui-topbar-gap"></span>'), button('palette.open'), theme);
-  const paintHome = (v: View): void => { home.disabled = v === 'home'; };
+  const prefs = button('preferences.open');
+  prefs.classList.add('ui-topbar-prefs');
+  hosts.tools.append(button('palette.open'), prefs);
+  const brand = q<HTMLButtonElement>(hosts.topbar, '.ui-brand');
+  const paintHome = (v: View): void => { setAttr(brand, 'aria-current', v === 'home' ? 'page' : 'false'); };
   paintHome(currentView());
   onView(paintHome);
-  const paint = (t: Theme): void => {
-    setHtml(theme, icon(t === 'dark' ? 'sun' : 'moon'), t);
-    setTitle(theme, t === 'dark' ? 'Switch to the light theme' : 'Switch to the dark theme');
-  };
-  paint(currentTheme());
-  onTheme(paint);
 });
