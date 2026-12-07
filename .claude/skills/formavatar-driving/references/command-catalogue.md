@@ -4,8 +4,8 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 
 ## Contents
 
-- MCP tools: the 20 tools an agent sees, each with whether it only reads.
-- Commands: the 14 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 21 tools an agent sees, each with whether it only reads.
+- Commands: the 15 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -18,6 +18,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `formavatar_status` | yes | Read what this FormAvatar is: its version, the document's revision and note count, how many commands there are, its data folder, whether the window's engine is running, and the person's standing choice for outside agents (ask, allowed or blocked). Call it first. |
 | `formavatar_undo` | no | Undo the last changes, one step per command. Returns {revision, labels, label}: the new revision and the titles of the commands taken back, newest first. Nothing to undo answers an empty labels list. |
 | `cmd_character_check` | yes | List what the open character's model check finds, each with the node it names when it names one; an empty list means nothing was found. Only reads. |
+| `cmd_character_clips` | yes | List the open character's animation clips, each with its name and its length in frames and in seconds. Only reads. |
 | `cmd_character_close` | no | Close the open character without saving it. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_controls` | yes | List the standard controls the open character maps, such as its head turn, gaze and blink, each with the param it drives and that param's values at the control's -1, 0 and 1. Only reads. |
 | `cmd_character_expressions` | yes | List the open character's expressions (faces such as happy) and its visemes (mouth shapes for speech) by name. Only reads. |
@@ -37,6 +38,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | Command | Title | Reads only | Parameters | What it does |
 | --- | --- | --- | --- | --- |
 | `character.check` | Check Character | yes | none | List what the open character's model check finds, each with the node it names when it names one; an empty list means nothing was found. |
+| `character.clips` | Character Clips | yes | none | List the open character's animation clips, each with its name and its length in frames and in seconds. |
 | `character.close` | Close Character | no | none | Close the open character without saving it. |
 | `character.controls` | Character Controls | yes | none | List the standard controls the open character maps, such as its head turn, gaze and blink, each with the param it drives and that param's values at the control's -1, 0 and 1. |
 | `character.expressions` | Character Expressions | yes | none | List the open character's expressions (faces such as happy) and its visemes (mouth shapes for speech) by name. |

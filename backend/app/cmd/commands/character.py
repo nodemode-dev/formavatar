@@ -127,3 +127,15 @@ def controls(_doc) -> dict:
 )
 def expressions(_doc) -> dict:
     return dict(service.current().expressions())
+
+
+@command(
+    "character.clips",
+    "Character Clips",
+    "List the open character's animation clips, each with its name and its length in frames and in seconds.",
+    read_only=True,
+    own_state=True,
+)
+def clips(_doc) -> dict:
+    found = [dict(row) for row in service.current().clips()]
+    return {"clips": found, "count": len(found)}
