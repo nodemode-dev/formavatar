@@ -489,6 +489,15 @@ export class Stage {
     }
     let edges = '';
     for (const [a, b] of d.edges) edges += `M${at(a)}L${at(b)}`;
+    let sum = 0;
+    let count = 0;
+    for (const [a, b] of d.triangles.slice(0, 200)) {
+      const p = this.screenOf(a);
+      const r = this.screenOf(b);
+      if (p && r) { sum += Math.hypot(p[0] - r[0], p[1] - r[1]); count++; }
+    }
+    const mark = Math.max(3, Math.min(7, count ? (sum / count) * 0.4 : 6));
+    if (svg.style.getPropertyValue('--mark') !== `${mark.toFixed(1)}px`) svg.style.setProperty('--mark', `${mark.toFixed(1)}px`);
     let points = '';
     let picked = '';
     for (let i = 0; i < d.vertices.length; i++) {

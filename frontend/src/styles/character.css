@@ -21,8 +21,8 @@
 .ui-stage-draft[hidden] { display: none; }
 .ui-stage-draft-tris { fill: none; stroke: var(--accent-color); stroke-width: 1; stroke-opacity: 0.55; }
 .ui-stage-draft-edges { fill: none; stroke: var(--accent-color); stroke-width: 2; stroke-opacity: 0.95; }
-.ui-stage-draft-points { fill: none; stroke: var(--cta-bg); stroke-width: 6; stroke-linecap: round; }
-.ui-stage-draft-picked { fill: none; stroke: var(--accent-color); stroke-width: 9; stroke-linecap: round; }
+.ui-stage-draft-points { fill: none; stroke: var(--cta-bg); stroke-width: var(--mark, 6px); stroke-linecap: round; }
+.ui-stage-draft-picked { fill: none; stroke: var(--accent-color); stroke-width: calc(var(--mark, 6px) * 1.5); stroke-linecap: round; }
 .ui-stage-draft-box { fill: var(--accent-soft); stroke: var(--accent-line); stroke-width: 1; }
 .ui-stage.is-drafting .ui-stage-canvases { cursor: crosshair; }
 .ui-stage-zone[data-zone="full_body"] .ui-stage-zone-name { top: auto; bottom: 4px; }
