@@ -2,7 +2,7 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
-## Unreleased
+## 0.10.0
 
 Desktop readiness: the Linux desktop app is built and run with the network off, projects open from the file manager, the window is checked in the desktop's WebKit, and a character can get its mouths and blink from your own drawings.
 

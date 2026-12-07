@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.9.0" src="https://img.shields.io/badge/version-0.9.0-eef0f4?style=flat-square">
+  <img alt="version 0.10.0" src="https://img.shields.io/badge/version-0.10.0-eef0f4?style=flat-square">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square">
   <img alt="Python" src="https://img.shields.io/badge/Python-FastAPI-3776AB?style=flat-square">
   <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-2f7bf5?style=flat-square">
@@ -126,7 +126,7 @@ Read [CLAUDE.md](CLAUDE.md) before changing anything; its laws bind people and a
 
 ## Status
 
-0.9.0, pre-release: characters rigged from FormVis (or a PSD or layer folder), drawn on the Stage, posed by their standard controls, given expressions, animated on a timeline, given a voice with lip sync, sent to FormVFX or FormCut or exported as video, frames, stills, .clm or a web page, edited with undo and kept as `.fav` projects, in the Form family's look, with Home, recent projects and Preferences (see Where it is now). It is made to run from source on macOS, Linux and Windows; the Linux desktop bundle is built and run here, and release builds come from formcompiler once the owners' icon is in; [docs/REVIEW.md](docs/REVIEW.md) answers the clauses left to the owners' review. Releases are made by the family's compiler from [`apps/formavatar.json`](apps/formavatar.json), never by this repository.
+0.10.0, pre-release: characters rigged from FormVis (or a PSD or layer folder, with drawn mouths and blink), drawn on the Stage, posed by their standard controls, given expressions, animated on a timeline, given a voice with lip sync, sent to FormVFX or FormCut or exported as video, frames, stills, .clm or a web page, edited with undo and kept as `.fav` projects, in the Form family's look, with Home, recent projects and Preferences (see Where it is now). It is made to run from source on macOS, Linux and Windows; the Linux desktop bundle is built and run here, and release builds come from formcompiler once the owners' icon is in; [docs/REVIEW.md](docs/REVIEW.md) answers the clauses left to the owners' review. Releases are made by the family's compiler from [`apps/formavatar.json`](apps/formavatar.json), never by this repository.
 
 ## Licensing
 
