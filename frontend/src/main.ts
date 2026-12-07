@@ -10,6 +10,7 @@ import './ui/layer-tools';
 import './ui/motion-panel';
 import './ui/timeline';
 import './ui/tl-track';
+import './ui/tl-transport';
 import './ui/preferences';
 import './ui/home';
 import './ui/rig-dialog';
