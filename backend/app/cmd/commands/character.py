@@ -175,3 +175,117 @@ def samples(_doc) -> dict:
 )
 def open_sample(_doc, name: str) -> dict:
     return service.open_sample(name)
+
+
+@command(
+    "character.undo",
+    "Undo Character Edit",
+    "Take back the open character's last edit (a rename, show or hide, depth or rest value). Poses are not edits and are not undone.",
+    own_state=True,
+)
+def undo(_doc) -> dict:
+    return service.step(back=True)
+
+
+@command(
+    "character.redo",
+    "Redo Character Edit",
+    "Put back the character edit that was last undone.",
+    own_state=True,
+)
+def redo(_doc) -> dict:
+    return service.step(back=False)
+
+
+@command(
+    "character.history",
+    "Character Edit History",
+    "Say how many edits of the open character can be undone and redone, and whether it has unsaved edits.",
+    read_only=True,
+    own_state=True,
+)
+def history(_doc) -> dict:
+    return service.state()
+
+
+@command(
+    "character.node",
+    "Character Node",
+    "Read one node of the open character by its id: its name, kind, parent, whether it shows and its depth.",
+    params=(Param("node", "string", "The node's id, as character.tree lists it.", True, 200),),
+    read_only=True,
+    own_state=True,
+)
+def node(_doc, node: str) -> dict:
+    return dict(service.native_call(service.current().node, node))
+
+
+@command(
+    "character.rename_node",
+    "Rename Node",
+    "Give one node of the open character a new name; its id stays the same. Undo takes it back.",
+    params=(
+        Param("node", "string", "The node's id, as character.tree lists it.", True, 200),
+        Param("name", "string", "The new name, with at least one letter.", True, 200),
+    ),
+    own_state=True,
+)
+def rename_node(_doc, node: str, name: str) -> dict:
+    named = service.edit("renamed", "rename_node", node, name, node=node)
+    return {"node": node, "name": named}
+
+
+@command(
+    "character.show_node",
+    "Show or Hide Node",
+    "Show or hide one node of the open character, with what it holds. Undo takes it back.",
+    params=(
+        Param("node", "string", "The node's id, as character.tree lists it.", True, 200),
+        Param("shown", "boolean", "true to show the node, false to hide it.", True),
+    ),
+    own_state=True,
+)
+def show_node(_doc, node: str, shown: bool) -> dict:
+    return {"node": node, "shown": service.edit("shown" if shown else "hidden", "show_node", node, shown, node=node)}
+
+
+@command(
+    "character.set_depth",
+    "Set Node Depth",
+    "Set one node's drawing depth; among siblings a lower depth draws behind. Undo takes it back.",
+    params=(
+        Param("node", "string", "The node's id, as character.tree lists it.", True, 200),
+        Param("depth", "number", "The depth, any finite number.", True),
+    ),
+    own_state=True,
+)
+def set_depth(_doc, node: str, depth) -> dict:
+    return {"node": node, "depth": service.edit("moved", "set_depth", node, float(depth), node=node)}
+
+
+@command(
+    "character.rename_param",
+    "Rename Param",
+    "Give one param of the open character a new display name; its id, which controls and agents use, stays the same. Undo takes it back.",
+    params=(
+        Param("param", "string", "The param's id, as character.params lists it.", True, 200),
+        Param("name", "string", "The new display name, with at least one letter.", True, 200),
+    ),
+    own_state=True,
+)
+def rename_param(_doc, param: str, name: str) -> dict:
+    return {"param": param, "name": service.edit("param_renamed", "rename_param", param, name, param=param)}
+
+
+@command(
+    "character.set_default",
+    "Set Param Rest Value",
+    "Set the value one param of the open character rests at, kept inside its range. Undo takes it back.",
+    params=(
+        Param("param", "string", "The param's id, as character.params lists it.", True, 200),
+        Param("value", "number", "The rest value; one outside the range is moved to its nearest end.", True),
+    ),
+    own_state=True,
+)
+def set_default(_doc, param: str, value) -> dict:
+    return {"param": param, "default": service.edit("param_default", "set_default", param, float(value), param=param)}

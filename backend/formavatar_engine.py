@@ -28,6 +28,9 @@ def selfcheck() -> int:
         info["character_module"] = "%s, file format %s" % (found["module"], found["file_format"])
     except Exception as exc:
         info["character_module"] = f"missing: {exc}"
+    from app.project import service as project
+
+    info["project_format"] = "%s %d (%s)" % (project.FORMAT, project.VERSION, project.SUFFIX)
     info["dist_bundled"] = os.path.isdir(os.path.join(resource_dir(), "frontend_dist"))
     if getattr(sys, "frozen", False):
         info["window"] = "ok" if info["dist_bundled"] else "missing: the window (frontend_dist) was not packed"

@@ -30,10 +30,12 @@ FormAvatar's character runtime is catchlight (https://github.com/hyperlogue/catc
 | catchlight-extension-humanoid 0.8.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: standard controls |
 | catchlight-extension-expressions 0.8.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: expressions and visemes |
 | catchlight-extension-animations 0.8.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: animation clips |
+| catchlight-editor-core 0.8.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: the edit history behind undo and redo |
+| spade 2.15.1 (through catchlight-editor-core) | MIT OR Apache-2.0 | linked into the native module |
 | inochi2d, nijilive, inox2d (through catchlight) | BSD-2-Clause | texts in `LICENSES/catchlight-THIRD-PARTY-NOTICES.txt` |
 | inmath (through catchlight) | MIT | text in `LICENSES/catchlight-THIRD-PARTY-NOTICES.txt` |
 | pyo3 0.29.3 | MIT OR Apache-2.0 | `native/favatar-core/Cargo.toml`: the Python binding |
-| The crates these pull in (glam, ciborium, serde, png, fdeflate, smallvec, bytemuck and others, exact versions in `native/favatar-core/Cargo.lock`) | permissive only, 78 crates: MIT OR Apache-2.0 for most, the others MIT, Apache-2.0, Zlib, Unicode-3.0, Apache-2.0 WITH LLVM-exception, or a choice that includes MIT or Apache-2.0; none GPL, MPL or unlicensed (read from `cargo metadata` at this version) | linked into the native module |
+| The crates these pull in (glam, ciborium, serde, png, fdeflate, smallvec, bytemuck and others, exact versions in `native/favatar-core/Cargo.lock`) | permissive only, 84 crates (from 0.3.0 also allocator-api2, equivalent, foldhash, hashbrown and robust): MIT OR Apache-2.0 for most, the others MIT, Apache-2.0, Zlib, Unicode-3.0, Apache-2.0 WITH LLVM-exception, or a choice that includes MIT or Apache-2.0; none GPL, MPL or unlicensed (read from `cargo metadata` at this version) | linked into the native module |
 
 ### Characters
 

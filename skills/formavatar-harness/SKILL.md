@@ -4,7 +4,7 @@ description: "Use when asked to install, boot, verify, debug or extend the FormA
 license: Apache-2.0
 metadata:
   product: FormAvatar
-  pack-version: "0.2.0"
+  pack-version: "0.3.0"
   audience: developer agent
 ---
 
@@ -24,7 +24,8 @@ The pack never repeats what the code can tell you. Command names come from the c
 | Adding or changing a command of the catalogue, and the MCP tool and references made from it | `sub-skills/add-command/SUB-SKILL.md` |
 | Adding an engine route under `/api`, its guard and where it is mounted | `sub-skills/add-router/SUB-SKILL.md` |
 | Adding a pane or another part of the window without a flash | `sub-skills/add-pane/SUB-SKILL.md` |
-| The Rust character module in `native/favatar-core`: building it, its checks, adding a method, bumping its dependencies | `sub-skills/native-module/SUB-SKILL.md` |
+| The Rust character module in `native/favatar-core`: building it, its checks, adding a method or an undoable edit, bumping its dependencies | `sub-skills/native-module/SUB-SKILL.md` |
+| The `.fav` project file: its members, its format version, adding what a later phase must keep | `sub-skills/project-file/SUB-SKILL.md` |
 
 For any task that edits files, load `laws-and-logs` as well as the specialist. It is short and its rules are not negotiable.
 

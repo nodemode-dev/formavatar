@@ -2,7 +2,7 @@
 
 FormAvatar is a Form family desktop app: a Python and FastAPI engine in `backend/`, a vanilla TypeScript and Vite window in `frontend/`, a Tauri 2 shell in `src-tauri/`.
 
-What it is for, in one line: 2.5D character avatars from layered art: rig, animate and give them a voice, on your own computer.
+What it is for, in one line: 2.5D character avatars made layer by layer in FormVis: rig, animate and give them a voice, on your own computer.
 
 It began as the Form family's app template, so every law below holds from its first commit. The list of notes it can keep (`backend/app/cmd/commands/notes.py`, `frontend/src/ui/notes-view.ts`) is the template's example: replace it with the app's own work as `docs/NEW_APP.md` says, and do not read it as what the app is for.
 
@@ -31,11 +31,15 @@ The character work stands on catchlight (https://github.com/hyperlogue/catchligh
 - `backend/formavatar_engine.py` is the engine's entry: `--selfcheck`, `mcp` (the MCP server on stdio, `./formavatar mcp`) and the command line (`./formavatar cli`). `setup/freeze_backend` freezes it into `src-tauri/engine/`.
 - `native/favatar-core/` is the character module: a Rust crate (PyO3, built by maturin with `./formavatar install-native`) exporting `favatar_core`, pinned to its own toolchain in `rust-toolchain.toml`, with `Cargo.lock` committed. It wraps catchlight-core and three official extensions at `=0.8.0` and registers them when it loads. Its decisions go in its own `HASHOUT_LOG.md`; format it by hand to rustfmt's layout and keep `cargo clippy -D warnings` clean.
 - `backend/app/character/service.py` holds the one open character and is the only code that imports `favatar_core`, lazily, so the engine starts without it and `--selfcheck` fails. The `character.*` commands (`backend/app/cmd/commands/character.py`) are `own_state` commands: they keep their own state, not the document's. The demo characters are `backend/app/data/characters/*.clm`, CC0, each with its `NOTICE.md` row.
+- Character edits go through the native module's history (`native/favatar-core/src/edit.rs`) and the service's `edit()`, which publishes one `character` event naming the node or param; undo and redo are `character.undo` and `character.redo`, and Mod+Z in the window. Ids are never edited.
+- `backend/app/project/service.py` reads and writes the `.fav` project, FormAvatar's own extension: a zip of `project.json` (format `ai.nodemode.formavatar.project`, version 1) and `character.clm`. The harness pack's `project-file` sub-skill says how a later phase adds to it.
+- The window's main area is `frontend/src/ui/character-view.ts` over `frontend/src/io/character.ts`: rows keyed by node id, patched in place, never rebuilt for one edit.
 - `skills/` holds the packs (`formavatar-harness` for changing this code, `formavatar-driving` for using the running app); `./formavatar agents sync` mirrors them into `.claude/skills` and `.agents/skills` and writes `agents/manifest.json`. Never edit the mirrors or the manifest by hand.
 - `frontend/src/dock/` is the family's shared agent dock, copied unchanged and checked against its `MANIFEST.json`; reach it through `frontend/src/dock-adapter.ts`.
 - `apps/formavatar.json` and `apps/products-row.json` are the proposed registry entry and portal row.
 - Licence: Apache-2.0 (`LICENSE`), Copyright 2026 NodeAgentc, Inc. Code is taken only from Apache-2.0 or more permissive sources, never from a GPL repository, keeps its own notice and gets its `NOTICE.md` row. From FormAnything only its Apache-2.0 `kit/` is ever used; the rest of FormAnything is GPL-3.0-only.
-- Family sources and what each lends: FormDeck (Home and Preferences), FormVis (the Layers panel and reading PSD files), FormMorpheus (voice, performance capture, mouth charts), FormVFX (the timeline and the native module's build), FormDepth (the path from the template to an app). All are Apache-2.0.
+- Family sources and what each lends: FormDeck (Home and Preferences), FormVis (the Layers panel and reading its own `.fvd` documents), FormMorpheus (voice, performance capture, mouth charts), FormVFX (the timeline and the native module's build), FormDepth (the path from the template to an app). All are Apache-2.0.
+- FormAvatar is a Form app, connected to the family, not to outside tools. A character is made layer by layer in FormVis, and FormAvatar's input is the FormVis document (`.fvd`, format `com.nodemode.formvis`), never a PSD or another program's layer export; a part goes back to FormVis to be redrawn. Later versions connect FormMorpheus (voice and performance), FormVFX (a character as a timeline layer) and FormCut (rendered takes in an edit). Describe the app that way in every text, and add no other input format without the owner's word.
 - `README.md` follows the Form family layout; keep it honest about what the current version does.
 
 ## Commits

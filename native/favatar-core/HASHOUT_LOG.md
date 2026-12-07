@@ -2,6 +2,14 @@
 
 Why the native character module is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## Edits are few, named and recorded only when they change something · 0.3.0 (src/character.rs)
+
+Phase 3 edits five things: a node's name, whether it shows and its drawing depth, and a param's display name and rest value. Each validates first (unknown ids, empty or over-long names, non-finite numbers are refused with a code), works on a shallow clone, lets catchlight's own setter check the result, and records the clone only when the value differs, so a repeated command leaves no empty undo step. Param ids and node ids never change: bindings, controls and agents refer to them. A rest value outside the range is held to it, as a pose is. catchlight's editor server is not used: its native build brings wgpu, a websocket listener and the auto-rigger's network client, none of which an edit needs.
+
+## Undo is catchlight-editor-core's history, held beside the model · 0.3.0 (src/edit.rs, src/character.rs)
+
+`ModelHistory` keeps whole model snapshots (shallow clones, textures shared by allocation) in a branching tree bounded to 64 entries and 256 MB, so undo restores exactly the model an edit replaced, whatever the edit was. Each publication needs a revision above the last, so `Edits` owns one counter for records and navigations alike; numbers may skip. "Nothing to undo" and "nothing to redo" are answers (`false`), not errors. After a step the puppet is rebuilt for the restored model and every param it still has keeps its posed value, so undoing a rename does not drop the pose.
+
 ## catchlight's notices are carried whole, as text files · 0.2.0 (../../NOTICE.md, ../../LICENSES/)
 
 Every catchlight crate ships the same `THIRD-PARTY-NOTICES.md`, holding the licence texts of inochi2d, nijilive, inox2d and inmath, whose work parts of catchlight-core and catchlight-extension-animations derive from. `LICENSES/catchlight-THIRD-PARTY-NOTICES.txt` is that file byte for byte, and `LICENSES/catchlight-LICENSE-MIT.txt` keeps catchlight's copyright line (its Apache text has none, and FormAvatar's own `LICENSE` is the same Apache text). They are `.txt`, not `.md`, because the notices use the em dash, which no markdown file in this tree may hold (contract 9.8), and editing a licence notice to remove one is not ours to do. The rows reached `NOTICE.md` here, after the crates landed earlier in this version's series: from now on a dependency's row lands in the same commit as the dependency.

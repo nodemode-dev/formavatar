@@ -1,16 +1,18 @@
-use catchlight_core::{Model, ParamId, Puppet};
+use catchlight_core::{Model, NodeId, ParamId, Puppet};
 use catchlight_extension_animations::Animations;
 use catchlight_extension_expressions::{Expressions, Group};
 use catchlight_extension_humanoid::Humanoid;
 use pyo3::prelude::*;
 use pyo3::types::{PyBytes, PyDict};
 
+use crate::edit::{Edits, carry_pose, name, node_id};
 use crate::error::refused;
 
 #[pyclass(module = "favatar_core")]
 pub struct Character {
     pub(crate) model: Model,
     pub(crate) puppet: Puppet,
+    edits: Edits,
 }
 
 #[pymethods]
@@ -19,7 +21,116 @@ impl Character {
     fn open(data: &[u8]) -> PyResult<Self> {
         let model = Model::from_clm_bytes(data).map_err(|why| refused("unreadable", why))?;
         let puppet = Puppet::new(&model);
-        Ok(Self { model, puppet })
+        let edits = Edits::new(&model);
+        Ok(Self {
+            model,
+            puppet,
+            edits,
+        })
+    }
+
+    fn undo(&mut self) -> PyResult<bool> {
+        self.step(true)
+    }
+
+    fn redo(&mut self) -> PyResult<bool> {
+        self.step(false)
+    }
+
+    fn rename_node(&mut self, node: &str, text: &str) -> PyResult<String> {
+        let id = node_id(&self.model, node)?;
+        let label = name(text)?;
+        let same = self
+            .model
+            .node(&id)
+            .is_some_and(|n| n.properties.name == label);
+        if !same {
+            let mut next = self.model.clone();
+            next.update_node(&id, |p| p.name = label.clone())
+                .map_err(|why| refused("refused_edit", why))?;
+            self.commit(next)?;
+        }
+        Ok(label.as_str().to_owned())
+    }
+
+    fn show_node(&mut self, node: &str, shown: bool) -> PyResult<bool> {
+        let id = node_id(&self.model, node)?;
+        let same = self
+            .model
+            .node(&id)
+            .is_some_and(|n| n.properties.enabled == shown);
+        if !same {
+            let mut next = self.model.clone();
+            next.update_node(&id, |p| p.enabled = shown)
+                .map_err(|why| refused("refused_edit", why))?;
+            self.commit(next)?;
+        }
+        Ok(shown)
+    }
+
+    fn set_depth(&mut self, node: &str, z: f64) -> PyResult<f32> {
+        let id = node_id(&self.model, node)?;
+        if !z.is_finite() {
+            return Err(refused(
+                "not_a_number",
+                format!("{node}'s depth cannot be {z}"),
+            ));
+        }
+        let depth = z as f32;
+        let same = self
+            .model
+            .node(&id)
+            .is_some_and(|n| n.properties.z_order == depth);
+        if !same {
+            let mut next = self.model.clone();
+            next.update_node(&id, |p| p.z_order = depth)
+                .map_err(|why| refused("refused_edit", why))?;
+            self.commit(next)?;
+        }
+        Ok(depth)
+    }
+
+    fn rename_param(&mut self, param: &str, text: &str) -> PyResult<String> {
+        let id = self.param_id(param)?;
+        let label = name(text)?;
+        let same = self.model.param(&id).is_some_and(|p| p.name == label);
+        if !same {
+            let mut next = self.model.clone();
+            next.set_param_name(&id, label.clone())
+                .map_err(|why| refused("refused_edit", why))?;
+            self.commit(next)?;
+        }
+        Ok(label.as_str().to_owned())
+    }
+
+    fn set_default(&mut self, param: &str, value: f64) -> PyResult<f32> {
+        let id = self.param_id(param)?;
+        if !value.is_finite() {
+            return Err(refused(
+                "not_a_number",
+                format!("{param}'s default cannot be {value}"),
+            ));
+        }
+        let range = self.model.param(&id).map_or((0.0, 0.0), |p| (p.min, p.max));
+        let set = (value as f32).clamp(range.0, range.1);
+        let same = self.model.param(&id).is_some_and(|p| p.default == set);
+        if !same {
+            let mut next = self.model.clone();
+            next.set_param_default(&id, set)
+                .map_err(|why| refused("refused_edit", why))?;
+            self.commit(next)?;
+        }
+        Ok(set)
+    }
+
+    fn history<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
+        let (undo, redo) = self.edits.depths();
+        let out = PyDict::new(py);
+        out.set_item("undo", undo)?;
+        out.set_item("redo", redo)?;
+        out.set_item("revision", self.edits.revision())?;
+        out.set_item("entry", self.edits.entry())?;
+        Ok(out)
     }
 
     fn summary<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
@@ -35,19 +146,16 @@ impl Character {
     fn tree<'py>(&self, py: Python<'py>) -> PyResult<Vec<Bound<'py, PyDict>>> {
         let mut out = Vec::with_capacity(self.model.node_count());
         for id in self.model.nodes_in_order() {
-            let Some(node) = self.model.node(&id) else {
-                continue;
-            };
-            let row = PyDict::new(py);
-            row.set_item("id", id.as_str())?;
-            row.set_item("name", node.properties.name.as_str())?;
-            row.set_item("kind", node.kind.name())?;
-            row.set_item("parent", node.parent().map(|p| p.as_str()))?;
-            row.set_item("enabled", node.properties.enabled)?;
-            row.set_item("z", node.properties.z_order)?;
-            out.push(row);
+            if self.model.node(&id).is_some() {
+                out.push(self.row(py, &id)?);
+            }
         }
         Ok(out)
+    }
+
+    fn node<'py>(&self, py: Python<'py>, node: &str) -> PyResult<Bound<'py, PyDict>> {
+        let id = node_id(&self.model, node)?;
+        self.row(py, &id)
     }
 
     fn params<'py>(&self, py: Python<'py>) -> PyResult<Vec<Bound<'py, PyDict>>> {
@@ -195,6 +303,35 @@ impl Character {
 }
 
 impl Character {
+    fn row<'py>(&self, py: Python<'py>, id: &NodeId) -> PyResult<Bound<'py, PyDict>> {
+        let row = PyDict::new(py);
+        if let Some(n) = self.model.node(id) {
+            row.set_item("id", id.as_str())?;
+            row.set_item("name", n.properties.name.as_str())?;
+            row.set_item("kind", n.kind.name())?;
+            row.set_item("parent", n.parent().map(|p| p.as_str()))?;
+            row.set_item("enabled", n.properties.enabled)?;
+            row.set_item("z", n.properties.z_order)?;
+        }
+        Ok(row)
+    }
+
+    fn commit(&mut self, next: Model) -> PyResult<()> {
+        self.edits.record(&next)?;
+        self.puppet = carry_pose(&next, &self.puppet);
+        self.model = next;
+        Ok(())
+    }
+
+    fn step(&mut self, back: bool) -> PyResult<bool> {
+        let Some(model) = self.edits.step(back)? else {
+            return Ok(false);
+        };
+        self.puppet = carry_pose(&model, &self.puppet);
+        self.model = model;
+        Ok(true)
+    }
+
     fn param_id(&self, param: &str) -> PyResult<ParamId> {
         let id = ParamId::new(param).map_err(|why| refused("unknown_param", why))?;
         if self.model.param(&id).is_none() {

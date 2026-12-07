@@ -3,7 +3,7 @@ import { CommandPalette } from './command-palette';
 import { commands, keyLabel } from './commands';
 import { el, setHtml, setTitle } from './dom';
 import { icon } from './icons';
-import { redo, undo } from './run';
+import { runCommand } from './run';
 import { currentTheme, onTheme, type Theme } from './themes';
 
 let palette: CommandPalette | null = null;
@@ -21,20 +21,20 @@ commands.add(
   {
     id: 'edit.undo',
     title: 'Undo',
-    summary: 'Undo the last change to the notes.',
+    summary: 'Undo the last edit to the open character.',
     icon: 'undo',
     group: 'Edit',
     keys: 'Mod+Z',
-    run: () => { void undo(); },
+    run: () => { void runCommand('character.undo'); },
   },
   {
     id: 'edit.redo',
     title: 'Redo',
-    summary: 'Redo the last change that was undone.',
+    summary: 'Redo the character edit that was last undone.',
     icon: 'redo',
     group: 'Edit',
     keys: 'Mod+Shift+Z',
-    run: () => { void redo(); },
+    run: () => { void runCommand('character.redo'); },
   },
 );
 
@@ -50,7 +50,7 @@ function button(id: string): HTMLButtonElement {
 onShellMounted(({ hosts }) => {
   const theme = button('theme.toggle');
   theme.dataset.part = 'theme';
-  hosts.tools.append(button('edit.undo'), button('edit.redo'), el('<span class="ui-topbar-gap"></span>'), button('palette.open'), theme);
+  hosts.tools.append(el('<span class="ui-topbar-gap"></span>'), button('palette.open'), theme);
   const paint = (t: Theme): void => {
     setHtml(theme, icon(t === 'dark' ? 'sun' : 'moon'), t);
     setTitle(theme, t === 'dark' ? 'Switch to the light theme' : 'Switch to the dark theme');

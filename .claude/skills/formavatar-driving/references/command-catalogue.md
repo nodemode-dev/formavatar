@@ -4,8 +4,8 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 
 ## Contents
 
-- MCP tools: the 24 tools an agent sees, each with whether it only reads.
-- Commands: the 18 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 36 tools an agent sees, each with whether it only reads.
+- Commands: the 30 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -22,19 +22,31 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `cmd_character_close` | no | Close the open character without saving it. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_controls` | yes | List the standard controls the open character maps, such as its head turn, gaze and blink, each with the param it drives and that param's values at the control's -1, 0 and 1. Only reads. |
 | `cmd_character_expressions` | yes | List the open character's expressions (faces such as happy) and its visemes (mouth shapes for speech) by name. Only reads. |
+| `cmd_character_history` | yes | Say how many edits of the open character can be undone and redone, and whether it has unsaved edits. Only reads. |
+| `cmd_character_node` | yes | Read one node of the open character by its id: its name, kind, parent, whether it shows and its depth. Only reads. |
 | `cmd_character_open` | no | Open a character file (.clm) from its full path, in place of the character that is open. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_open_sample` | no | Open one of the demo characters by its name, as character.samples lists it, in place of the character that is open. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_params` | yes | List the open character's params, each with its id, name, range, default and current value. Only reads. |
 | `cmd_character_pose` | no | Set one param of the open character to a value, kept inside the param's range; the character file is not changed. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_character_redo` | no | Put back the character edit that was last undone. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_character_rename_node` | no | Give one node of the open character a new name; its id stays the same. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_character_rename_param` | no | Give one param of the open character a new display name; its id, which controls and agents use, stays the same. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_reset` | no | Return every param of the open character to its default and stop its moving parts. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_samples` | yes | List the demo characters FormAvatar carries, by name, with their size in bytes. Only reads. |
 | `cmd_character_save` | no | Save the open character to a .clm file at a full path; the open character's own file may be replaced, any other existing file is refused. A pose is not saved. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_character_set_default` | no | Set the value one param of the open character rests at, kept inside its range. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_character_set_depth` | no | Set one node's drawing depth; among siblings a lower depth draws behind. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_character_show_node` | no | Show or hide one node of the open character, with what it holds. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_status` | yes | Say whether a character is open, and if so its file name, path and size in bytes. Only reads. |
 | `cmd_character_summary` | yes | Count the open character's nodes, params and textures and list its root nodes. Only reads. |
 | `cmd_character_tree` | yes | List the open character's nodes in drawing order, each with its id, name, kind, parent, whether it is enabled and its z order. Only reads. |
+| `cmd_character_undo` | no | Take back the open character's last edit (a rename, show or hide, depth or rest value). Poses are not edits and are not undone. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_note_add` | no | Add a note with the given text to the end of the list. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_note_clear` | no | Remove every note from the list. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_note_remove` | no | Remove the note with the given id from the list. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_project_open` | no | Open a FormAvatar project (.fav) from its full path, in place of the character that is open. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_project_save` | no | Save the open character as a FormAvatar project (.fav) at a full path. It may replace the open project's own file, never another existing file. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_project_status` | yes | Say which project is open, if any, and whether the open character has unsaved edits. Only reads. |
 
 ## Commands
 
@@ -45,16 +57,28 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `character.close` | Close Character | no | none | Close the open character without saving it. |
 | `character.controls` | Character Controls | yes | none | List the standard controls the open character maps, such as its head turn, gaze and blink, each with the param it drives and that param's values at the control's -1, 0 and 1. |
 | `character.expressions` | Character Expressions | yes | none | List the open character's expressions (faces such as happy) and its visemes (mouth shapes for speech) by name. |
+| `character.history` | Character Edit History | yes | none | Say how many edits of the open character can be undone and redone, and whether it has unsaved edits. |
+| `character.node` | Character Node | yes | `node` (string) | Read one node of the open character by its id: its name, kind, parent, whether it shows and its depth. |
 | `character.open` | Open Character | no | `path` (string) | Open a character file (.clm) from its full path, in place of the character that is open. |
 | `character.open_sample` | Open Demo Character | no | `name` (string) | Open one of the demo characters by its name, as character.samples lists it, in place of the character that is open. |
 | `character.params` | Character Params | yes | none | List the open character's params, each with its id, name, range, default and current value. |
 | `character.pose` | Pose Character | no | `param` (string), `value` (number) | Set one param of the open character to a value, kept inside the param's range; the character file is not changed. |
+| `character.redo` | Redo Character Edit | no | none | Put back the character edit that was last undone. |
+| `character.rename_node` | Rename Node | no | `node` (string), `name` (string) | Give one node of the open character a new name; its id stays the same. Undo takes it back. |
+| `character.rename_param` | Rename Param | no | `param` (string), `name` (string) | Give one param of the open character a new display name; its id, which controls and agents use, stays the same. Undo takes it back. |
 | `character.reset` | Reset Pose | no | none | Return every param of the open character to its default and stop its moving parts. |
 | `character.samples` | Demo Characters | yes | none | List the demo characters FormAvatar carries, by name, with their size in bytes. |
 | `character.save` | Save Character | no | `path` (string) | Save the open character to a .clm file at a full path; the open character's own file may be replaced, any other existing file is refused. A pose is not saved. |
+| `character.set_default` | Set Param Rest Value | no | `param` (string), `value` (number) | Set the value one param of the open character rests at, kept inside its range. Undo takes it back. |
+| `character.set_depth` | Set Node Depth | no | `node` (string), `depth` (number) | Set one node's drawing depth; among siblings a lower depth draws behind. Undo takes it back. |
+| `character.show_node` | Show or Hide Node | no | `node` (string), `shown` (boolean) | Show or hide one node of the open character, with what it holds. Undo takes it back. |
 | `character.status` | Character Status | yes | none | Say whether a character is open, and if so its file name, path and size in bytes. |
 | `character.summary` | Character Summary | yes | none | Count the open character's nodes, params and textures and list its root nodes. |
 | `character.tree` | Character Tree | yes | none | List the open character's nodes in drawing order, each with its id, name, kind, parent, whether it is enabled and its z order. |
+| `character.undo` | Undo Character Edit | no | none | Take back the open character's last edit (a rename, show or hide, depth or rest value). Poses are not edits and are not undone. |
 | `note.add` | Add Note | no | `text` (string) | Add a note with the given text to the end of the list. |
 | `note.clear` | Clear Notes | no | none | Remove every note from the list. |
 | `note.remove` | Remove Note | no | `id` (string) | Remove the note with the given id from the list. |
+| `project.open` | Open Project | no | `path` (string) | Open a FormAvatar project (.fav) from its full path, in place of the character that is open. |
+| `project.save` | Save Project | no | `path` (string) | Save the open character as a FormAvatar project (.fav) at a full path. It may replace the open project's own file, never another existing file. |
+| `project.status` | Project Status | yes | none | Say which project is open, if any, and whether the open character has unsaved edits. |

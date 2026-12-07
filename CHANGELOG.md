@@ -2,6 +2,41 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.3.0
+
+Editing and the project file: the window lists the open character's parts, you rename them and show or hide them in place, every edit undoes, and a character is kept as a FormAvatar project, a `.fav` file.
+
+For the person using it:
+
+- The window's main area is now the character: its name, where it came from (a project, a file or a demo) and whether it has unsaved edits, then its parts in drawing order, indented under the groups that hold them. With no character open it offers the three demo characters.
+- Double-click a part's name, or press F2 on its row, to rename it in place: Enter keeps the name, Escape puts the old one back. The eye beside it shows or hides the part.
+- Every edit undoes with Mod+Z and redoes with Mod+Shift+Z, or with the buttons at the top of the list, and undoing back to the last save reads as saved again. The status bar counts the edits there are to undo.
+- Projects: save the open character as a `.fav` file and open it again later, with its edits. A `.fav` holds the character and the project's name and dates, and later the FormVis document the character was made from. FormAvatar never replaces another file when it saves.
+- An agent's changes still wait for you: the question names the edit, and the part changes in the list as soon as you allow it.
+
+For developers:
+
+- The native module gains catchlight-editor-core 0.8.0 (and six permissive crates) for a branching edit history; `Character` gains `rename_node`, `show_node`, `set_depth`, `rename_param`, `set_default`, `undo`, `redo`, `history` and `node`. An edit is recorded only when it changes something; ids never change.
+- Nine more `character.*` commands and three `project.*` commands (open, save, status): 30 commands and 36 MCP tools in all; every changing one asks the person when an outside agent calls it.
+- `backend/app/project/` reads and writes `.fav`: format `ai.nodemode.formavatar.project` version 1, refusing other formats and versions; `.fav` is in the registry entry and the portal row. The self-check names the project format.
+- The window's `character-view.ts` and `io/character.ts` replace the notes view: rows keyed by node id, patched in place; checked in Chrome under 4x CPU and network throttling.
+- Fixed: `./formavatar mcp` trusted a port file left by an engine that had exited and refused every change as if the app were closed; it now checks that the engine is alive (not on Windows).
+- The skill packs reach 0.3.0: the driving pack covers edits and gains a projects sub-skill; the harness pack says how to add an undoable edit and gains a project-file sub-skill.
+
+## 0.2.1
+
+A correction to how FormAvatar describes itself: characters are made layer by layer in FormVis, the Form family's image editor, and FormAvatar rigs them from the FormVis document. It never takes a PSD or another program's layer export. Nothing the app does changed.
+
+For the person using it:
+
+- The help line, the desktop app's descriptions, the README and the registry entry say characters are made in FormVis.
+- The README gains a Part of the Form family section: FormVis makes the character, FormMorpheus will give it a voice, FormVFX will place it on a timeline and FormCut will edit its takes. None of these connections exist yet.
+
+For developers:
+
+- `CLAUDE.md` and `AGENTS.md` record that FormAvatar's input is the FormVis document (`.fvd`) and that it connects to the family, not to outside tools.
+- `spec/PROVENANCE.md` adds source S5, FormVis's project format, and narrows S2 (See-through) to the part names a rig is read from.
+
 ## 0.2.0
 
 The character core: FormAvatar now opens, reads, poses, checks and saves 2.5D characters. Agents and the command line reach all of it; the window does not draw a character yet, which arrives with editing.

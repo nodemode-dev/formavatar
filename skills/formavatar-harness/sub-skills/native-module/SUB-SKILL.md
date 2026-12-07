@@ -37,6 +37,16 @@ CI's `native` job runs steps 1 and 2, and its `backend` job builds the crate in 
 4. Call it from the engine through `service.native_call(...)`, which turns a coded refusal into the sentence after the code.
 5. If a command exposes it, follow `sub-skills/add-command/SUB-SKILL.md`: declare it with `own_state=True` in `backend/app/cmd/commands/character.py`, then `./formavatar agents sync`.
 
+## Adding an edit
+
+An edit changes the model, so it goes through the history (`src/edit.rs`, catchlight-editor-core's `ModelHistory`) and undo takes it back:
+
+1. Validate first: `node_id` or `param_id` for ids, `name` for labels, finite numbers only.
+2. Compare with the current value; when it is the same, record nothing and return.
+3. Otherwise change a clone (`self.model.clone()` is shallow) with catchlight's own setter, which may still refuse, then `self.commit(next)`: it records the clone, rebuilds the puppet keeping the pose, and installs it.
+4. In the engine, call it through `service.edit(change, method, *args, node=...)` or `param=...`: it publishes a `character` event only when the history moved, and the window patches that one row.
+5. Ids are never edited; bindings, controls and agents hold them.
+
 ## Dependencies
 
 catchlight's crates are pinned exactly (`=0.8.0`); bump them together, in their own commit, with `Cargo.lock` and the `NOTICE.md` rows in the same commit. `LICENSES/catchlight-THIRD-PARTY-NOTICES.txt` is catchlight's notice file byte for byte; when a bump changes that file in the crates, replace ours with the new one. catchlight's name stays out of commands, MCP tools and interface text.

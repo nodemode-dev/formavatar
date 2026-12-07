@@ -1,13 +1,13 @@
 <h1 align="center">FormAvatar</h1>
 
 <p align="center">
-  <b>2.5D character avatars from layered art.</b><br>
+  <b>2.5D character avatars, made layer by layer in FormVis.</b><br>
   Rig a character from its layers, animate it on a timeline and give it a voice, on your own computer with no account.<br>
   Agents drive every step over MCP. Part of the Form family.
 </p>
 
 <p align="center">
-  <img alt="version 0.2.0" src="https://img.shields.io/badge/version-0.2.0-eef0f4?style=flat-square">
+  <img alt="version 0.3.0" src="https://img.shields.io/badge/version-0.3.0-eef0f4?style=flat-square">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square">
   <img alt="Python" src="https://img.shields.io/badge/Python-FastAPI-3776AB?style=flat-square">
   <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-2f7bf5?style=flat-square">
@@ -17,6 +17,7 @@
 
 <p align="center">
   <a href="#what-it-is">What it is</a> ·
+  <a href="#part-of-the-form-family">Form family</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#built-for-agents">Agents</a> ·
   <a href="#under-the-hood">Under the hood</a> ·
@@ -26,21 +27,34 @@
 
 ## What it is
 
-FormAvatar is where a 2.5D character is made and brought to life. You bring a character drawn in layers (a layered PSD, or the layer folder a layer-separation tool writes) and FormAvatar builds its rig: triangle meshes for every part, head and body turns, blinks, gaze, hair that sways, and a mouth that can speak. Then you pose it, animate it on a timeline, give it a generated voice with matching lip sync, and export it as video or as a character file that plays on a web page.
+FormAvatar is where a 2.5D character is brought to life. You make the character layer by layer in [FormVis](https://github.com/nodemode-dev/formvis), the Form family's layered image editor, one layer for each part that moves, and FormAvatar builds its rig from that FormVis document: triangle meshes for every part, head and body turns, blinks, gaze, hair that sways, and a mouth that can speak. Then you pose it, animate it on a timeline, give it a generated voice with matching lip sync, and export it as video or as a character file that plays on a web page.
 
 Everything runs on your computer. The window, the command line and an agent in the dock all reach the same engine, so a person and their agent work on one character together, and every change an agent makes waits for you to allow it.
 
 <table>
   <tr>
-    <td width="33%" valign="top"><h3>Rig from layers</h3>Layers in, a posable character out: meshes, turns, blinks, gaze, hair and mouth, each one editable afterwards.</td>
+    <td width="33%" valign="top"><h3>Rig from FormVis layers</h3>A FormVis document in, a posable character out: meshes, turns, blinks, gaze, hair and mouth, each one editable afterwards.</td>
     <td width="33%" valign="top"><h3>Animate and speak</h3>A timeline of the character's controls, live performance capture, and a voice that the mouth follows.</td>
     <td width="33%" valign="top"><h3>Built for agents</h3>One command catalogue feeds the window's palette, the command line and the MCP tools.</td>
   </tr>
 </table>
 
+### Part of the Form family
+
+FormAvatar is a Form app, and its characters travel between the family's apps rather than through outside tools:
+
+| App | What it does with FormAvatar |
+| --- | --- |
+| [FormVis](https://github.com/nodemode-dev/formvis) | Where a character is made, layer by layer; FormAvatar rigs from the FormVis document and sends a part back to FormVis to be redrawn. |
+| [FormMorpheus](https://github.com/nodemode-dev/formmorpheus) | The character's generated voice and performance capture, which drive its mouth and face. |
+| [FormVFX](https://github.com/nodemode-dev/formvfx) | A character's animation placed as a layer on a VFX timeline. |
+| [FormCut](https://github.com/nodemode-dev/formcut) | A character's rendered takes edited into a video. |
+
+None of these connections exist yet; each arrives with the version that needs it (see Where it is now).
+
 ### Where it is now
 
-0.1.0 laid the app's foundation: the launcher, the engine, the window, the desktop shell, the MCP server, the skill packs and the agent dock. 0.2.0 adds the character core: a native module that opens `.clm` character files, reads their parts, params, standard controls, expressions, visemes and clips, poses them, checks them and saves them back byte for byte. It ships with three demo characters, and an agent reaches all of it through fifteen `cmd_character_*` tools. The window does not draw a character yet. The rest arrives version by version: editing in 0.3.0, Home and Preferences in 0.4.0, rigging from layers in 0.5.0, controls and expressions in 0.6.0, the timeline in 0.7.0, voice and lip sync in 0.8.0, export in 0.9.0, and the desktop release in 0.10.0.
+0.1.0 laid the app's foundation: the launcher, the engine, the window, the desktop shell, the MCP server, the skill packs and the agent dock. 0.2.0 adds the character core: a native module that opens `.clm` character files, reads their parts, params, standard controls, expressions, visemes and clips, poses them, checks them and saves them back byte for byte. It ships with three demo characters. 0.3.0 makes it editable and gives it a home: the window lists a character's parts in drawing order, where you rename them and show or hide them, every edit undoes with Mod+Z, and a character is kept as a FormAvatar project, a `.fav` file. An agent reaches all of it through twenty-four `cmd_character_*` tools and three `cmd_project_*` tools. The window does not draw the character itself yet; the Stage arrives with rigging. The rest arrives version by version: Home and Preferences in 0.4.0, rigging from a FormVis document in 0.5.0, controls and expressions in 0.6.0, the timeline in 0.7.0, voice and lip sync with FormMorpheus in 0.8.0, export for FormVFX and FormCut in 0.9.0, and the desktop release in 0.10.0.
 
 ## Quick start
 
@@ -84,7 +98,8 @@ Nothing. It has no account, no telemetry and no update check, and the engine lis
 - **Engine:** Python and FastAPI, bound to 127.0.0.1; every route that changes something needs the window's key.
 - **Desktop:** a Tauri 2 shell that starts the frozen engine beside the window.
 - **Commands:** a registry in `backend/app/cmd/`; a command is a module that registers itself.
-- **Characters:** `native/favatar-core`, a Rust module built with maturin that wraps catchlight's runtime and its humanoid, expressions and animations extensions; the engine's `backend/app/character/` keeps one character open and the `character.*` commands reach it.
+- **Characters:** `native/favatar-core`, a Rust module built with maturin that wraps catchlight's runtime, its humanoid, expressions and animations extensions, and its editor core's undo history; the engine's `backend/app/character/` keeps one character open and the `character.*` commands reach it.
+- **Projects:** a `.fav` file is a zip of `project.json` and the character, read and written by `backend/app/project/`; it refuses a format or version it does not know.
 
 ## Development
 
@@ -101,10 +116,10 @@ Read [CLAUDE.md](CLAUDE.md) before changing anything; its laws bind people and a
 
 ## Status
 
-0.2.0, pre-release: the character core, driven by commands and agents, with nothing drawn in the window yet (see Where it is now). It is made to run from source on macOS, Linux and Windows; desktop builds come from formcompiler once the app has its icons. Releases are made by the family's compiler from [`apps/formavatar.json`](apps/formavatar.json), never by this repository.
+0.3.0, pre-release: characters you can open, edit with undo and keep as `.fav` projects, with their parts listed in the window but not yet drawn (see Where it is now). It is made to run from source on macOS, Linux and Windows; desktop builds come from formcompiler once the app has its icons. Releases are made by the family's compiler from [`apps/formavatar.json`](apps/formavatar.json), never by this repository.
 
 ## Licensing
 
 Apache-2.0, see [LICENSE](LICENSE). Copyright 2026 NodeAgentc, Inc. Every dependency and every family source is listed in [NOTICE.md](NOTICE.md), and [spec/PROVENANCE.md](spec/PROVENANCE.md) says what each source established.
 
-The character work stands on [catchlight](https://github.com/hyperlogue/catchlight) by hyperlogue (MIT OR Apache-2.0): since 0.2.0 FormAvatar builds on its runtime and its humanoid, expressions and animations extensions, used under Apache-2.0 with credit in `NOTICE.md` and their notices in [`LICENSES/`](LICENSES), and the three demo characters are catchlight's CC0 samples, and through it on the work catchlight itself credits: [inochi2d](https://github.com/Inochi2D/inochi2d), [inox2d](https://github.com/Inochi2D/inox2d), nijilive and inmath. Layered input follows the layer naming of [See-through](https://github.com/shitagaki-lab/see-through).
+The character work stands on [catchlight](https://github.com/hyperlogue/catchlight) by hyperlogue (MIT OR Apache-2.0): since 0.2.0 FormAvatar builds on its runtime and its humanoid, expressions and animations extensions, used under Apache-2.0 with credit in `NOTICE.md` and their notices in [`LICENSES/`](LICENSES), and the three demo characters are catchlight's CC0 samples, and through it on the work catchlight itself credits: [inochi2d](https://github.com/Inochi2D/inochi2d), [inox2d](https://github.com/Inochi2D/inox2d), nijilive and inmath. The part names FormAvatar looks for among a FormVis document's layers follow the layer naming of [See-through](https://github.com/shitagaki-lab/see-through).

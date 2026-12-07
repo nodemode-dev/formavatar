@@ -55,11 +55,11 @@
     "id": "formavatar",
     "name": "FormAvatar",
     "kind": "avatar",
-    "summary": "2.5D character avatars from layered art: rig, animate and give them a voice, on your own computer.",
+    "summary": "2.5D character avatars made layer by layer in FormVis: rig, animate and give them a voice, on your own computer.",
     "identifier": "ai.nodemode.formavatar",
     "licence": "Apache-2.0",
     "state": "prelaunch",
-    "project_extensions": [],
+    "project_extensions": [".fav"],
     "minimum_os": {
       "macos": "macOS 14",
       "windows": "",

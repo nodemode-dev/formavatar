@@ -16,14 +16,6 @@ export async function runCommand(name: string, params: Record<string, unknown> =
   }
 }
 
-export async function undo(): Promise<void> {
-  try { await api.undo(); } catch (err) { noticeError(err); }
-}
-
-export async function redo(): Promise<void> {
-  try { await api.redo(); } catch (err) { noticeError(err); }
-}
-
 let form: ParamForm | null = null;
 
 export function invoke(cmd: CatalogueCommand): void {
