@@ -4,9 +4,10 @@ import { live } from '../io/live';
 import { onCharacterView } from './character-view';
 import { el, q, setAttr, setClass, setHidden } from './dom';
 import { icon } from './icons';
+import { notice, noticeError } from './notice';
 import { runCommand } from './run';
 
-const BAR = `<label class="ui-layer-field"><span>Blend</span><select class="ui-input ui-layer-blend" aria-label="Blend mode"></select></label><label class="ui-layer-field ui-layer-opacity"><span>Opacity</span><input class="ui-range" type="range" min="0" max="100" step="1" aria-label="Opacity"><input class="ui-num" type="number" min="0" max="100" step="1" aria-label="Opacity in percent"></label>`;
+const BAR = `<label class="ui-layer-field"><span>Blend</span><select class="ui-input ui-layer-blend" aria-label="Blend mode"></select></label><label class="ui-layer-field ui-layer-opacity"><span>Opacity</span><input class="ui-range" type="range" min="0" max="100" step="1" aria-label="Opacity"><input class="ui-num" type="number" min="0" max="100" step="1" aria-label="Opacity in percent"></label><button class="ui-icon-btn ui-layer-formvis" type="button" title="Edit this part's layer in FormVis, then Rig Again" aria-label="Edit this part's layer in FormVis" hidden>${icon('layers')}</button>`;
 
 function label(mode: string): string {
   return mode.replace(/([a-z])([A-Z])/g, '$1 $2');
@@ -18,6 +19,14 @@ onCharacterView(({ layers, tree }) => {
   const blend = q<HTMLSelectElement>(bar, '.ui-layer-blend');
   const range = q<HTMLInputElement>(bar, '.ui-range');
   const num = q<HTMLInputElement>(bar, '.ui-num');
+  const formvis = q<HTMLButtonElement>(bar, '.ui-layer-formvis');
+  formvis.addEventListener('click', () => {
+    if (!selected) return;
+    void api.run('rig.open_in_formvis', { node: selected }).then((r) => {
+      const next = (r as { result?: { next?: string } }).result?.next;
+      if (next) notice(next, 'info');
+    }).catch(noticeError);
+  });
   let selected: string | null = null;
   let locks = new Set<string>();
   let dragging = false;
@@ -29,6 +38,8 @@ onCharacterView(({ layers, tree }) => {
     const part = n && typeof n.opacity === 'number';
     setHidden(bar, !part);
     if (!n || !part) return;
+    const source = characterStore.view().state.source;
+    setHidden(formvis, !(typeof source === 'string' && /\.(fvd|fmv|formvis)$/i.test(source)));
     const locked = locks.has(n.id);
     blend.disabled = locked;
     range.disabled = locked;
