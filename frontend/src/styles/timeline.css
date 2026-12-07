@@ -6,6 +6,7 @@
 .ui-tl-transport, .ui-tl-timing { display: inline-flex; align-items: center; gap: 2px; }
 .ui-tl-time { min-width: 92px; padding: 0 8px; color: var(--accent-ink); font-family: var(--font-mono); font-size: var(--fs-16); font-variant-numeric: tabular-nums; text-align: center; letter-spacing: 0.02em; }
 .ui-tl-time small { color: var(--text-muted); font-size: var(--fs-11); }
+.ui-icon-btn.ui-tl-speed { width: 40px; color: var(--text-muted); font-family: var(--font-mono); font-size: var(--fs-11); font-variant-numeric: tabular-nums; }
 .ui-tl-timing label { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; color: var(--text-muted); font-size: var(--fs-11); }
 .ui-tl-timing .ui-num { width: 56px; height: var(--ctl-sm); }
 .ui-tl-timing.is-off { visibility: hidden; }

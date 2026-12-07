@@ -550,35 +550,29 @@ export class Stage {
     return startLipSync(player, source, { delaySound: source instanceof HTMLMediaElement, reader });
   }
 
-  playClip(name: string): boolean {
-    this.clipPlaying = this.player?.play(name) ?? false;
+  showPlaying(on: boolean): boolean {
+    if (!this.player) return false;
+    if (on === this.clipPlaying) return true;
+    this.clipPlaying = on;
     this.paintMesh();
-    return this.clipPlaying;
+    return true;
   }
 
-  stopClip(): void {
-    this.player?.stop();
-    this.clipPlaying = false;
-    this.paintMesh();
-  }
-
-  clipTime(): number | undefined {
-    return this.player?.playing()?.time;
-  }
-
-  applySample(sample: { params?: Record<string, number>; controls?: Record<string, number>; expressions?: Record<string, number> }): void {
+  applySample(sample: { params?: Record<string, number>; controls?: Record<string, number>; expressions?: Record<string, number>; visemes?: Record<string, number> }): void {
     const player = this.player;
     if (!player) return;
     for (const [p, v] of Object.entries(sample.params ?? {})) player.setParam(p, v);
     for (const [c, v] of Object.entries(sample.controls ?? {})) player.setControl(c, v);
     for (const [x, v] of Object.entries(sample.expressions ?? {})) player.setExpressionWeight(x, v);
+    for (const [m, v] of Object.entries(sample.visemes ?? {})) player.setVisemeWeight(m, v);
   }
 
-  releaseSample(sample: { controls?: Record<string, number>; expressions?: Record<string, number> }): void {
+  releaseSample(sample: { controls?: Record<string, number>; expressions?: Record<string, number>; visemes?: Record<string, number> }): void {
     const player = this.player;
     if (!player) return;
     for (const c of Object.keys(sample.controls ?? {})) player.setControl(c, undefined);
     for (const x of Object.keys(sample.expressions ?? {})) player.setExpressionWeight(x, undefined);
+    for (const m of Object.keys(sample.visemes ?? {})) player.setVisemeWeight(m, undefined);
     void this.holdControls(player);
   }
 
