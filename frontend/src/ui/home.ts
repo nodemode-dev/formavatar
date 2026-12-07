@@ -7,7 +7,7 @@ import { catalogue } from '../io/catalogue';
 import { openPreferences } from './preferences';
 import { invoke, runCommand } from './run';
 import { showView } from './views';
-import { el, patchList, q, setAttr, setClass, setHidden, setText, setTitle } from './dom';
+import { el, patchList, q, setAttr, setClass, setDisabled, setHidden, setText, setTitle } from './dom';
 import { icon } from './icons';
 
 type Page = 'start' | 'recent' | 'characters' | 'trash';
@@ -70,6 +70,13 @@ function fillSample(card: HTMLElement, s: CharacterSample): void {
   setHidden(q(card, '.ui-card-more'), true);
 }
 
+const TRASH_ROW = '<li class="ui-home-trash-row"><span class="ui-home-trash-text"><span class="ui-card-name"></span><span class="ui-card-meta"></span></span><button class="ui-btn" type="button" data-home-act="restore">Restore</button></li>';
+
+function fillTrash(row: HTMLElement, e: LibraryEntry): void {
+  setText(q(row, '.ui-card-name'), e.name);
+  setText(q(row, '.ui-card-meta'), e.exists ? e.path : `${e.path} (not there any more)`);
+}
+
 export function mountHome(app: HTMLElement): HTMLElement {
   const home = el(HOME);
   app.append(home);
@@ -102,6 +109,11 @@ export function mountHome(app: HTMLElement): HTMLElement {
     if (act === 'prefs') openPreferences();
     if (act === 'open') { const cmd = catalogue.find('project.open'); if (cmd) invoke(cmd); }
     if (act === 'back') showView('character');
+    if (act === 'empty') void runCommand('library.empty_trash');
+    if (act === 'restore') {
+      const path = t.closest<HTMLElement>('.ui-home-trash-row')?.dataset.key;
+      if (path) void runCommand('library.restore', { path });
+    }
   });
   const grid = (name: string): HTMLElement => q(home, `[data-grid="${name}"]`);
   const none = (name: string): HTMLElement => q(home, `[data-none="${name}"]`);
@@ -112,6 +124,9 @@ export function mountHome(app: HTMLElement): HTMLElement {
       patchList<LibraryEntry>(grid(name), list, { key: (e) => e.path, create: () => el(CARD), update: fillProject });
       setHidden(none(name), !lib.loaded || list.length > 0);
     }
+    patchList<LibraryEntry>(q(home, '.ui-home-trash'), lib.trash, { key: (e) => e.path, create: () => el(TRASH_ROW), update: fillTrash });
+    setHidden(none('trash'), !lib.loaded || lib.trash.length > 0);
+    setDisabled(q<HTMLButtonElement>(home, '[data-home-act="empty"]'), lib.trash.length === 0);
     count('recent', lib.recent.length);
     count('trash', lib.trash.length);
   };

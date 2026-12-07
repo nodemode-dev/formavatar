@@ -28,6 +28,10 @@
 .ui-home-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
 .ui-home-section-title { margin: 0; color: var(--text-primary); font-size: var(--fs-13); font-weight: var(--fw-bold); }
 .ui-home-none { margin: 0; }
+.ui-home-trash { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.ui-home-trash:empty { display: none; }
+.ui-home-trash-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); min-height: var(--row-h); padding: var(--space-2) var(--space-3); border: var(--line-w) solid var(--line-1); border-radius: var(--radius-md); background: var(--bg-secondary); }
+.ui-home-trash-text { display: grid; gap: 2px; min-width: 0; }
 .ui-card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--card-w), 1fr)); gap: var(--space-3); }
 .ui-card-grid:empty { display: none; }
 .ui-card { position: relative; display: grid; min-width: 0; border: var(--line-w) solid var(--line-1); border-radius: var(--radius-md); background: var(--bg-secondary); }
