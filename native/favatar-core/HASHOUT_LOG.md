@@ -2,6 +2,10 @@
 
 Why the native character module is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## Edits are few, named and recorded only when they change something · 0.3.0 (src/character.rs)
+
+Phase 3 edits five things: a node's name, whether it shows and its drawing depth, and a param's display name and rest value. Each validates first (unknown ids, empty or over-long names, non-finite numbers are refused with a code), works on a shallow clone, lets catchlight's own setter check the result, and records the clone only when the value differs, so a repeated command leaves no empty undo step. Param ids and node ids never change: bindings, controls and agents refer to them. A rest value outside the range is held to it, as a pose is. catchlight's editor server is not used: its native build brings wgpu, a websocket listener and the auto-rigger's network client, none of which an edit needs.
+
 ## Undo is catchlight-editor-core's history, held beside the model · 0.3.0 (src/edit.rs, src/character.rs)
 
 `ModelHistory` keeps whole model snapshots (shallow clones, textures shared by allocation) in a branching tree bounded to 64 entries and 256 MB, so undo restores exactly the model an edit replaced, whatever the edit was. Each publication needs a revision above the last, so `Edits` owns one counter for records and navigations alike; numbers may skip. "Nothing to undo" and "nothing to redo" are answers (`false`), not errors. After a step the puppet is rebuilt for the restored model and every param it still has keeps its posed value, so undoing a rename does not drop the pose.
