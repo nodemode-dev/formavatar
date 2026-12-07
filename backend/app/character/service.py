@@ -49,6 +49,7 @@ def state() -> dict:
             "name": _open["name"],
             "bytes": _open["bytes"],
             "project": _open["project"],
+            "source": ((_open["manifest"] or {}).get("source") or {}),
             "unsaved": history["entry"] != _open["saved"],
             "undo": history["undo"],
             "redo": history["redo"],

@@ -49,7 +49,8 @@ onShellMounted(({ hosts }) => {
     nodes = v.nodes;
     const s = v.state;
     setText(title, s.open ? (s.name ?? 'Untitled character') : 'No character');
-    setText(where, s.open ? `${s.project ?? s.path ?? 'demo character'}${s.unsaved ? ' · unsaved' : ''}` : '');
+    const from = s.project ?? s.path ?? (s.source ? `rigged from ${s.source.replace(/^.*[\\/]/, '')}` : 'demo character');
+    setText(where, s.open ? `${from}${s.unsaved ? ' · unsaved' : ''}` : '');
     setDisabled(undo, !s.open || !s.undo);
     setDisabled(redo, !s.open || !s.redo);
     setHidden(scroll, !s.open);
