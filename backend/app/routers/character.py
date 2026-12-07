@@ -61,7 +61,7 @@ def _thumb_file(key: str):
 def thumbnail(key: str) -> Response:
     file = _thumb_file(key)
     if not file.is_file():
-        raise HTTPException(status_code=404, detail="No thumbnail yet.")
+        return Response(status_code=204, headers={"Cache-Control": "no-store"})
     return Response(content=file.read_bytes(), media_type="image/png", headers={"Cache-Control": "no-store"})
 
 
