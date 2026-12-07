@@ -44,4 +44,20 @@ impl Character {
         }
         Ok(out)
     }
+
+    fn params<'py>(&self, py: Python<'py>) -> PyResult<Vec<Bound<'py, PyDict>>> {
+        let mut out = Vec::with_capacity(self.model.param_ids().len());
+        for id in self.model.param_ids() {
+            let Some(param) = self.model.param(id) else { continue };
+            let row = PyDict::new(py);
+            row.set_item("id", id.as_str())?;
+            row.set_item("name", param.name.as_str())?;
+            row.set_item("min", param.min)?;
+            row.set_item("max", param.max)?;
+            row.set_item("default", param.default)?;
+            row.set_item("value", self.puppet.param_value(id).unwrap_or(param.default))?;
+            out.push(row);
+        }
+        Ok(out)
+    }
 }
