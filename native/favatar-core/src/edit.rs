@@ -26,14 +26,17 @@ impl Edits {
     }
 
     pub fn step(&mut self, back: bool) -> PyResult<Option<Model>> {
-        self.revision += 1;
+        let next = self.revision + 1;
         let action = if back {
             HistoryNavigation::Undo
         } else {
             HistoryNavigation::Redo
         };
-        match self.history.navigate(action, self.revision) {
-            Ok(model) => Ok(model),
+        match self.history.navigate(action, next) {
+            Ok(model) => {
+                self.revision = next;
+                Ok(model)
+            }
             Err(HistoryError::NothingToUndo | HistoryError::NothingToRedo) => Ok(None),
             Err(why) => Err(refused("history", why)),
         }
