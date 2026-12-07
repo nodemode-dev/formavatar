@@ -3,7 +3,7 @@ import { api } from '../io/api';
 import { live } from '../io/live';
 import { onCharacterView } from './character-view';
 import { el, q, setClass, setHidden, setText } from './dom';
-import { runCommand } from './run';
+import { notice, noticeError } from './notice';
 
 interface Shape { name: string; say: string; visemes: string[]; mouth: string }
 
@@ -33,10 +33,17 @@ onCharacterView(({ voice }) => {
     grid.append(card);
   }
   const add = q(box, '.ui-mouth-add');
-  q(add, 'button').addEventListener('click', () => { void runCommand('character.add_standard_visemes'); });
+  q(add, 'button').addEventListener('click', () => {
+    void api.run('character.add_standard_visemes').then((r) => {
+      const added = (r as { result?: { added?: string[] } }).result?.added?.length ?? 0;
+      notice(added ? `Added ${added} standard visemes. Bake can key the mouth now.` : 'The character already has every standard viseme.', added ? 'ok' : 'info');
+    }).catch(noticeError);
+  });
+
+  const unlit = (): void => { for (const tag of Array.from(grid.querySelectorAll<HTMLElement>('.ui-mouth-tag'))) setClass(tag, 'is-on', false); };
 
   const paint = async (): Promise<void> => {
-    if (!poseStore.current().open) { setHidden(add, true); return; }
+    if (!poseStore.current().open) { setHidden(add, true); unlit(); return; }
     const r = (await api.run('character.expressions')) as { result?: { visemes?: string[] } };
     const have = new Set(r.result?.visemes ?? []);
     for (const tag of Array.from(grid.querySelectorAll<HTMLElement>('.ui-mouth-tag'))) setClass(tag, 'is-on', have.has(tag.dataset.viseme ?? ''));
