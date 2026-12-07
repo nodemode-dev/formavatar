@@ -49,7 +49,7 @@ select.ui-input:hover { border-color: var(--line-3); }
 .ui-dd-chev { display: inline-grid; flex: none; color: var(--text-muted); }
 .ui-dd-chev .ui-icon { width: 12px; height: 12px; }
 .ui-dd-btn[aria-expanded="true"] .ui-dd-chev { transform: rotate(180deg); }
-.ui-dd-pop { position: fixed; z-index: var(--z-context); max-height: 60vh; overflow-y: auto; padding: 6px; border: var(--line-w) solid var(--line-3); border-radius: 12px; background: var(--glass-bg); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); box-shadow: var(--menu-shadow); }
+.ui-dd-pop { position: fixed; z-index: var(--z-context); max-height: 60vh; overflow-y: auto; padding: 6px; border: var(--line-w) solid var(--line-3); border-radius: 12px; background: var(--surface-2); box-shadow: var(--menu-shadow); }
 .ui-dd-pop[hidden] { display: none; }
 .ui-dd-head { padding: 8px 10px 4px; color: var(--text-muted); font-size: var(--fs-11); font-weight: var(--fw-medium); letter-spacing: 0.06em; text-transform: uppercase; }
 .ui-dd-item { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; height: 30px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--fs-13); text-align: left; white-space: nowrap; cursor: pointer; outline: none; }
