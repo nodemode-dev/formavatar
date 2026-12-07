@@ -4,8 +4,8 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 
 ## Contents
 
-- MCP tools: the 14 tools an agent sees, each with whether it only reads.
-- Commands: the 8 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 15 tools an agent sees, each with whether it only reads.
+- Commands: the 9 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -19,6 +19,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `formavatar_undo` | no | Undo the last changes, one step per command. Returns {revision, labels, label}: the new revision and the titles of the commands taken back, newest first. Nothing to undo answers an empty labels list. |
 | `cmd_character_close` | no | Close the open character without saving it. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_open` | no | Open a character file (.clm) from its full path, in place of the character that is open. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_character_params` | yes | List the open character's params, each with its id, name, range, default and current value. Only reads. |
 | `cmd_character_status` | yes | Say whether a character is open, and if so its file name, path and size in bytes. Only reads. |
 | `cmd_character_summary` | yes | Count the open character's nodes, params and textures and list its root nodes. Only reads. |
 | `cmd_character_tree` | yes | List the open character's nodes in drawing order, each with its id, name, kind, parent, whether it is enabled and its z order. Only reads. |
@@ -32,6 +33,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | --- | --- | --- | --- | --- |
 | `character.close` | Close Character | no | none | Close the open character without saving it. |
 | `character.open` | Open Character | no | `path` (string) | Open a character file (.clm) from its full path, in place of the character that is open. |
+| `character.params` | Character Params | yes | none | List the open character's params, each with its id, name, range, default and current value. |
 | `character.status` | Character Status | yes | none | Say whether a character is open, and if so its file name, path and size in bytes. |
 | `character.summary` | Character Summary | yes | none | Count the open character's nodes, params and textures and list its root nodes. |
 | `character.tree` | Character Tree | yes | none | List the open character's nodes in drawing order, each with its id, name, kind, parent, whether it is enabled and its z order. |

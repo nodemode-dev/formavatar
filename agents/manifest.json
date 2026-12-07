@@ -12,6 +12,7 @@
       "formavatar_undo",
       "cmd_character_close",
       "cmd_character_open",
+      "cmd_character_params",
       "cmd_character_status",
       "cmd_character_summary",
       "cmd_character_tree",
@@ -23,6 +24,7 @@
       "formavatar_get_doc",
       "formavatar_list_commands",
       "formavatar_status",
+      "cmd_character_params",
       "cmd_character_status",
       "cmd_character_summary",
       "cmd_character_tree"

@@ -56,3 +56,14 @@ def summary(_doc) -> dict:
 )
 def tree(_doc) -> dict:
     return {"nodes": [dict(row) for row in service.current().tree()]}
+
+
+@command(
+    "character.params",
+    "Character Params",
+    "List the open character's params, each with its id, name, range, default and current value.",
+    read_only=True,
+    own_state=True,
+)
+def params(_doc) -> dict:
+    return {"params": [dict(row) for row in service.current().params()]}
