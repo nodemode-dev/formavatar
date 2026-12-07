@@ -17,6 +17,7 @@
 
 <p align="center">
   <a href="#what-it-is">What it is</a> ·
+  <a href="#part-of-the-form-family">Form family</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#built-for-agents">Agents</a> ·
   <a href="#under-the-hood">Under the hood</a> ·
@@ -37,6 +38,19 @@ Everything runs on your computer. The window, the command line and an agent in t
     <td width="33%" valign="top"><h3>Built for agents</h3>One command catalogue feeds the window's palette, the command line and the MCP tools.</td>
   </tr>
 </table>
+
+### Part of the Form family
+
+FormAvatar is a Form app, and its characters travel between the family's apps rather than through outside tools:
+
+| App | What it does with FormAvatar |
+| --- | --- |
+| [FormVis](https://github.com/nodemode-dev/formvis) | Where a character is made, layer by layer; FormAvatar rigs from the FormVis document and sends a part back to FormVis to be redrawn. |
+| [FormMorpheus](https://github.com/nodemode-dev/formmorpheus) | The character's generated voice and performance capture, which drive its mouth and face. |
+| [FormVFX](https://github.com/nodemode-dev/formvfx) | A character's animation placed as a layer on a VFX timeline. |
+| [FormCut](https://github.com/nodemode-dev/formcut) | A character's rendered takes edited into a video. |
+
+None of these connections exist yet; each arrives with the version that needs it (see Where it is now).
 
 ### Where it is now
 
