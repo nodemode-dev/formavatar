@@ -249,7 +249,7 @@ class ExportDialog extends Dialog {
     if (!known) this.dest = 'formvfx';
     this.setBg(this.bg);
     this.paint();
-    this.open(q(this.cards, `[data-dest="${this.dest}"]`) ?? undefined);
+    this.open(this.body.querySelector<HTMLElement>(`[data-dest="${this.dest}"]`) ?? undefined);
     window.clearInterval(this.poll);
     this.poll = window.setInterval(() => { void this.watchFamily(); }, FAMILY_EVERY_MS);
   }
