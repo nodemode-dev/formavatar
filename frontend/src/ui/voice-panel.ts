@@ -2,6 +2,7 @@ import type { LipSync } from '@catchlight/player';
 import { api } from '../io/api';
 import { catalogue } from '../io/catalogue';
 import { clipStore } from '../io/clips';
+import { live } from '../io/live';
 import { takeStore, type Take } from '../io/takes';
 import { bakeTake } from './bake';
 import { commands } from './commands';
@@ -178,4 +179,5 @@ onCharacterView(({ voice, stage }) => {
   takeStore.onChange((t) => { void api.run('character.status').then((r) => { open = Boolean((r as { result?: { open?: boolean } }).result?.open); paint(t); }); });
   takeStore.start();
   void loadVoices();
+  live.on('preferences', () => { void loadVoices(); });
 });
