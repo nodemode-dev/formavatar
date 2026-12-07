@@ -164,3 +164,14 @@ def save(_doc, path: str) -> dict:
 )
 def samples(_doc) -> dict:
     return {"samples": service.samples()}
+
+
+@command(
+    "character.open_sample",
+    "Open Demo Character",
+    "Open one of the demo characters by its name, as character.samples lists it, in place of the character that is open.",
+    params=(Param("name", "string", "The demo character's name, such as lan.", True, 64),),
+    own_state=True,
+)
+def open_sample(_doc, name: str) -> dict:
+    return service.open_sample(name)

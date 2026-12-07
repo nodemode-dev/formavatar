@@ -4,8 +4,8 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 
 ## Contents
 
-- MCP tools: the 23 tools an agent sees, each with whether it only reads.
-- Commands: the 17 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 24 tools an agent sees, each with whether it only reads.
+- Commands: the 18 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -23,6 +23,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `cmd_character_controls` | yes | List the standard controls the open character maps, such as its head turn, gaze and blink, each with the param it drives and that param's values at the control's -1, 0 and 1. Only reads. |
 | `cmd_character_expressions` | yes | List the open character's expressions (faces such as happy) and its visemes (mouth shapes for speech) by name. Only reads. |
 | `cmd_character_open` | no | Open a character file (.clm) from its full path, in place of the character that is open. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_character_open_sample` | no | Open one of the demo characters by its name, as character.samples lists it, in place of the character that is open. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_params` | yes | List the open character's params, each with its id, name, range, default and current value. Only reads. |
 | `cmd_character_pose` | no | Set one param of the open character to a value, kept inside the param's range; the character file is not changed. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_reset` | no | Return every param of the open character to its default and stop its moving parts. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
@@ -45,6 +46,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `character.controls` | Character Controls | yes | none | List the standard controls the open character maps, such as its head turn, gaze and blink, each with the param it drives and that param's values at the control's -1, 0 and 1. |
 | `character.expressions` | Character Expressions | yes | none | List the open character's expressions (faces such as happy) and its visemes (mouth shapes for speech) by name. |
 | `character.open` | Open Character | no | `path` (string) | Open a character file (.clm) from its full path, in place of the character that is open. |
+| `character.open_sample` | Open Demo Character | no | `name` (string) | Open one of the demo characters by its name, as character.samples lists it, in place of the character that is open. |
 | `character.params` | Character Params | yes | none | List the open character's params, each with its id, name, range, default and current value. |
 | `character.pose` | Pose Character | no | `param` (string), `value` (number) | Set one param of the open character to a value, kept inside the param's range; the character file is not changed. |
 | `character.reset` | Reset Pose | no | none | Return every param of the open character to its default and stop its moving parts. |
