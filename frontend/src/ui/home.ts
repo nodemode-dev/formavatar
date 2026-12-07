@@ -147,6 +147,15 @@ export function mountHome(app: HTMLElement): HTMLElement {
       { label: 'Remove from Recent', icon: 'trash', run: () => { void runCommand('library.remove', { path }); } },
     ], opener);
   };
+  q(home, '.ui-home-nav').addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const all = Array.from(home.querySelectorAll<HTMLButtonElement>('.ui-home-nav button.ui-home-nav-item'));
+    const at = all.indexOf(document.activeElement as HTMLButtonElement);
+    if (at < 0) return;
+    e.preventDefault();
+    all[(at + (e.key === 'ArrowDown' ? 1 : -1) + all.length) % all.length]?.focus();
+  });
+
   home.addEventListener('contextmenu', (e) => {
     const card = (e.target as HTMLElement).closest<HTMLElement>('.ui-card');
     if (!card?.dataset.key || card.dataset.key.startsWith('sample:')) return;
