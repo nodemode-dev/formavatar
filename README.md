@@ -98,7 +98,8 @@ Nothing. It has no account, no telemetry and no update check, and the engine lis
 - **Engine:** Python and FastAPI, bound to 127.0.0.1; every route that changes something needs the window's key.
 - **Desktop:** a Tauri 2 shell that starts the frozen engine beside the window.
 - **Commands:** a registry in `backend/app/cmd/`; a command is a module that registers itself.
-- **Characters:** `native/favatar-core`, a Rust module built with maturin that wraps catchlight's runtime and its humanoid, expressions and animations extensions; the engine's `backend/app/character/` keeps one character open and the `character.*` commands reach it.
+- **Characters:** `native/favatar-core`, a Rust module built with maturin that wraps catchlight's runtime, its humanoid, expressions and animations extensions, and its editor core's undo history; the engine's `backend/app/character/` keeps one character open and the `character.*` commands reach it.
+- **Projects:** a `.fav` file is a zip of `project.json` and the character, read and written by `backend/app/project/`; it refuses a format or version it does not know.
 
 ## Development
 
