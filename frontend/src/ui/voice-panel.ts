@@ -27,6 +27,22 @@ const ROW = `<li class="ui-voice-row"><button class="ui-faces-play ui-voice-play
 <button class="ui-btn ui-btn-ghost ui-voice-bake" type="button" data-take="bake">Bake</button>
 <button class="ui-icon-btn" type="button" data-take="remove" title="Remove the take" aria-label="Remove the take">${icon('delete')}</button></li>`;
 
+const SPOKEN: Record<string, string> = { a: 'American English', b: 'British English', e: 'Spanish', f: 'French', i: 'Italian', p: 'Brazilian Portuguese', j: 'Japanese', z: 'Mandarin', h: 'Hindi' };
+
+/** The local voice's names start with their language's letter and then f or m (af_heart, jm_kumo), as Kokoro names
+ *  them, so the list is grouped by language in that order, with the rest last under Other. */
+function byLanguage(voices: string[]): HTMLOptGroupElement[] {
+  const groups = new Map<string, HTMLOptGroupElement>();
+  for (const v of voices) {
+    const label = SPOKEN[v[0]] ?? 'Other';
+    let g = groups.get(label);
+    if (!g) { g = document.createElement('optgroup'); g.label = label; groups.set(label, g); }
+    g.append(new Option(v, v));
+  }
+  const order = [...Object.values(SPOKEN), 'Other'];
+  return [...groups.values()].sort((x, y) => order.indexOf(x.label) - order.indexOf(y.label));
+}
+
 onCharacterView(({ voice, stage }) => {
   voice.innerHTML = VIEW;
   const text = q<HTMLTextAreaElement>(voice, '.ui-voice-text');
@@ -53,10 +69,10 @@ onCharacterView(({ voice, stage }) => {
     try {
       const r = ((await api.run('voice.voices')) as { result?: { voices: string[]; voice: string; server?: string; listed: boolean; engine?: string; local?: { ready: boolean } } }).result;
       if (!r) return;
-      const names = r.voices.map((v) => v).join('|');
-      if (pick.dataset.names !== names) { pick.dataset.names = names; pick.replaceChildren(...r.voices.map((v) => new Option(v, v))); }
-      pick.value = r.voice;
       const local = r.engine === 'local';
+      const names = `${local ? 'local' : 'server'}:${r.voices.join('|')}`;
+      if (pick.dataset.names !== names) { pick.dataset.names = names; pick.replaceChildren(...(local ? byLanguage(r.voices) : r.voices.map((v) => new Option(v, v)))); }
+      pick.value = r.voice;
       setHidden(installHere, !local || r.local?.ready === true);
       if (local) setText(where, r.local?.ready ? 'The local voice, on this computer.' : 'The local voice is not installed yet. Install it once (about 350 MB), or choose a voice server in Preferences, Voice.');
       else setText(where, r.listed ? `Voice server: ${r.server}` : `No voice server answered at ${r.server}. Start one on this computer, or set it in Preferences, Voice.`);
