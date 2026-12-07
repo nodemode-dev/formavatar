@@ -41,7 +41,7 @@ Everything runs on your computer. The window, the command line and an agent in t
 
 ### Part of the Form family
 
-FormAvatar is a Form app, and its characters travel between the family's apps rather than through outside tools:
+FormAvatar is a Form app. Its characters travel between the family's apps first: these are the default way in and out, and come first in every import and export.
 
 | App | What it does with FormAvatar |
 | --- | --- |
@@ -50,7 +50,9 @@ FormAvatar is a Form app, and its characters travel between the family's apps ra
 | [FormVFX](https://github.com/nodemode-dev/formvfx) | A character's animation placed as a layer on a VFX timeline. |
 | [FormCut](https://github.com/nodemode-dev/formcut) | A character's rendered takes edited into a video. |
 
-None of these connections exist yet; each arrives with the version that needs it (see Where it is now).
+Other formats are welcome as well, as choices after the family's: a layered PSD or a folder of layers to rig from, and standard exports such as video, image sequences, the `.clm` character file and a web embed.
+
+None of these connections or imports exist yet; each arrives with the version that needs it (see Where it is now).
 
 ### Where it is now
 
