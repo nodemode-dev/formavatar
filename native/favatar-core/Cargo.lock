@@ -288,6 +288,7 @@ dependencies = [
  "catchlight-extension-expressions",
  "catchlight-extension-humanoid",
  "pyo3",
+ "serde_json",
 ]
 
 [[package]]
