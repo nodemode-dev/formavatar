@@ -119,6 +119,9 @@ onCharacterView(({ dock, stage, tree }) => {
 
   window.addEventListener('keydown', (e) => {
     if (!editing || (e.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))) return;
+    const at = e.target instanceof Node ? e.target : null;
+    const here = !at || at === document.body || at === document.documentElement || stage.root.contains(at) || root.contains(at);
+    if (!here) return;
     const mod = e.metaKey || e.ctrlKey;
     let name = '';
     if (mod && e.key.toLowerCase() === 'z') name = e.shiftKey ? 'redo' : 'undo';
