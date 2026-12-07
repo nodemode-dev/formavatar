@@ -96,7 +96,8 @@ Nothing. It has no account, no telemetry and no update check, and the engine lis
 
 ## Under the hood
 
-- **Window:** vanilla TypeScript and Vite, no framework; colours, spacing and layers from one tokens file, dark by default.
+- **Window:** vanilla TypeScript and Vite, no framework; the Form family's look (FormVis's Studio Dark, its fourteen appearances and an accent you set), colours, spacing and layers from one tokens file, the appearance on the page before its first frame.
+- **Posing:** standard controls mapped onto each character's params; a slider moves the Stage live and the engine keeps one undo step per pose beside the edits.
 - **Engine:** Python and FastAPI, bound to 127.0.0.1; every route that changes something needs the window's key.
 - **Desktop:** a Tauri 2 shell that starts the frozen engine beside the window.
 - **Commands:** a registry in `backend/app/cmd/`; a command is a module that registers itself.
@@ -120,7 +121,7 @@ Read [CLAUDE.md](CLAUDE.md) before changing anything; its laws bind people and a
 
 ## Status
 
-0.5.0, pre-release: characters rigged from FormVis (or a PSD or layer folder), drawn on the Stage, edited with undo and kept as `.fav` projects, with Home, recent projects and Preferences (see Where it is now). It is made to run from source on macOS, Linux and Windows; desktop builds come from formcompiler once the app has its icons. Releases are made by the family's compiler from [`apps/formavatar.json`](apps/formavatar.json), never by this repository.
+0.6.0, pre-release: characters rigged from FormVis (or a PSD or layer folder), drawn on the Stage, posed by their standard controls, given expressions, edited with undo and kept as `.fav` projects, in the Form family's look, with Home, recent projects and Preferences (see Where it is now). It is made to run from source on macOS, Linux and Windows; desktop builds come from formcompiler once the app has its icons. Releases are made by the family's compiler from [`apps/formavatar.json`](apps/formavatar.json), never by this repository.
 
 ## Licensing
 
