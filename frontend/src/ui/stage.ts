@@ -6,7 +6,7 @@ import { el, q, setClass, setHidden, setText } from './dom';
 
 const RELOAD = new Set(['opened', 'shown', 'hidden', 'moved', 'undone', 'redone', 'param_default', 'reset']);
 
-const VIEW = `<div class="ui-stage" aria-label="Stage"><div class="ui-stage-canvases"><canvas class="ui-stage-canvas"></canvas><canvas class="ui-stage-canvas" hidden></canvas></div>
+const VIEW = `<div class="ui-stage" aria-label="Stage"><div class="ui-stage-canvases"><canvas class="ui-stage-canvas"></canvas><canvas class="ui-stage-canvas is-back"></canvas></div>
 <div class="ui-stage-tools"><button class="ui-btn ui-btn-ghost" type="button" data-zone="">Whole</button><button class="ui-btn ui-btn-ghost" type="button" data-zone="head">Head</button></div>
 <p class="ui-stage-note" role="status" hidden></p></div>`;
 
@@ -65,11 +65,11 @@ export class Stage {
       if (ticket !== this.ticket) { player.dispose(); return; }
       const reply = (await api.run('character.params')) as { result?: { params?: ParamRow[] } };
       for (const p of reply.result?.params ?? []) if (p.value !== p.default) player.setParam(p.id, p.value);
-      back.hidden = false;
       player.frame(this.zone || undefined);
       requestAnimationFrame(() => {
-        if (ticket !== this.ticket) return;
-        this.canvases[this.front].hidden = true;
+        if (ticket !== this.ticket) { player.dispose(); return; }
+        setClass(back, 'is-back', false);
+        setClass(this.canvases[this.front], 'is-back', true);
         this.player?.dispose();
         this.player = player;
         this.front = 1 - this.front;
