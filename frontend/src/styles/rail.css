@@ -4,3 +4,6 @@
 .ui-rail-tool:hover { background: var(--surface-raised); color: var(--text-primary); }
 .ui-rail-tool.is-active { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-ink); }
 .ui-rail-dash { flex: none; width: 6px; height: 2px; margin: 6px 0; border-radius: var(--radius-pill); background: var(--line-3); }
+.ui-rail-tip { position: fixed; z-index: var(--z-context); display: flex; align-items: center; gap: var(--space-3); max-width: 320px; padding: 5px 6px 5px 10px; border: var(--line-w) solid var(--line-3); border-radius: 9px; background: var(--glass-bg); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); box-shadow: var(--glass-shadow); color: var(--text-primary); font-size: var(--fs-12); transform: translateY(-50%); pointer-events: none; }
+.ui-rail-tip[hidden] { display: none; }
+.ui-rail-tip-keys { display: inline-flex; gap: 3px; flex: none; }
