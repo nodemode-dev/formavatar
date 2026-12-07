@@ -14,6 +14,7 @@ Each entry gives the source id used in `SPEC.md`, the title, the address, the ki
 2. **[S2]** See-through. https://github.com/shitagaki-lab/see-through · open-source repository. Read 6 December 2026. Established: the layer names a rig is read from (hair, face, eyes, mouth and the rest), which FormAvatar looks for among a FormVis document's layers. Its PSD and layer-folder exports are not an input of FormAvatar's (owner's correction, 6 December 2026).
 3. **[S3]** inochi2d. https://github.com/Inochi2D/inochi2d · open-source repository, BSD-2-Clause. Read 6 December 2026. Established: the upstream whose tick order, keyframe timing, mesh groups and interpolation catchlight credits; FormAvatar carries its notice through catchlight.
 4. **[S4]** inox2d. https://github.com/Inochi2D/inox2d · open-source repository, BSD-2-Clause. Read 6 December 2026. Established: the upstream renderer catchlight began from; FormAvatar carries its notice through catchlight.
+5. **[S5]** FormVis 2.10.0, Project Format, commit 5bf447b. https://github.com/nodemode-dev/formvis · Form family repository, Apache-2.0. Read 6 December 2026. Established: the FormVis document FormAvatar takes as a character's input: a `.fvd` zip holding `manifest.json` (format `com.nodemode.formvis`, version 1) and `images/`, bottom-to-top layer records with id, name, visibility, transform, parent folder, opacity, blend mode and mask, each layer's pixels a PNG.
 
 ## Borrowed parts
 
