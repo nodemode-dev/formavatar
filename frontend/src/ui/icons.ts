@@ -27,6 +27,7 @@ export const ICONS: Record<string, string> = {
   export: s('<path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M5 13v6.5h14V13"/>'),
   film: s('<rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M7.5 5v14M16.5 5v14M3.5 9.5h4M3.5 14.5h4M16.5 9.5h4M16.5 14.5h4"/>'),
   image: s('<rect x="3.5" y="5" width="17" height="14" rx="1.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17.5l5-4.5 3.5 3 3-2.5 4.5 4"/>'),
+  mesh: s('<path d="M4 19.5L12 4.5l8 15z"/><path d="M8 12h8M12 19.5L8 12M12 19.5l4-7.5"/>'),
   globe: s('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 2.6 14.4 0 17M12 3.5c-2.6 2.6-2.6 14.4 0 17"/>'),
   file: s('<path d="M6.5 3.5h7.5l4 4v13h-11.5z"/><path d="M14 3.5V8h4"/>'),
   offline: s('<path d="M4 4l16 16"/><path d="M7.5 18.5H17a3.5 3.5 0 0 0 1.3-6.75M15.6 7.4A5.5 5.5 0 0 0 7 9.5 4.5 4.5 0 0 0 5.2 17.6"/>'),
