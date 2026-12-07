@@ -6,7 +6,7 @@ import { el, q, setClass, setHidden, setText } from './dom';
 import { icon } from './icons';
 import { onTools, tools } from './stage-tools';
 
-const RELOAD = new Set(['opened', 'shown', 'hidden', 'moved', 'undone', 'redone', 'param_default', 'reset', 'mapped', 'unmapped', 'expression_set', 'expression_removed']);
+const RELOAD = new Set(['opened', 'shown', 'hidden', 'moved', 'undone', 'redone', 'param_default', 'reset', 'mapped', 'unmapped', 'expression_set', 'expression_removed', 'look', 'reordered', 'motion', 'clip_set', 'clip_removed']);
 
 const VIEW = `<div class="ui-stage" aria-label="Stage"><div class="ui-stage-canvases"></div><div class="ui-stage-zones" aria-hidden="true" hidden></div>
 <div class="ui-stage-tools" role="toolbar" aria-label="Stage"><div class="ui-segmented" role="group" aria-label="Framing"><button type="button" data-zone="">Whole</button><button type="button" data-zone="head">Head</button></div><span class="ui-stage-gap"></span><button class="ui-icon-btn" type="button" data-zoom="-1" title="Zoom out" aria-label="Zoom out">${icon('zoomOut')}</button><span class="ui-stage-zoom">100%</span><button class="ui-icon-btn" type="button" data-zoom="1" title="Zoom in" aria-label="Zoom in">${icon('zoomIn')}</button><button class="ui-icon-btn" type="button" data-fit title="Fit the framing again" aria-label="Fit">${icon('fit')}</button></div>
