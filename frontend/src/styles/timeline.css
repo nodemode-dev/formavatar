@@ -37,6 +37,16 @@
 .ui-tl-end { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line-3); pointer-events: none; }
 .ui-tl-playhead { position: absolute; top: 0; bottom: 0; left: 0; width: 1px; background: var(--accent-color); pointer-events: none; will-change: transform; }
 .ui-tl-playhead::before { content: ""; position: absolute; top: 0; left: -5px; width: 11px; height: 10px; clip-path: polygon(0 0, 100% 0, 50% 100%); background: var(--accent-color); }
+.ui-tl-graph { position: absolute; left: 0; right: 0; top: 24px; bottom: 0; z-index: var(--z-raised); min-height: 140px; border-top: var(--line-w) solid var(--line-0); background: color-mix(in srgb, var(--surface-0) 94%, transparent); }
+.ui-tl-graph[hidden] { display: none; }
+.ui-tl-graph-title { position: absolute; left: 8px; top: 6px; color: var(--text-muted); font-size: var(--fs-11); text-transform: capitalize; pointer-events: none; }
+.ui-tl-graph-svg { display: block; width: 100%; height: 100%; }
+.ui-tl-graph-curve { fill: none; stroke: var(--accent-color); stroke-width: 1.5; }
+.ui-tl-graph-zero { fill: none; stroke: var(--line-2); stroke-dasharray: 3 3; }
+.ui-tl-graph-key { fill: var(--surface-0); stroke: var(--text-primary); stroke-width: 1.5; cursor: ns-resize; }
+.ui-tl-graph-key:hover { fill: var(--accent-color); }
+.ui-tl-name.is-graphed { background: var(--accent-soft); }
+.ui-tl-name-label { cursor: pointer; }
 .ui-tl-audio-names, .ui-tl-audio-lanes { margin: 0; padding: 0; list-style: none; }
 .ui-tl-audio-name .ui-tl-name-kind { color: var(--accent-ink); }
 .ui-tl-audio { height: 36px; }
