@@ -1,6 +1,6 @@
 use catchlight_core::{Model, ParamId, Puppet};
 use pyo3::prelude::*;
-use pyo3::types::PyDict;
+use pyo3::types::{PyBytes, PyDict};
 
 use crate::error::refused;
 
@@ -81,6 +81,11 @@ impl Character {
             return Err(refused("bad_step", format!("a step is 0 to 1 second, not {seconds}")));
         }
         Ok(self.puppet.tick(&self.model, seconds as f32).motion_responses)
+    }
+
+    fn save<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyBytes>> {
+        let data = self.model.to_clm_bytes().map_err(|why| refused("unwritable", why))?;
+        Ok(PyBytes::new(py, &data))
     }
 }
 
