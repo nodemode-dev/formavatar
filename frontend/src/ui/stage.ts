@@ -6,7 +6,7 @@ import { el, q, setClass, setHidden, setText } from './dom';
 import { icon } from './icons';
 import { onTools, tools } from './stage-tools';
 
-const RELOAD = new Set(['opened', 'shown', 'hidden', 'moved', 'undone', 'redone', 'param_default', 'reset']);
+const RELOAD = new Set(['opened', 'shown', 'hidden', 'moved', 'undone', 'redone', 'param_default', 'reset', 'mapped', 'unmapped', 'expression_set', 'expression_removed']);
 
 const VIEW = `<div class="ui-stage" aria-label="Stage"><div class="ui-stage-canvases"></div><div class="ui-stage-zones" aria-hidden="true" hidden></div>
 <div class="ui-stage-tools" role="toolbar" aria-label="Stage"><div class="ui-segmented" role="group" aria-label="Framing"><button type="button" data-zone="">Whole</button><button type="button" data-zone="head">Head</button></div><span class="ui-stage-gap"></span><button class="ui-icon-btn" type="button" data-zoom="-1" title="Zoom out" aria-label="Zoom out">${icon('zoomOut')}</button><span class="ui-stage-zoom">100%</span><button class="ui-icon-btn" type="button" data-zoom="1" title="Zoom in" aria-label="Zoom in">${icon('zoomIn')}</button><button class="ui-icon-btn" type="button" data-fit title="Fit the framing again" aria-label="Fit">${icon('fit')}</button></div>
@@ -122,6 +122,18 @@ export class Stage {
     this.zoneRaf = requestAnimationFrame(() => this.zonesFrame());
   }
 
+  liveControl(control: string, value: number | undefined): void {
+    this.player?.setControl(control, value);
+  }
+
+  liveParam(param: string, value: number): void {
+    this.player?.setParam(param, value);
+  }
+
+  express(name: string | undefined, fade: number): boolean {
+    return this.player?.express(name, { weight: 1, fade }) ?? false;
+  }
+
   private live(player: Player | null): void {
     if (tools().zones && !this.zoneRaf) this.zoneRaf = requestAnimationFrame(() => this.zonesFrame());
     if (!player) return;
@@ -154,6 +166,10 @@ export class Stage {
     const change = typeof msg.change === 'string' ? msg.change : '';
     if (change === 'closed') { this.drop(); return; }
     if (change === 'posed' && typeof msg.param === 'string' && typeof msg.value === 'number') { this.player?.setParam(msg.param, msg.value); return; }
+    if (change === 'posed_many' && msg.values && typeof msg.values === 'object') {
+      for (const [param, value] of Object.entries(msg.values as Record<string, unknown>)) if (typeof value === 'number') this.player?.setParam(param, value);
+      return;
+    }
     if (RELOAD.has(change)) void this.load();
   }
 
