@@ -18,10 +18,12 @@ None of these touch a file. Removing from Recent and emptying Trash only change 
 
 ## Preferences
 
-- `cmd_prefs_read` (read): the renderer choice (`auto`, `webgpu` or `webgl2`), the data folder and where it came from, and the sentence on what FormAvatar sends over the network (nothing).
+- `cmd_prefs_read` (read): the renderer choice (`auto`, `webgpu` or `webgl2`), the data folder and where it came from, the voice choice (`voice_engine`, `local` or `server`, with `voice_engine_choices`), and the sentence on what FormAvatar sends over the network (nothing on its own; the local voice's one pinned download, only when the person installs it).
+- `cmd_prefs_voice` with `{engine, server?, model?, voice?}` chooses what speaks: the local voice or a speech server on this computer (`sub-skills/voice/SUB-SKILL.md`).
 - `cmd_prefs_rendering` with `{choice}` sets the renderer the Stage asks for.
 - `cmd_prefs_lip_sync` with `{reader}` sets how a voice is read into mouth shapes for Bake and the Stage: `fitted` (the default, catchlight's fitted shapes) or `formants` (rules only). Takes already baked keep their keys; bake again to use the new reader.
-- The theme is the person's choice in the window (Preferences, or the sun and moon button); no tool sets it.
+- The theme is the person's choice in the window (Preferences, or View, Theme); no tool sets it.
+- Home has Back to the character above every page (Alt+Left in the window); an agent does not need it, since tools act on the open character wherever the window is.
 
 ## Approval
 
