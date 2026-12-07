@@ -179,9 +179,11 @@
       "name": "formavatar-driving",
       "sub_skills": [
         "agent-dock",
+        "animating",
         "characters",
         "connect-and-status",
         "home-and-preferences",
+        "layers-and-motion",
         "notes-and-commands",
         "posing",
         "projects",
