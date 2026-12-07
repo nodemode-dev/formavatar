@@ -13,4 +13,7 @@
 .ui-rig-other { display: grid; gap: var(--space-3); }
 .ui-rig-other > summary { color: var(--text-secondary); font-size: var(--fs-12); cursor: pointer; }
 .ui-rig-other[open] > summary { margin-bottom: var(--space-2); }
+.ui-rig-art { display: grid; gap: var(--space-2); }
+.ui-rig-art > summary { color: var(--text-secondary); font-size: var(--fs-12); cursor: pointer; }
+.ui-rig-art .ui-input { height: var(--ctl); font-family: var(--font-mono); font-size: var(--fs-12); }
 .ui-rig-status { margin: 0; min-height: 1lh; }
