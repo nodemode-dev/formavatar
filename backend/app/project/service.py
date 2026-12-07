@@ -7,6 +7,7 @@ from pathlib import Path
 from app import __version__
 from app.character import service as character
 from app.cmd.registry import CommandError
+from app.library import service as library
 
 SUFFIX = ".fav"
 FORMAT = "ai.nodemode.formavatar.project"
@@ -59,6 +60,7 @@ def open_path(path: str) -> dict:
     except zipfile.BadZipFile as exc:
         raise CommandError("%s is not a FormAvatar project: it is not a zip." % file.name) from exc
     character.open_bytes(data, manifest.get("name") or file.stem, None, project=str(file), manifest=manifest)
+    library.touch(str(file), manifest.get("name") or file.stem)
     return character.state()
 
 
@@ -91,4 +93,5 @@ def save_path(path: str) -> dict:
         part.unlink(missing_ok=True)
         raise CommandError("%s could not be written: %s." % (file, exc.strerror or exc)) from exc
     character.saved_as_project(str(file), manifest, len(data))
+    library.touch(str(file), manifest["name"])
     return {"saved": str(file), "bytes": file.stat().st_size}
