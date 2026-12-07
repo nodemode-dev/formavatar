@@ -20,4 +20,5 @@
 .ui-menu-item:disabled { opacity: 0.45; cursor: default; }
 .ui-menu-icon { display: inline-flex; color: var(--text-muted); }
 .ui-menu-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ui-menu-meta { color: color-mix(in srgb, var(--text-primary) 45%, transparent); font-size: var(--fs-13); letter-spacing: 0.04em; }
+.ui-menu-meta { display: inline-flex; gap: 3px; color: color-mix(in srgb, var(--text-primary) 45%, transparent); font-size: var(--fs-13); letter-spacing: 0.04em; }
+.ui-key { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 5px; background: var(--surface-raised); color: var(--text-primary); font: inherit; font-size: var(--fs-11); letter-spacing: 0; box-shadow: inset 0 1px 0 var(--glass-highlight); }

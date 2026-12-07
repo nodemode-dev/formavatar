@@ -45,6 +45,11 @@ export function keyLabel(keys: string | undefined): string {
   return [...HELD_WORDS.filter(([part]) => held.has(part)).map(([, word]) => word), parts[parts.length - 1]].join('+');
 }
 
+export function keyCaps(label: string): string {
+  if (!label) return '';
+  return label.split('+').map((part) => `<kbd class="ui-key">${part.replace(/[<>&"]/g, '')}</kbd>`).join('');
+}
+
 export class Commands {
   private readonly list: WindowCommand[] = [];
 
