@@ -348,6 +348,19 @@ def node(_doc, node: str) -> dict:
 
 
 @command(
+    "character.mesh",
+    "Part Mesh",
+    "Read one part's mesh as the character is posed now: its vertices in world units (Y up) and its triangles, as the Stage's mesh overlay draws them.",
+    params=(Param("node", "string", "The part's id, as character.tree lists it.", True, 200),),
+    read_only=True,
+    own_state=True,
+)
+def mesh(_doc, node: str) -> dict:
+    points, triangles = service.native_call(service.current().mesh, node)
+    return {"node": node, "points": [[round(x, 3), round(y, 3)] for x, y in points], "triangles": [list(t) for t in triangles]}
+
+
+@command(
     "character.rename_node",
     "Rename Node",
     "Give one node of the open character a new name; its id stays the same. Undo takes it back.",

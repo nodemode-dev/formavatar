@@ -4,8 +4,8 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 
 ## Contents
 
-- MCP tools: the 104 tools an agent sees, each with whether it only reads.
-- Commands: the 98 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 105 tools an agent sees, each with whether it only reads.
+- Commands: the 99 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -31,6 +31,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `cmd_character_locks` | yes | List the open character's locked nodes. Only reads. |
 | `cmd_character_map_control` | no | Map one standard control, such as head_yaw, onto one param of the open character; its -1, 0 and 1 become the param's minimum, rest value and maximum. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_map_standard` | no | Map every standard control the open character has a param for (by the control's own name or its usual alias) and mark its head and body zones, leaving mappings it already has. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_character_mesh` | yes | Read one part's mesh as the character is posed now: its vertices in world units (Y up) and its triangles, as the Stage's mesh overlay draws them. Only reads. |
 | `cmd_character_motion` | yes | List the open character's moving parts (hair strands, cloth): each with its id, name, period in seconds, damping and the param it drives. Only reads. |
 | `cmd_character_move_node` | no | Move one node of the open character to another place among its siblings, 0 being the first. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_node` | yes | Read one node of the open character by its id: its name, kind, parent, whether it shows and its depth. Only reads. |
@@ -134,6 +135,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `character.locks` | Locked Nodes | yes | none | List the open character's locked nodes. |
 | `character.map_control` | Map Control | no | `control` (string), `param` (string) | Map one standard control, such as head_yaw, onto one param of the open character; its -1, 0 and 1 become the param's minimum, rest value and maximum. Undo takes it back. |
 | `character.map_standard` | Map Standard Controls | no | none | Map every standard control the open character has a param for (by the control's own name or its usual alias) and mark its head and body zones, leaving mappings it already has. Undo takes it back. |
+| `character.mesh` | Part Mesh | yes | `node` (string) | Read one part's mesh as the character is posed now: its vertices in world units (Y up) and its triangles, as the Stage's mesh overlay draws them. |
 | `character.motion` | Moving Parts | yes | none | List the open character's moving parts (hair strands, cloth): each with its id, name, period in seconds, damping and the param it drives. |
 | `character.move_node` | Move Node | no | `node` (string), `index` (integer) | Move one node of the open character to another place among its siblings, 0 being the first. Undo takes it back. |
 | `character.node` | Character Node | yes | `node` (string) | Read one node of the open character by its id: its name, kind, parent, whether it shows and its depth. |
