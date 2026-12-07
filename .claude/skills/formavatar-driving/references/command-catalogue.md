@@ -4,8 +4,8 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 
 ## Contents
 
-- MCP tools: the 103 tools an agent sees, each with whether it only reads.
-- Commands: the 97 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 104 tools an agent sees, each with whether it only reads.
+- Commands: the 98 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -80,6 +80,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `cmd_export_frames` | no | Render a clip to a folder of numbered PNG frames with alpha, and voice.wav when takes are placed on it. Needs no FFmpeg for the frames. Returns a job; export.status follows it. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_export_jobs` | yes | The recent exports, newest first, and the one running. Only reads. |
 | `cmd_export_send` | no | Render a clip for FormVFX (an alpha PNG sequence and voice.wav, imported into its open composition) or FormCut (ProRes 4444 with alpha and PCM sound, imported into its media library). The app asks its person to allow FormAvatar; when it is not running the files wait in the exports folder. Returns a job; export.status follows it. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_export_show` | no | Show a finished export in the computer's file manager, or the exports folder when no job is named. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_export_status` | yes | How an export job stands: its frame, phase and, when done, its path. With wait, waits up to that many seconds for it to finish. Only reads. |
 | `cmd_export_still` | no | Render the character's current pose to one PNG with alpha. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_export_video` | no | Render a clip to a movie: mp4 (H.264), webm (VP9 with alpha), mov (ProRes 4444 with alpha) or gif, with the takes placed on it as sound. Uses the FFmpeg on this computer. Returns a job; export.status follows it. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
@@ -182,6 +183,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `export.frames` | Export PNG Frames | no | `clip` (string), `path` (string, optional), `first` (integer, optional), `last` (integer, optional), `width` (integer, optional), `height` (integer, optional), `preset` (string, optional), `background` (string, optional), `voice` (boolean, optional) | Render a clip to a folder of numbered PNG frames with alpha, and voice.wav when takes are placed on it. Needs no FFmpeg for the frames. Returns a job; export.status follows it. |
 | `export.jobs` | Export Jobs | yes | none | The recent exports, newest first, and the one running. |
 | `export.send` | Send to a Family App | no | `app` (string), `clip` (string), `first` (integer, optional), `last` (integer, optional), `width` (integer, optional), `height` (integer, optional), `preset` (string, optional), `background` (string, optional), `voice` (boolean, optional) | Render a clip for FormVFX (an alpha PNG sequence and voice.wav, imported into its open composition) or FormCut (ProRes 4444 with alpha and PCM sound, imported into its media library). The app asks its person to allow FormAvatar; when it is not running the files wait in the exports folder. Returns a job; export.status follows it. |
+| `export.show` | Show Export | no | `job` (string, optional) | Show a finished export in the computer's file manager, or the exports folder when no job is named. |
 | `export.status` | Export Status | yes | `job` (string), `wait` (number, optional) | How an export job stands: its frame, phase and, when done, its path. With wait, waits up to that many seconds for it to finish. |
 | `export.still` | Export Still | no | `path` (string, optional), `width` (integer, optional), `height` (integer, optional), `preset` (string, optional), `background` (string, optional) | Render the character's current pose to one PNG with alpha. |
 | `export.video` | Export Video | no | `clip` (string), `format` (string), `path` (string, optional), `first` (integer, optional), `last` (integer, optional), `width` (integer, optional), `height` (integer, optional), `preset` (string, optional), `background` (string, optional), `voice` (boolean, optional) | Render a clip to a movie: mp4 (H.264), webm (VP9 with alpha), mov (ProRes 4444 with alpha) or gif, with the takes placed on it as sound. Uses the FFmpeg on this computer. Returns a job; export.status follows it. |

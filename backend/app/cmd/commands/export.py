@@ -82,6 +82,18 @@ def export_jobs(_doc) -> dict:
     return {"jobs": jobs.listing(), "running": jobs.running()}
 
 
+@command("export.show", "Show Export", "Show a finished export in the computer's file manager, or the exports folder when no job is named.", params=(Param("job", "string", "Optional: the job's id.", False, 32),), own_state=True)
+def export_show(_doc, job=None) -> dict:
+    from pathlib import Path
+
+    if not job:
+        return files.reveal(render.folder())
+    done = jobs.get(job)
+    if not done.get("path") or done["state"] != "done":
+        raise CommandError("%s has not finished, so there is nothing to show yet." % done["title"])
+    return files.reveal(Path(done["path"]))
+
+
 @command("export.cancel", "Stop Export", "Stop the running export, or the one named; what it had written is removed.", params=(Param("job", "string", "Optional: the job's id.", False, 32),), own_state=True)
 def export_cancel(_doc, job=None) -> dict:
     return jobs.cancel(job)

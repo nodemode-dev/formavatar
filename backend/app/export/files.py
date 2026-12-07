@@ -32,6 +32,26 @@ def clm(path: str | None = None) -> dict:
     return {"path": str(out), "bytes": len(data)}
 
 
+def reveal(path: Path) -> dict:
+    import subprocess
+    import sys
+
+    if not path.exists():
+        raise CommandError("%s is not there any more." % path)
+    try:
+        if os.name == "nt":
+            subprocess.run(["explorer", "/select,", str(path)], check=False, timeout=15)
+        elif sys.platform == "darwin":
+            subprocess.run(["open", "-R", str(path)], check=False, timeout=15)
+        else:
+            done = subprocess.run(["xdg-open", str(path if path.is_dir() else path.parent)], capture_output=True, check=False, timeout=15)
+            if done.returncode != 0:
+                raise CommandError("This computer has no file manager set to open folders. The export is at %s." % path)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise CommandError("The folder could not be shown (%s). The export is at %s." % (getattr(exc, "strerror", None) or exc, path)) from exc
+    return {"shown": str(path)}
+
+
 def player_dir() -> Path | None:
     built = config.dist_dir()
     for folder in ((built / "embed-player") if built else None, config.REPO_DIR / "frontend" / "node_modules" / "@catchlight" / "player"):
