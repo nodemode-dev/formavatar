@@ -1,5 +1,6 @@
 import { characterStore, type CharacterTab } from '../io/character';
 import { onCharacterView } from './character-view';
+import { Dialog } from './dialogs';
 import { el, patchList, q, setAttr, setClass, setText, setTitle } from './dom';
 import { icon } from './icons';
 import { runCommand } from './run';
@@ -19,7 +20,11 @@ onCharacterView(({ work }) => {
     const tab = target.closest<HTMLElement>('.ui-doc-tab');
     const id = tab?.dataset.key;
     if (!id) return;
-    if (target.closest('.ui-doc-tab-close')) { void runCommand('character.close', { tab: id }); return; }
+    if (target.closest('.ui-doc-tab-close')) {
+      if (tab.classList.contains('is-unsaved')) ask(id, q(tab, '.ui-doc-tab-label').textContent ?? 'This character');
+      else void runCommand('character.close', { tab: id });
+      return;
+    }
     if (!tab.classList.contains('is-active')) void runCommand('character.switch', { tab: id });
   });
   strip.addEventListener('keydown', (e) => {
@@ -30,6 +35,21 @@ onCharacterView(({ work }) => {
     e.preventDefault();
     names[(at + (e.key === 'ArrowRight' ? 1 : names.length - 1)) % names.length].focus();
   });
+
+  let asking = '';
+  const confirm = new Dialog('Close without saving?', 'confirm');
+  const said = el('<p class="ui-note"></p>');
+  confirm.body.append(said);
+  const keep = el<HTMLButtonElement>('<button class="ui-btn ui-btn-ghost" type="button">Keep it open</button>');
+  const drop = el<HTMLButtonElement>('<button class="ui-btn ui-btn-primary" type="button">Close without saving</button>');
+  confirm.foot.append(keep, drop);
+  keep.addEventListener('click', () => confirm.close());
+  drop.addEventListener('click', () => { confirm.close(); if (asking) void runCommand('character.close', { tab: asking }); });
+  const ask = (id: string, name: string): void => {
+    asking = id;
+    setText(said, `${name} has edits that are not saved. Closing it drops them and its undo history.`);
+    confirm.open(keep);
+  };
 
   const paint = (tabs: CharacterTab[]): void => {
     patchList(strip, tabs, {
