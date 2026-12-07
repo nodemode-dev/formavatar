@@ -8,6 +8,7 @@ from app import __version__
 from app.character import service as character
 from app.cmd.registry import CommandError
 from app.library import service as library
+from app.voice import takes
 
 SUFFIX = ".fav"
 FORMAT = "ai.nodemode.formavatar.project"
@@ -15,6 +16,19 @@ VERSION = 1
 MANIFEST = "project.json"
 CHARACTER = "character.clm"
 MAX_BYTES = 512 * 1024 * 1024
+
+
+def _unpack_takes(archive: zipfile.ZipFile, manifest: dict) -> None:
+    kept = []
+    for take in manifest.get("takes") or []:
+        member = "takes/%s.wav" % take.get("id", "")
+        if not isinstance(take, dict) or not takes.ID.match(str(take.get("id", ""))) or member not in archive.namelist():
+            continue
+        target = takes.file_of(take["id"])
+        if not target.is_file():
+            target.write_bytes(archive.read(member))
+        kept.append(take)
+    manifest["takes"] = kept
 
 
 def _now() -> str:
@@ -57,6 +71,7 @@ def open_path(path: str) -> dict:
             if archive.getinfo(CHARACTER).file_size > character.MAX_BYTES:
                 raise CommandError("The character inside %s is larger than a character may be." % file.name)
             data = archive.read(CHARACTER)
+            _unpack_takes(archive, manifest)
     except zipfile.BadZipFile as exc:
         raise CommandError("%s is not a FormAvatar project: it is not a zip." % file.name) from exc
     character.open_bytes(data, manifest.get("name") or file.stem, None, project=str(file), manifest=manifest)
@@ -81,6 +96,7 @@ def save_path(path: str) -> dict:
         "character": CHARACTER,
         "source": manifest.get("source") or {"formvis": None},
         "locks": sorted(manifest.get("locks") or []),
+        "takes": list(manifest.get("takes") or []),
         "created": manifest.get("created") or now,
         "saved": now,
     }
@@ -89,6 +105,8 @@ def save_path(path: str) -> dict:
         with zipfile.ZipFile(part, "w") as archive:
             archive.writestr(MANIFEST, json.dumps(manifest, indent=2) + "\n", zipfile.ZIP_DEFLATED)
             archive.writestr(CHARACTER, data, zipfile.ZIP_STORED)
+            for take in manifest["takes"]:
+                archive.write(takes.file_of(take["id"]), "takes/%s.wav" % take["id"], zipfile.ZIP_DEFLATED)
         os.replace(part, file)
     except OSError as exc:
         part.unlink(missing_ok=True)
