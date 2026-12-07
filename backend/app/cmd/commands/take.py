@@ -96,15 +96,16 @@ def voice_voices(_doc) -> dict:
         Param("name", "string", "A name for the take.", False, 80),
         Param("clip", "string", "A clip to place it on.", False, 64),
         Param("start", "number", "Where on the clip, in seconds.", False),
+        Param("speed", "number", "How fast, 0.5 to 2; 1 if not given.", False),
     ),
     own_state=True,
 )
-def voice_speak(_doc, text: str, voice: str | None = None, name: str | None = None, clip: str | None = None, start=0.0) -> dict:
+def voice_speak(_doc, text: str, voice: str | None = None, name: str | None = None, clip: str | None = None, start=0.0, speed=1.0) -> dict:
     character.current()
-    take = speak.speak(text, voice, name)
+    take = speak.speak(text, voice, name, float(speed))
     if clip:
         clips.get(clip)
-        take = takes.update(take["id"], "take_changed", clip=clip, start=round(max(0.0, float(start)), 4))
+        take = {**takes.update(take["id"], "take_changed", clip=clip, start=round(max(0.0, float(start)), 4)), "took": take.get("took")}
     return take
 
 

@@ -1,4 +1,5 @@
 import json
+import time
 import urllib.error
 import urllib.request
 
@@ -39,13 +40,17 @@ def voices() -> dict:
     return {"server": server, "model": model, "voice": voice, "voices": [n for n in names if n] or [voice], "listed": True}
 
 
-def speak(text: str, voice: str | None, name: str | None) -> dict:
+def speak(text: str, voice: str | None, name: str | None, speed: float = 1.0) -> dict:
     line = text.strip()
     if not line or len(line) > MAX_TEXT:
         raise CommandError("Speak takes a line of 1 to %d characters." % MAX_TEXT)
+    if not (0.5 <= speed <= 2.0):
+        raise CommandError("A speaking speed is 0.5 to 2.")
     server, model, chosen = _server()
     use = (voice or chosen).strip()
-    data = _call(server + "/audio/speech", {"model": model, "input": line, "voice": use, "response_format": "wav"})
+    started = time.monotonic()
+    data = _call(server + "/audio/speech", {"model": model, "input": line, "voice": use, "response_format": "wav", "speed": speed})
     if not data.startswith(b"RIFF"):
         raise CommandError("The voice server did not answer with a WAV; ask it for response_format wav.")
-    return takes.add(data, (name or line[:40]).strip(), "voice:" + use, text=line)
+    take = takes.add(data, (name or line[:40]).strip(), "voice:" + use, text=line)
+    return {**take, "took": round(time.monotonic() - started, 2)}

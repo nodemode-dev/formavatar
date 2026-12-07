@@ -194,5 +194,5 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `take.remove` | Remove Take | no | `take` (string) | Take a voice take off the open character. |
 | `take.rename` | Rename Take | no | `take` (string), `name` (string) | Give one take a new name. |
 | `take.trim` | Trim Take | no | `take` (string), `trim_in` (number, optional), `trim_out` (number, optional) | Leave out the start or the end of a take, in seconds. |
-| `voice.speak` | Speak a Line | no | `text` (string), `voice` (string, optional), `name` (string, optional), `clip` (string, optional), `start` (number, optional) | Have the voice server on this computer say a line and keep it as a take of the open character; optionally place it on a clip at a time. |
+| `voice.speak` | Speak a Line | no | `text` (string), `voice` (string, optional), `name` (string, optional), `clip` (string, optional), `start` (number, optional), `speed` (number, optional) | Have the voice server on this computer say a line and keep it as a take of the open character; optionally place it on a clip at a time. |
 | `voice.voices` | Voices | yes | none | List the voices of the voice server Speak uses, with the server and model in preferences. |
