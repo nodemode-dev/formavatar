@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Preferences in the Form family's shape: a floating rail wired to the panel · 0.4.0 (src/ui/preferences.ts, src/styles/prefs.css)
+
+The first Preferences was a plain dialog of stacked sections; the owner pointed out that the family's (FormVis, FormDeck) is two floating panels joined by a wire, so it was rebuilt from FormVis 2.10.0's: a rail of section tabs floats to the panel's left and folds to icons (kept for the next start), each section is a foldable card in the panel, the scroll decides the current section, and a wire runs from the active tab's edge along a trunk in the gap to a port on the panel's edge at the header's divider. Only the two path data and the port's offset change when it moves, drawn once per frame. Below 760 px wide the rail shows icons only. Checked in Chrome under 4x CPU at 1280x800: the wire joins the tab and the port, a tab click scrolls to its card and moves the wire, the fold keeps it joined, no errors.
+
 ## Home before first paint, held by holdReveal · 0.4.0 (src/app.ts, src/ui/home.ts, src/io/character.ts, src/io/library.ts)
 
 The window stays invisible until the fonts are in and every view that asked with `holdReveal` has its first data: Home holds it for the engine's character state (so a window opened while a character is open paints the character, not Home then a switch), for Recent and for the demo characters (so the cards are in place and nothing grows under the person's eyes). The 2.5 second cap stays: without an engine the window still shows Home. Checked in Chrome under 4x CPU on a fresh data folder: the first painted frame is Home with its cards, and no section moved in the next 2.5 seconds.

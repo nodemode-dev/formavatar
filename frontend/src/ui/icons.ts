@@ -29,6 +29,8 @@ export const ICONS: Record<string, string> = {
   pin: s('<path d="M9 3.5h6l-1 5 3.5 3.5h-11L10 8.5z"/><path d="M12 12v8.5"/>'),
   chevronLeft: s('<path d="M14.5 6l-6 6 6 6"/>'),
   chevronRight: s('<path d="M9.5 6l6 6-6 6"/>'),
+  chevronDown: s('<path d="M6 9.5l6 6 6-6"/>'),
+  voice: s('<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>'),
   more: s('<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>'),
 };
 
