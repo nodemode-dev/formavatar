@@ -29,11 +29,17 @@ def selfcheck() -> int:
         info["rigs_from"] = "formvis, " + ", ".join(found.get("rigs_from", []))
         info["clip_lanes"] = ", ".join(found.get("clip_lanes", [])) or "none"
         info["lip_sync"] = ", ".join(found.get("lip_sync_visemes", [])) or "none"
+        info["renders"] = ", ".join(found.get("renders", [])) or "none"
     except Exception as exc:
         info["character_module"] = f"missing: {exc}"
     from app.project import service as project
 
     info["project_format"] = "%s %d (%s)" % (project.FORMAT, project.VERSION, project.SUFFIX)
+    from app.export import ffmpeg, files
+
+    found_ffmpeg = ffmpeg.probe()
+    info["ffmpeg"] = found_ffmpeg.get("version") or "not found: video export needs one; frames, stills and web pages do not"
+    info["web_player"] = "ok" if files.player_dir() else "missing: build the window to carry it"
     info["dist_bundled"] = os.path.isdir(os.path.join(resource_dir(), "frontend_dist"))
     if getattr(sys, "frozen", False):
         info["window"] = "ok" if info["dist_bundled"] else "missing: the window (frontend_dist) was not packed"
