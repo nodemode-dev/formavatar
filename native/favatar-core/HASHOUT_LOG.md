@@ -2,6 +2,10 @@
 
 Why the native character module is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## Every refusal is a ValueError that starts with a code · 0.2.0 (src/error.rs)
+
+The engine turns a refusal into a sentence for the person and a code for an agent. A Rust error crossing into Python as one exception type, `ValueError`, whose text begins with a short code and a colon (`unreadable: ...`, `unknown_param: ...`), lets the engine's character service split the two without a class per error, and keeps catchlight's own error types inside this crate.
+
 ## Rust 1.100.1 is pinned for this crate alone, and its lock file is kept · 0.2.0 (rust-toolchain.toml, Cargo.lock)
 
 catchlight's crates need Rust 1.98 or newer (`rust-version = "1.98"`, edition 2024) and are built by their authors with 1.100.1. formcompiler installs Rust `stable` and then honours a `rust-toolchain.toml` where cargo runs, so the file sits in this crate's folder, not at the root: the Tauri shell in `src-tauri/` keeps building with whatever stable the machine has. `Cargo.lock` is committed, as the shell's is, so a release builds the exact tree that was checked.
