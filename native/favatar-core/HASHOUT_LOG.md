@@ -2,6 +2,10 @@
 
 Why the native character module is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## A tick is 0 to 1 second and says whether anything still moves · 0.2.0 (src/character.rs)
+
+`tick(seconds)` advances the puppet: springs, bindings, mesh groups, welds. It gives back catchlight's motion flag, true while a spring is still settling, so a caller knows whether another frame is needed. A negative step is refused (the catchlight review found its animation player mis-handles a negative time), and so is a step over a second, which can only be a caller's mistake and would let the springs jump.
+
 ## Reset makes a new puppet · 0.2.0 (src/character.rs)
 
 `reset()` returns the character to its rest pose by making a fresh puppet from the model, which also zeroes the springs, rather than walking every param back to its default and leaving hair still swinging.

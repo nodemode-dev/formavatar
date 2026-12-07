@@ -75,6 +75,13 @@ impl Character {
     fn reset(&mut self) {
         self.puppet = Puppet::new(&self.model);
     }
+
+    fn tick(&mut self, seconds: f64) -> PyResult<bool> {
+        if !seconds.is_finite() || !(0.0..=1.0).contains(&seconds) {
+            return Err(refused("bad_step", format!("a step is 0 to 1 second, not {seconds}")));
+        }
+        Ok(self.puppet.tick(&self.model, seconds as f32).motion_responses)
+    }
 }
 
 impl Character {
