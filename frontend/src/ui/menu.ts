@@ -3,7 +3,7 @@ import { catalogue, type CatalogueCommand } from '../io/catalogue';
 import { commands, keyLabel, type WindowCommand } from './commands';
 import { el, patchList, q, setAttr, setHidden, setHtml, setText, setTitle } from './dom';
 import { icon } from './icons';
-import { MENU_PAD, menuCap, MORE_PILL, moreHint } from './menu-fit';
+import { barFloor, menuCap, MORE_PILL, moreHint } from './menu-fit';
 import { invoke } from './run';
 
 interface Item { key: string; label: string; meta: string; icon: string; why: string; enabled: boolean; run: () => void }
@@ -55,7 +55,10 @@ onShellMounted(({ hosts }) => {
     paint();
     menu.style.visibility = 'hidden';
     setHidden(menu, false);
-    menu.style.maxHeight = `${menuCap(menuButton.getBoundingClientRect().bottom + MENU_PAD)}px`;
+    const floor = barFloor();
+    const holder = menu.offsetParent?.getBoundingClientRect().top ?? 0;
+    menu.style.top = `${Math.round(floor - holder)}px`;
+    menu.style.maxHeight = `${menuCap(floor)}px`;
     list.scrollTop = 0;
     moreHint(menu, list, true);
     menu.style.visibility = '';
