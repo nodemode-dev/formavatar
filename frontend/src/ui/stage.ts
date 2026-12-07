@@ -7,6 +7,9 @@ import { icon } from './icons';
 import { notice, noticeError } from './notice';
 import { onTools, tools } from './stage-tools';
 
+const ZOOM_MIN = 0.1;
+const ZOOM_MAX = 16;
+const ZOOM_STEP = 1.25;
 const RELOAD = new Set(['opened', 'shown', 'hidden', 'moved', 'undone', 'redone', 'param_default', 'reset', 'mapped', 'unmapped', 'expression_set', 'expression_removed', 'look', 'reordered', 'motion', 'clip_set', 'clip_removed']);
 
 const VIEW = `<div class="ui-stage" aria-label="Stage"><div class="ui-stage-canvases"></div><div class="ui-stage-zones" aria-hidden="true" hidden></div><svg class="ui-stage-mesh" aria-hidden="true" hidden><path class="ui-stage-mesh-edges"/><path class="ui-stage-mesh-points"/></svg>
@@ -55,8 +58,8 @@ export class Stage {
     this.mesh = q<SVGSVGElement>(this.root, '.ui-stage-mesh');
     this.root.addEventListener('click', (e) => {
       const z = (e.target as HTMLElement).closest<HTMLElement>('[data-zoom]');
-      if (z) { this.zoom = Math.max(0.5, Math.min(4, this.zoom * (z.dataset.zoom === '1' ? 1.25 : 0.8))); this.fit(this.player); return; }
-      if ((e.target as HTMLElement).closest('[data-fit]')) { this.zoom = 1; this.offset = [0, 0]; this.fit(this.player); return; }
+      if (z) { this.zoomStep(z.dataset.zoom === '1'); return; }
+      if ((e.target as HTMLElement).closest('[data-fit]')) { this.fitView(); return; }
       const still = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-still]');
       if (still) { void this.still(still); return; }
       const b = (e.target as HTMLElement).closest<HTMLElement>('[data-zone]');
@@ -111,6 +114,27 @@ export class Stage {
     new ResizeObserver(() => this.fit(this.player)).observe(this.root);
     live.on('character', (msg) => this.receive(msg));
   }
+
+  /** Zoom to `next` keeping the point under (x, y) (client pixels) where it is, as FormVis's zoomTo does; with no point,
+   *  about the Stage's centre. The offset is in screen pixels from the fitted centre, so a point at p from that centre
+   *  sits at off + zoom * q, and keeping p fixed gives off' = p - (next / zoom) * (p - off). */
+  zoomAt(next: number, x?: number, y?: number): void {
+    const z = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, next));
+    if (!Number.isFinite(z) || z === this.zoom) return;
+    const box = this.host.getBoundingClientRect();
+    const px = x === undefined ? 0 : x - (box.left + box.width / 2);
+    const py = y === undefined ? 0 : y - (box.top + box.height / 2);
+    const k = z / this.zoom;
+    this.offset = [px - k * (px - this.offset[0]), py - k * (py - this.offset[1])];
+    this.zoom = z;
+    this.fit(this.player);
+  }
+
+  zoomStep(inward: boolean): void { this.zoomAt(this.zoom * (inward ? ZOOM_STEP : 1 / ZOOM_STEP)); }
+
+  fitView(): void { this.zoom = 1; this.offset = [0, 0]; this.fit(this.player); }
+
+  panBy(dx: number, dy: number): void { this.offset = [this.offset[0] + dx, this.offset[1] + dy]; this.fit(this.player); }
 
   private fit(player: Player | null): void {
     player?.frame(this.zone || undefined, { zoom: this.zoom, offset: this.offset });
