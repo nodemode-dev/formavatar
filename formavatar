@@ -4,7 +4,7 @@ export FORMAVATAR_CALLER_DIR="${FORMAVATAR_CALLER_DIR:-$PWD}"
 cd "$(dirname "$0")"
 version() { sed -n "s/^export const VERSION = '\(.*\)';$/\1/p" frontend/src/version.ts 2>/dev/null; }
 usage() {
-  printf 'FormAvatar %s · %s\n' "$(version)" "2.5D character avatars from layered art: rig, animate and give them a voice, on your own computer."
+  printf 'FormAvatar %s · %s\n' "$(version)" "2.5D character avatars made layer by layer in FormVis: rig, animate and give them a voice, on your own computer."
   cat << 'EOF'
 
 usage: ./formavatar [command] [options]
