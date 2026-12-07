@@ -8,6 +8,8 @@
 .ui-tl-time small { color: var(--text-muted); font-size: var(--fs-11); }
 .ui-tl-timing label { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; color: var(--text-muted); font-size: var(--fs-11); }
 .ui-tl-timing .ui-num { width: 56px; height: var(--ctl-sm); }
+.ui-tl-timing.is-off { visibility: hidden; }
+.ui-char-stage-col.is-tl-folded .ui-tl-body, .ui-char-stage-col.is-tl-folded .ui-timeline .ui-group-empty { display: none; }
 .ui-icon-btn.is-on { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-ink); }
 .ui-icon-btn.ui-tl-rec.is-on { color: var(--danger); }
 .ui-tl-body { --names-w: 220px; flex: 1 1 auto; display: grid; grid-template-columns: var(--names-w) minmax(0, 1fr); min-height: 0; overflow-y: auto; overflow-x: hidden; }
