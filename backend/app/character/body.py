@@ -105,7 +105,7 @@ def _plan(name: str, d: float, k: float, arms: bool) -> dict[tuple[str, str], li
         gaze = [(t, max(-1, min(1, v * 1.2))) for t, v in pts]
         return {c("head_yaw"): pts, c("eye_left_gaze_x"): gaze, c("eye_right_gaze_x"): gaze, c("body_yaw"): [(t, v * 0.3) for t, v in pts]}
     if name == "idle":
-        out = {c("body_move_y"): [(t, 0.5 + 0.5 * v) for t, v in _wave(d, 0.25, 0.6 * k)], c("body_roll"): _wave(d, 0.12, 0.25 * k), c("head_roll"): _wave(d, 0.15, 0.2 * k, 1.0), c("head_yaw"): _wave(d, 0.09, 0.15 * k, 2.0)}
+        out = {c("body_move_y"): [(t, 0.15 * k + 0.15 * v) for t, v in _wave(d, 0.25, k)], c("body_roll"): _wave(d, 0.12, 0.25 * k), c("head_roll"): _wave(d, 0.15, 0.2 * k, 1.0), c("head_yaw"): _wave(d, 0.09, 0.15 * k, 2.0)}
         blink = [(0, 1.0)]
         for at in (d * 0.3, d * 0.78):
             blink += [(at - 0.06, 1.0), (at, 0.0), (at + 0.08, 1.0)]
@@ -116,7 +116,7 @@ def _plan(name: str, d: float, k: float, arms: bool) -> dict[tuple[str, str], li
     if name == "talk":
         return {c("head_pitch"): _wave(d, 0.9, 0.25 * k), c("head_yaw"): _wave(d, 0.35, 0.2 * k, 1.2), c("body_roll"): _wave(d, 0.3, 0.2 * k, 0.4), c("brow_left_height"): [(t, max(0, v)) for t, v in _wave(d, 0.6, 0.6 * k, 0.8)], c("brow_right_height"): [(t, max(0, v)) for t, v in _wave(d, 0.6, 0.6 * k, 0.8)]}
     if name == "jump":
-        return {c("body_move_y"): [(0, 0.5), (d * 0.25, 0.0), (d * 0.5, 1.0 * k), (d * 0.75, 0.0), (d, 0.5)], c("head_pitch"): [(0, 0), (d * 0.25, 0.3 * k), (d * 0.5, -0.2 * k), (d * 0.75, 0.3 * k), (d, 0)]}
+        return {c("body_move_y"): [(0, 0.0), (d * 0.2, 0.0), (d * 0.5, 1.0 * k), (d * 0.8, 0.0), (d, 0.0)], c("head_pitch"): [(0, 0), (d * 0.25, 0.3 * k), (d * 0.5, -0.2 * k), (d * 0.75, 0.3 * k), (d, 0)]}
     if not arms:
         raise CommandError("%s moves the arms, and this character has no arm params. Run rig.add_arms first (Character, Add Arm Movement)." % name)
     if name == "wave":
@@ -125,10 +125,10 @@ def _plan(name: str, d: float, k: float, arms: bool) -> dict[tuple[str, str], li
         return {p("arm_right_raise"): [(0, 0), (up, 0.95 * k), (down, 0.95 * k), (d, 0)], p("arm_right_swing"): [(0, 0)] + swing, c("head_roll"): [(0, 0), (up, 0.2 * k), (down, 0.2 * k), (d, 0)]}
     if name == "arms_up":
         rise = [(0, 0), (d * 0.3, 1.0 * k), (d * 0.7, 1.0 * k), (d, 0)]
-        return {p("arm_left_raise"): rise, p("arm_right_raise"): rise, c("head_pitch"): [(t, -0.3 * v) for t, v in rise], c("body_move_y"): [(t, 0.5 + 0.3 * v) for t, v in rise]}
+        return {p("arm_left_raise"): rise, p("arm_right_raise"): rise, c("head_pitch"): [(t, -0.3 * v) for t, v in rise], c("body_move_y"): [(t, 0.3 * v) for t, v in rise]}
     if name == "shrug":
         s = [(0, 0), (d * 0.3, 1.0 * k), (d * 0.6, 1.0 * k), (d, 0)]
-        return {p("arm_left_raise"): [(t, 0.25 * v) for t, v in s], p("arm_right_raise"): [(t, 0.25 * v) for t, v in s], c("body_move_y"): [(t, 0.5 + 0.4 * v) for t, v in s], c("head_roll"): [(t, 0.4 * v) for t, v in s], c("brow_left_height"): [(t, 0.6 * v) for t, v in s], c("brow_right_height"): [(t, 0.6 * v) for t, v in s]}
+        return {p("arm_left_raise"): [(t, 0.25 * v) for t, v in s], p("arm_right_raise"): [(t, 0.25 * v) for t, v in s], c("body_move_y"): [(t, 0.4 * v) for t, v in s], c("head_roll"): [(t, 0.4 * v) for t, v in s], c("brow_left_height"): [(t, 0.6 * v) for t, v in s], c("brow_right_height"): [(t, 0.6 * v) for t, v in s]}
     raise CommandError("There is no motion %s. The motions are %s." % (name, ", ".join(MOTIONS)))
 
 
