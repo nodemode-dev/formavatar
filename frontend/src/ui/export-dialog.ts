@@ -23,6 +23,7 @@ const USES: Record<string, { clip: boolean; size: boolean; background: boolean; 
 const LINES: Record<string, string> = { frames: 'Numbered stills with alpha, and voice.wav', still: 'The pose as it is now, with alpha', clm: 'For catchlight\'s player and other apps', web: 'A folder to host: the character plays on a page' };
 const PRESETS: Record<string, [number, number]> = { portrait: [1080, 1920], square: [1080, 1080], landscape: [1920, 1080] };
 const KEY = 'formavatar.export';
+const OPTIONS = 'formavatar.exportOptions';
 
 const BODY = `<section class="ui-export-family"><h3 class="ui-export-head">Send to a Form app</h3>
 <div class="ui-export-cards" role="radiogroup" aria-label="Form apps"></div></section>
@@ -66,6 +67,7 @@ class ExportDialog extends Dialog {
       const t = e.target as HTMLElement;
       if (t.classList.contains('ui-export-w') || t.classList.contains('ui-export-h')) this.markPreset(null);
     });
+    this.recall();
   }
 
   private row(id: string, title: string, line: string, card: boolean): HTMLElement {
@@ -173,12 +175,43 @@ class ExportDialog extends Dialog {
     return out;
   }
 
+  private remember(): void {
+    const preset = this.body.querySelector<HTMLElement>('[data-preset].is-active')?.dataset.preset ?? null;
+    store(OPTIONS, JSON.stringify({
+      range: this.range,
+      bg: this.bg,
+      colour: q<HTMLInputElement>(this.body, '.ui-export-colour').value,
+      width: q<HTMLInputElement>(this.body, '.ui-export-w').value,
+      height: q<HTMLInputElement>(this.body, '.ui-export-h').value,
+      preset,
+      voice: q<HTMLInputElement>(this.body, '.ui-export-voice').checked,
+    }));
+  }
+
+  private recall(): void {
+    let saved: { range?: string; bg?: string; colour?: string; width?: string; height?: string; preset?: string | null; voice?: boolean } = {};
+    try { saved = JSON.parse(stored(OPTIONS) ?? '{}') as typeof saved; } catch { saved = {}; }
+    if (saved.range === 'whole' || saved.range === 'loop') {
+      this.range = saved.range;
+      for (const b of Array.from(this.body.querySelectorAll<HTMLElement>('[data-range]'))) setClass(b, 'is-active', b.dataset.range === this.range);
+    }
+    if (saved.bg === 'transparent' || saved.bg === 'colour') this.bg = saved.bg;
+    if (saved.colour && /^#[0-9a-f]{6}$/i.test(saved.colour)) q<HTMLInputElement>(this.body, '.ui-export-colour').value = saved.colour;
+    if (saved.width && saved.height) {
+      q<HTMLInputElement>(this.body, '.ui-export-w').value = saved.width;
+      q<HTMLInputElement>(this.body, '.ui-export-h').value = saved.height;
+      this.markPreset(saved.preset ?? null);
+    }
+    if (typeof saved.voice === 'boolean') q<HTMLInputElement>(this.body, '.ui-export-voice').checked = saved.voice;
+  }
+
   private async start(): Promise<void> {
     const p = this.params();
     const kind = this.kind();
     const name = kind === 'family' ? 'export.send' : kind === 'video' || kind === 'gif' ? (this.dest === 'frames' ? 'export.frames' : 'export.video') : `export.${this.dest}`;
     if (kind === 'family') p.app = this.dest;
     if (name === 'export.video') p.format = this.dest;
+    this.remember();
     setDisabled(this.go, true);
     try {
       const reply = (await api.run(name, p)) as { result?: { path?: string; state?: string } };
