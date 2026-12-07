@@ -2,7 +2,7 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
-## Unreleased
+## 0.8.0
 
 Voice and lip sync: FormAvatar now gives a character a voice, lip syncs it live on the Stage and bakes the lip sync into keys.
 
