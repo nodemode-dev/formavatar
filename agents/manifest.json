@@ -79,6 +79,7 @@
         "add-router",
         "install-and-boot",
         "laws-and-logs",
+        "native-module",
         "verify"
       ]
     }

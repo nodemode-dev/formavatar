@@ -1,10 +1,10 @@
 ---
 name: formavatar-harness
-description: "Use when asked to install, boot, verify, debug or extend the FormAvatar repository (the formavatar launcher, formavatar_engine.py, the notes engine). Works on the checkout itself as a developer agent: the ./formavatar dispatcher and setup scripts, ports 6320, 6321 and 8320, the engine selfcheck, the health probe and MCP smoke scripts, the CLAUDE.md laws (hand-made single-region edits, zero DOM flash, tokens only, no emoji, HASHOUT logs, one commit identity), and the three places a feature is added: a command, a router and a pane. Not for adding or removing notes in a running FormAvatar through MCP; that is the formavatar-driving skill."
+description: "Use when asked to install, boot, verify, debug or extend the FormAvatar repository (the formavatar launcher, formavatar_engine.py, the engine and its native character module in native/favatar-core). Works on the checkout itself as a developer agent: the ./formavatar dispatcher and setup scripts, install-native and the pinned Rust, ports 6320, 6321 and 8320, the engine selfcheck, the health probe and MCP smoke scripts, the CLAUDE.md laws (hand-made single-region edits, zero DOM flash, tokens only, no emoji, HASHOUT logs, one commit identity), and the three places a feature is added: a command, a router and a pane. Not for adding or removing notes in a running FormAvatar through MCP; that is the formavatar-driving skill."
 license: Apache-2.0
 metadata:
   product: FormAvatar
-  pack-version: "0.1.0"
+  pack-version: "0.2.0"
   audience: developer agent
 ---
 
@@ -24,6 +24,7 @@ The pack never repeats what the code can tell you. Command names come from the c
 | Adding or changing a command of the catalogue, and the MCP tool and references made from it | `sub-skills/add-command/SUB-SKILL.md` |
 | Adding an engine route under `/api`, its guard and where it is mounted | `sub-skills/add-router/SUB-SKILL.md` |
 | Adding a pane or another part of the window without a flash | `sub-skills/add-pane/SUB-SKILL.md` |
+| The Rust character module in `native/favatar-core`: building it, its checks, adding a method, bumping its dependencies | `sub-skills/native-module/SUB-SKILL.md` |
 
 For any task that edits files, load `laws-and-logs` as well as the specialist. It is short and its rules are not negotiable.
 
@@ -31,7 +32,7 @@ For any task that edits files, load `laws-and-logs` as well as the specialist. I
 
 Run these from the repository root, in this order, and stop at the first failure.
 
-1. `./formavatar doctor` prints ok, warn or FAIL for Node 22, npm, Python 3.12, the engine venv, Rust, and ports 6320 and 8320. Exit 0 means no FAIL line.
+1. `./formavatar doctor` prints ok, warn or FAIL for Node 22, npm, Python 3.12, the engine venv, the character module, Rust, and ports 6320 and 8320. Exit 0 means no FAIL line.
 2. `./formavatar version` prints the version from `frontend/src/version.ts`.
 3. `backend/venv/bin/python backend/formavatar_engine.py --selfcheck` prints one JSON object and exits 0 when the engine imports and its routers mount. On Windows the interpreter is `backend\venv\Scripts\python.exe`.
 4. `./formavatar` boots the engine on 127.0.0.1:8320 and the window on localhost:6320. `python3 skills/formavatar-harness/scripts/health_probe.py --wait 30` confirms the engine answers `GET /api/health`.
