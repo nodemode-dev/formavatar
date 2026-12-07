@@ -1,4 +1,4 @@
-import { Player, type HitTester } from '@catchlight/player';
+import { Player, startLipSync, type HitTester, type LipSync, type VoiceSource } from '@catchlight/player';
 import { api, binary } from '../io/api';
 import { live } from '../io/live';
 import { playerRuntime } from '../io/runtime';
@@ -128,6 +128,12 @@ export class Stage {
     const reply = (await api.run('character.control_values')) as { result?: { values?: Record<string, number> } };
     if (player !== this.player && player.closed) return;
     for (const [control, value] of Object.entries(reply.result?.values ?? {})) player.setControl(control, Math.abs(value) < 1e-4 ? undefined : value);
+  }
+
+  async listen(source?: VoiceSource): Promise<LipSync | null> {
+    const player = this.player;
+    if (!player) return null;
+    return startLipSync(player, source, { delaySound: source instanceof HTMLMediaElement });
   }
 
   playClip(name: string): boolean {
