@@ -1,7 +1,7 @@
 import { api } from '../io/api';
 import { commands } from './commands';
 import { Dialog } from './dialogs';
-import { el, escapeHtml, q, setDisabled, setHidden, setText } from './dom';
+import { el, escapeHtml, q, setDisabled, setHidden, setText, store, stored } from './dom';
 import { icon } from './icons';
 import { noticeError } from './notice';
 
@@ -51,8 +51,10 @@ class RigDialog extends Dialog {
 
   private async act(act: string): Promise<void> {
     if (this.busy) return;
-    const path = this.field(act === 'psd' ? '.ui-rig-psd' : act === 'folder' ? '.ui-rig-folder' : '.ui-rig-fvd');
+    const cls = act === 'psd' ? '.ui-rig-psd' : act === 'folder' ? '.ui-rig-folder' : '.ui-rig-fvd';
+    const path = this.field(cls);
     if (!path) { setText(this.status, 'Give the full path first.'); return; }
+    store(`formavatar.rig${cls.slice(7)}`, path);
     this.lock(true);
     setText(this.status, act === 'preview' ? 'Reading the document...' : 'Rigging; this takes a few seconds...');
     try {
@@ -79,6 +81,10 @@ class RigDialog extends Dialog {
 
   show(): void {
     setText(this.status, '');
+    for (const cls of ['.ui-rig-fvd', '.ui-rig-psd', '.ui-rig-folder']) {
+      const input = q<HTMLInputElement>(this.body, cls);
+      if (!input.value) input.value = stored(`formavatar.rig${cls.slice(7)}`) ?? '';
+    }
     this.open(q(this.body, '.ui-rig-fvd'));
   }
 }
