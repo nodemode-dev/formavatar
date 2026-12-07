@@ -2,6 +2,30 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## Unreleased
+
+Voice and lip sync: FormAvatar now gives a character a voice, lip syncs it live on the Stage and bakes the lip sync into keys.
+
+For the person using it:
+
+- A Voice tab beside Pose, Faces and Motion. Type a line, pick a voice and a speed, and Speak (Ctrl or Cmd and Enter, or S to jump there): a voice server on this computer, FormMorpheus's or Kokoro run beside FormAvatar, says it as a take, placed at the playhead when a clip is open. Import a WAV from FormMorpheus or any recorder, or let the mouth follow the microphone.
+- Play a take and the Stage lip syncs it live. Double-click a take's name to rename it.
+- A placed take shows as a voice row with its waveform under the timeline's ruler: drag it to move it, drag its edges to trim it, and it plays with the clip.
+- Bake turns a take into keys on the four standard visemes (or on mouth open, when the character has no visemes), only within the take's span, so the rest of the clip is kept.
+- A graph editor: click a lane's name to see its curve and drag its keys up and down.
+- The mouth chart shows the eight mouths to draw, the visemes each covers and which the character has, and adds catchlight's standard visemes in one undoable step.
+- Preferences, Voice: the server (on this computer only), model and voice, and a button that tests the server. Rigging from FormVis takes an optional drawing to trace.
+- Takes are kept in the project, and a project with unsaved take edits says so.
+- Not yet: the mesh overlay, editing one part in FormVis, the mouth sheet, and a managed voice install; they move to 0.9.0.
+
+For developers:
+
+- `native/favatar-core`: `src/voice.rs` (catchlight's lip sync reader over a take, the GIL released; standard visemes kept where present) and `sample_lane` in `src/clips.rs`; 43 methods; the capabilities name `lip_sync_visemes`.
+- `backend/app/voice/`: `takes.py` (WAV read with the standard library, peaks, trim, the project's `takes` key), `speak.py` (an OpenAI-compatible `/audio/speech` client, loopback only, no proxy) and `bake.py` (keys reduced to a 0.03 tolerance, written in one `set_clip`). Commands `take.list`, `import`, `rename`, `remove`, `place`, `trim`, `peaks`, `bake`, `voice.voices`, `voice.speak`, `character.add_standard_visemes`, `clip.curve` and `prefs.voice`; 87 commands, 93 MCP tools. `GET /api/takes/[id]` serves a take's audio.
+- The `.fav` file carries `takes/[id].wav`; its format version stays 1.
+- The window: `ui/voice-panel.ts`, `ui/tl-audio.ts`, `ui/tl-graph.ts`, `ui/mouth-chart.ts`, `ui/bake.ts` and `io/takes.ts`; the Stage's `listen` uses the player's `startLipSync`.
+- The skill packs reach 0.8.0 with the driving pack's `voice` and the harness pack's `voice-and-lipsync` sub-skills.
+
 ## 0.7.0
 
 The timeline: FormAvatar now animates a character in clips, plays and scrubs them on the Stage, and records a take.
