@@ -261,3 +261,31 @@ def show_node(_doc, node: str, shown: bool) -> dict:
 )
 def set_depth(_doc, node: str, depth) -> dict:
     return {"node": node, "depth": service.edit("moved", "set_depth", node, float(depth), node=node)}
+
+
+@command(
+    "character.rename_param",
+    "Rename Param",
+    "Give one param of the open character a new display name; its id, which controls and agents use, stays the same. Undo takes it back.",
+    params=(
+        Param("param", "string", "The param's id, as character.params lists it.", True, 200),
+        Param("name", "string", "The new display name, with at least one letter.", True, 200),
+    ),
+    own_state=True,
+)
+def rename_param(_doc, param: str, name: str) -> dict:
+    return {"param": param, "name": service.edit("param_renamed", "rename_param", param, name, param=param)}
+
+
+@command(
+    "character.set_default",
+    "Set Param Rest Value",
+    "Set the value one param of the open character rests at, kept inside its range. Undo takes it back.",
+    params=(
+        Param("param", "string", "The param's id, as character.params lists it.", True, 200),
+        Param("value", "number", "The rest value; one outside the range is moved to its nearest end.", True),
+    ),
+    own_state=True,
+)
+def set_default(_doc, param: str, value) -> dict:
+    return {"param": param, "default": service.edit("param_default", "set_default", param, float(value), param=param)}
