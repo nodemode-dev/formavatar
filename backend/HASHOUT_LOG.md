@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Recent projects live in library.json in the data folder, and Trash never touches a file · 0.4.0 (app/library/service.py)
+
+Home lists the `.fav` projects the person opened or saved, newest first with pinned ones on top, kept in `library.json` beside the engine's other state (written whole through `.part-[pid]` and `os.replace`, read once and held under a lock). The list keeps paths, names, the last open time and the pin; whether the file still exists is read fresh each time, so a moved project shows as missing instead of vanishing. Trash is a list of entries taken off Recent, restorable; emptying it forgets them. No file is ever moved or deleted: a project is the person's file wherever they keep it, and FormAvatar has no library folder of its own to tidy. A change publishes a `library` event and the window re-reads. Fifty entries each, the oldest unpinned dropped first.
+
 ## A port file left by an engine that has exited is ignored · 0.3.0 (app/automation/stdio.py)
 
 An engine started in server mode writes `engine.port` (its pid and port) and removes it when it exits cleanly. One that is killed leaves it behind, and `engine_url` trusted it: `./formavatar mcp` then probed a dead port, found no engine, ran headless and refused every change with "FormAvatar is not open", although the window's engine was answering on 8320. `engine_url` now checks the pid with signal 0 and, when that process is gone, falls back to `FORMAVATAR_PORT` or 8320 as if there were no file. On Windows `os.kill` with any signal but the console events terminates the process, so there the file is trusted as before. Found while checking Phase 3's exit in the sandbox, where a killed run had left `{"pid": 7633, "port": 37711}`.
