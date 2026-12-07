@@ -1,5 +1,6 @@
 import { api } from '../io/api';
 import { clipStore, type ClipView } from '../io/clips';
+import { commands } from './commands';
 import { el, q, setAttr, setClass, setText, store, stored } from './dom';
 import { icon } from './icons';
 import { runCommand } from './run';
@@ -160,6 +161,14 @@ onTimeline(({ head, body, stage }) => {
     if (act === 'key' && c) void runCommand('clip.key_pose', { clip: c.name, time: time() });
     paintToggles();
   });
+
+  const press = (act: string): void => box.querySelector<HTMLButtonElement>(`[data-tl="${act}"]`)?.click();
+  commands.add(
+    { id: 'timeline.play', title: 'Play or Pause the Clip', summary: 'Play the timeline\'s clip on the Stage, or pause it where it is.', icon: 'play', group: 'Timeline', keys: 'P', run: () => press('play') },
+    { id: 'timeline.start', title: 'Back to the Clip\'s Start', summary: 'Stop and put the playhead at the clip\'s start.', icon: 'stop', group: 'Timeline', run: () => press('start') },
+    { id: 'timeline.key', title: 'Key the Pose', summary: 'Key the current pose into the clip at the playhead.', icon: 'key', group: 'Timeline', keys: 'K', run: () => press('key') },
+    { id: 'timeline.record', title: 'Arm Recording', summary: 'Arm or disarm recording a take: play, then drag the Pose sliders.', icon: 'record', group: 'Timeline', keys: 'R', run: () => press('record') },
+  );
 
   stage.root.addEventListener('stage-loaded', () => {
     held = null;
