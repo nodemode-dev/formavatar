@@ -111,10 +111,11 @@ def voice_install_local(_doc) -> dict:
 @command(
     "voice.speak",
     "Speak a Line",
-    "Have the voice server on this computer say a line and keep it as a take of the open character; optionally place it on a clip at a time.",
+    "Have the local voice, or the voice server on this computer that preferences name, say a line and keep it as a take of the open character; optionally place it on a clip at a time.",
     params=(
         Param("text", "string", "The line to say.", True, 2000),
         Param("voice", "string", "A voice name; the one in preferences if not given.", False, 120),
+        Param("language", "string", "For the local voice: en-us, en-gb, es, fr-fr, it, pt-br, ja, cmn or hi; the voice's own if not given.", False, 8),
         Param("name", "string", "A name for the take.", False, 80),
         Param("clip", "string", "A clip to place it on.", False, 64),
         Param("start", "number", "Where on the clip, in seconds.", False),
@@ -122,9 +123,9 @@ def voice_install_local(_doc) -> dict:
     ),
     own_state=True,
 )
-def voice_speak(_doc, text: str, voice: str | None = None, name: str | None = None, clip: str | None = None, start=0.0, speed=1.0) -> dict:
+def voice_speak(_doc, text: str, voice: str | None = None, language: str | None = None, name: str | None = None, clip: str | None = None, start=0.0, speed=1.0) -> dict:
     character.current()
-    take = speak.speak(text, voice, name, float(speed))
+    take = speak.speak(text, voice, name, float(speed), language)
     if clip:
         clips.get(clip)
         take = {**takes.update(take["id"], "take_changed", clip=clip, start=round(max(0.0, float(start)), 4)), "took": take.get("took")}

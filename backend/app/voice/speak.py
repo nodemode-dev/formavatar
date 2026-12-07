@@ -44,7 +44,7 @@ def voices() -> dict:
     return {"server": server, "model": model, "voice": voice, "voices": [n for n in names if n] or [voice], "listed": True}
 
 
-def speak(text: str, voice: str | None, name: str | None, speed: float = 1.0) -> dict:
+def speak(text: str, voice: str | None, name: str | None, speed: float = 1.0, language: str | None = None) -> dict:
     line = text.strip()
     if not line or len(line) > MAX_TEXT:
         raise CommandError("Speak takes a line of 1 to %d characters." % MAX_TEXT)
@@ -55,7 +55,7 @@ def speak(text: str, voice: str | None, name: str | None, speed: float = 1.0) ->
     who, name_was = character.held()
     started = time.monotonic()
     if prefs.read()["voice_engine"] == "local":
-        data = local.synthesise(line, use, speed)
+        data = local.synthesise(line, use, speed, language or None)
         source = "local:" + use
     else:
         data = _call(server + "/audio/speech", {"model": model, "input": line, "voice": use, "response_format": "wav", "speed": speed})
