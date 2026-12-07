@@ -4,13 +4,13 @@ import { comboOf, commands } from './ui/commands';
 import { anyDialogOpen } from './ui/dialogs';
 import { docStore } from './ui/doc-store';
 import { q, revealApp } from './ui/dom';
-import { icon } from './ui/icons';
+import { ICONS, icon } from './ui/icons';
 import { bindViews } from './ui/views';
 
 const SHELL = `<div class="ui-app" data-view="home">
 <header class="ui-topbar">
 <div class="ui-menu-wrap"><button class="ui-icon-btn ui-menu-btn" type="button" title="Menu" aria-label="Menu" aria-haspopup="menu" aria-expanded="false">${icon('menu')}</button><div class="ui-menu" role="menu" aria-label="Menu" hidden></div></div>
-<span class="ui-brand">FormAvatar</span>
+<span class="ui-brand"><span class="ui-brand-mark" aria-hidden="true">${ICONS.brand}</span>FormAvatar</span>
 <div class="ui-topbar-tools"></div>
 </header>
 <aside class="ui-panel" aria-label="Commands"></aside>
