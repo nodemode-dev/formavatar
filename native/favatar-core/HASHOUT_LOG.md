@@ -2,6 +2,10 @@
 
 Why the native character module is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## The lip-sync reader is a choice · 0.11.0 (src/voice.rs)
+
+Open question 5 asks whether FormAvatar should ship catchlight's fitted shapes (`shapes.bin`, trained on synthesized speech of unknown provenance) or read the vowels by rule. Rather than decide for the owner, `listen` takes `reader`: `fitted` (`ShapeReader::Fitted`, catchlight's default, unchanged behaviour) or `formants` (`ShapeReader::Formants`), through `LipSync::with_reader`. Anything else is refused as `bad_reader`. The engine passes the `lip_sync` preference. Dropping `shapes.bin` from the build entirely, if the owner chooses rules only, is a crate feature question for catchlight, not this module: the fitted data is compiled into `catchlight-extension-expressions` either way.
+
 ## Drawn expression art for the rigger · 0.10.0 (src/rig.rs)
 
 `rig_layers` and `rig_psd` take `mouth_sheet` and `closed_eyes` (PNG bytes) and pass them as catchlight-auto-rig's `ExpressionArt`, which the rigger reads offline: the sheet's nine mouths become the rig's mouth shapes and its 21 standard visemes, the closed-eyes drawing its blink. Before, the art was always empty. The rigger's own refusal sentences ("A cell of the mouth sheet has no skin patch") come back unchanged. Tried with a nine-mouth sheet drawn by script on Han Chuan's FormVis document: 21 visemes, against none without it.
