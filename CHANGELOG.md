@@ -2,7 +2,7 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
-## Unreleased
+## 0.7.0
 
 The timeline: FormAvatar now animates a character in clips, plays and scrubs them on the Stage, and records a take.
 
