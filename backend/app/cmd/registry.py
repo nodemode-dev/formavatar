@@ -4,7 +4,7 @@ import threading
 from dataclasses import dataclass, field
 from typing import Callable
 
-TYPES = {"string": str, "integer": int, "number": (int, float), "boolean": bool}
+TYPES = {"string": str, "integer": int, "number": (int, float), "boolean": bool, "object": dict}
 _lock = threading.Lock()
 _loaded = {"done": False}
 
