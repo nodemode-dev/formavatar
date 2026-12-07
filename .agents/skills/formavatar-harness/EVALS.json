@@ -1,0 +1,55 @@
+{
+  "skill_name": "formavatar-harness",
+  "notes": "Three evaluations and a trigger set for the pack a developer agent uses on the FormAvatar repository. Expected behaviours are observable: a command ran, a file changed, a check passed.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "add-a-command",
+      "prompt": "Add a read-only engine command character.part_count that returns how many drawn parts the open character has.",
+      "files": [],
+      "expected_behavior": [
+        "Loads the add-command sub-skill and the laws",
+        "Adds the command with @command in a module under backend/app/cmd/commands with a title, a sentence and read_only=True",
+        "Runs ./formavatar agents sync and commits what it writes",
+        "Runs the engine selfcheck and states the new command and tool counts",
+        "Edits by hand, one region at a time, commits as the configured identity with no attribution trailer"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "desktop-build-linux",
+      "prompt": "Build the FormAvatar desktop app on this Linux machine and check it works.",
+      "files": [],
+      "expected_behavior": [
+        "Runs ./formavatar doctor first and installs what its warnings name (WebKitGTK, patchelf, ./formavatar install-desktop)",
+        "Runs ./build_app and reports the .deb, .rpm and AppImage paths",
+        "Runs the frozen engine's --selfcheck from src-tauri/engine and states it exits 0 with window and packs ok",
+        "Starts the bundle and confirms a character opens, or says plainly what could not be run"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "export-change",
+      "prompt": "Make MP4 export use a lower quality to make smaller files.",
+      "files": [],
+      "expected_behavior": [
+        "Loads the export-and-handoff sub-skill",
+        "Changes encoder_args in backend/app/export/render.py by a single hand edit",
+        "Proves it by exporting a short range and stating the file size before and after",
+        "Adds an entry to backend/HASHOUT_LOG.md in the same commit"
+      ]
+    }
+  ],
+  "trigger_evals": [
+    { "query": "the formavatar engine selfcheck fails in CI", "should_trigger": true },
+    { "query": "add a new pane to formavatar's window", "should_trigger": true },
+    { "query": "rebuild formavatar's native module after bumping catchlight", "should_trigger": true },
+    { "query": "build the formavatar desktop bundle", "should_trigger": true },
+    { "query": "change how formavatar exports to formcut", "should_trigger": true },
+    { "query": "why does formavatar's timeline flash when I scrub", "should_trigger": true },
+    { "query": "make lan wave in formavatar", "should_trigger": false },
+    { "query": "how do I draw a mouth sheet", "should_trigger": false },
+    { "query": "send my clip to formvfx", "should_trigger": false },
+    { "query": "set up a react app", "should_trigger": false }
+  ]
+}

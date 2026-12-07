@@ -1,0 +1,58 @@
+{
+  "skill_name": "formavatar-rigging",
+  "notes": "Three evaluations and a trigger set. Expected behaviours are observable: a tool was called with these arguments, a name was given, a sentence was read to the person.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "layers-for-a-new-character",
+      "prompt": "I'm about to draw a new character in FormVis for FormAvatar. What layers do I need and what should I call them?",
+      "files": [],
+      "expected_behavior": [
+        "Names face as required and lists front hair, back hair, side hair, neck, eyewhite-l and -r, irides-l and -r, eyelash-l and -r, eyebrow-l and -r, mouth and the garment names",
+        "Says that -l and -r are the character's own left and right, and that case, dashes, underscores and spaces do not matter",
+        "Says to draw covered pixels whole (back hair behind the face, the iris round under the lids)",
+        "Says masks, opacity, blend modes and layer styles are not used and adjustment or shape layers must be rasterized",
+        "Mentions the preview (cmd_rig_preview_formvis) before rigging"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "rig-refused-without-face",
+      "prompt": "FormAvatar says 'the rig needs a face layer to place the head' when I rig /Users/ada/art/kai.fvd. My face layer is called 'Skin'.",
+      "files": [],
+      "expected_behavior": [
+        "Explains that the face skin layer must be named face",
+        "Tells the person to rename Skin to face in FormVis and save",
+        "Runs or suggests cmd_rig_preview_formvis with {path: /Users/ada/art/kai.fvd} and then cmd_rig_formvis with the same path",
+        "Does not suggest editing FormAvatar's code"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "own-mouths",
+      "prompt": "The lip sync on my character uses generic mouths. I want it to use mouths I draw myself.",
+      "files": [],
+      "expected_behavior": [
+        "Describes the mouth sheet: nine mouths, three by three, on white with a skin patch each, in the order closed neutral, happy, sad; half open neutral, happy, sad; ee, oh, ah, at one scale",
+        "Says to export it from FormVis as a PNG and rig with cmd_rig_formvis {path, mouth_sheet} or the Rig dialog's Drawn expressions",
+        "Says the rig then lists visemes (cmd_character_expressions) that Bake and live lip sync drive",
+        "Says Rig Again keeps the mouth sheet and that edits made since the last rig are not kept"
+      ]
+    }
+  ],
+  "trigger_evals": [
+    { "query": "how should I name my layers in formvis so formavatar can rig them", "should_trigger": true },
+    { "query": "my formavatar rig failed, it says it needs a face layer", "should_trigger": true },
+    { "query": "the hair doesn't move after rigging my character", "should_trigger": true },
+    { "query": "how do I draw a mouth sheet for formavatar", "should_trigger": true },
+    { "query": "there are holes when my avatar turns its head", "should_trigger": true },
+    { "query": "what does the preview mean by 'its mask is not used'", "should_trigger": true },
+    { "query": "split eyes into layers for a 2.5d rig", "should_trigger": true },
+    { "query": "give my character a closed-eyes blink drawn by me", "should_trigger": true },
+    { "query": "export my formavatar character to formcut", "should_trigger": false },
+    { "query": "add a new command to the formavatar engine", "should_trigger": false },
+    { "query": "speak a line with the voice server", "should_trigger": false },
+    { "query": "rig a 3d model in blender", "should_trigger": false },
+    { "query": "draw a logo in formvis", "should_trigger": false }
+  ]
+}

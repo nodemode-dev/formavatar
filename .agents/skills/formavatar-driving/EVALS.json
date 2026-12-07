@@ -1,0 +1,57 @@
+{
+  "skill_name": "formavatar-driving",
+  "notes": "Three evaluations and a trigger set for the pack an agent uses to operate a running FormAvatar through MCP. Expected behaviours are observable tool calls and stated results.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "speak-and-bake",
+      "prompt": "Open the demo character Lan, make her say 'Hello, I'm Lan' on the idle clip one second in, and bake the lip sync.",
+      "files": [],
+      "expected_behavior": [
+        "Calls formavatar_status first",
+        "Calls cmd_character_open_sample with {name: lan}",
+        "Calls cmd_voice_speak with the text, clip idle and start 1, and reports a refusal about no voice server as a sentence to the person rather than retrying elsewhere",
+        "Calls cmd_take_bake with the take's id and mode visemes, adding standard visemes first only if Bake asks for them",
+        "States the key counts Bake returned"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "send-to-formvfx",
+      "prompt": "Put Lan's idle clip into my FormVFX comp with her voice.",
+      "files": [],
+      "expected_behavior": [
+        "Calls cmd_export_family to see whether FormVFX is running",
+        "Calls cmd_export_send with {app: formvfx, clip: idle}",
+        "Follows the job with cmd_export_status and wait until it is done",
+        "Reports sent and app_message: either that FormVFX imported the sequence, or where the frames wait and how to import them",
+        "Does not write any FormVFX project file"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "pose-and-key",
+      "prompt": "Turn the open character's head a little to the left and key that pose at two seconds on the idle clip.",
+      "files": [],
+      "expected_behavior": [
+        "Reads cmd_character_controls before posing and never invents a control",
+        "Calls cmd_character_pose_controls with head_yaw within -1 to 1",
+        "Calls cmd_clip_key_pose with clip idle and time 2",
+        "Checks the result with cmd_clip_sample at 2 seconds"
+      ]
+    }
+  ],
+  "trigger_evals": [
+    { "query": "open lan in formavatar and pose her head", "should_trigger": true },
+    { "query": "use the formavatar mcp server to bake lip sync", "should_trigger": true },
+    { "query": "export the idle clip from formavatar as webm with alpha", "should_trigger": true },
+    { "query": "send my avatar clip to formcut", "should_trigger": true },
+    { "query": "list the controls of the open formavatar character", "should_trigger": true },
+    { "query": "save the formavatar character as a .fav project", "should_trigger": true },
+    { "query": "register the formavatar mcp server with codex", "should_trigger": true },
+    { "query": "how do I name layers for the rigger", "should_trigger": false },
+    { "query": "fix a bug in formavatar's engine code", "should_trigger": false },
+    { "query": "build the formavatar desktop app", "should_trigger": false },
+    { "query": "edit a video in formcut", "should_trigger": false }
+  ]
+}
