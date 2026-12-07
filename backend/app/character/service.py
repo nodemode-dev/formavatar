@@ -117,6 +117,26 @@ def save_path(path: str) -> dict:
     return {"saved": str(file), "bytes": len(data)}
 
 
+def edit(what: str, method: str, *args, **detail):
+    with _lock:
+        character = current()
+        before = character.history()["revision"]
+        result = native_call(getattr(character, method), *args)
+        moved = character.history()["revision"] != before
+    if moved:
+        changed(what, **detail)
+    return result
+
+
+def step(back: bool) -> dict:
+    with _lock:
+        character = current()
+        moved = native_call(character.undo if back else character.redo)
+    if moved:
+        changed("undone" if back else "redone")
+    return {"changed": moved, **state()}
+
+
 def samples() -> list[dict]:
     if not SAMPLES.is_dir():
         return []

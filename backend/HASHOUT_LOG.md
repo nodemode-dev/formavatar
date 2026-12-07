@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## An edit publishes an event only when the history moved · 0.3.0 (app/character/service.py)
+
+`edit()` reads the history revision before and after the native call, inside the service lock, and publishes a `character` event (with the node or param it touched) only when the revision moved: the native side records nothing for a no-op, so neither does the stream, and the window never repaints for nothing. `step()` undoes or redoes and answers `changed: false` when there was nothing to step over; undo and redo events carry no id, so the window re-reads the tree.
+
 ## The demo characters are read from the engine's own data folder, by name only · 0.2.0 (app/character/service.py, app/cmd/commands/character.py, app/data/characters/)
 
 The three CC0 characters live in `backend/app/data/characters/`, which `setup/freeze_backend` already packs as `app/data` when the folder exists, so the service finds them beside its own module in a checkout and in a frozen engine alike. `character.samples` lists them by file stem; `character.open_sample` takes only a name from that list, never a path, so it cannot be steered at another file. A demo character opens with no path of its own: saving it needs a path the person chooses, and its bundled file is never replaced.
