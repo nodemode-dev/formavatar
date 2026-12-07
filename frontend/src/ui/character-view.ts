@@ -1,6 +1,7 @@
 import { onShellMounted } from '../app';
 import { characterStore, type CharacterNode, type CharacterView } from '../io/character';
 import { el, patchList, q, setAttr, setClass, setDisabled, setHidden, setText, setTitle, store, stored } from './dom';
+import { commands } from './commands';
 import { openExport } from './export-dialog';
 import { PANELS_RESET } from './preferences';
 import { icon } from './icons';
@@ -215,6 +216,13 @@ onShellMounted(({ hosts }) => {
   });
 
   const stage = new Stage();
+  const onStage = (): boolean => characterStore.view().state.open && !work.closest('[hidden]') && work.offsetWidth > 0;
+  commands.add(
+    { id: 'view.zoom_in', title: 'Zoom In', summary: 'Zoom the Stage in, about its centre.', icon: 'zoomIn', group: 'View', keys: 'Mod+=', enabled: onStage, run: () => stage.zoomStep(true) },
+    { id: 'view.zoom_out', title: 'Zoom Out', summary: 'Zoom the Stage out, about its centre.', icon: 'zoomOut', group: 'View', keys: 'Mod+-', enabled: onStage, run: () => stage.zoomStep(false) },
+    { id: 'view.fit', title: 'Fit on Screen', summary: 'Frame the whole character, or the head in Head framing, again.', icon: 'fit', group: 'View', keys: 'Mod+0', enabled: onStage, run: () => stage.fitView() },
+    { id: 'view.actual', title: 'Zoom to 100%', summary: 'Zoom back to the framing\'s own size, keeping where the view is.', icon: 'fit', group: 'View', keys: 'Mod+1', enabled: onStage, run: () => stage.zoomAt(1) },
+  );
   q(main, '.ui-char-stage-host').append(stage.root);
   parts = { stage, pose: q(pose, '[data-body="pose"]'), faces: q(pose, '[data-body="faces"]'), motion: q(pose, '[data-body="motion"]'), voice: q(pose, '[data-body="voice"]'), layers: q(main, '.ui-group-layers'), tree, work: q(main, '.ui-char-work'), timeline: q(main, '.ui-timeline') };
   for (const fn of waiting.splice(0)) fn(parts);
