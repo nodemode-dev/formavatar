@@ -101,3 +101,39 @@ def remove(path: str) -> dict:
         _save()
     _changed()
     return {"removed": path}
+
+
+def restore(path: str) -> dict:
+    with _lock:
+        _load()
+        found = _find(_state["trash"], path)
+        if found is None:
+            raise CommandError("%s is not in Trash." % path)
+        _state["trash"] = [e for e in _state["trash"] if e["path"] != path]
+        _state["recent"] = _ordered([found] + [e for e in _state["recent"] if e["path"] != path])[:MAX_RECENT]
+        _save()
+    _changed()
+    return {"restored": path}
+
+
+def empty_trash() -> dict:
+    with _lock:
+        _load()
+        count = len(_state["trash"])
+        _state["trash"] = []
+        _save()
+    _changed()
+    return {"forgotten": count}
+
+
+def pin(path: str, pinned: bool) -> dict:
+    with _lock:
+        _load()
+        found = _find(_state["recent"], path)
+        if found is None:
+            raise CommandError("%s is not in Recent." % path)
+        found["pinned"] = pinned
+        _state["recent"] = _ordered(_state["recent"])
+        _save()
+    _changed()
+    return {"path": path, "pinned": pinned}
