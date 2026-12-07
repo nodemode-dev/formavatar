@@ -44,6 +44,11 @@ with wave.open(args["output"],"wb") as out:
  out.writeframes(np.round(np.clip(audio,-1,1)*32767).astype("<i2").tobytes())
 """
 ENGINE = "engine"
+PYTHON_PLACES = {
+    "darwin": ("/opt/homebrew/bin/python3", "/usr/local/bin/python3", "/Library/Frameworks/Python.framework/Versions/Current/bin/python3", "/usr/bin/python3"),
+    "linux": ("/usr/bin/python3", "/usr/local/bin/python3"),
+    "win32": tuple(str(Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Python" / ("Python3%d" % minor) / "python.exe") for minor in range(14, 9, -1)),
+}
 
 _lock = threading.Lock()
 _probe: dict = {}
@@ -210,9 +215,10 @@ def download_model(report=lambda phase, done: None) -> None:
 def _base_python() -> str | None:
     if not getattr(sys, "frozen", False):
         return sys.executable
-    for name in ("python3", "python"):
-        found = shutil.which(name)
-        if found and subprocess.run([found, "-c", "import sys; raise SystemExit(sys.version_info < (3, 10))"], capture_output=True, check=False).returncode == 0:
+    # An app opened from the Finder or the Start menu gets a short PATH, so the usual installs are tried by name too.
+    places = [shutil.which("python3"), shutil.which("python"), *PYTHON_PLACES.get(sys.platform, ())]
+    for found in places:
+        if found and Path(found).is_file() and subprocess.run([found, "-c", "import sys, venv; raise SystemExit(sys.version_info < (3, 10))"], capture_output=True, check=False, timeout=30).returncode == 0:
             return found
     return None
 
