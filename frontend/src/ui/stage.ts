@@ -6,7 +6,7 @@ import { el, q, setClass, setHidden, setText } from './dom';
 
 const RELOAD = new Set(['opened', 'shown', 'hidden', 'moved', 'undone', 'redone', 'param_default', 'reset']);
 
-const VIEW = `<div class="ui-stage" aria-label="Stage"><div class="ui-stage-canvases"><canvas class="ui-stage-canvas"></canvas><canvas class="ui-stage-canvas is-back"></canvas></div>
+const VIEW = `<div class="ui-stage" aria-label="Stage"><div class="ui-stage-canvases"></div>
 <div class="ui-stage-tools"><button class="ui-btn ui-btn-ghost" type="button" data-zone="">Whole</button><button class="ui-btn ui-btn-ghost" type="button" data-zone="head">Head</button></div>
 <p class="ui-stage-note" role="status" hidden></p></div>`;
 
@@ -14,18 +14,18 @@ interface ParamRow { id: string; default: number; value: number }
 
 export class Stage {
   readonly root: HTMLElement;
-  private readonly canvases: HTMLCanvasElement[];
+  private readonly host: HTMLElement;
+  private canvas: HTMLCanvasElement | null = null;
   private readonly note: HTMLElement;
   private player: Player | null = null;
   private tester: Promise<HitTester> | null = null;
   private testerOf: Player | null = null;
-  private front = 0;
   private zone = '';
   private ticket = 0;
 
   constructor() {
     this.root = el(VIEW);
-    this.canvases = Array.from(this.root.querySelectorAll<HTMLCanvasElement>('canvas'));
+    this.host = q(this.root, '.ui-stage-canvases');
     this.note = q(this.root, '.ui-stage-note');
     this.root.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest<HTMLElement>('[data-zone]');
@@ -43,7 +43,8 @@ export class Stage {
   private async pick(e: MouseEvent): Promise<void> {
     const player = this.player;
     if (!player) return;
-    const box = this.canvases[this.front].getBoundingClientRect();
+    if (!this.canvas) return;
+    const box = this.canvas.getBoundingClientRect();
     if (this.testerOf !== player) { this.testerOf = player; this.tester = player.hitTester(); }
     let tester: HitTester;
     try { tester = await (this.tester as Promise<HitTester>); } catch { return; }
@@ -69,6 +70,8 @@ export class Stage {
     this.ticket++;
     this.player?.dispose();
     this.player = null;
+    this.canvas?.remove();
+    this.canvas = null;
   }
 
   async load(): Promise<void> {
@@ -76,19 +79,27 @@ export class Stage {
     try {
       const [wasm, bytes] = await Promise.all([playerRuntime(), binary('GET', '/api/character/clm')]);
       if (ticket !== this.ticket || !bytes) return;
-      const back = this.canvases[1 - this.front];
-      const player = await Player.create(wasm, back, bytes, { background: 'transparent' });
-      if (ticket !== this.ticket) { player.dispose(); return; }
+      const back = el<HTMLCanvasElement>('<canvas class="ui-stage-canvas is-back"></canvas>');
+      this.host.append(back);
+      let player: Player;
+      try {
+        player = await Player.create(wasm, back, bytes, { background: 'transparent' });
+      } catch (err) {
+        back.remove();
+        throw err;
+      }
+      if (ticket !== this.ticket) { player.dispose(); back.remove(); return; }
       const reply = (await api.run('character.params')) as { result?: { params?: ParamRow[] } };
       for (const p of reply.result?.params ?? []) if (p.value !== p.default) player.setParam(p.id, p.value);
       player.frame(this.zone || undefined);
       requestAnimationFrame(() => {
-        if (ticket !== this.ticket) { player.dispose(); return; }
+        if (ticket !== this.ticket) { player.dispose(); back.remove(); return; }
         setClass(back, 'is-back', false);
-        setClass(this.canvases[this.front], 'is-back', true);
+        const old = this.canvas;
         this.player?.dispose();
+        old?.remove();
         this.player = player;
-        this.front = 1 - this.front;
+        this.canvas = back;
       });
       this.say(player.loadWarnings.length ? `Drawn with ${player.loadWarnings.length} warning(s): ${player.loadWarnings[0]}` : '');
     } catch (err) {
