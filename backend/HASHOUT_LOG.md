@@ -2,6 +2,14 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The voice runtime's Python, chosen by version · 0.13.0 (app/voice/local.py)
+
+The owner's Install on macOS failed with "No matching distribution found for kokoro-onnx==0.6.1". kokoro-onnx 0.6.1 publishes wheels for Python 3.10 to 3.13 only (checked here: pip finds it for 3.10 and 3.13 and nothing for 3.9 or 3.14). The 0.12.0 finder took `sys.executable` in a checkout and the first `python3` it found in the app, and on a Mac that is Apple's 3.9 or Homebrew's current 3.14. Removed:
+
+> `places = [shutil.which("python3"), shutil.which("python"), *PYTHON_PLACES.get(sys.platform, ())]` and the check `sys.version_info < (3, 10)`, which let 3.14 through.
+
+Now `_candidates()` lists the override, the engine's own interpreter in a checkout, `python3.12`, `3.13`, `3.11`, `3.10` by name, the Windows `py -3.x` launcher, the versioned places Homebrew, python.org and pyenv use, and the generic names last; `_base_python()` asks each for its version and takes the first in 3.10 to 3.13, keeping a line for each it refused. With none, Install fetches CPython 3.12.16 from python-build-standalone's release 20261026, the `install_only` build for the system (macOS arm64 and x86_64, Linux x86_64 and aarch64, Windows x64 and arm64), each pinned by the SHA-256 in that release's SHA256SUMS, unpacks it into `voice-python/` with the tar `data` filter, and makes the runtime from it. A runtime already made on a Python outside the range is removed and made again, so a failed 0.12.0 install heals on the next press. Remove deletes `voice-python/` too. Checked here: fake 3.9 and 3.14 refused with their versions, `/usr/bin/python3.12` chosen; with no candidate, the Linux x86_64 archive fetched, its hash matched and unpacked; a full Install from a fresh data folder, then 2.7 s for a line.
+
 ## The local voice, as FormCut runs it · 0.12.0 (app/voice/local.py, app/voice/speak.py, app/prefs/service.py, app/cmd/commands/take.py, app/cmd/commands/prefs.py, formavatar_engine.py)
 
 The owner built 0.10.0 on macOS and found no way to reach a voice: Speak needed a voice server the person had to find, install and start, and the owner's word was that a small model should have been in the build from the start, and "do what formcut does". FormCut's `local_speech.py` and `model_manager.py` (v2.33.0, B18) are the pattern taken.
