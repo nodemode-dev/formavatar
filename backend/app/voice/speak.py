@@ -3,6 +3,7 @@ import time
 import urllib.error
 import urllib.request
 
+from app.character import service as character
 from app.cmd.registry import CommandError
 from app.prefs import service as prefs
 from app.voice import takes
@@ -48,9 +49,12 @@ def speak(text: str, voice: str | None, name: str | None, speed: float = 1.0) ->
         raise CommandError("A speaking speed is 0.5 to 2.")
     server, model, chosen = _server()
     use = (voice or chosen).strip()
+    who, name_was = character.held()
     started = time.monotonic()
     data = _call(server + "/audio/speech", {"model": model, "input": line, "voice": use, "response_format": "wav", "speed": speed})
     if not data.startswith(b"RIFF"):
         raise CommandError("The voice server did not answer with a WAV; ask it for response_format wav.")
+    if character.held()[0] is not who:
+        raise CommandError("Another character became the open one while the voice was being made, so the line was not added to it. Switch back to %s and Speak again." % name_was)
     take = takes.add(data, (name or line[:40]).strip(), "voice:" + use, text=line)
     return {**take, "took": round(time.monotonic() - started, 2)}
