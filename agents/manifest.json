@@ -262,6 +262,14 @@
         "voice-and-lipsync",
         "window-views"
       ]
+    },
+    {
+      "name": "formavatar-rigging",
+      "sub_skills": [
+        "checking-a-rig",
+        "drawn-expressions",
+        "layering"
+      ]
     }
   ],
   "dock": {
