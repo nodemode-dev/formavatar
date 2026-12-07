@@ -4,8 +4,8 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 
 ## Contents
 
-- MCP tools: the 19 tools an agent sees, each with whether it only reads.
-- Commands: the 13 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 20 tools an agent sees, each with whether it only reads.
+- Commands: the 14 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -20,6 +20,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `cmd_character_check` | yes | List what the open character's model check finds, each with the node it names when it names one; an empty list means nothing was found. Only reads. |
 | `cmd_character_close` | no | Close the open character without saving it. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_controls` | yes | List the standard controls the open character maps, such as its head turn, gaze and blink, each with the param it drives and that param's values at the control's -1, 0 and 1. Only reads. |
+| `cmd_character_expressions` | yes | List the open character's expressions (faces such as happy) and its visemes (mouth shapes for speech) by name. Only reads. |
 | `cmd_character_open` | no | Open a character file (.clm) from its full path, in place of the character that is open. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_params` | yes | List the open character's params, each with its id, name, range, default and current value. Only reads. |
 | `cmd_character_pose` | no | Set one param of the open character to a value, kept inside the param's range; the character file is not changed. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
@@ -38,6 +39,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `character.check` | Check Character | yes | none | List what the open character's model check finds, each with the node it names when it names one; an empty list means nothing was found. |
 | `character.close` | Close Character | no | none | Close the open character without saving it. |
 | `character.controls` | Character Controls | yes | none | List the standard controls the open character maps, such as its head turn, gaze and blink, each with the param it drives and that param's values at the control's -1, 0 and 1. |
+| `character.expressions` | Character Expressions | yes | none | List the open character's expressions (faces such as happy) and its visemes (mouth shapes for speech) by name. |
 | `character.open` | Open Character | no | `path` (string) | Open a character file (.clm) from its full path, in place of the character that is open. |
 | `character.params` | Character Params | yes | none | List the open character's params, each with its id, name, range, default and current value. |
 | `character.pose` | Pose Character | no | `param` (string), `value` (number) | Set one param of the open character to a value, kept inside the param's range; the character file is not changed. |

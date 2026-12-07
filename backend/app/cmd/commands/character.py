@@ -116,3 +116,14 @@ def check(_doc) -> dict:
 def controls(_doc) -> dict:
     found = [dict(row) for row in service.current().controls()]
     return {"controls": found, "count": len(found)}
+
+
+@command(
+    "character.expressions",
+    "Character Expressions",
+    "List the open character's expressions (faces such as happy) and its visemes (mouth shapes for speech) by name.",
+    read_only=True,
+    own_state=True,
+)
+def expressions(_doc) -> dict:
+    return dict(service.current().expressions())
