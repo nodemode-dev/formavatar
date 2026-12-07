@@ -80,7 +80,9 @@ def params(_doc) -> dict:
     own_state=True,
 )
 def pose(_doc, param: str, value) -> dict:
-    return {"param": param, "value": service.native_call(service.current().pose, param, float(value))}
+    set_to = service.native_call(service.current().pose, param, float(value))
+    service.changed("posed", param=param, value=set_to)
+    return {"param": param, "value": set_to}
 
 
 @command(
@@ -91,6 +93,7 @@ def pose(_doc, param: str, value) -> dict:
 )
 def reset(_doc) -> dict:
     service.current().reset()
+    service.changed("reset")
     return {"reset": True}
 
 

@@ -3,6 +3,7 @@ import threading
 from pathlib import Path
 
 from app.cmd.registry import CommandError
+from app.doc import events
 
 SUFFIX = ".clm"
 MAX_BYTES = 256 * 1024 * 1024
@@ -32,6 +33,10 @@ def native_call(method, *args):
         raise CommandError(_sentence(exc)[:1].upper() + _sentence(exc)[1:] + ".") from exc
 
 
+def changed(what: str, **detail) -> None:
+    events.publish({"type": "character", "change": what, **state(), **detail})
+
+
 def state() -> dict:
     with _lock:
         if _open["character"] is None:
@@ -56,6 +61,7 @@ def open_bytes(data: bytes, name: str, path: str | None) -> dict:
         raise CommandError("%s could not be read: %s" % (name, _sentence(exc))) from exc
     with _lock:
         _open.update(character=character, path=path, name=name, bytes=len(data))
+    changed("opened")
     return state()
 
 
@@ -97,6 +103,7 @@ def save_path(path: str) -> dict:
     with _lock:
         if _open["character"] is character:
             _open.update(path=str(file), name=file.name, bytes=len(data))
+    changed("saved")
     return {"saved": str(file), "bytes": len(data)}
 
 
@@ -104,4 +111,6 @@ def close() -> dict:
     with _lock:
         was = _open["name"]
         _open.update(character=None, path=None, name=None, bytes=0)
+    if was is not None:
+        changed("closed")
     return {"closed": was}

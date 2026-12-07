@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Every character change goes out on the live stream as one character event · 0.2.0 (app/character/service.py, app/cmd/commands/character.py)
+
+Opening, saving, closing, posing and resetting each publish `{"type": "character", "change": ..., open, path, name, bytes}` through `app/doc/events.py`, the stream the window and the agent feed already follow; a pose adds the param and the value set. The window's live client hands a typed message only to listeners of that type, so the template's window ignores it until the Stage listens in a later version, and the notes' `doc` events are untouched. Closing when nothing is open publishes nothing.
+
 ## Save writes whole or not at all, and never replaces another file · 0.2.0 (app/character/service.py, app/cmd/commands/character.py)
 
 `character.save` writes the open character's `.clm` bytes to an absolute path ending in `.clm` in a folder that exists. It writes a `.part-<pid>` file beside the target and renames it over the target, so a full disk or a crash leaves the old file whole. It replaces only the open character's own file; any other existing file is refused with a sentence asking for another name, since an agent naming a wrong path must not destroy the person's work (the catchlight review found its own `extract -o <input>` could do exactly that). After a save the open character's path is the new one, so a later save replaces the file just written. Not read-only: an outside agent's call waits for the person.
