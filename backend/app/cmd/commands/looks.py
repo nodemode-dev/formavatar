@@ -19,6 +19,22 @@ def look_color(_doc, group: str, color: str | None = None, strength=0.8) -> dict
 
 
 @command(
+    "character.set_tint",
+    "Colour One Part",
+    "Recolour one part with a colour #rrggbb at a strength 0 to 1, keeping its shading; no colour puts it back as drawn. Undo takes it back.",
+    params=(Param("node", "string", "The part, as character.tree lists it.", True, 200), Param("color", "string", "#rrggbb, or empty to put it back.", False, 7), Param("strength", "number", "0 to 1; 0.8 if not given.", False)),
+    own_state=True,
+)
+def set_tint(_doc, node: str, color: str | None = None, strength=0.8) -> dict:
+    return looks.set_part_tint(node, color or None, float(strength))
+
+
+@command("character.tint", "Part Colour", "Read one part's tint and screen colours, each three numbers 0 to 1.", params=(Param("node", "string", "The part, as character.tree lists it.", True, 200),), read_only=True, own_state=True)
+def tint(_doc, node: str) -> dict:
+    return looks.part_tint(node)
+
+
+@command(
     "look.shape",
     "Set a Proportion",
     "Set head_size, head_width, eye_size or body_width from -1 to 1 (0 is as drawn); the first use adds the param as a keyed deform. It is the param's default, so it holds in every clip and is saved with the character. Undo takes it back.",

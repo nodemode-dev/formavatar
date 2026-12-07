@@ -75,6 +75,23 @@ def _tints(color: str, strength: float) -> tuple[tuple, tuple]:
     return tint, screen
 
 
+def set_part_tint(node: str, color: str | None, strength: float = 0.8) -> dict:
+    tint, screen = _tints(color, strength) if color else ((1.0, 1.0, 1.0), (0.0, 0.0, 0.0))
+    character.unlocked(node)
+    done = character.edit("look", "set_tints", [node], tint, screen, node=node)
+    if not done:
+        raise CommandError("Only a part takes a colour; groups colour through their parts.")
+    return {"node": node, "color": color, "strength": float(strength) if color else 0}
+
+
+def part_tint(node: str) -> dict:
+    got = character.native_call(character.current().tint, node)
+    if not got:
+        return {"node": node, "part": False}
+    tint, screen = got
+    return {"node": node, "part": True, "tint": [round(c, 4) for c in tint], "screen": [round(c, 4) for c in screen]}
+
+
 def set_color(group: str, color: str | None, strength: float = 0.8) -> dict:
     if group not in GROUPS:
         raise CommandError("The groups a look colours are %s." % ", ".join(GROUPS))
