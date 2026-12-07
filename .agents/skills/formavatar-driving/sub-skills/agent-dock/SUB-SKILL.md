@@ -17,7 +17,7 @@ The agent dock is a panel of the FormAvatar window with a terminal tab and one t
 
 ## Working beside a person
 
-1. Say what you are about to change before a step that removes notes; the person is looking at the same list.
+1. Say what you are about to change before a step that removes something (a clip, a take, an expression, a key); the person is looking at the same character.
 2. One command per step while the person follows along, so each undo step is one of yours. `formavatar_undo` takes back theirs and yours alike: undo only what you made.
 3. When the person is editing in the window at the same time, read `formavatar_get_doc` again before acting on an id.
 
