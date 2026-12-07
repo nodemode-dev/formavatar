@@ -2,7 +2,7 @@
 
 FormAvatar is a Form family desktop app: a Python and FastAPI engine in `backend/`, a vanilla TypeScript and Vite window in `frontend/`, a Tauri 2 shell in `src-tauri/`.
 
-What it is for, in one line: 2.5D character avatars from layered art: rig, animate and give them a voice, on your own computer.
+What it is for, in one line: 2.5D character avatars made layer by layer in FormVis: rig, animate and give them a voice, on your own computer.
 
 It began as the Form family's app template, so every law below holds from its first commit. The list of notes it can keep (`backend/app/cmd/commands/notes.py`, `frontend/src/ui/notes-view.ts`) is the template's example: replace it with the app's own work as `docs/NEW_APP.md` says, and do not read it as what the app is for.
 
