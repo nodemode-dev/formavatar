@@ -2,6 +2,20 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## Unreleased
+
+A correction to how FormAvatar describes itself: characters are made layer by layer in FormVis, the Form family's image editor, and FormAvatar rigs them from the FormVis document. It never takes a PSD or another program's layer export. Nothing the app does changed.
+
+For the person using it:
+
+- The help line, the desktop app's descriptions, the README and the registry entry say characters are made in FormVis.
+- The README gains a Part of the Form family section: FormVis makes the character, FormMorpheus will give it a voice, FormVFX will place it on a timeline and FormCut will edit its takes. None of these connections exist yet.
+
+For developers:
+
+- `CLAUDE.md` and `AGENTS.md` record that FormAvatar's input is the FormVis document (`.fvd`) and that it connects to the family, not to outside tools.
+- `spec/PROVENANCE.md` adds source S5, FormVis's project format, and narrows S2 (See-through) to the part names a rig is read from.
+
 ## 0.2.0
 
 The character core: FormAvatar now opens, reads, poses, checks and saves 2.5D characters. Agents and the command line reach all of it; the window does not draw a character yet, which arrives with editing.
