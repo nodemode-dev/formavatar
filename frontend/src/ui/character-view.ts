@@ -84,10 +84,9 @@ onShellMounted(({ hosts }) => {
     void runCommand('character.show_node', { node: id, shown: eye.getAttribute('aria-pressed') !== 'true' });
   });
 
-  tree.addEventListener('dblclick', (e) => {
-    const name = (e.target as HTMLElement).closest<HTMLElement>('.ui-char-name');
-    const row = name?.closest<HTMLElement>('.ui-char-row');
-    if (!name || !row?.dataset.key || editing) return;
+  const rename = (row: HTMLElement): void => {
+    const name = q(row, '.ui-char-name');
+    if (!row.dataset.key || editing) return;
     editing = row.dataset.key;
     name.setAttribute('contenteditable', 'plaintext-only');
     name.focus();
@@ -96,10 +95,16 @@ onShellMounted(({ hosts }) => {
     const sel = window.getSelection();
     sel?.removeAllRanges();
     sel?.addRange(range);
+  };
+
+  tree.addEventListener('dblclick', (e) => {
+    const row = (e.target as HTMLElement).closest<HTMLElement>('.ui-char-name')?.closest<HTMLElement>('.ui-char-row');
+    if (row) rename(row);
   });
 
   tree.addEventListener('keydown', (e) => {
     const row = (e.target as HTMLElement).closest<HTMLElement>('.ui-char-row');
+    if (row && !editing && e.key === 'F2') { e.preventDefault(); rename(row); return; }
     if (!row || editing !== row.dataset.key) return;
     if (e.key === 'Enter') { e.preventDefault(); (e.target as HTMLElement).blur(); }
     if (e.key === 'Escape') { e.preventDefault(); finish(row, false); }
