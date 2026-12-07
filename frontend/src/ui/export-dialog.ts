@@ -24,6 +24,7 @@ const LINES: Record<string, string> = { frames: 'Numbered stills with alpha, and
 const PRESETS: Record<string, [number, number]> = { portrait: [1080, 1920], square: [1080, 1080], landscape: [1920, 1080] };
 const KEY = 'formavatar.export';
 const OPTIONS = 'formavatar.exportOptions';
+const FAMILY_EVERY_MS = 4000;
 
 const BODY = `<section class="ui-export-family"><h3 class="ui-export-head">Send to a Form app</h3>
 <div class="ui-export-cards" role="radiogroup" aria-label="Form apps"></div></section>
@@ -44,6 +45,7 @@ class ExportDialog extends Dialog {
   private info: Formats | null = null;
   private range: 'whole' | 'loop' = 'whole';
   private bg: 'transparent' | 'colour' = 'transparent';
+  private poll = 0;
   private readonly cards: HTMLElement;
   private readonly list: HTMLElement;
   private readonly clip: HTMLSelectElement;
@@ -242,6 +244,27 @@ class ExportDialog extends Dialog {
     this.setBg(this.bg);
     this.paint();
     this.open(q(this.cards, `[data-dest="${this.dest}"]`) ?? undefined);
+    window.clearInterval(this.poll);
+    this.poll = window.setInterval(() => { void this.watchFamily(); }, FAMILY_EVERY_MS);
+  }
+
+  private async watchFamily(): Promise<void> {
+    if (!this.isOpen || !this.info) return;
+    try {
+      const running = ((await api.run('export.family')) as { result?: Record<string, boolean> }).result ?? {};
+      if (!this.info) return;
+      let changed = false;
+      for (const a of this.info.family) if (typeof running[a.id] === 'boolean' && running[a.id] !== a.running) { a.running = running[a.id]; changed = true; }
+      if (changed) this.build(this.info);
+    } catch {
+      window.clearInterval(this.poll);
+    }
+  }
+
+  override close(): void {
+    window.clearInterval(this.poll);
+    this.poll = 0;
+    super.close();
   }
 }
 
