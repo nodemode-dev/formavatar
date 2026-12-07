@@ -12,13 +12,15 @@ const ZOOM_MAX = 16;
 const ZOOM_STEP = 1.25;
 const RELOAD = new Set(['opened', 'shown', 'hidden', 'moved', 'undone', 'redone', 'param_default', 'reset', 'mapped', 'unmapped', 'expression_set', 'expression_removed', 'look', 'reordered', 'motion', 'clip_set', 'clip_removed']);
 
-const VIEW = `<div class="ui-stage" aria-label="Stage"><div class="ui-stage-canvases"></div><div class="ui-stage-zones" aria-hidden="true" hidden></div><svg class="ui-stage-mesh" aria-hidden="true" hidden><path class="ui-stage-mesh-edges"/><path class="ui-stage-mesh-points"/></svg>
+const VIEW = `<div class="ui-stage" aria-label="Stage"><div class="ui-stage-canvases"></div><div class="ui-stage-zones" aria-hidden="true" hidden></div><svg class="ui-stage-mesh" aria-hidden="true" hidden><path class="ui-stage-mesh-edges"/><path class="ui-stage-mesh-points"/></svg><svg class="ui-stage-draft" aria-hidden="true" hidden><path class="ui-stage-draft-tris"/><path class="ui-stage-draft-edges"/><path class="ui-stage-draft-points"/><path class="ui-stage-draft-picked"/><rect class="ui-stage-draft-box" width="0" height="0"/></svg>
 <div class="ui-stage-tools" role="toolbar" aria-label="Stage"><div class="ui-segmented" role="group" aria-label="Framing"><button type="button" data-zone="">Whole</button><button type="button" data-zone="head">Head</button></div><span class="ui-stage-gap"></span><button class="ui-icon-btn" type="button" data-zoom="-1" title="Zoom out" aria-label="Zoom out">${icon('zoomOut')}</button><button class="ui-stage-zoom" type="button" data-zoom-readout title="Zoom to 100% (Mod+1); at 100%, fit again (Mod+0)">100%</button><button class="ui-icon-btn" type="button" data-zoom="1" title="Zoom in" aria-label="Zoom in">${icon('zoomIn')}</button><button class="ui-icon-btn" type="button" data-fit title="Fit the framing again" aria-label="Fit">${icon('fit')}</button><button class="ui-icon-btn" type="button" data-still title="Save a PNG still of the pose, with alpha, in the exports folder" aria-label="Save a still of the pose">${icon('image')}</button></div>
 <p class="ui-stage-note" role="status" hidden></p></div>`;
 
 interface ParamRow { id: string; default: number; value: number }
 interface Camera { center: [number, number]; height: number }
 interface Wire { points: [number, number][]; triangles: [number, number, number][] }
+export interface Draft { vertices: [number, number][]; triangles: [number, number, number][]; edges: [number, number][] }
+const HIT_PX = 8;
 
 const FIT_PADDING = 0.35;
 const MESH_CHANGES = new Set(['posed', 'posed_many', ...RELOAD]);
@@ -49,6 +51,11 @@ export class Stage {
   private wire: Wire | null = null;
   private wireTicket = 0;
   private clipPlaying = false;
+  private readonly draftSvg: SVGSVGElement;
+  private draft: Draft | null = null;
+  private readonly picked = new Set<number>();
+  private grab: { id: number; x: number; y: number; dx: number; dy: number; moved: boolean } | null = null;
+  private lasso: { id: number; x: number; y: number; x1: number; y1: number; add: boolean } | null = null;
 
   constructor() {
     this.root = el(VIEW);
@@ -57,6 +64,8 @@ export class Stage {
     this.zoomText = q(this.root, '.ui-stage-zoom');
     this.zones = q(this.root, '.ui-stage-zones');
     this.mesh = q<SVGSVGElement>(this.root, '.ui-stage-mesh');
+    this.draftSvg = q<SVGSVGElement>(this.root, '.ui-stage-draft');
+    this.bindDraft();
     this.root.addEventListener('click', (e) => {
       const z = (e.target as HTMLElement).closest<HTMLElement>('[data-zoom]');
       if (z) { this.zoomStep(z.dataset.zoom === '1'); return; }
@@ -73,8 +82,11 @@ export class Stage {
       for (const t of Array.from(this.root.querySelectorAll<HTMLElement>('[data-zone]'))) setClass(t, 'is-active', t === b);
     });
     setClass(q(this.root, '[data-zone=""]'), 'is-active', true);
-    this.host.addEventListener('click', (e) => { if (this.dragged) { this.dragged = false; return; } if (tools().tool === 'pick') void this.pick(e); });
-    this.host.addEventListener('dblclick', () => { if (tools().tool === 'pan') this.fitView(); });
+    this.host.addEventListener('click', (e) => { if (this.dragged) { this.dragged = false; return; } if (!this.draft && tools().tool === 'pick') void this.pick(e); });
+    this.host.addEventListener('dblclick', (e) => {
+      if (this.draft) { const w = this.toWorld(e.clientX, e.clientY); if (w) this.root.dispatchEvent(new CustomEvent('draft-add', { detail: w, bubbles: true })); return; }
+      if (tools().tool === 'pan') this.fitView();
+    });
     this.host.addEventListener('pointerdown', (e) => {
       if (!(tools().tool === 'pan' || this.space || e.button === 1)) return;
       e.preventDefault();
@@ -271,7 +283,8 @@ export class Stage {
     const canvas = this.canvas;
     const cam = this.camera;
     const wire = this.wire;
-    const show = Boolean(tools().mesh && wire && cam && canvas && !this.clipPlaying);
+    this.paintDraft();
+    const show = Boolean(tools().mesh && wire && cam && canvas && !this.clipPlaying && !this.draft);
     if (this.mesh.hasAttribute('hidden') === show) this.mesh.toggleAttribute('hidden', !show);
     if (!show || !wire || !cam || !canvas) return;
     const w = canvas.clientWidth;
@@ -293,6 +306,206 @@ export class Stage {
     this.mesh.setAttribute('viewBox', `0 0 ${w} ${h}`);
     q(this.mesh, '.ui-stage-mesh-edges').setAttribute('d', edges);
     q(this.mesh, '.ui-stage-mesh-points').setAttribute('d', points);
+  }
+
+  /** Show a mesh draft over the Stage (null ends it): its vertices in world units at the rest pose, which the Stage
+   *  draws the character in while the draft is open. Vertices picked before stay picked while they still exist. */
+  editDraft(draft: Draft | null): void {
+    const opening = Boolean(draft) && !this.draft;
+    const closing = !draft && Boolean(this.draft);
+    this.draft = draft;
+    if (draft) {
+      for (const i of Array.from(this.picked)) if (i >= draft.vertices.length) this.picked.delete(i);
+    } else {
+      this.picked.clear();
+    }
+    setClass(this.root, 'is-drafting', Boolean(draft));
+    if (opening) void this.restPose();
+    if (closing) void this.load();
+    this.paintMesh();
+    this.tellPicked();
+  }
+
+  /** Zoom and pan so the draft's part fills about two thirds of the Stage. */
+  frameDraft(): void {
+    const d = this.draft;
+    const s = this.scale();
+    if (!d || !s || !d.vertices.length) return;
+    const xs = d.vertices.map((v) => v[0]);
+    const ys = d.vertices.map((v) => v[1]);
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    const fill = Math.min(s.w * 0.66 / Math.max(1e-6, (x1 - x0) * s.k), s.h * 0.66 / Math.max(1e-6, (y1 - y0) * s.k));
+    const cx = s.box.left + s.w / 2 + ((x0 + x1) / 2 - s.cam.center[0]) * s.k;
+    const cy = s.box.top + s.h / 2 - ((y0 + y1) / 2 - s.cam.center[1]) * s.k;
+    this.zoomAt(this.zoom * fill, cx, cy);
+    this.panBy(s.box.left + s.w / 2 - cx, s.box.top + s.h / 2 - cy);
+  }
+
+  draftPicked(): number[] { return Array.from(this.picked).sort((a, b) => a - b); }
+
+  pickDraft(indices: number[]): void {
+    this.picked.clear();
+    for (const i of indices) if (this.draft && i < this.draft.vertices.length) this.picked.add(i);
+    this.paintDraft();
+    this.tellPicked();
+  }
+
+  private tellPicked(): void { this.root.dispatchEvent(new CustomEvent('draft-picked', { detail: this.draftPicked(), bubbles: true })); }
+
+  private async restPose(): Promise<void> {
+    const player = this.player;
+    if (!player) return;
+    const [params, controls] = await Promise.all([api.run('character.params'), api.run('character.control_values')]) as [{ result?: { params?: ParamRow[] } }, { result?: { values?: Record<string, number> } }];
+    if (player !== this.player || !this.draft) return;
+    for (const p of params.result?.params ?? []) player.setParam(p.id, p.default);
+    for (const c of Object.keys(controls.result?.values ?? {})) player.setControl(c, undefined);
+  }
+
+  private scale(): { w: number; h: number; k: number; cam: Camera; box: DOMRect } | null {
+    const canvas = this.canvas;
+    const cam = this.camera;
+    if (!canvas || !cam || canvas.clientHeight <= 0) return null;
+    return { w: canvas.clientWidth, h: canvas.clientHeight, k: canvas.clientHeight / cam.height, cam, box: canvas.getBoundingClientRect() };
+  }
+
+  private toWorld(x: number, y: number): [number, number] | null {
+    const s = this.scale();
+    if (!s) return null;
+    return [s.cam.center[0] + (x - s.box.left - s.w / 2) / s.k, s.cam.center[1] - (y - s.box.top - s.h / 2) / s.k];
+  }
+
+  private screenOf(i: number): [number, number] | null {
+    const s = this.scale();
+    const v = this.draft?.vertices[i];
+    if (!s || !v) return null;
+    const g = this.grab && this.grab.moved && this.picked.has(i) ? this.grab : null;
+    const x = v[0] + (g ? g.dx : 0);
+    const y = v[1] + (g ? g.dy : 0);
+    return [s.w / 2 + (x - s.cam.center[0]) * s.k, s.h / 2 - (y - s.cam.center[1]) * s.k];
+  }
+
+  private nearest(x: number, y: number): number {
+    const s = this.scale();
+    if (!s || !this.draft) return -1;
+    const px = x - s.box.left;
+    const py = y - s.box.top;
+    let best = -1;
+    let d = HIT_PX * HIT_PX;
+    for (let i = 0; i < this.draft.vertices.length; i++) {
+      const p = this.screenOf(i);
+      if (!p) continue;
+      const e = (p[0] - px) ** 2 + (p[1] - py) ** 2;
+      if (e <= d) { d = e; best = i; }
+    }
+    return best;
+  }
+
+  /** Mesh draft pointer work: press a vertex to pick it (Shift adds or takes it away) and drag the picked vertices;
+   *  press empty Stage and drag a box to pick what it holds; the pan tool, Space and the middle button still pan. */
+  private bindDraft(): void {
+    const host = this.host;
+    host.addEventListener('pointerdown', (e) => {
+      if (!this.draft || e.button !== 0 || this.space || tools().tool === 'pan') return;
+      const hit = this.nearest(e.clientX, e.clientY);
+      host.setPointerCapture(e.pointerId);
+      if (hit >= 0) {
+        if (e.shiftKey) { if (this.picked.has(hit)) this.picked.delete(hit); else this.picked.add(hit); }
+        else if (!this.picked.has(hit)) { this.picked.clear(); this.picked.add(hit); }
+        if (this.picked.has(hit)) this.grab = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, moved: false };
+        this.paintDraft();
+        this.tellPicked();
+        return;
+      }
+      const s = this.scale();
+      if (!s) return;
+      this.lasso = { id: e.pointerId, x: e.clientX - s.box.left, y: e.clientY - s.box.top, x1: e.clientX - s.box.left, y1: e.clientY - s.box.top, add: e.shiftKey };
+    });
+    host.addEventListener('pointermove', (e) => {
+      const s = this.scale();
+      if (!s) return;
+      const g = this.grab;
+      if (g && g.id === e.pointerId) {
+        const sx = e.clientX - g.x;
+        const sy = e.clientY - g.y;
+        if (!g.moved && Math.abs(sx) + Math.abs(sy) < 3) return;
+        g.moved = true;
+        g.dx = sx / s.k;
+        g.dy = -sy / s.k;
+        this.dragged = true;
+        this.paintDraft();
+        return;
+      }
+      const l = this.lasso;
+      if (l && l.id === e.pointerId) {
+        l.x1 = e.clientX - s.box.left;
+        l.y1 = e.clientY - s.box.top;
+        if (Math.abs(l.x1 - l.x) + Math.abs(l.y1 - l.y) > 3) this.dragged = true;
+        this.paintDraft();
+      }
+    });
+    const up = (e: PointerEvent): void => {
+      const g = this.grab;
+      if (g && g.id === e.pointerId) {
+        this.grab = null;
+        if (g.moved) this.root.dispatchEvent(new CustomEvent('draft-move', { detail: { vertices: this.draftPicked(), dx: g.dx, dy: g.dy }, bubbles: true }));
+        return;
+      }
+      const l = this.lasso;
+      if (!l || l.id !== e.pointerId) return;
+      this.lasso = null;
+      if (!l.add) this.picked.clear();
+      const [x0, x1] = [Math.min(l.x, l.x1), Math.max(l.x, l.x1)];
+      const [y0, y1] = [Math.min(l.y, l.y1), Math.max(l.y, l.y1)];
+      if (x1 - x0 + (y1 - y0) > 3) {
+        for (let i = 0; i < (this.draft?.vertices.length ?? 0); i++) {
+          const p = this.screenOf(i);
+          if (p && p[0] >= x0 && p[0] <= x1 && p[1] >= y0 && p[1] <= y1) this.picked.add(i);
+        }
+      }
+      this.paintDraft();
+      this.tellPicked();
+    };
+    host.addEventListener('pointerup', up);
+    host.addEventListener('pointercancel', up);
+  }
+
+  private paintDraft(): void {
+    const svg = this.draftSvg;
+    const d = this.draft;
+    const s = this.scale();
+    const show = Boolean(d && s && !this.clipPlaying);
+    if (svg.hasAttribute('hidden') === show) svg.toggleAttribute('hidden', !show);
+    if (!show || !d || !s) return;
+    const at = (i: number): string => { const p = this.screenOf(i); return p ? `${p[0].toFixed(1)} ${p[1].toFixed(1)}` : '0 0'; };
+    const seen = new Set<string>();
+    let tris = '';
+    for (const [a, b, c] of d.triangles) {
+      for (const [p, r] of [[a, b], [b, c], [c, a]]) {
+        const key = p < r ? `${p}-${r}` : `${r}-${p}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        tris += `M${at(p)}L${at(r)}`;
+      }
+    }
+    let edges = '';
+    for (const [a, b] of d.edges) edges += `M${at(a)}L${at(b)}`;
+    let points = '';
+    let picked = '';
+    for (let i = 0; i < d.vertices.length; i++) {
+      if (this.picked.has(i)) picked += `M${at(i)}h0`;
+      else points += `M${at(i)}h0`;
+    }
+    svg.setAttribute('viewBox', `0 0 ${s.w} ${s.h}`);
+    q(svg, '.ui-stage-draft-tris').setAttribute('d', tris);
+    q(svg, '.ui-stage-draft-edges').setAttribute('d', edges);
+    q(svg, '.ui-stage-draft-points').setAttribute('d', points);
+    q(svg, '.ui-stage-draft-picked').setAttribute('d', picked);
+    const box = q(svg, '.ui-stage-draft-box');
+    const l = this.lasso;
+    box.setAttribute('x', String(l ? Math.min(l.x, l.x1) : 0));
+    box.setAttribute('y', String(l ? Math.min(l.y, l.y1) : 0));
+    box.setAttribute('width', String(l ? Math.abs(l.x1 - l.x) : 0));
+    box.setAttribute('height', String(l ? Math.abs(l.y1 - l.y) : 0));
   }
 
   private zonesFrame(): void {
@@ -460,6 +673,7 @@ export class Stage {
         this.canvas = back;
         this.camera = this.framing(player);
         this.paintMesh();
+        if (this.draft) void this.restPose();
         this.root.dispatchEvent(new CustomEvent('stage-loaded'));
       });
       this.say(player.loadWarnings.length ? `Drawn with ${player.loadWarnings.length} warning(s): ${player.loadWarnings[0]}` : '');

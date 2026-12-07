@@ -1,26 +1,22 @@
 import { onShellMounted } from '../app';
 import { characterStore, type CharacterNode, type CharacterView } from '../io/character';
-import { el, patchList, q, setAttr, setClass, setDisabled, setHidden, setText, setTitle, store, stored } from './dom';
+import { el, patchList, q, setAttr, setClass, setDisabled, setHidden, setText, setTitle } from './dom';
 import { commands } from './commands';
 import { openExport } from './export-dialog';
 import { PANELS_RESET } from './preferences';
 import { icon } from './icons';
 import { runCommand } from './run';
+import { Dock, WORKSPACES } from './panel-dock';
 import { Stage } from './stage';
 
 const VIEW = `<div class="ui-char-head"><h1 class="ui-char-title">No character</h1><span class="ui-char-where"></span>
 <div class="ui-char-tools"><button class="ui-btn ui-btn-ghost ui-char-formvis" type="button" title="Open the FormVis document this character was rigged from, to change its parts" hidden>${icon('layers')}<span>Open in FormVis</span></button><button class="ui-btn ui-btn-ghost ui-char-again" type="button" title="Rig again from the source, after changing it; edits made here since are not kept" hidden><span>Rig Again</span></button><button class="ui-btn ui-btn-ghost ui-char-export" type="button" title="Send to FormVFX or FormCut, or export a video, frames, a still, a .clm file or a web page" hidden>${icon('export')}<span>Export</span></button><button class="ui-icon-btn ui-char-undo" type="button" title="Undo the last character edit" aria-label="Undo the last character edit" disabled>${icon('undo')}</button><button class="ui-icon-btn ui-char-redo" type="button" title="Redo the character edit" aria-label="Redo the character edit" disabled>${icon('redo')}</button></div></div>
-<div class="ui-char-work"><div class="ui-char-stage-col"><div class="ui-char-stage-host"></div><div class="ui-tl-split" role="separator" aria-orientation="horizontal" aria-label="Resize the timeline" tabindex="0"></div><section class="ui-timeline" aria-label="Timeline" tabindex="-1"></section></div><div class="ui-side" aria-label="Character panels">
-<nav class="ui-side-strip" aria-label="Character panels, folded"><button class="ui-icon-btn" type="button" data-strip="pose" title="Pose" aria-label="Pose">${icon('pose')}</button><button class="ui-icon-btn" type="button" data-strip="faces" title="Faces" aria-label="Faces">${icon('smile')}</button><button class="ui-icon-btn" type="button" data-strip="motion" title="Motion" aria-label="Motion">${icon('wind')}</button><button class="ui-icon-btn" type="button" data-strip="voice" title="Voice" aria-label="Voice">${icon('voice')}</button><span class="ui-side-strip-sep"></span><button class="ui-icon-btn" type="button" data-strip="layers" title="Layers" aria-label="Layers">${icon('layers')}</button><button class="ui-icon-btn ui-side-unfold" type="button" data-strip="unfold" title="Show the panels" aria-label="Show the panels">${icon('chevronLeft')}</button></nav>
-<section class="ui-group ui-group-pose"><div class="ui-group-head"><div class="ui-group-tabs" role="tablist" aria-label="Pose and faces"><button class="ui-group-tab is-active" type="button" role="tab" aria-selected="true" data-tab="pose">Pose</button><button class="ui-group-tab" type="button" role="tab" aria-selected="false" data-tab="faces">Faces</button><button class="ui-group-tab" type="button" role="tab" aria-selected="false" data-tab="motion">Motion</button><button class="ui-group-tab" type="button" role="tab" aria-selected="false" data-tab="voice">Voice</button></div><button class="ui-icon-btn ui-side-fold" type="button" title="Fold the panels to icons" aria-label="Fold the panels to icons">${icon('chevronRight')}</button></div><div class="ui-group-body" data-body="pose"></div><div class="ui-group-body" data-body="faces" hidden></div><div class="ui-group-body" data-body="motion" hidden></div><div class="ui-group-body" data-body="voice" hidden></div></section>
-<div class="ui-split" role="separator" aria-orientation="horizontal" aria-label="Resize Pose and Layers" tabindex="0"></div>
-<section class="ui-group ui-group-layers"><div class="ui-group-head"><div class="ui-group-tabs"><span class="ui-group-tab is-active">Layers <span class="ui-char-layers-count"></span></span></div></div><div class="ui-layer-bar" hidden></div><div class="ui-char-scroll" hidden><ol class="ui-char-tree" aria-label="Layers, in drawing order"></ol></div></section>
-</div></div>`;
+<div class="ui-char-work ui-char-dock-host"></div>`;
 
-const SPLIT_KEY = 'formavatar.poseShare';
-const FOLD_KEY = 'formavatar.sideFolded';
+const LAYERS = `<div class="ui-panel-layers"><div class="ui-layer-bar" hidden></div><div class="ui-char-scroll" hidden><ol class="ui-char-tree" aria-label="Layers, in drawing order"></ol></div></div>`;
+const WORKSPACE_TABS = `<div class="ui-segmented ui-char-workspaces" role="tablist" aria-label="Workspace"></div>`;
 
-export interface CharacterParts { stage: Stage; pose: HTMLElement; faces: HTMLElement; motion: HTMLElement; voice: HTMLElement; layers: HTMLElement; tree: HTMLElement; work: HTMLElement; timeline: HTMLElement }
+export interface CharacterParts { stage: Stage; pose: HTMLElement; faces: HTMLElement; motion: HTMLElement; voice: HTMLElement; layers: HTMLElement; tree: HTMLElement; work: HTMLElement; timeline: HTMLElement; dock: Dock }
 let parts: CharacterParts | null = null;
 const waiting: ((p: CharacterParts) => void)[] = [];
 
@@ -48,11 +44,12 @@ function fill(row: HTMLElement, n: CharacterNode, depth: number, editing: boolea
   const glyph = n.enabled ? 'shown' : 'hidden';
   if (eye.dataset.glyph !== glyph) { eye.dataset.glyph = glyph; eye.innerHTML = icon(glyph); }
   if (!editing) setText(q(row, '.ui-char-name'), n.name);
-  const look = [n.kind];
+  const look: string[] = [];
   if (typeof n.opacity === 'number' && n.opacity < 1) look.push(`${Math.round(n.opacity * 100)}%`);
   if (n.blend && n.blend !== 'Normal') look.push(n.blend.replace(/([a-z])([A-Z])/g, '$1 $2'));
   setText(q(row, '.ui-char-kind'), look.join(' · '));
-  setTitle(row, `${n.id} · depth ${n.z}`);
+  if (row.dataset.kind !== n.kind) row.dataset.kind = n.kind;
+  setTitle(row, `${n.name} · ${n.kind.replace(/_/g, ' ')} · depth ${n.z}`);
 }
 
 onShellMounted(({ hosts }) => {
@@ -63,7 +60,7 @@ onShellMounted(({ hosts }) => {
   const where = q(main, '.ui-char-where');
   const undo = q<HTMLButtonElement>(main, '.ui-char-undo');
   const redo = q<HTMLButtonElement>(main, '.ui-char-redo');
-  const layersCount = q(main, '.ui-char-layers-count');
+  const layersPanel = el(LAYERS);
   const formvis = q<HTMLButtonElement>(main, '.ui-char-formvis');
   const again = q<HTMLButtonElement>(main, '.ui-char-again');
   formvis.addEventListener('click', () => { void runCommand('rig.open_in_formvis'); });
@@ -77,8 +74,8 @@ onShellMounted(({ hosts }) => {
     setClass(exporting, 'ui-btn-ghost', false);
     setClass(exporting, 'ui-topbar-export', true);
   }
-  const scroll = q(main, '.ui-char-scroll');
-  const tree = q<HTMLOListElement>(main, '.ui-char-tree');
+  const scroll = q(layersPanel, '.ui-char-scroll');
+  const tree = q<HTMLOListElement>(layersPanel, '.ui-char-tree');
   let editing: string | null = null;
   let nodes: CharacterNode[] = [];
 
@@ -86,9 +83,8 @@ onShellMounted(({ hosts }) => {
     nodes = v.nodes;
     const s = v.state;
     setText(title, s.open ? (s.name ?? 'Untitled character') : 'No character');
-    setText(layersCount, s.open ? String(v.nodes.length) : '');
     const from = s.project ?? s.path ?? (s.source ? `rigged from ${s.source.replace(/^.*[\\/]/, '')}` : 'demo character');
-    setText(where, s.open ? `${from}${s.unsaved ? ' · unsaved' : ''}` : '');
+    setText(where, s.open ? `${from} · ${v.nodes.length} layers${s.unsaved ? ' · unsaved' : ''}` : '');
     setDisabled(undo, !s.open || !s.undo);
     setDisabled(redo, !s.open || !s.redo);
     setHidden(formvis, !(s.open && s.source && /\.(fvd|fmv|formvis)$/i.test(s.source)));
@@ -156,65 +152,45 @@ onShellMounted(({ hosts }) => {
   undo.addEventListener('click', () => { void runCommand('character.undo'); });
   redo.addEventListener('click', () => { void runCommand('character.redo'); });
 
-  const pose = q(main, '.ui-group-pose');
-  pose.addEventListener('click', (e) => {
-    const tab = (e.target as HTMLElement).closest<HTMLElement>('.ui-group-tab[data-tab]');
-    if (!tab) return;
-    for (const t of Array.from(pose.querySelectorAll<HTMLElement>('.ui-group-tab[data-tab]'))) {
-      setClass(t, 'is-active', t === tab);
-      setAttr(t, 'aria-selected', String(t === tab));
-    }
-    for (const b of Array.from(pose.querySelectorAll<HTMLElement>('.ui-group-body'))) setHidden(b, b.dataset.body !== tab.dataset.tab);
-  });
-
-  const side = q(main, '.ui-side');
   const work = q(main, '.ui-char-work');
-  const fold = (folded: boolean): void => {
-    setClass(side, 'is-collapsed', folded);
-    setClass(work, 'is-side-collapsed', folded);
-    store(FOLD_KEY, folded ? '1' : '0');
+  const dock = new Dock();
+  work.append(dock.el);
+  const body = (id: string): HTMLElement => el(`<div class="ui-group-body" data-body="${id}"></div>`);
+  const panels = { pose: body('pose'), faces: body('faces'), motion: body('motion'), voice: body('voice') };
+  const timelinePanel = el('<section class="ui-timeline" aria-label="Timeline" tabindex="-1"></section>');
+  const stageHost = el('<div class="ui-char-stage-host"></div>');
+  dock.register('layers', 'Layers', () => ({ id: 'layers', title: 'Layers', el: layersPanel }));
+  dock.register('stage', 'Stage', () => ({ id: 'stage', title: 'Stage', el: stageHost }));
+  dock.register('timeline', 'Timeline', () => ({ id: 'timeline', title: 'Timeline', el: timelinePanel }));
+  dock.register('pose', 'Pose', () => ({ id: 'pose', title: 'Pose', el: panels.pose }));
+  dock.register('faces', 'Faces', () => ({ id: 'faces', title: 'Faces', el: panels.faces }));
+  dock.register('motion', 'Physics', () => ({ id: 'motion', title: 'Physics', el: panels.motion }));
+  dock.register('voice', 'Voice', () => ({ id: 'voice', title: 'Voice', el: panels.voice }));
+
+  const switcher = el(WORKSPACE_TABS);
+  q(main, '.ui-char-head').insertBefore(switcher, q(main, '.ui-char-tools'));
+  for (const name of Object.keys(WORKSPACES)) {
+    const b = el<HTMLButtonElement>(`<button type="button" role="tab"></button>`);
+    b.dataset.workspace = name;
+    setText(b, name);
+    switcher.append(b);
+  }
+  switcher.addEventListener('click', (e) => {
+    const name = (e.target as HTMLElement).closest<HTMLElement>('[data-workspace]')?.dataset.workspace;
+    if (name) dock.switchTo(name);
+  });
+  dock.onWorkspace = (name) => {
+    for (const b of Array.from(switcher.children) as HTMLElement[]) {
+      setClass(b, 'is-active', b.dataset.workspace === name);
+      setAttr(b, 'aria-selected', String(b.dataset.workspace === name));
+    }
   };
-  fold(stored(FOLD_KEY) === '1');
-  commands.add({ id: 'panels.fold', title: 'Fold the Side Panels', summary: 'Fold the side column to a strip of icons to give the Stage room, or unfold it.', icon: 'chevronRight', group: 'View', keys: 'Mod+\\', enabled: () => characterStore.view().state.open, run: () => fold(!side.classList.contains('is-collapsed')) });
-  q(main, '.ui-side-fold').addEventListener('click', () => fold(true));
-  q(side, '.ui-side-strip').addEventListener('click', (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-strip]');
-    if (!b) return;
-    fold(false);
-    const tab = pose.querySelector<HTMLElement>(`.ui-group-tab[data-tab="${b.dataset.strip ?? ''}"]`);
-    if (tab) { tab.click(); tab.focus(); }
-    else if (b.dataset.strip === 'layers') q(main, '.ui-group-layers').scrollIntoView({ block: 'nearest' });
-  });
-  const split = q(main, '.ui-split');
-  const share = (pct: number): void => {
-    const v = Math.min(85, Math.max(15, pct));
-    side.style.setProperty('--pose-share', `${v}%`);
-    setAttr(split, 'aria-valuenow', String(Math.round(v)));
-  };
-  share(Number(stored(SPLIT_KEY) ?? '55') || 55);
-  window.addEventListener(PANELS_RESET, () => {
-    fold(false);
-    share(55);
-    store(SPLIT_KEY, '55');
-  });
-  split.addEventListener('pointerdown', (e) => {
-    split.setPointerCapture(e.pointerId);
-    const box = side.getBoundingClientRect();
-    const move = (m: PointerEvent): void => share(((m.clientY - box.top) / box.height) * 100);
-    const up = (): void => {
-      split.removeEventListener('pointermove', move);
-      store(SPLIT_KEY, side.style.getPropertyValue('--pose-share').replace('%', ''));
-    };
-    split.addEventListener('pointermove', move);
-    split.addEventListener('pointerup', up, { once: true });
-  });
-  split.addEventListener('keydown', (e) => {
-    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
-    e.preventDefault();
-    const now = Number(side.style.getPropertyValue('--pose-share').replace('%', '')) || 55;
-    share(now + (e.key === 'ArrowUp' ? -5 : 5));
-    store(SPLIT_KEY, side.style.getPropertyValue('--pose-share').replace('%', ''));
-  });
+  commands.add(
+    { id: 'panels.fold', title: 'Maximize the Stage', summary: 'Give the Stage the whole window, or put the panels back.', icon: 'maximize', group: 'View', keys: 'Mod+\\', enabled: () => characterStore.view().state.open, run: () => dock.toggleMaximize('stage') },
+    { id: 'workspace.reset', title: 'Reset the Workspace', summary: 'Lay the current workspace out as it first was.', icon: 'reset', group: 'Window', enabled: () => characterStore.view().state.open, run: () => dock.resetWorkspace() },
+    ...Object.keys(WORKSPACES).map((name) => ({ id: `workspace.${name.toLowerCase().replace(/[^a-z]+/g, '_')}`, title: `${name} Workspace`, summary: `Switch the character view to the ${name} workspace.`, icon: 'layers', group: 'Window', enabled: () => characterStore.view().state.open, run: () => dock.switchTo(name) })),
+  );
+  window.addEventListener(PANELS_RESET, () => dock.resetAll());
 
   const stage = new Stage();
   const onStage = (): boolean => characterStore.view().state.open && !work.closest('[hidden]') && work.offsetWidth > 0;
@@ -224,9 +200,10 @@ onShellMounted(({ hosts }) => {
     { id: 'view.fit', title: 'Fit on Screen', summary: 'Frame the whole character, or the head in Head framing, again.', icon: 'fit', group: 'View', keys: 'Mod+0', enabled: onStage, run: () => stage.fitView() },
     { id: 'view.actual', title: 'Zoom to 100%', summary: 'Zoom back to the framing\'s own size, keeping where the view is.', icon: 'fit', group: 'View', keys: 'Mod+1', enabled: onStage, run: () => stage.zoomAt(1) },
   );
-  q(main, '.ui-char-stage-host').append(stage.root);
-  parts = { stage, pose: q(pose, '[data-body="pose"]'), faces: q(pose, '[data-body="faces"]'), motion: q(pose, '[data-body="motion"]'), voice: q(pose, '[data-body="voice"]'), layers: q(main, '.ui-group-layers'), tree, work: q(main, '.ui-char-work'), timeline: q(main, '.ui-timeline') };
+  stageHost.append(stage.root);
+  parts = { stage, ...panels, layers: layersPanel, tree, work, timeline: timelinePanel, dock };
   for (const fn of waiting.splice(0)) fn(parts);
+  dock.load();
   let selected: string | null = null;
   const select = (id: string | null, reveal: boolean): void => {
     if (selected === id) return;

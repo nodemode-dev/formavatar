@@ -195,6 +195,71 @@ def remove_key(name: str, kind: str, target: str, time) -> dict:
     return _put(clip, "clip_set")
 
 
+def _picked(clip: dict, keys: list) -> list[tuple[dict, int]]:
+    """Each {kind, target, frame} as its lane and frame; a key that is not there is refused with its name."""
+    out = []
+    for key in keys:
+        if not isinstance(key, dict) or not {"kind", "target", "frame"} <= set(key):
+            raise CommandError("Each key is {kind, target, frame}.")
+        lane = _lane(clip, str(key["kind"]), str(key["target"]), False)
+        frame = int(key["frame"])
+        if lane is None or not any(k["frame"] == frame for k in lane["keyframes"]):
+            raise CommandError("%s has no key of %s %s at frame %d." % (clip["name"], key["kind"], key["target"], frame))
+        out.append((lane, frame))
+    return out
+
+
+def move_keys(name: str, keys: list, by: int) -> dict:
+    """Shift keys on any lanes by a number of frames in one step, kept inside the clip; a key landing on another replaces it."""
+    clip = get(name)
+    picked = _picked(clip, keys)
+    if not picked:
+        raise CommandError("No keys were given to move.")
+    frames = [f for _, f in picked]
+    by = max(-min(frames), min(int(by), clip["length"] - max(frames)))
+    moving: dict[int, list] = {}
+    for lane, frame in picked:
+        moving.setdefault(id(lane), [lane, []])[1].append(frame)
+    for lane, chosen in moving.values():
+        values = {k["frame"]: k["value"] for k in lane["keyframes"]}
+        lifted = {f + by: values.pop(f) for f in chosen}
+        values.update(lifted)
+        lane["keyframes"] = [{"frame": f, "value": v} for f, v in sorted(values.items())]
+    out = _put(clip, "clip_set")
+    out["moved"] = {"keys": len(picked), "by": by}
+    return out
+
+
+def remove_keys(name: str, keys: list) -> dict:
+    clip = get(name)
+    picked = _picked(clip, keys)
+    for lane, frame in picked:
+        lane["keyframes"] = [k for k in lane["keyframes"] if k["frame"] != frame]
+    clip["lanes"] = [lane for lane in clip["lanes"] if lane["keyframes"]]
+    out = _put(clip, "clip_set")
+    out["removed"] = len(picked)
+    return out
+
+
+def paste_keys(name: str, keys: list, at: int) -> dict:
+    """Keys copied as {kind, target, frame, value}, laid down with the earliest at frame `at`, making lanes as needed."""
+    clip = get(name)
+    if not keys:
+        raise CommandError("There are no keys to paste.")
+    first = min(int(k.get("frame", 0)) for k in keys)
+    for key in keys:
+        if not isinstance(key, dict) or not {"kind", "target", "frame", "value"} <= set(key):
+            raise CommandError("Each pasted key is {kind, target, frame, value}.")
+        frame = int(key["frame"]) - first + int(at)
+        if not 0 <= frame <= clip["length"]:
+            continue
+        lane = _lane(clip, str(key["kind"]), str(key["target"]), True)
+        values = {k["frame"]: k["value"] for k in lane["keyframes"]}
+        values[frame] = float(key["value"])
+        lane["keyframes"] = [{"frame": f, "value": v} for f, v in sorted(values.items())]
+    return _put(clip, "clip_set")
+
+
 def remove_lane(name: str, kind: str, target: str) -> dict:
     clip = get(name)
     lane = _lane(clip, kind, target, False)

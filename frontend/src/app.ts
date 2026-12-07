@@ -12,6 +12,7 @@ const SHELL = `<div class="ui-app" data-view="home">
 <button class="ui-brand" type="button" data-cmd="view.home" title="Home" aria-label="FormAvatar, Home"><span class="ui-brand-mark" aria-hidden="true">${ICONS.brand}</span>FormAvatar</button>
 <nav class="ui-menu-wrap" aria-label="Main menu"><button class="ui-icon-btn ui-menu-btn" type="button" hidden></button><div class="ui-menu" role="menu" aria-label="Menu" hidden></div></nav>
 <div class="ui-topbar-tools"></div>
+<p class="ui-topbar-title" aria-live="polite">FormAvatar</p>
 </header>
 <aside class="ui-panel ui-rail" aria-label="Stage tools"></aside>
 <main class="ui-main" aria-label="Character"></main>

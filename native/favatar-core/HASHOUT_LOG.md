@@ -2,6 +2,12 @@
 
 Why the native character module is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## Motion params, tints and mesh drafts · 0.13.0 (src/character.rs, src/parts.rs, src/meshedit.rs, src/lib.rs)
+
+- `add_motion_param(param, node, min, max, pivot, keys, reuse)` adds a param (unless it exists and `reuse` is set) and binds it to a mesh group as keyed deforms: for each key position, every vertex of the group is rotated about `pivot`, scaled and moved, and the offsets from rest are stored with `set_deform_vertices` at normalized positions. One commit, one undo step. `rest_bounds(node)` gives the pivot's source.
+- `set_tints(nodes, tint, screen)` sets `tint` and `screen_tint` on each part in one commit and returns how many were parts; `tint(node)` reads them back.
+- `meshedit.rs` keeps a draft of one part's mesh on catchlight-editor-core's `MeshDraft`, with the part's alpha mask decoded from its albedo texture so contour automesh follows the picture. The draft works in texture space; the window works in world units, so an affine map is fitted by least squares from the rest-pose vertices to their evaluated world positions at rest, and moves are taken back through its inverse (`back_delta`). Apply calls `set_mesh_with_refit`, which refits the part's deforms and clip keys to the new vertices, and commits once. Groups are refused: only a part has a picture to mesh.
+
 ## The lip-sync reader is a choice · 0.11.0 (src/voice.rs)
 
 Open question 5 asks whether FormAvatar should ship catchlight's fitted shapes (`shapes.bin`, trained on synthesized speech of unknown provenance) or read the vowels by rule. Rather than decide for the owner, `listen` takes `reader`: `fitted` (`ShapeReader::Fitted`, catchlight's default, unchanged behaviour) or `formants` (`ShapeReader::Formants`), through `LipSync::with_reader`. Anything else is refused as `bad_reader`. The engine passes the `lip_sync` preference. Dropping `shapes.bin` from the build entirely, if the owner chooses rules only, is a crate feature question for catchlight, not this module: the fitted data is compiled into `catchlight-extension-expressions` either way.

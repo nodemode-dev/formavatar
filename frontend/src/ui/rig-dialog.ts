@@ -1,6 +1,7 @@
 import { api } from '../io/api';
 import { commands } from './commands';
 import { Dialog } from './dialogs';
+import { pickFile, type PickOptions } from './file-dialog';
 import { el, escapeHtml, q, setDisabled, setHidden, setText, store, stored } from './dom';
 import { icon } from './icons';
 import { noticeError } from './notice';
@@ -43,6 +44,20 @@ class RigDialog extends Dialog {
       if (act) void this.act(act);
     });
     q(this.body, '.ui-rig-fvd').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); void this.act('preview'); } });
+    const picks: Array<[string, PickOptions]> = [
+      ['.ui-rig-fvd', { title: 'Choose a FormVis Document', mode: 'open', extensions: ['fvd', 'fmv'], kind: 'FormVis document' }],
+      ['.ui-rig-drawing', { title: 'Choose the Whole Drawing', mode: 'open', extensions: ['png'], kind: 'PNG' }],
+      ['.ui-rig-mouths', { title: 'Choose the Mouth Sheet', mode: 'open', extensions: ['png'], kind: 'PNG' }],
+      ['.ui-rig-eyes', { title: 'Choose the Closed Eyes Drawing', mode: 'open', extensions: ['png'], kind: 'PNG' }],
+      ['.ui-rig-psd', { title: 'Choose a Layered PSD', mode: 'open', extensions: ['psd'], kind: 'Photoshop document' }],
+      ['.ui-rig-folder', { title: 'Choose a Folder of Layers', mode: 'folder' }],
+    ];
+    for (const [cls, opts] of picks) {
+      const input = q<HTMLInputElement>(this.body, cls);
+      const choose = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${icon('folderOpen')}<span>Choose</span></button>`);
+      input.after(choose);
+      choose.addEventListener('click', () => { void pickFile(opts).then((p) => { if (p) { input.value = p; input.dispatchEvent(new Event('input', { bubbles: true })); } }); });
+    }
   }
 
   private field(cls: string): string {

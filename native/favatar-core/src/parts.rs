@@ -10,6 +10,49 @@ pub fn look(model: &Model, id: &NodeId) -> Option<(f32, &'static str)> {
     }
 }
 
+/// A part's or composite's multiply and screen tints, each channel 0 to 1; false for any other node.
+pub fn set_tint(
+    model: &mut Model,
+    id: &NodeId,
+    tint: [f32; 3],
+    screen: [f32; 3],
+) -> PyResult<bool> {
+    let clamp = |c: [f32; 3]| {
+        c.map(|v| {
+            if v.is_finite() {
+                v.clamp(0.0, 1.0)
+            } else {
+                0.0
+            }
+        })
+    };
+    let (tint, screen) = (clamp(tint), clamp(screen));
+    model
+        .update_node_kind(id, |kind| match kind {
+            ModelNodeKind::Part(p) => {
+                p.tint = tint;
+                p.screen_tint = screen;
+                true
+            }
+            ModelNodeKind::Composite(c) => {
+                c.tint = tint;
+                c.screen_tint = screen;
+                true
+            }
+            _ => false,
+        })
+        .map_err(|why| refused("refused_edit", why))
+}
+
+/// A part's or composite's tints, if it has them.
+pub fn tint(model: &Model, id: &NodeId) -> Option<([f32; 3], [f32; 3])> {
+    match model.node(id).map(|n| &n.kind) {
+        Some(ModelNodeKind::Part(p)) => Some((p.tint, p.screen_tint)),
+        Some(ModelNodeKind::Composite(c)) => Some((c.tint, c.screen_tint)),
+        _ => None,
+    }
+}
+
 pub fn set_opacity(model: &mut Model, id: &NodeId, opacity: f64) -> PyResult<f32> {
     if !opacity.is_finite() {
         return Err(refused(

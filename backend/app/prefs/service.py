@@ -61,7 +61,7 @@ def read() -> dict:
         "wheel_choices": list(WHEEL),
         "data_folder": str(config.data_dir()),
         "data_folder_source": config.data_dir_source(),
-        "network": "FormAvatar sends nothing over the network on its own: no account, no telemetry, no update check. The engine listens on this computer only. The one download is the local voice (Kokoro, about 350 MB from GitHub, and kokoro-onnx from PyPI), made only when you press Install in Preferences, Voice, or run ./formavatar install; each model file is checked against its pinned checksum. Speak runs on this computer, or talks to a voice server on this computer.",
+        "network": "FormAvatar sends nothing over the network on its own: no account, no telemetry, no update check. The engine listens on this computer only. The one download is the local voice (Kokoro, about 350 MB from GitHub, kokoro-onnx from PyPI, and a standalone Python 3.12 from GitHub when the computer has no Python 3.10 to 3.13), made only when you press Install in Preferences, Voice, or run ./formavatar install; each model file is checked against its pinned checksum. Speak runs on this computer, or talks to a voice server on this computer.",
     }
 
 

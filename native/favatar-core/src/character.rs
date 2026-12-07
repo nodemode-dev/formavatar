@@ -1,4 +1,6 @@
-use catchlight_core::{Model, NodeId, ParamId, Puppet};
+use catchlight_core::{
+    BindingKey, BindingTarget, Model, ModelNode, ModelParam, NodeId, ParamId, Puppet,
+};
 use catchlight_extension_animations::Animations;
 use catchlight_extension_expressions::{Expressions, Group};
 use catchlight_extension_humanoid::Humanoid;
@@ -8,13 +10,14 @@ use pyo3::types::{PyBytes, PyDict};
 use crate::edit::{Edits, carry_pose, name, node_id};
 use crate::error::refused;
 use crate::humanoid;
-use crate::{clips, mesh, parts, voice};
+use crate::{clips, mesh, meshedit, parts, voice};
 
 #[pyclass(module = "favatar_core")]
 pub struct Character {
     pub(crate) model: Model,
     pub(crate) puppet: Puppet,
     edits: Edits,
+    mesh_edit: Option<meshedit::Edit>,
 }
 
 #[pymethods]
@@ -28,6 +31,7 @@ impl Character {
             model,
             puppet,
             edits,
+            mesh_edit: None,
         })
     }
 
@@ -123,6 +127,175 @@ impl Character {
             self.commit(next)?;
         }
         Ok(set)
+    }
+
+    /// Start editing a part's mesh: the draft is held here until Apply or Cancel, with its own undo.
+    fn mesh_begin(&mut self, node: &str) -> PyResult<meshedit::View> {
+        let id = node_id(&self.model, node)?;
+        let edit = meshedit::begin(&self.model, &id)?;
+        let view = meshedit::view(&edit)?;
+        self.mesh_edit = Some(edit);
+        Ok(view)
+    }
+
+    /// The draft as it is now, with which part, whether it changed, and whether it can undo and redo.
+    #[allow(clippy::type_complexity)]
+    fn mesh_state(&self) -> PyResult<Option<(String, meshedit::View, bool, bool, bool)>> {
+        let Some(edit) = &self.mesh_edit else {
+            return Ok(None);
+        };
+        Ok(Some((
+            edit.node.as_str().to_owned(),
+            meshedit::view(edit)?,
+            edit.draft.dirty(),
+            edit.draft.can_undo(),
+            edit.draft.can_redo(),
+        )))
+    }
+
+    /// One mesh edit: move (indices, dx, dy in world units), add (x, y), delete (indices), edge (a, b), contour
+    /// (spacing, margin in texels), grid (columns, rows), undo or redo.
+    #[pyo3(signature = (op, indices = Vec::new(), a = 0.0, b = 0.0))]
+    fn mesh_op(&mut self, op: &str, indices: Vec<u32>, a: f64, b: f64) -> PyResult<meshedit::View> {
+        let edit = self
+            .mesh_edit
+            .as_mut()
+            .ok_or_else(|| refused("no_mesh_edit", "no mesh is being edited; begin with a part"))?;
+        let bad = |why: catchlight_editor_core::MeshError| refused("mesh_refused", why);
+        match op {
+            "move" => {
+                let d = edit.map.back_delta([a as f32, b as f32]);
+                edit.draft.begin_gesture();
+                let done = edit.draft.translate_vertices(&indices, d);
+                edit.draft.end_gesture(done.is_ok());
+                done.map_err(bad)?;
+            }
+            "add" => {
+                let p = edit.map.back([a as f32, b as f32]);
+                edit.draft.add_vertex(p).map_err(bad)?;
+            }
+            "delete" => edit.draft.delete_vertices(&indices).map_err(bad)?,
+            "edge" => {
+                let (Some(&x), Some(&y)) = (indices.first(), indices.get(1)) else {
+                    return Err(refused("bad_edge", "an edge needs two vertices"));
+                };
+                edit.draft.toggle_edge(x, y).map_err(bad)?;
+            }
+            "contour" => edit
+                .draft
+                .generate_contour(a.max(1.0) as u32, b.max(0.0) as u32)
+                .map_err(bad)?,
+            "grid" => edit
+                .draft
+                .generate_grid(a.max(2.0) as u32, b.max(2.0) as u32)
+                .map_err(bad)?,
+            "undo" => edit.draft.undo(),
+            "redo" => edit.draft.redo(),
+            other => {
+                return Err(refused(
+                    "unknown_op",
+                    format!("there is no mesh edit {other}"),
+                ));
+            }
+        }
+        meshedit::view(edit)
+    }
+
+    /// Give the part its new mesh as one undo step, every deform refitted; the draft ends.
+    fn mesh_apply(&mut self) -> PyResult<String> {
+        let edit = self
+            .mesh_edit
+            .take()
+            .ok_or_else(|| refused("no_mesh_edit", "no mesh is being edited"))?;
+        let mut next = self.model.clone();
+        meshedit::apply(&mut next, &edit)?;
+        self.commit(next)?;
+        Ok(edit.node.as_str().to_owned())
+    }
+
+    fn mesh_cancel(&mut self) -> bool {
+        self.mesh_edit.take().is_some()
+    }
+
+    /// The node's rest mesh bounds as (min x, min y, max x, max y), in the space its keyed deforms are written in.
+    fn rest_bounds(&self, node: &str) -> PyResult<(f32, f32, f32, f32)> {
+        let id = node_id(&self.model, node)?;
+        let mesh = self
+            .model
+            .node(&id)
+            .and_then(ModelNode::mesh)
+            .ok_or_else(|| refused("not_meshed", format!("{node} has no mesh")))?;
+        let mut b = (f32::MAX, f32::MAX, f32::MIN, f32::MIN);
+        for v in mesh.verts.as_chunks::<2>().0 {
+            b = (b.0.min(v[0]), b.1.min(v[1]), b.2.max(v[0]), b.3.max(v[1]));
+        }
+        Ok(b)
+    }
+
+    /// A new param driving a keyed deform of one meshed node: each key is (position 0 to 1 along the param's range,
+    /// angle in degrees, scale x, scale y, move x, move y), applied to the rest mesh about the pivot. This is how arms
+    /// get a raise and a swing, and how a look gets a head size, on characters rigged without them. One undo step.
+    /// With `reuse`, an existing param drives this node too, so one param can bind both eyes.
+    #[allow(clippy::too_many_arguments)]
+    #[pyo3(signature = (param, node, min, max, pivot, keys, reuse = false))]
+    fn add_motion_param(
+        &mut self,
+        param: &str,
+        node: &str,
+        min: f64,
+        max: f64,
+        pivot: (f64, f64),
+        keys: Vec<(f64, f64, f64, f64, f64, f64)>,
+        reuse: bool,
+    ) -> PyResult<usize> {
+        let pid = ParamId::new(param).map_err(|why| refused("bad_param", why))?;
+        let exists = self.model.param(&pid).is_some();
+        if exists && !reuse {
+            return Err(refused(
+                "exists",
+                format!("the character already has a param {param}"),
+            ));
+        }
+        let nid = node_id(&self.model, node)?;
+        let verts = self
+            .model
+            .node(&nid)
+            .and_then(ModelNode::mesh)
+            .map(|m| m.verts.clone())
+            .ok_or_else(|| refused("not_meshed", format!("{node} has no mesh")))?;
+        if keys.len() < 2 {
+            return Err(refused(
+                "too_few_keys",
+                "a motion param needs at least two keys",
+            ));
+        }
+        let mut next = self.model.clone();
+        let default = 0.0_f32.clamp(min as f32, max as f32);
+        if !exists {
+            next.add_param_with_id(
+                pid.clone(),
+                ModelParam::new(name(param)?, min as f32, max as f32, default),
+            )
+            .map_err(|why| refused("refused_edit", why))?;
+        }
+        let key = BindingKey::new(pid, nid, BindingTarget::Deform);
+        let positions: Vec<f32> = keys.iter().map(|k| k.0 as f32).collect();
+        next.add_binding_with_positions(&key, vec![positions])
+            .map_err(|why| refused("refused_edit", why))?;
+        let (px, py) = (pivot.0 as f32, pivot.1 as f32);
+        for (i, &(_, angle, sx, sy, dx, dy)) in keys.iter().enumerate() {
+            let (sin, cos) = (angle as f32).to_radians().sin_cos();
+            let mut offsets = Vec::with_capacity(verts.len());
+            for v in verts.as_chunks::<2>().0 {
+                let (x, y) = ((v[0] - px) * sx as f32, (v[1] - py) * sy as f32);
+                offsets.push(x * cos - y * sin + px + dx as f32 - v[0]);
+                offsets.push(x * sin + y * cos + py + dy as f32 - v[1]);
+            }
+            next.set_deform_vertices(&key, [i as u32, 0], offsets)
+                .map_err(|why| refused("refused_edit", why))?;
+        }
+        self.commit(next)?;
+        Ok(keys.len())
     }
 
     fn history<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
@@ -409,6 +582,36 @@ impl Character {
         clips::sample(&self.model, name, frame)
     }
 
+    /// Multiply and screen tints laid on many parts in one undo step: how a look recolours hair, eyes, skin or clothes.
+    fn set_tints(
+        &mut self,
+        nodes: Vec<String>,
+        tint: (f64, f64, f64),
+        screen: (f64, f64, f64),
+    ) -> PyResult<usize> {
+        let mut next = self.model.clone();
+        let t = [tint.0 as f32, tint.1 as f32, tint.2 as f32];
+        let s = [screen.0 as f32, screen.1 as f32, screen.2 as f32];
+        let mut done = 0;
+        for node in &nodes {
+            let id = node_id(&self.model, node)?;
+            if parts::set_tint(&mut next, &id, t, s)? {
+                done += 1;
+            }
+        }
+        if done > 0 {
+            self.commit(next)?;
+        }
+        Ok(done)
+    }
+
+    /// A part's (multiply, screen) tints, or None for a node without them.
+    #[allow(clippy::type_complexity)]
+    fn tint(&self, node: &str) -> PyResult<Option<([f32; 3], [f32; 3])>> {
+        let id = node_id(&self.model, node)?;
+        Ok(parts::tint(&self.model, &id))
+    }
+
     fn set_opacity(&mut self, node: &str, opacity: f64) -> PyResult<f32> {
         let id = node_id(&self.model, node)?;
         let mut next = self.model.clone();
@@ -479,6 +682,7 @@ impl Character {
             model,
             puppet,
             edits,
+            mesh_edit: None,
         }
     }
 

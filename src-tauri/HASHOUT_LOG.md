@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## Dialogs and the global menu · 0.13.0 (capabilities/default.json)
+
+The shell already carried `tauri-plugin-dialog`; the window could not use it because the capability did not allow it. `dialog:allow-open` and `dialog:allow-save` are added, nothing wider. The global macOS menu is built by the window through `@tauri-apps/api/menu`, which `core:default` already allows (menu and event), so the shell's Rust is unchanged: the menu lives with the commands it lists.
+
 ## The shell's format settings, and CI over the shell · 0.10.0 (rustfmt.toml, build.rs, src/main.rs, ../.github/workflows/ci.yml)
 
 CI ran `cargo fmt` and `clippy` over the character module but never over the shell, and the shell came from the template written wider than rustfmt's default of 100: `cargo fmt --check` found diffs in every file. Rather than rewrap working code, `rustfmt.toml` states the width it is written in, 140 with the `Max` heuristics, the setting that leaves the fewest diffs (two, made by hand: the build step's call in `build.rs` joined to one line and the D-Bus hash in `main.rs` broken after the `=`). A new `shell` job in CI builds the window the shell carries (`tauri::generate_context!` reads `frontend/dist`), makes an empty `engine` folder in place of the frozen engine the bundle's resources name, and runs both checks with WebKitGTK's development packages. `clippy -D warnings` was already clean.

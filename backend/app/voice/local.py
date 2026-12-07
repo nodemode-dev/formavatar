@@ -16,7 +16,6 @@ import sys
 import tempfile
 import threading
 import urllib.request
-import venv
 import zipfile
 from pathlib import Path
 
@@ -49,11 +48,23 @@ with wave.open(args["output"],"wb") as out:
  out.writeframes(np.round(np.clip(audio,-1,1)*32767).astype("<i2").tobytes())
 """
 ENGINE = "engine"
+PYTHONS = (12, 13, 11, 10)
+HOME = Path.home()
 PYTHON_PLACES = {
-    "darwin": ("/opt/homebrew/bin/python3", "/usr/local/bin/python3", "/Library/Frameworks/Python.framework/Versions/Current/bin/python3", "/usr/bin/python3"),
-    "linux": ("/usr/bin/python3", "/usr/local/bin/python3"),
-    "win32": tuple(str(Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Python" / ("Python3%d" % minor) / "python.exe") for minor in range(14, 9, -1)),
+    "darwin": tuple(p for m in PYTHONS for p in ("/opt/homebrew/bin/python3.%d" % m, "/opt/homebrew/opt/python@3.%d/bin/python3.%d" % (m, m), "/usr/local/bin/python3.%d" % m, "/Library/Frameworks/Python.framework/Versions/3.%d/bin/python3" % m, str(HOME / ".pyenv" / "shims" / ("python3.%d" % m)))) + ("/opt/homebrew/bin/python3", "/usr/local/bin/python3", "/usr/bin/python3"),
+    "linux": tuple(p for m in PYTHONS for p in ("/usr/bin/python3.%d" % m, "/usr/local/bin/python3.%d" % m, str(HOME / ".pyenv" / "shims" / ("python3.%d" % m)))) + ("/usr/bin/python3", "/usr/local/bin/python3"),
+    "win32": tuple(str(Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Python" / ("Python3%d" % m) / "python.exe") for m in PYTHONS),
 }
+STANDALONE_RELEASE = "https://github.com/astral-sh/python-build-standalone/releases/download/20261026/"
+STANDALONE = {
+    ("darwin", "arm64"): ("cpython-3.12.16+20261026-aarch64-apple-darwin-install_only.tar.gz", "fbf4afef53c2a6b72bb741bc06d5671a9dfaf87bd84e5aa73ac9b3d0d589f14e"),
+    ("darwin", "x86_64"): ("cpython-3.12.16+20261026-x86_64-apple-darwin-install_only.tar.gz", "a962e47df522889eaa7ff0d6a56203f1079f68aabb65ffdbe8455f362bc769f3"),
+    ("linux", "x86_64"): ("cpython-3.12.16+20261026-x86_64-unknown-linux-gnu-install_only.tar.gz", "6a79e922e50006b601f29e688407659da1c2b86ebcd4e9c7254cf234be8b89de"),
+    ("linux", "aarch64"): ("cpython-3.12.16+20261026-aarch64-unknown-linux-gnu-install_only.tar.gz", "a945427411dc6851a1393533b74a4a1ac434321ae397f2ec69897a9b4fde032b"),
+    ("win32", "amd64"): ("cpython-3.12.16+20261026-x86_64-pc-windows-msvc-install_only.tar.gz", "590dfcbe3a34c07301e6332e13e2188b98655cd072b08afa45a7998dc4c22bc5"),
+    ("win32", "arm64"): ("cpython-3.12.16+20261026-aarch64-pc-windows-msvc-install_only.tar.gz", "ad585318bfe47980cbaa90be12a65319c5b4eec7472655428528068e710a6c9a"),
+}
+STANDALONE_LIMIT = 150_000_000
 
 _lock = threading.Lock()
 _probe: dict = {}
@@ -218,15 +229,102 @@ def download_model(report=lambda phase, done: None) -> None:
             part.unlink(missing_ok=True)
 
 
-def _base_python() -> str | None:
+def _version(python: str) -> tuple[int, int] | None:
+    """The Python's major and minor version, or None when it does not run or has no venv."""
+    try:
+        run = subprocess.run([python, "-c", "import sys, venv; print('%d.%d' % sys.version_info[:2])"], capture_output=True, text=True, check=False, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if run.returncode:
+        return None
+    major, _, minor = run.stdout.strip().partition(".")
+    return (int(major), int(minor)) if major.isdigit() and minor.isdigit() else None
+
+
+def _windows_launcher() -> list[str]:
+    if sys.platform != "win32" or not shutil.which("py"):
+        return []
+    found = []
+    for minor in PYTHONS:
+        run = subprocess.run(["py", "-3.%d" % minor, "-c", "import sys; print(sys.executable)"], capture_output=True, text=True, check=False, timeout=30)
+        if run.returncode == 0 and run.stdout.strip():
+            found.append(run.stdout.strip())
+    return found
+
+
+def _standalone_python() -> Path:
+    root = config.data_dir() / "voice-python" / "python"
+    return root / ("python.exe" if sys.platform == "win32" else "bin/python3")
+
+
+def _candidates() -> list[str]:
+    """Every Python worth asking, best first. An app opened from the Finder or the Start menu gets a short PATH, so the usual installs are tried by place too."""
+    names = [os.environ.get("FORMAVATAR_VOICE_PYTHON") or ""]
     if not getattr(sys, "frozen", False):
-        return sys.executable
-    # An app opened from the Finder or the Start menu gets a short PATH, so the usual installs are tried by name too.
-    places = [shutil.which("python3"), shutil.which("python"), *PYTHON_PLACES.get(sys.platform, ())]
-    for found in places:
-        if found and Path(found).is_file() and subprocess.run([found, "-c", "import sys, venv; raise SystemExit(sys.version_info < (3, 10))"], capture_output=True, check=False, timeout=30).returncode == 0:
-            return found
-    return None
+        names.append(sys.executable)
+    names += [shutil.which("python3.%d" % m) or "" for m in PYTHONS]
+    names += _windows_launcher()
+    names += list(PYTHON_PLACES.get(sys.platform, ()))
+    names += [str(_standalone_python()), shutil.which("python3") or "", shutil.which("python") or ""]
+    seen: list[str] = []
+    for name in names:
+        if name and Path(name).is_file() and name not in seen:
+            seen.append(name)
+    return seen
+
+
+def _base_python() -> tuple[str | None, list[str]]:
+    """A Python kokoro-onnx installs on (3.10 to 3.13), and a line for each one refused."""
+    refused = []
+    for found in _candidates():
+        version = _version(found)
+        if version and (3, PYTHONS[-1]) <= version <= (3, max(PYTHONS)):
+            return found, refused
+        refused.append("%s (%s)" % (found, "%d.%d" % version if version else "does not run"))
+    return None, refused
+
+
+def _fetch_standalone(report) -> str:
+    """A standalone CPython 3.12 into the data folder, kept only if its SHA-256 matches the pin, for a computer with no Python kokoro-onnx installs on."""
+    import platform
+    import tarfile
+
+    key = (sys.platform, platform.machine().lower())
+    if key not in STANDALONE:
+        raise CommandError("No standalone Python is pinned for %s on %s. Install Python 3.12 from python.org, then press Install again." % key)
+    name, pin = STANDALONE[key]
+    folder = config.data_dir() / "voice-python"
+    folder.mkdir(parents=True, exist_ok=True)
+    part = folder / (name + ".download")
+    digest = hashlib.sha256()
+    url = STANDALONE_RELEASE + name.replace("+", "%2B")
+    try:
+        with urllib.request.build_opener().open(url, timeout=120) as reply, part.open("wb") as out:
+            length = int(reply.headers.get("Content-Length") or 0)
+            written = 0
+            while True:
+                chunk = reply.read(1024 * 1024)
+                if not chunk:
+                    break
+                written += len(chunk)
+                if written > STANDALONE_LIMIT:
+                    raise CommandError("The standalone Python grew past %d MB, so the download was stopped." % (STANDALONE_LIMIT // 1_000_000))
+                out.write(chunk)
+                digest.update(chunk)
+                report("Downloading Python 3.12", written / length if length else 0.5)
+        if digest.hexdigest() != pin:
+            raise CommandError("The standalone Python did not match its pinned checksum (got %s...), so it was not kept." % digest.hexdigest()[:16])
+        if (folder / "python").exists():
+            shutil.rmtree(folder / "python")
+        with tarfile.open(part, "r:gz") as tar:
+            tar.extractall(folder, filter="data")
+    except OSError as exc:
+        raise CommandError("Python 3.12 could not be downloaded from %s: %s." % (url, getattr(exc, "reason", None) or exc)) from exc
+    finally:
+        part.unlink(missing_ok=True)
+    if not _standalone_python().is_file():
+        raise CommandError("The standalone Python was unpacked but has no interpreter at %s." % _standalone_python())
+    return str(_standalone_python())
 
 
 def install_runtime(report=lambda phase, done: None) -> None:
@@ -234,22 +332,25 @@ def install_runtime(report=lambda phase, done: None) -> None:
     _probe.clear()
     if interpreter() is not None:
         return
-    base = _base_python()
+    if _runtime_python().is_file():
+        version = _version(str(_runtime_python()))
+        if not version or not (3, PYTHONS[-1]) <= version <= (3, max(PYTHONS)):
+            # A runtime left by an earlier try on a Python kokoro-onnx has no wheels for (3.9, 3.14) is made again.
+            shutil.rmtree(runtime_dir())
+    base, refused = _base_python()
     if base is None:
-        raise CommandError("The local voice's runtime needs Python 3.10 or newer on this computer, and none was found. Install Python from python.org, then press Install again.")
-    report("Making the voice runtime", 0.0)
+        report("No Python 3.10 to 3.13 here%s; fetching one" % ((" (" + "; ".join(refused[:4]) + ")") if refused else ""), 0.0)
+        base = _fetch_standalone(lambda phase, done: report(phase, done * 0.6))
+    report("Making the voice runtime", 0.6)
     if not _runtime_python().is_file():
-        if getattr(sys, "frozen", False):
-            made = subprocess.run([base, "-m", "venv", str(runtime_dir())], capture_output=True, text=True, check=False)
-            if made.returncode:
-                raise CommandError("The voice runtime could not be made: %s" % (made.stderr.strip().splitlines() or ["no reason given"])[-1][:200])
-        else:
-            venv.EnvBuilder(with_pip=True).create(runtime_dir())
-    report("Installing %s" % PACKAGE, 0.3)
+        made = subprocess.run([base, "-m", "venv", str(runtime_dir())], capture_output=True, text=True, check=False)
+        if made.returncode:
+            raise CommandError("The voice runtime could not be made from %s: %s" % (base, (made.stderr.strip().splitlines() or ["no reason given"])[-1][:200]))
+    report("Installing %s" % PACKAGE, 0.7)
     run = subprocess.run([str(_runtime_python()), "-m", "pip", "install", "--disable-pip-version-check", "-q", PACKAGE], capture_output=True, text=True, check=False, env=_worker_env())
     if run.returncode:
         last = next((line.strip() for line in reversed(run.stderr.strip().splitlines()) if line.strip()), "")
-        raise CommandError("%s could not be installed: %s" % (PACKAGE, last[:200]))
+        raise CommandError("%s could not be installed into the voice runtime made from %s: %s" % (PACKAGE, base, last[:200]))
     _probe.clear()
 
 
@@ -294,6 +395,8 @@ def remove() -> dict:
             path.unlink(missing_ok=True)
     if runtime_dir().is_dir():
         shutil.rmtree(runtime_dir())
+    if (config.data_dir() / "voice-python").is_dir():
+        shutil.rmtree(config.data_dir() / "voice-python")
     _probe.clear()
     events.publish({"type": "voice_install", **_install, **{k: v for k, v in status().items() if k != "installing"}})
     return status()

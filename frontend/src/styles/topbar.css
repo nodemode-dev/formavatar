@@ -2,6 +2,7 @@
 :root[data-shell="mac"] .ui-topbar { padding-left: var(--mac-buttons-w); }
 .ui-brand { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; height: var(--ctl-md); padding: 0 var(--space-2); overflow: hidden; border: 0; border-radius: 7px; background: transparent; text-overflow: ellipsis; white-space: nowrap; color: var(--text-primary); font: inherit; font-size: var(--fs-13); font-weight: var(--fw-bold); cursor: pointer; }
 .ui-brand:hover { background: var(--bg-hover); }
+:root.has-native-menus .ui-menubar-item, :root.has-native-menus .ui-menu-wrap > .ui-menu { display: none; }
 .ui-menubar-item { height: 28px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--fs-13); white-space: nowrap; cursor: default; }
 .ui-menubar-item:hover, .ui-menubar-item[aria-expanded="true"] { background: var(--bg-tertiary); color: var(--text-primary); }
 .ui-menubar-item:focus-visible { outline: 2px solid var(--accent-line); outline-offset: -2px; }
@@ -22,3 +23,12 @@
 .ui-menu-wrap { position: relative; display: flex; align-items: center; gap: 1px; min-width: 0; overflow: visible; }
 .ui-menu-btn[aria-expanded="true"] { background: var(--bg-tertiary); color: var(--text-primary); }
 .ui-topbar .ui-icon-btn { border-radius: 7px; }
+.ui-topbar-tools > .ui-icon-btn { width: 30px; height: 30px; border-color: var(--line-1); background: var(--surface-raised); }
+.ui-topbar-tools > .ui-icon-btn:hover { border-color: var(--line-2); background: var(--bg-hover); }
+.ui-topbar-title { position: absolute; left: 50%; top: 50%; max-width: 30%; margin: 0; overflow: hidden; transform: translate(-50%, -50%); color: var(--text-secondary); font-size: var(--fs-13); font-weight: var(--fw-medium); text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
+@media (max-width: 1100px) { .ui-topbar-title { display: none; } }
+.ui-help-keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-3) var(--space-5); }
+.ui-help-list { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--fs-12); }
+.ui-help-list dt { color: var(--text-secondary); }
+.ui-help-list dd { margin: 0; }
+.ui-help-name { margin: 0 0 var(--space-2); color: var(--text-primary); font-size: var(--fs-14); font-weight: var(--fw-bold); }

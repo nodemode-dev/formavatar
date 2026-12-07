@@ -4,7 +4,7 @@
 .ui-tl-sep { flex: none; width: 1px; height: 18px; margin: 0 6px; background: var(--line-2); }
 .ui-tl-grow { flex: 1 1 auto; }
 .ui-tl-transport, .ui-tl-timing { display: inline-flex; align-items: center; gap: 2px; }
-.ui-tl-time { min-width: 76px; padding: 0 6px; color: var(--text-primary); font-family: var(--font-mono); font-size: var(--fs-12); font-variant-numeric: tabular-nums; text-align: center; }
+.ui-tl-time { min-width: 92px; padding: 0 8px; color: var(--accent-ink); font-family: var(--font-mono); font-size: var(--fs-16); font-variant-numeric: tabular-nums; text-align: center; letter-spacing: 0.02em; }
 .ui-tl-time small { color: var(--text-muted); font-size: var(--fs-11); }
 .ui-tl-timing label { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; color: var(--text-muted); font-size: var(--fs-11); }
 .ui-tl-timing .ui-num { width: 56px; height: var(--ctl-sm); }
@@ -27,31 +27,37 @@
   .ui-tl-head > [data-act="new"], .ui-tl-head > [data-act="duplicate"], .ui-tl-head > [data-act="rename"], .ui-tl-head > [data-act="remove"], .ui-tl-head > .ui-tl-sep, .ui-tl-unit { display: none; }
   .ui-tl-head .ui-tl-clip-more { display: inline-flex; }
 }
-.ui-char-stage-col.is-tl-folded .ui-tl-body, .ui-char-stage-col.is-tl-folded .ui-timeline .ui-group-empty { display: none; }
 .ui-icon-btn.is-on { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-ink); }
 .ui-icon-btn.ui-tl-rec.is-on { color: var(--danger); }
-.ui-tl-body { --names-w: 220px; flex: 1 1 auto; display: grid; grid-template-columns: var(--names-w) minmax(0, 1fr); min-height: 0; overflow: auto; }
+.ui-tl-body { --names-w: 248px; flex: 1 1 auto; display: grid; grid-template-columns: var(--names-w) minmax(0, 1fr); min-height: 0; overflow: auto; }
 .ui-tl-zoom { display: inline-flex; gap: 2px; }
 .ui-tl-body[hidden] { display: none; }
 .ui-tl-names { position: sticky; left: 0; z-index: var(--z-selected); border-right: var(--line-w) solid var(--line-0); background: var(--surface-1); }
 .ui-tl-corner, .ui-tl-ruler { position: sticky; top: 0; z-index: var(--z-raised); height: 24px; border-bottom: var(--line-w) solid var(--line-0); background: var(--surface-1); }
 .ui-tl-corner { display: flex; align-items: center; padding: 0 10px; color: var(--text-muted); font-size: var(--fs-11); letter-spacing: 0.04em; text-transform: uppercase; }
 .ui-tl-name-list, .ui-tl-lane-list { margin: 0; padding: 0; list-style: none; }
-.ui-tl-name { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 4px; height: 28px; padding: 0 4px 0 10px; border-bottom: var(--line-w) solid var(--line-1); }
+.ui-tl-name { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto auto; align-items: center; gap: 6px; height: 24px; padding: 0 4px 0 10px; border-bottom: var(--line-w) solid var(--line-1); }
+.ui-tl-name::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: var(--lane-c, var(--lane-other)); }
 .ui-tl-name-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary); font-size: var(--fs-12); text-transform: capitalize; }
 .ui-tl-name-kind { margin-right: 4px; color: var(--text-muted); font-size: var(--fs-11); text-transform: none; }
 .ui-tl-audio-name .ui-tl-name-label { text-transform: none; }
-.ui-tl-ease { height: 22px; padding: 0 4px; font-size: var(--fs-11); }
+.ui-tl-name .ui-tl-ease { width: 76px; height: 20px; padding: 0 18px 0 4px; background-position: right 3px center; border-color: transparent; background-color: transparent; color: var(--text-muted); font-size: var(--fs-11); }
+.ui-tl-name:hover .ui-tl-ease, .ui-tl-name .ui-tl-ease:focus-visible { border-color: var(--line-1); background-color: var(--surface-field); color: var(--text-secondary); }
 .ui-tl-name .ui-icon-btn { width: 22px; height: 22px; opacity: 0.55; }
 .ui-tl-name:hover .ui-icon-btn { opacity: 1; }
 .ui-tl-track { position: relative; min-width: 0; cursor: text; touch-action: none; }
 .ui-tl-ruler { background-image: repeating-linear-gradient(to right, var(--line-2) 0 1px, transparent 1px var(--tl-sec)); }
 .ui-tl-tick { position: absolute; top: 4px; padding-left: 3px; color: var(--text-muted); font-family: var(--font-mono); font-size: var(--fs-11); font-variant-numeric: tabular-nums; pointer-events: none; }
-.ui-tl-lane { position: relative; height: 28px; border-bottom: var(--line-w) solid var(--line-1); }
+.ui-tl-lane { position: relative; height: 24px; border-bottom: var(--line-w) solid var(--line-1); }
+.ui-tl-run { position: absolute; top: 5px; bottom: 5px; border-radius: 3px; background: color-mix(in srgb, var(--lane-c, var(--lane-other)) 70%, transparent); pointer-events: auto; cursor: grab; }
+.ui-tl-run.is-selected { box-shadow: inset 0 0 0 1.5px var(--accent-color); }
 .ui-tl-lane:hover { background: color-mix(in srgb, var(--text-primary) 3%, transparent); }
-.ui-tl-key { position: absolute; top: 50%; width: 11px; height: 11px; margin: -6px 0 0 -6px; padding: 0; border: 1.5px solid var(--surface-0); border-radius: 2px; background: var(--text-secondary); rotate: 45deg; cursor: pointer; }
+.ui-tl-key { position: absolute; top: 50%; z-index: var(--z-base); width: 10px; height: 10px; margin: -5px 0 0 -5px; padding: 0; border: 1.5px solid var(--surface-0); border-radius: 2px; background: color-mix(in srgb, var(--lane-c, var(--lane-other)) 55%, var(--text-primary)); rotate: 45deg; cursor: pointer; }
 .ui-tl-key:hover { background: var(--text-primary); }
 .ui-tl-key.is-selected { background: var(--accent-color); }
+.ui-tl-box { position: absolute; left: 0; top: 0; z-index: var(--z-raised); border: var(--line-w) solid var(--accent-color); border-radius: 2px; background: var(--accent-wash); pointer-events: none; }
+.ui-tl-lane-list { cursor: crosshair; }
+.ui-tl-ruler { cursor: ew-resize; }
 .ui-tl-loop { position: absolute; top: 0; height: 24px; border-bottom: 2px solid var(--accent-line); background: var(--accent-wash); pointer-events: none; }
 .ui-tl-end { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line-3); pointer-events: none; }
 .ui-tl-playhead { position: absolute; top: 0; bottom: 0; left: 0; width: 1px; background: var(--accent-color); pointer-events: none; will-change: transform; }

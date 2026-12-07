@@ -1,34 +1,120 @@
 import { api } from '../io/api';
 import { clipStore, type ClipLane } from '../io/clips';
-import { q, setClass } from './dom';
+import { el, q, setClass } from './dom';
+import { notice } from './notice';
 import { runCommand } from './run';
-import { setTime } from './tl-clock';
+import { time } from './tl-clock';
 import { laneKey } from './tl-track';
 import { onTimeline } from './timeline';
 
 onTimeline(({ body, root }) => {
   const names = q(body, '.ui-tl-name-list');
   const lanes = q(body, '.ui-tl-lane-list');
-  let selected: { lane: string; frame: number } | null = null;
+  const track = q(body, '.ui-tl-track');
+  /** The selected keys, as `kind:target@frame`, after FormVFX's timeline: click, Shift-click and a box drawn across
+   *  lanes choose them; dragging any of them moves all of them; Delete, Mod+C and Mod+V act on them. */
+  const sel = new Set<string>();
+  const at = (laneId: string, frame: number): string => `${laneId}@${frame}`;
+  let clipboard: Array<{ kind: string; target: string; frame: number; value: number }> = [];
 
   const lane = (key: string | undefined): ClipLane | undefined => clipStore.view().current?.lanes.find((l) => laneKey(l) === key);
 
   const mark = (): void => {
-    for (const b of Array.from(lanes.querySelectorAll<HTMLElement>('.ui-tl-key'))) {
-      const row = b.closest<HTMLElement>('.ui-tl-lane');
-      setClass(b, 'is-selected', Boolean(selected && row?.dataset.key === selected.lane && Number(b.dataset.frame) === selected.frame));
+    for (const b of Array.from(lanes.querySelectorAll<HTMLElement>('.ui-tl-key, .ui-tl-run'))) {
+      const id = b.closest<HTMLElement>('.ui-tl-lane')?.dataset.key ?? '';
+      const from = Number(b.dataset.frame);
+      const to = b.classList.contains('ui-tl-run') ? Number(b.dataset.end) : from;
+      const l = lane(id);
+      setClass(b, 'is-selected', Boolean(l?.keys.some(([f]) => f >= from && f <= to && sel.has(at(id, f)))));
     }
   };
 
-  lanes.addEventListener('click', (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLElement>('.ui-tl-key');
+  const picked = (): Array<{ kind: string; target: string; frame: number }> => {
+    const out = [];
+    for (const l of clipStore.view().current?.lanes ?? []) for (const [f] of l.keys) if (sel.has(at(laneKey(l), f))) out.push({ kind: l.kind, target: l.target, frame: f });
+    return out;
+  };
+
+  const seek = (t: number): void => { track.dispatchEvent(new CustomEvent('tl-seek', { detail: t })); };
+
+  lanes.addEventListener('pointerdown', (e) => {
     const c = clipStore.view().current;
-    if (!b || !c) return;
-    const row = b.closest<HTMLElement>('.ui-tl-lane');
-    selected = { lane: row?.dataset.key ?? '', frame: Number(b.dataset.frame) };
-    setTime(selected.frame / c.rate);
-    b.focus();
-    mark();
+    if (!c || e.button !== 0) return;
+    const target = e.target as HTMLElement;
+    const row = target.closest<HTMLElement>('.ui-tl-lane');
+    const hit = target.closest<HTMLElement>('.ui-tl-key, .ui-tl-run');
+    const id = row?.dataset.key ?? '';
+    const r = track.getBoundingClientRect();
+    const perFrame = r.width / Math.max(1, c.frames);
+    requestAnimationFrame(() => root.focus({ preventScroll: true }));
+    lanes.setPointerCapture(e.pointerId);
+    if (hit) {
+      const from = Number(hit.dataset.frame);
+      const to = hit.classList.contains('ui-tl-run') ? Number(hit.dataset.end) : from;
+      const inRange = (lane(id)?.keys ?? []).map(([f]) => f).filter((f) => f >= from && f <= to);
+      const already = inRange.every((f) => sel.has(at(id, f)));
+      if (e.shiftKey) for (const f of inRange) { if (already) sel.delete(at(id, f)); else sel.add(at(id, f)); }
+      else if (!already) { sel.clear(); for (const f of inRange) sel.add(at(id, f)); }
+      mark();
+      let by = 0;
+      const move = (m: PointerEvent): void => {
+        by = Math.round((m.clientX - e.clientX) / perFrame);
+        for (const b of Array.from(lanes.querySelectorAll<HTMLElement>('.is-selected'))) b.style.translate = `${by * perFrame}px 0`;
+      };
+      const up = (): void => {
+        lanes.removeEventListener('pointermove', move);
+        for (const b of Array.from(lanes.querySelectorAll<HTMLElement>('.is-selected'))) b.style.translate = '';
+        if (by) {
+          const keys = picked();
+          void runCommand('clip.move_keys', { clip: c.name, keys, by }).then((ok) => {
+            if (!ok) return;
+            const moved = keys.map((k) => at(`${k.kind}:${k.target}`, Math.max(0, Math.min(c.frames, k.frame + by))));
+            sel.clear();
+            for (const k of moved) sel.add(k);
+            mark();
+          });
+        } else if (!e.shiftKey) seek(from / c.rate);
+      };
+      lanes.addEventListener('pointermove', move);
+      lanes.addEventListener('pointerup', up, { once: true });
+      return;
+    }
+    const box = el('<div class="ui-tl-box" aria-hidden="true"></div>');
+    track.append(box);
+    const x0 = e.clientX - r.left;
+    const y0 = e.clientY - r.top;
+    let moved = false;
+    const move = (m: PointerEvent): void => {
+      const x1 = m.clientX - r.left;
+      const y1 = m.clientY - r.top;
+      if (!moved && Math.hypot(x1 - x0, y1 - y0) < 4) return;
+      moved = true;
+      const left = Math.min(x0, x1);
+      const top = Math.min(y0, y1);
+      box.style.transform = `translate(${left}px, ${top}px)`;
+      box.style.width = `${Math.abs(x1 - x0)}px`;
+      box.style.height = `${Math.abs(y1 - y0)}px`;
+      if (!m.shiftKey) sel.clear();
+      const f0 = Math.min(x0, x1) / perFrame;
+      const f1 = Math.max(x0, x1) / perFrame;
+      for (const li of Array.from(lanes.children) as HTMLElement[]) {
+        const lr = li.getBoundingClientRect();
+        if (lr.bottom - r.top < Math.min(y0, y1) || lr.top - r.top > Math.max(y0, y1)) continue;
+        const l = lane(li.dataset.key);
+        for (const [f] of l?.keys ?? []) if (f >= f0 && f <= f1) sel.add(at(li.dataset.key ?? '', f));
+      }
+      mark();
+    };
+    const up = (u: PointerEvent): void => {
+      lanes.removeEventListener('pointermove', move);
+      box.remove();
+      if (!moved) {
+        if (!u.shiftKey) { sel.clear(); mark(); }
+        seek(Math.round((x0 / perFrame)) / c.rate);
+      }
+    };
+    lanes.addEventListener('pointermove', move);
+    lanes.addEventListener('pointerup', up, { once: true });
   });
 
   lanes.addEventListener('dblclick', (e) => {
@@ -47,13 +133,29 @@ onTimeline(({ body, root }) => {
   });
 
   root.addEventListener('keydown', (e) => {
-    if ((e.key !== 'Delete' && e.key !== 'Backspace') || !selected) return;
     const c = clipStore.view().current;
-    const l = lane(selected.lane);
-    if (!c || !l) return;
-    e.preventDefault();
-    void runCommand('clip.remove_key', { clip: c.name, kind: l.kind, target: l.target, time: selected.frame / c.rate });
-    selected = null;
+    if (!c || (e.target as HTMLElement).closest('input, select, textarea')) return;
+    const mod = e.metaKey || e.ctrlKey;
+    if ((e.key === 'Delete' || e.key === 'Backspace') && sel.size) {
+      e.preventDefault();
+      void runCommand('clip.remove_keys', { clip: c.name, keys: picked() });
+      sel.clear();
+    } else if (mod && e.key.toLowerCase() === 'a') {
+      e.preventDefault();
+      for (const l of c.lanes) for (const [f] of l.keys) sel.add(at(laneKey(l), f));
+      mark();
+    } else if (mod && e.key.toLowerCase() === 'c' && sel.size) {
+      e.preventDefault();
+      clipboard = [];
+      for (const l of c.lanes) for (const [f, v] of l.keys) if (sel.has(at(laneKey(l), f))) clipboard.push({ kind: l.kind, target: l.target, frame: f, value: v });
+      notice(`${clipboard.length} key${clipboard.length === 1 ? '' : 's'} copied.`, 'info');
+    } else if (mod && e.key.toLowerCase() === 'v' && clipboard.length) {
+      e.preventDefault();
+      void runCommand('clip.paste_keys', { clip: c.name, keys: clipboard, at: Math.round(time() * c.rate) });
+    } else if (e.key === 'Escape' && sel.size) {
+      sel.clear();
+      mark();
+    }
   });
 
   names.addEventListener('change', (e) => {
@@ -70,5 +172,9 @@ onTimeline(({ body, root }) => {
     if (drop && l && c) void runCommand('clip.remove_lane', { clip: c.name, kind: l.kind, target: l.target });
   });
 
-  clipStore.onChange(() => { selected = null; mark(); });
+  let shown = '';
+  clipStore.onChange((s) => {
+    if ((s.current?.name ?? '') !== shown) { shown = s.current?.name ?? ''; sel.clear(); }
+    requestAnimationFrame(mark);
+  });
 });

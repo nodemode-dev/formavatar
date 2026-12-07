@@ -12,9 +12,19 @@ The app root carries `data-view`, `home` or `character` (`frontend/src/ui/views.
 ## The title bar (FormDeck's)
 
 - The brand (`button.ui-brand`, `data-cmd="view.home"`) opens Home and carries `aria-current` there. Then the menu bar, then the title tools.
-- The menu bar is `MENUS` in `ui/menu.ts`: File, Edit, View, Character, Window, Commands. An entry is `w:[id]` for a window command, `e:[name]` for an engine command, `-` for a separator. Add an item there, never a new top button or a separate menu; its keycap and disabled reason come from the command's own registration. One `.ui-menu` popup is moved under the open `.ui-menubar-item`; hover and Left/Right move between menus.
+- The document's name is centred in the bar (`.ui-topbar-title`, painted by `ui/topbar.ts`), as FormDeck and FormVis draw it; it hides under 1100 px.
+- On macOS in the desktop app, `ui/native-menu.ts` builds the global menu bar from the same `MENUS` through `@tauri-apps/api/menu` and sets `has-native-menus`, which hides the in-window bar; it rebuilds on catalogue, character and clip changes. Never build a second menu list for it: add to `MENUS`.
+- The menu bar is `MENUS` in `ui/menu.ts`: File, Edit, View, Character, Window, Commands, Help. An entry is `w:[id]` for a window command, `e:[name]` for an engine command, `-` for a separator. Add an item there, never a new top button or a separate menu; its keycap and disabled reason come from the command's own registration. One `.ui-menu` popup is moved under the open `.ui-menubar-item`; hover and Left/Right move between menus.
 - The title tools are `.ui-topbar-tools`: undo, redo and a separator (put there by `character-view.ts`), the palette, Export (`.ui-topbar-export`, last of the document's tools), the dock, Preferences (`.ui-topbar-prefs`). The theme is in View, not a button.
 - Under 900 px the brand shows only its mark, the menu names tighten and Export shows its icon only. Check at 1280, 1024 and 720 px that nothing overlaps.
+
+## The dock and its workspaces
+
+The character view is FormVFX's dock (`ui/panel-dock.ts`, `styles/panel-dock.css`, B19). A panel registers once with `dock.register(id, title, factory)` in its own module's `onCharacterView` hook and is moved between groups, never rebuilt; `shown()` in the factory's result is called when its tab becomes visible, so load there, not at import. `WORKSPACES` lists each workspace's left, right, centre and bottom groups by panel id: Animate, Layers and Mesh, Character, Voice. A new panel is added to the workspaces that need it; a workspace switch keeps each panel's element. The layout is saved under `formavatar.dock`; `workspace.reset` puts one back.
+
+## Choosing files
+
+Never ask for a typed path. `ui/file-dialog.ts` (`pickFile`, `pickFiles`) opens the system dialog in the app (`@tauri-apps/plugin-dialog`, allowed by `dialog:allow-open` and `dialog:allow-save`) and the in-window browser over `/api/fs/*` in a browser. A command's path params are picked before it runs through the `PICKS` map in `ui/run.ts`; a form field gets a Choose button in `ui/param-form.ts`; a file dropped on the window goes through `openDropped` in `ui/open-files.ts`.
 
 ## The first paint
 

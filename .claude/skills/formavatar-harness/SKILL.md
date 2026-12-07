@@ -4,7 +4,7 @@ description: "Use when asked to install, boot, verify, debug or extend the FormA
 license: Apache-2.0
 metadata:
   product: FormAvatar
-  pack-version: "0.12.0"
+  pack-version: "0.13.0"
   audience: developer agent
 ---
 
@@ -26,8 +26,8 @@ The pack never repeats what the code can tell you. Command names come from the c
 | Adding a pane or another part of the window without a flash | `sub-skills/add-pane/SUB-SKILL.md` |
 | The Rust character module in `native/favatar-core`: building it, its checks, adding a method or an undoable edit, bumping its dependencies | `sub-skills/native-module/SUB-SKILL.md` |
 | The `.fav` project file: its members, its format version, adding what a later phase must keep | `sub-skills/project-file/SUB-SKILL.md` |
-| The window's home and character views, the title bar and its menu bar, Back to the Stage, Home's pages and cards, holding the first paint, Preferences, and the rules every menu keeps | `sub-skills/window-views/SUB-SKILL.md` |
-| The Stage, thumbnails, and rigging from a FormVis document, a PSD or a layer folder | `sub-skills/stage-and-rig/SUB-SKILL.md` |
+| The window's home and character views, the dock and its workspaces, the title bar, its menu bar and the global macOS menu, file pickers and drops, Back to the Stage, Home's pages and cards, holding the first paint, Preferences, and the rules every menu keeps | `sub-skills/window-views/SUB-SKILL.md` |
+| The Stage, its mesh drafts and the Mesh panel, thumbnails, and rigging from a FormVis document, a PSD or a layer folder | `sub-skills/stage-and-rig/SUB-SKILL.md` |
 | The Form family's look: tokens, appearances, the boot, the rail, groups, controls, menus, dialogs, posing panels, the design audit | `sub-skills/family-look/SUB-SKILL.md` |
 | The timeline, clips, keys, playback and scrubbing, recording takes, Layers' bar and locks, the Motion tab | `sub-skills/timeline/SUB-SKILL.md` |
 | Voice takes, Speak, the local voice and its pinned download, Bake, live lip sync, the voice rows, the graph editor, the mouth chart, keeping eSpeak out of the engine | `sub-skills/voice-and-lipsync/SUB-SKILL.md` |

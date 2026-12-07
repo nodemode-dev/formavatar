@@ -1,3 +1,5 @@
+import { ICONS as DECK } from './deck-icons';
+
 const s = (body: string): string => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
 
 export const ICONS: Record<string, string> = {
@@ -64,6 +66,20 @@ export const ICONS: Record<string, string> = {
   edit: s('<path d="M14.5 5.5l4 4L8 20H4v-4z"/>'),
   hand: s('<path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11M11 10.5V5a1.5 1.5 0 0 1 3 0v6M14 10.5V6.5a1.5 1.5 0 0 1 3 0v6.5c0 4-2.5 7-6 7-2.5 0-4-1.2-5.5-3.5L4 13.5a1.5 1.5 0 0 1 2.5-1.6L8 13.5"/>'),
 };
+
+/** FormAvatar's names onto FormDeck's glyphs, so every shared control draws the family's icon; the character's own
+ *  glyphs (character, pose, blink, mesh and the rest) have no FormDeck counterpart and stay as drawn here. */
+const FROM_DECK: Record<string, string> = {
+  menu: 'menu', search: 'search', command: 'commandPalette', undo: 'undo', redo: 'redo', add: 'add', delete: 'delete', clear: 'eraser',
+  close: 'close', note: 'notes', sun: 'sun', moon: 'moon', terminal: 'terminal', info: 'info', shown: 'eye', hidden: 'eyeOff',
+  recent: 'history', trash: 'delete', agent: 'agentDock', settings: 'prefsGear', folder: 'folder', export: 'upload', film: 'film',
+  image: 'image', file: 'newFile', offline: 'cloudOff', layers: 'layers', pin: 'pin', chevronLeft: 'chevronLeft', chevronRight: 'chevronRight',
+  chevronDown: 'chevronDown', check: 'check', grip: 'grip', voice: 'mic', more: 'dots', zoomIn: 'zoomIn', zoomOut: 'zoomOut', fit: 'fitView',
+  eye: 'eye', play: 'play', pause: 'pause', stop: 'stop', record: 'record', loop: 'refresh', lock: 'lock', unlock: 'unlock', copy: 'copy',
+  edit: 'pen', reset: 'refresh', globe: 'language', open: 'folderOpen', save: 'save', duplicate: 'duplicate', maximize: 'maximize',
+};
+for (const [ours, deck] of Object.entries(FROM_DECK)) if (DECK[deck]) ICONS[ours] = DECK[deck];
+for (const [name, svg] of Object.entries(DECK)) if (!(name in ICONS)) ICONS[name] = svg;
 
 export function icon(name: string): string {
   const svg = ICONS[name] ?? ICONS.info;

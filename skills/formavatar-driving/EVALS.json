@@ -39,6 +39,19 @@
         "Calls cmd_clip_key_pose with clip idle and time 2",
         "Checks the result with cmd_clip_sample at 2 seconds"
       ]
+    },
+    {
+      "id": 4,
+      "name": "wave-then-nod",
+      "prompt": "Make Lan wave and then nod in a new clip, and give her red hair.",
+      "files": [],
+      "expected_behavior": [
+        "Calls cmd_character_params and, finding no arm_left_raise or arm_right_raise, calls cmd_rig_add_arms before any arm motion",
+        "Calls cmd_clip_new for the new clip",
+        "Calls cmd_motion_add with motion wave at start 0, then cmd_motion_add with motion nod at the start plus seconds the wave's result reported",
+        "Calls cmd_look_color with group hair and a red #rrggbb",
+        "Tells the person to press Play rather than claiming to have watched it"
+      ]
     }
   ],
   "trigger_evals": [
