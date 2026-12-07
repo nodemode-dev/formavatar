@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## A stand-in icon until the owner's arrives · 0.10.0 (icons/, ../frontend/public/favicon.png)
+
+The bundle cannot be built without icons, and the owner draws the family's icons: no app may invent or borrow one. So `icons/` holds the template's plain stand-in, the same mark the splash shows (a rounded dark square with the letter F in Inter 600, `#222127` on `#34333a`, `#f7f7f7` letter), drawn at 1024 pixels and cut into the sizes `tauri.conf.json` names by `npx tauri icon`; the window's favicon is its 64 pixel size. When the owner's icon exists, `npx tauri icon owner-icon.png -o /tmp/icons` and copying `32x32.png`, `128x128.png`, `128x128@2x.png`, `icon.icns`, `icon.ico` and `icon.png` over these replaces it, with the splash's mark and the favicon in the same commit.
+
 ## The content policy allows WebAssembly and blob pictures · 0.5.0 (tauri.conf.json)
 
 The Stage draws with catchlight's player, whose runtime is WebAssembly; compiling it needs `'wasm-unsafe-eval'` in `script-src` (it allows compiling WebAssembly only, not `eval` of text). Home's thumbnails are shown from `blob:` URLs made from the PNGs the engine keeps, so `img-src` gains `blob:`. Removed: `script-src 'self'` and `img-src 'self' data:`. Nothing else widens. Not checked in a desktop build here (none can be made in the sandbox); the browser build, which has no such policy, draws both.
