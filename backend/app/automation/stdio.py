@@ -62,6 +62,20 @@ def same_folder(url: str) -> dict | None:
 RESTART = "The running FormAvatar engine started before its code last changed, so it still runs the old code: restart it (stop the app and start it again) to use the new code."
 
 
+def _alive(pid: int) -> bool:
+    if pid <= 0:
+        return False
+    if os.name == "nt":
+        return True
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except OSError:
+        return True
+    return True
+
+
 def engine_url(connect: str = "") -> str:
     from app.core import config
 
@@ -71,8 +85,11 @@ def engine_url(connect: str = "") -> str:
         url = os.environ["FORMAVATAR_URL"]
     else:
         try:
-            port = int(json.loads((config.data_dir() / PORT_FILE).read_text(encoding="utf-8"))["port"])
-        except (OSError, ValueError, KeyError, TypeError):
+            held = json.loads((config.data_dir() / PORT_FILE).read_text(encoding="utf-8"))
+            port = int(held["port"])
+            if not _alive(int(held.get("pid", 0))):
+                raise ValueError("the engine that wrote the port file has exited")
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
             port = int(os.environ.get("FORMAVATAR_PORT", "") or config.BACKEND_PORT)
         url = "http://127.0.0.1:%d" % port
     if (urllib.parse.urlsplit(url).hostname or "").lower() not in LOOPBACK:

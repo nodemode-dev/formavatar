@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A port file left by an engine that has exited is ignored · 0.3.0 (app/automation/stdio.py)
+
+An engine started in server mode writes `engine.port` (its pid and port) and removes it when it exits cleanly. One that is killed leaves it behind, and `engine_url` trusted it: `./formavatar mcp` then probed a dead port, found no engine, ran headless and refused every change with "FormAvatar is not open", although the window's engine was answering on 8320. `engine_url` now checks the pid with signal 0 and, when that process is gone, falls back to `FORMAVATAR_PORT` or 8320 as if there were no file. On Windows `os.kill` with any signal but the console events terminates the process, so there the file is trusted as before. Found while checking Phase 3's exit in the sandbox, where a killed run had left `{"pid": 7633, "port": 37711}`.
+
 ## The project file is .fav: a zip of project.json and the character · 0.3.0 (app/project/service.py, app/cmd/commands/project.py)
 
 Contract 10.3 asks that an app's project extension be its own, and `.clm` is catchlight's character format, so a FormAvatar project is `.fav` (the family's `.f` pattern, free in all 42 registry entries; the owner chose the project file over plain `.clm`, 6 December 2026). The zip holds `project.json` (format `ai.nodemode.formavatar.project`, version 1, the app version that wrote it, name, created and saved times, and `source.formvis`, the FormVis document a character came from, null until Phase 5 rigs one) and `character.clm` stored without recompression. A reader refuses another format id or a version it does not know rather than guessing, and refuses a zip without both members. Saving writes `.part-[pid]` then replaces, and replaces only the open project's own file, as character saves do. Later phases add clips, voice takes and settings as further members, with a version bump only when an old reader would misread them.
