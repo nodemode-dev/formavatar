@@ -34,3 +34,14 @@ def status(_doc) -> dict:
 )
 def close(_doc) -> dict:
     return service.close()
+
+
+@command(
+    "character.summary",
+    "Character Summary",
+    "Count the open character's nodes, params and textures and list its root nodes.",
+    read_only=True,
+    own_state=True,
+)
+def summary(_doc) -> dict:
+    return dict(service.current().summary())
