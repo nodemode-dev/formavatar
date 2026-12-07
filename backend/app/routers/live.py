@@ -2,8 +2,6 @@ import asyncio
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
-from app.doc.document import document
-
 router = APIRouter(tags=["live"])
 MAX_CLIENTS = 32
 
@@ -47,7 +45,6 @@ async def live(socket: WebSocket) -> None:
     await socket.accept()
     hub.clients.add(socket)
     try:
-        await socket.send_json({"type": "doc", "revision": document().revision})
         while True:
             await socket.receive_text()
     except WebSocketDisconnect:

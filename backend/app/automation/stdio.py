@@ -183,7 +183,7 @@ def serve_bridge(connect: str = "") -> int:
         if body == "refused":
             _emit(out, _error(rid, -32603, "FormAvatar is not accepting connections at %s. Start the app, then retry; this call did not run." % url))
         elif body and body.startswith("lost"):
-            note = "The reply was lost, so this call may have run. Read the notes before sending it again." if method == "tools/call" else "The reply was lost."
+            note = "The reply was lost, so this call may have run. Read the character with formavatar_get_doc before sending it again." if method == "tools/call" else "The reply was lost."
             _emit(out, _error(rid, -32603, "%s (%s)" % (note, body)))
         else:
             _emit(out, _error(rid, -32603, body or "FormAvatar refused the call."))

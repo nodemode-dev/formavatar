@@ -10,9 +10,9 @@ HELP = """usage: formavatar-engine <command> [options]
 
   commands [FILTER]                  print the command catalogue as JSON
   run NAME [PARAMS]                  run a command; PARAMS is a JSON object, or key=value words
-  doc                                print the notes and the revision
-  undo [N]                           undo the last N changes (1 when omitted)
-  redo [N]                           redo N changes undo took back
+  doc                                print the open character's state, summary, clips and the revision
+  undo [N]                           undo the open character's last N edits (1 when omitted)
+  redo [N]                           redo N edits undo took back
   mcp [--connect HOST:PORT|auto] [--headless]
                                      MCP server on standard input and output: a bridge to the
                                      running engine when one answers, else headless
@@ -178,9 +178,9 @@ def cmd_doc(pos: list, opts: dict) -> dict:
     url = engine()
     if url:
         return call(url, "GET", "/api/doc")
-    from app.doc.document import document
+    from app.automation.mcp import character_doc
 
-    return document().snapshot()
+    return character_doc()
 
 
 def steps_of(pos: list) -> int:

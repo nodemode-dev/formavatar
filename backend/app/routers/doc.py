@@ -2,8 +2,8 @@ from fastapi import APIRouter
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
+from app.automation.mcp import character_doc
 from app.cmd import runner
-from app.doc.document import document
 
 router = APIRouter(tags=["doc"])
 
@@ -14,12 +14,12 @@ class StepBody(BaseModel):
 
 @router.get("/doc")
 def read() -> dict:
-    return document().snapshot()
+    return character_doc()
 
 
 @router.get("/history")
 def history() -> dict:
-    return document().history()
+    return runner.run("character.history")["result"]
 
 
 @router.post("/undo")
