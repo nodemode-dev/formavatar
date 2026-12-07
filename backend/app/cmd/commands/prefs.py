@@ -16,7 +16,7 @@ def read(_doc) -> dict:
 @command(
     "prefs.rendering",
     "Set Renderer",
-    "Choose the renderer the Stage asks for: auto (WebGPU where the computer has it, else WebGL2), webgpu or webgl2.",
+    "Keep a renderer choice for the Stage: auto, webgpu or webgl2. Today the Stage always uses WebGPU where the computer has it, else WebGL2; the choice applies once the character runtime lets FormAvatar choose.",
     params=(Param("choice", "string", "auto, webgpu or webgl2.", True, 16),),
     own_state=True,
 )
