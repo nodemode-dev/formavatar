@@ -28,6 +28,15 @@ async def clm() -> Response:
     return Response(content=data, media_type="application/octet-stream", headers={"Cache-Control": "no-store"})
 
 
+@router.get("/character/sample/{name}")
+def sample(name: str) -> Response:
+    known = {s["name"] for s in service.samples()}
+    if name not in known:
+        raise HTTPException(status_code=404, detail="There is no demo character %s." % name)
+    data = (service.SAMPLES / (name + service.SUFFIX)).read_bytes()
+    return Response(content=data, media_type="application/octet-stream")
+
+
 def _thumb_file(key: str):
     if not KEY.match(key):
         raise HTTPException(status_code=400, detail="A thumbnail key is lowercase letters, digits and hyphens.")
