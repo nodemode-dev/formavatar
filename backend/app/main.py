@@ -23,6 +23,7 @@ ROUTERS = [
     ("app.routers.live", "/api"),
     ("app.routers.commands", "/api/commands"),
     ("app.routers.doc", "/api"),
+    ("app.routers.character", "/api"),
     ("app.routers.terminal", "/api"),
     ("app.routers.agents", "/api"),
     ("app.routers.chat", "/api/agent/claude"),

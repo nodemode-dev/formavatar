@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import threading
@@ -55,8 +56,12 @@ def _save() -> None:
         raise CommandError("The list of recent projects could not be written to %s: %s." % (path, exc.strerror or exc)) from exc
 
 
+def thumb_key(path: str) -> str:
+    return hashlib.sha256(path.encode("utf-8")).hexdigest()[:32]
+
+
 def _view(entry: dict) -> dict:
-    return {**entry, "exists": Path(entry["path"]).is_file()}
+    return {**entry, "exists": Path(entry["path"]).is_file(), "thumb": thumb_key(entry["path"])}
 
 
 def _ordered(entries: list[dict]) -> list[dict]:

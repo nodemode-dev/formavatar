@@ -303,6 +303,16 @@ impl Character {
 }
 
 impl Character {
+    pub(crate) fn from_model(model: Model) -> Self {
+        let puppet = Puppet::new(&model);
+        let edits = Edits::new(&model);
+        Self {
+            model,
+            puppet,
+            edits,
+        }
+    }
+
     fn row<'py>(&self, py: Python<'py>, id: &NodeId) -> PyResult<Bound<'py, PyDict>> {
         let row = PyDict::new(py);
         if let Some(n) = self.model.node(id) {

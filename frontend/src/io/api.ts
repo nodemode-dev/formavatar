@@ -88,6 +88,20 @@ export async function call<T>(method: string, path: string, body?: unknown): Pro
   return await res.json() as T;
 }
 
+export async function binary(method: 'GET' | 'PUT', path: string, body?: Blob): Promise<ArrayBuffer | null> {
+  const headers: Record<string, string> = { ...keyHeaders() };
+  if (body) headers['Content-Type'] = body.type || 'application/octet-stream';
+  let res: Response;
+  try {
+    res = await fetch(path, { method, headers, body: body ?? null, cache: 'no-store' });
+  } catch {
+    throw new ApiError(0, 'The engine is not reachable');
+  }
+  if (res.status === 404 && method === 'GET') return null;
+  if (!res.ok) throw await failure(res);
+  return method === 'GET' ? await res.arrayBuffer() : null;
+}
+
 export const api = {
   health: (): Promise<Health> => call('GET', '/api/health'),
   commands: (): Promise<unknown> => call('GET', '/api/commands'),

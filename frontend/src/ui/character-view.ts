@@ -3,10 +3,11 @@ import { characterStore, type CharacterNode, type CharacterView } from '../io/ch
 import { el, patchList, q, setAttr, setClass, setDisabled, setHidden, setText, setTitle } from './dom';
 import { icon } from './icons';
 import { runCommand } from './run';
+import { Stage } from './stage';
 
 const VIEW = `<div class="ui-char-head"><h1 class="ui-char-title">No character</h1><span class="ui-char-where"></span>
-<div class="ui-char-tools"><button class="ui-icon-btn ui-char-undo" type="button" title="Undo the last character edit" aria-label="Undo the last character edit" disabled>${icon('undo')}</button><button class="ui-icon-btn ui-char-redo" type="button" title="Redo the character edit" aria-label="Redo the character edit" disabled>${icon('redo')}</button></div></div>
-<div class="ui-char-body"><div class="ui-char-scroll" hidden><ol class="ui-char-tree" aria-label="Parts in drawing order"></ol></div></div>`;
+<div class="ui-char-tools"><button class="ui-btn ui-btn-ghost ui-char-formvis" type="button" title="Open the FormVis document this character was rigged from, to change its parts" hidden>${icon('layers')}<span>Open in FormVis</span></button><button class="ui-btn ui-btn-ghost ui-char-again" type="button" title="Rig again from the source, after changing it; edits made here since are not kept" hidden><span>Rig Again</span></button><button class="ui-icon-btn ui-char-undo" type="button" title="Undo the last character edit" aria-label="Undo the last character edit" disabled>${icon('undo')}</button><button class="ui-icon-btn ui-char-redo" type="button" title="Redo the character edit" aria-label="Redo the character edit" disabled>${icon('redo')}</button></div></div>
+<div class="ui-char-work"><div class="ui-char-stage-host"></div><div class="ui-char-body"><div class="ui-char-layers-head">Layers <span class="ui-char-layers-count"></span></div><div class="ui-char-scroll" hidden><ol class="ui-char-tree" aria-label="Layers, in drawing order"></ol></div></div></div>`;
 
 const ROW = `<li class="ui-char-row"><button class="ui-icon-btn ui-char-eye" type="button"></button><span class="ui-char-name" spellcheck="false"></span><span class="ui-char-kind"></span></li>`;
 
@@ -39,6 +40,11 @@ onShellMounted(({ hosts }) => {
   const where = q(main, '.ui-char-where');
   const undo = q<HTMLButtonElement>(main, '.ui-char-undo');
   const redo = q<HTMLButtonElement>(main, '.ui-char-redo');
+  const layersCount = q(main, '.ui-char-layers-count');
+  const formvis = q<HTMLButtonElement>(main, '.ui-char-formvis');
+  const again = q<HTMLButtonElement>(main, '.ui-char-again');
+  formvis.addEventListener('click', () => { void runCommand('rig.open_in_formvis'); });
+  again.addEventListener('click', () => { void runCommand('rig.again'); });
   const scroll = q(main, '.ui-char-scroll');
   const tree = q<HTMLOListElement>(main, '.ui-char-tree');
   let editing: string | null = null;
@@ -48,9 +54,13 @@ onShellMounted(({ hosts }) => {
     nodes = v.nodes;
     const s = v.state;
     setText(title, s.open ? (s.name ?? 'Untitled character') : 'No character');
-    setText(where, s.open ? `${s.project ?? s.path ?? 'demo character'}${s.unsaved ? ' · unsaved' : ''}` : '');
+    setText(layersCount, s.open ? String(v.nodes.length) : '');
+    const from = s.project ?? s.path ?? (s.source ? `rigged from ${s.source.replace(/^.*[\\/]/, '')}` : 'demo character');
+    setText(where, s.open ? `${from}${s.unsaved ? ' · unsaved' : ''}` : '');
     setDisabled(undo, !s.open || !s.undo);
     setDisabled(redo, !s.open || !s.redo);
+    setHidden(formvis, !(s.open && s.source && /\.(fvd|fmv|formvis)$/i.test(s.source)));
+    setHidden(again, !(s.open && s.source));
     setHidden(scroll, !s.open);
     const depth = depths(v.nodes);
     patchList<CharacterNode>(tree, v.nodes, {
@@ -112,6 +122,24 @@ onShellMounted(({ hosts }) => {
 
   undo.addEventListener('click', () => { void runCommand('character.undo'); });
   redo.addEventListener('click', () => { void runCommand('character.redo'); });
+
+  const stage = new Stage();
+  q(main, '.ui-char-stage-host').append(stage.root);
+  let selected: string | null = null;
+  const select = (id: string | null, reveal: boolean): void => {
+    if (selected === id) return;
+    if (selected) setClass(tree.querySelector<HTMLElement>(`.ui-char-row[data-key="${CSS.escape(selected)}"]`), 'is-selected', false);
+    selected = id;
+    const row = id ? tree.querySelector<HTMLElement>(`.ui-char-row[data-key="${CSS.escape(id)}"]`) : null;
+    setClass(row, 'is-selected', true);
+    if (row && reveal) row.scrollIntoView({ block: 'nearest' });
+  };
+  stage.root.addEventListener('stage-pick', (e) => select((e as CustomEvent<string | null>).detail, true));
+  tree.addEventListener('click', (e) => {
+    const row = (e.target as HTMLElement).closest<HTMLElement>('.ui-char-row');
+    if (row && !(e.target as HTMLElement).closest('.ui-char-eye')) select(row.dataset.key ?? null, false);
+  });
+  void characterStore.ready.then(() => { if (characterStore.view().state.open) void stage.load(); });
 
   characterStore.onChange(paint);
   paint(characterStore.view());

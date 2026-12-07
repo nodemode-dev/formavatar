@@ -46,7 +46,13 @@
       "cmd_prefs_rendering",
       "cmd_project_open",
       "cmd_project_save",
-      "cmd_project_status"
+      "cmd_project_status",
+      "cmd_rig_again",
+      "cmd_rig_folder",
+      "cmd_rig_formvis",
+      "cmd_rig_open_in_formvis",
+      "cmd_rig_preview_formvis",
+      "cmd_rig_psd"
     ],
     "read_only": [
       "formavatar_get_doc",
@@ -65,7 +71,8 @@
       "cmd_character_tree",
       "cmd_library_recent",
       "cmd_prefs_read",
-      "cmd_project_status"
+      "cmd_project_status",
+      "cmd_rig_preview_formvis"
     ],
     "approval_gated": [
       "formavatar_execute",
@@ -93,7 +100,12 @@
       "cmd_note_remove",
       "cmd_prefs_rendering",
       "cmd_project_open",
-      "cmd_project_save"
+      "cmd_project_save",
+      "cmd_rig_again",
+      "cmd_rig_folder",
+      "cmd_rig_formvis",
+      "cmd_rig_open_in_formvis",
+      "cmd_rig_psd"
     ],
     "transports": [
       "stdio",
@@ -109,7 +121,8 @@
         "connect-and-status",
         "home-and-preferences",
         "notes-and-commands",
-        "projects"
+        "projects",
+        "rigging"
       ]
     },
     {
@@ -122,6 +135,7 @@
         "laws-and-logs",
         "native-module",
         "project-file",
+        "stage-and-rig",
         "verify",
         "window-views"
       ]

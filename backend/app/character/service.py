@@ -49,6 +49,7 @@ def state() -> dict:
             "name": _open["name"],
             "bytes": _open["bytes"],
             "project": _open["project"],
+            "source": ((_open["manifest"] or {}).get("source") or {}),
             "unsaved": history["entry"] != _open["saved"],
             "undo": history["undo"],
             "redo": history["redo"],
@@ -72,6 +73,22 @@ def open_bytes(data: bytes, name: str, path: str | None, project: str | None = N
         raise CommandError("%s could not be read: %s" % (name, _sentence(exc))) from exc
     with _lock:
         _open.update(character=character, path=path, name=name, bytes=len(data), saved=0, project=project, manifest=manifest)
+    changed("opened")
+    return state()
+
+
+def source() -> dict:
+    with _lock:
+        current()
+        manifest = _open["manifest"] or {}
+        found = manifest.get("source")
+        return dict(found) if isinstance(found, dict) else {}
+
+
+def open_rigged(character, name: str, source: dict) -> dict:
+    size = len(native_call(character.save))
+    with _lock:
+        _open.update(character=character, path=None, name=name, bytes=size, saved=-1, project=None, manifest={"name": name, "source": source})
     changed("opened")
     return state()
 

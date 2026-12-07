@@ -2,6 +2,28 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.5.0
+
+Rigging and the Stage: FormAvatar now rigs a character from a FormVis document and draws it.
+
+For the person using it:
+
+- Rig a character from a FormVis document, one layer for each part that moves: Home's Rig a FormVis document, or Rig a Character in the menu. Preview first to see the parts it will use, what it leaves out, and anything to fix in FormVis (a rotated layer, two layers with one name). Rigging takes a few seconds; the status line says when it is done and how long it took.
+- After FormVis, under Other ways in: a layered PSD, or a folder of part pictures with an info.json.
+- The Stage draws the open character beside its Layers. Whole and Head framing, zoom in and out; a pose shows at once; a change redraws without a flash. Click a part on the Stage to find it in Layers.
+- Open in FormVis opens the document the character came from, to change a part there; Rig Again rebuilds from it.
+- Home's cards show each character: the demo characters, and every project when it is saved.
+- A rigged character does not have its standard controls mapped yet; those come with 0.6.0. Preferences says the renderer choice is kept but not yet applied: the Stage picks WebGPU, else WebGL2.
+
+For developers:
+
+- `native/favatar-core` adds catchlight-auto-rig 0.8.0 (default features off, so no network client) with `rig_layers` and `rig_psd`, which catch the rigger's panics and release the GIL.
+- `backend/app/rig/` reads a FormVis document into the rigger's part list in memory and refuses problems by layer; `rig.preview_formvis`, `rig.formvis`, `rig.psd`, `rig.folder`, `rig.again`, `rig.open_in_formvis`. 43 commands, 49 MCP tools.
+- Routes for the window: `GET /api/character/clm`, `GET /api/character/sample/[name]`, `GET` and `PUT /api/thumbnails/[key]`.
+- The window adds `@catchlight/player` 0.8.0; `ui/stage.ts`, `io/runtime.ts`, `io/thumbnails.ts`, `ui/rig-dialog.ts`. Fixed on the way: a canvas hidden with display none framed nothing; reusing a disposed player's canvas panicked the runtime on WebGL2; thumbnails drawn at once lost one.
+- The desktop policy allows compiling WebAssembly and blob pictures.
+- PROVENANCE B12 and B13; the skill packs reach 0.5.0 with a rigging sub-skill and a stage-and-rig sub-skill.
+
 ## 0.4.0
 
 Home and Preferences: FormAvatar opens on Home, keeps your recent projects, and its menus and Preferences take the Form family's shape.

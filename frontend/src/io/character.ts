@@ -7,6 +7,7 @@ export interface CharacterState {
   name?: string | null;
   path?: string | null;
   project?: string | null;
+  source?: string | null;
   unsaved?: boolean;
   undo?: number;
   redo?: number;
@@ -16,12 +17,20 @@ export interface CharacterView { state: CharacterState; nodes: CharacterNode[]; 
 
 const WHOLE = new Set(['opened', 'closed', 'undone', 'redone']);
 
+function sourceOf(raw: unknown): string | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const s = raw as Record<string, unknown>;
+  const path = [s.formvis, s.psd, s.folder].find((v) => typeof v === 'string');
+  return typeof path === 'string' ? path : null;
+}
+
 function pickState(msg: Record<string, unknown>): CharacterState {
   return {
     open: msg.open === true,
     name: typeof msg.name === 'string' ? msg.name : null,
     path: typeof msg.path === 'string' ? msg.path : null,
     project: typeof msg.project === 'string' ? msg.project : null,
+    source: sourceOf(msg.source),
     unsaved: msg.unsaved === true,
     undo: typeof msg.undo === 'number' ? msg.undo : 0,
     redo: typeof msg.redo === 'number' ? msg.redo : 0,

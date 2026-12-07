@@ -2,6 +2,10 @@
 
 Why the native character module is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## Rigging: one source shape, panics caught, the GIL released · 0.5.0 (src/rig.rs, src/lib.rs, src/character.rs)
+
+catchlight-auto-rig reads a `SeeThrough` source in memory: either `Export::Psd(bytes)` or `Export::Optimized { info, images }` (an `info.json` of parts with `xyxy` and `depth_median`, and one cropped PNG per part). FormAvatar feeds a FormVis document through the second shape, built by the engine from the `.fvd`'s layers, so FormVis needs no export step and nothing is written to disk; a layered PSD goes through the first, using catchlight's own PSD reader, so no PSD library joins. The rigger has hundreds of `assert!` and `unwrap` sites, so `run` wraps it in `catch_unwind` and turns a panic into a coded refusal with a sentence the person can act on; its own errors pass through as `rig_failed`. Rigging takes seconds (Han Chuan's PSD: 2.7 s on the sandbox), so the GIL is released (`py.detach`) and the engine keeps answering. The default features stay off: the `gpt` feature is the crate's only network path. A rigged model has no standard-control mappings yet (0 for Han Chuan's PSD, where the shipped file has 30); controls are Phase 6.
+
 ## Edits are few, named and recorded only when they change something · 0.3.0 (src/character.rs)
 
 Phase 3 edits five things: a node's name, whether it shows and its drawing depth, and a param's display name and rest value. Each validates first (unknown ids, empty or over-long names, non-finite numbers are refused with a code), works on a shallow clone, lets catchlight's own setter check the result, and records the clone only when the value differs, so a repeated command leaves no empty undo step. Param ids and node ids never change: bindings, controls and agents refer to them. A rest value outside the range is held to it, as a pose is. catchlight's editor server is not used: its native build brings wgpu, a websocket listener and the auto-rigger's network client, none of which an edit needs.

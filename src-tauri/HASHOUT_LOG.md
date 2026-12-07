@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## The content policy allows WebAssembly and blob pictures · 0.5.0 (tauri.conf.json)
+
+The Stage draws with catchlight's player, whose runtime is WebAssembly; compiling it needs `'wasm-unsafe-eval'` in `script-src` (it allows compiling WebAssembly only, not `eval` of text). Home's thumbnails are shown from `blob:` URLs made from the PNGs the engine keeps, so `img-src` gains `blob:`. Removed: `script-src 'self'` and `img-src 'self' data:`. Nothing else widens. Not checked in a desktop build here (none can be made in the sandbox); the browser build, which has no such policy, draws both.
+
 ## Every installer carries NOTICE.md and the licence texts, not only the Linux packages · 0.2.0 (tauri.conf.json)
 
 From 0.2.0 the engine links catchlight's crates, whose MIT and BSD-2-Clause upstream notices must travel with every copy. The template put `NOTICE.md` only into the Linux packages' doc folders, so a Mac or Windows install carried no notice at all. `bundle.resources` now copies `NOTICE.md` and the whole `LICENSES/` folder into the app's resources under `notices/` on every platform, beside the engine; the Linux doc-folder copies stay as they were. Not run: there is no desktop build before 0.10.0, so the bundler has not yet been seen to accept the folder entry.

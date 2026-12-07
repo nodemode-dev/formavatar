@@ -1,7 +1,7 @@
 import { api } from './api';
 import { live } from './live';
 
-export interface LibraryEntry { path: string; name: string; opened: number; pinned: boolean; exists: boolean }
+export interface LibraryEntry { path: string; name: string; opened: number; pinned: boolean; exists: boolean; thumb: string }
 export interface Library { recent: LibraryEntry[]; trash: LibraryEntry[]; loaded: boolean }
 
 class LibraryStore {

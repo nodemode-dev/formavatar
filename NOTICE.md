@@ -32,6 +32,7 @@ FormAvatar's character runtime is catchlight (https://github.com/hyperlogue/catc
 | catchlight-extension-expressions 0.8.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: expressions and visemes |
 | catchlight-extension-animations 0.8.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: animation clips |
 | catchlight-editor-core 0.8.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: the edit history behind undo and redo |
+| catchlight-auto-rig 0.8.0, default features off (no `gpt`, so no network client) | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: rigging a character from named part layers (a FormVis document, a layered PSD or a layer folder) |
 | spade 2.15.1 (through catchlight-editor-core) | MIT OR Apache-2.0 | linked into the native module |
 | inochi2d, nijilive, inox2d (through catchlight) | BSD-2-Clause | texts in `LICENSES/catchlight-THIRD-PARTY-NOTICES.txt` |
 | inmath (through catchlight) | MIT | text in `LICENSES/catchlight-THIRD-PARTY-NOTICES.txt` |
@@ -54,6 +55,7 @@ The demo characters FormAvatar carries. Each is dedicated to the public domain b
 | --- | --- | --- |
 | @fontsource/inter 5.3.0, @fontsource/jetbrains-mono 5.3.0 | OFL-1.1 (fonts), MIT (package) | `frontend/package.json` |
 | @tauri-apps/api 2.12.5 | Apache-2.0 OR MIT | `frontend/package.json` |
+| @catchlight/player 0.8.0 (TypeScript and its WebAssembly build of catchlight's runtime and renderer), Copyright (c) 2026 The catchlight authors | MIT OR Apache-2.0, used under Apache-2.0; its third-party notices, the same text as the crates', are in `LICENSES/catchlight-THIRD-PARTY-NOTICES.txt` | `frontend/package.json`: the Stage and thumbnails |
 | @xterm/xterm 6.0.0, @xterm/addon-fit 0.11.0 | MIT, Copyright (c) 2017-2019 The xterm.js authors and others; the agent dock's terminal, loaded only when a tab opens | `frontend/package.json` |
 | @tauri-apps/cli 2.12.5, typescript 7.0.2, vite 8.3.5 | Apache-2.0 OR MIT, Apache-2.0, MIT | build tools, not shipped |
 

@@ -3,10 +3,12 @@ import { openOutsideAgents } from '../dock-outside';
 import { characterStore, type CharacterSample } from '../io/character';
 import { libraryStore, type Library, type LibraryEntry } from '../io/library';
 import { live } from '../io/live';
+import { fetchKept, keepFrom, onThumbnail, thumbnailUrl } from '../io/thumbnails';
 import { catalogue } from '../io/catalogue';
 import { MENU_PAD } from './menu-fit';
 import { PointMenu } from './point-menu';
 import { openPreferences } from './preferences';
+import { openRig } from './rig-dialog';
 import { invoke, runCommand } from './run';
 import { showView } from './views';
 import { el, patchList, q, setAttr, setClass, setDisabled, setHidden, setText, setTitle, store, stored } from './dom';
@@ -40,8 +42,8 @@ ${NAV_ITEM('trash', 'trash', 'Trash', 'trash')}
 <div class="ui-home-head"><div><h1 class="ui-home-title">FormAvatar</h1><p class="ui-home-sub">2.5D characters made layer by layer in FormVis, rigged, animated and given a voice here.</p></div>
 <div class="ui-home-actions"><button class="ui-btn" type="button" data-home-act="open">${icon('folder')}<span>Open project...</span></button></div></div>
 <div class="ui-home-hero"><span class="ui-home-hero-icon">${icon('layers')}</span>
-<div class="ui-home-hero-text"><div class="ui-home-hero-title">Start from FormVis</div><div class="ui-home-hero-sub">Make your character in FormVis, one layer for each part that moves, then bring the FormVis document here to be rigged. Rigging arrives in version 0.5.0, from FormVis first, and from a layered PSD or a folder of layers too; until then, open a demo character to try editing.</div></div>
-<div class="ui-home-hero-actions"><button class="ui-btn" type="button" aria-disabled="true" title="Arrives in version 0.5.0" data-home-act="formvis">${icon('layers')}<span>Rig a FormVis document</span></button><button class="ui-btn ui-btn-primary" type="button" data-page-to="characters">${icon('character')}<span>Demo characters</span></button></div></div>
+<div class="ui-home-hero-text"><div class="ui-home-hero-title">Start from FormVis</div><div class="ui-home-hero-sub">Make your character in FormVis, one layer for each part that moves, then rig the FormVis document here. A layered PSD or a folder of layers works too, under Other ways in.</div></div>
+<div class="ui-home-hero-actions"><button class="ui-btn ui-btn-primary" type="button" data-home-act="formvis">${icon('layers')}<span>Rig a FormVis document</span></button><button class="ui-btn" type="button" data-page-to="characters">${icon('character')}<span>Demo characters</span></button></div></div>
 <section class="ui-home-section"><div class="ui-home-section-head"><h2 class="ui-home-section-title">Recent avatars</h2><button class="ui-btn ui-btn-ghost" type="button" data-page-to="recent">See all</button></div><div class="ui-card-grid" data-grid="recent-start"></div><p class="ui-note ui-home-none" data-none="recent-start">No projects yet. Save a character as a project (.fav) and it shows here.</p></section>
 <section class="ui-home-section"><div class="ui-home-section-head"><h2 class="ui-home-section-title">Characters</h2><span class="ui-note">Demo characters, free to use and change (CC0)</span></div><div class="ui-card-grid" data-grid="characters-start"></div></section>
 </div>
@@ -51,12 +53,23 @@ ${NAV_ITEM('trash', 'trash', 'Trash', 'trash')}
 </div>
 </section>`;
 
-const CARD = `<div class="ui-card"><button class="ui-card-open" type="button"><span class="ui-card-mark" aria-hidden="true"></span><span class="ui-card-body"><span class="ui-card-name"></span><span class="ui-card-meta"></span></span></button><button class="ui-icon-btn ui-card-more" type="button" aria-haspopup="menu">${icon('more')}</button></div>`;
+const CARD = `<div class="ui-card"><button class="ui-card-open" type="button"><span class="ui-card-mark" aria-hidden="true"><span class="ui-card-letter"></span><img class="ui-card-thumb" alt="" draggable="false" hidden></span><span class="ui-card-body"><span class="ui-card-name"></span><span class="ui-card-meta"></span></span></button><button class="ui-icon-btn ui-card-more" type="button" aria-haspopup="menu">${icon('more')}</button></div>`;
 
 const folderOf = (path: string): string => path.replace(/[\\/][^\\/]*$/, '') || path;
 
+function showThumb(card: HTMLElement, key: string): void {
+  card.dataset.thumb = key;
+  const url = thumbnailUrl(key);
+  const img = q<HTMLImageElement>(card, '.ui-card-thumb');
+  if (url && img.getAttribute('src') !== url) img.src = url;
+  setHidden(img, !url);
+  setHidden(q(card, '.ui-card-letter'), Boolean(url));
+}
+
 function fillProject(card: HTMLElement, e: LibraryEntry): void {
-  setText(q(card, '.ui-card-mark'), (e.name.trim()[0] ?? '?').toUpperCase());
+  setText(q(card, '.ui-card-letter'), (e.name.trim()[0] ?? '?').toUpperCase());
+  showThumb(card, e.thumb);
+  if (e.exists) void fetchKept(e.thumb).catch(() => undefined);
   setText(q(card, '.ui-card-name'), e.name);
   setText(q(card, '.ui-card-meta'), e.exists ? folderOf(e.path) : 'File not found where it was');
   setTitle(q(card, '.ui-card-open'), e.exists ? `Open ${e.path}` : `${e.path} is not there any more`);
@@ -68,7 +81,9 @@ function fillProject(card: HTMLElement, e: LibraryEntry): void {
 }
 
 function fillSample(card: HTMLElement, s: CharacterSample): void {
-  setText(q(card, '.ui-card-mark'), (s.name[0] ?? '?').toUpperCase());
+  setText(q(card, '.ui-card-letter'), (s.name[0] ?? '?').toUpperCase());
+  showThumb(card, `sample-${s.name}`);
+  void fetchKept(`sample-${s.name}`, `/api/character/sample/${encodeURIComponent(s.name)}`).catch(() => undefined);
   setText(q(card, '.ui-card-name'), s.name);
   setText(q(card, '.ui-card-meta'), `Demo character · ${(s.bytes / 1048576).toFixed(1)} MB`);
   setTitle(q(card, '.ui-card-open'), `Open the demo character ${s.name}`);
@@ -185,6 +200,7 @@ export function mountHome(app: HTMLElement): HTMLElement {
     if (act === 'prefs') openPreferences();
     if (act === 'open') { const cmd = catalogue.find('project.open'); if (cmd) invoke(cmd); }
     if (act === 'back') showView('character');
+    if (act === 'formvis') openRig();
     if (act === 'empty') void runCommand('library.empty_trash');
     if (act === 'restore') {
       const path = t.closest<HTMLElement>('.ui-home-trash-row')?.dataset.key;
@@ -220,6 +236,18 @@ export function mountHome(app: HTMLElement): HTMLElement {
     wasOpen = state.open;
     const title = state.open ? `${state.name ?? 'Character'}${state.unsaved ? ' (unsaved)' : ''} · FormAvatar` : 'FormAvatar';
     if (document.title !== title) document.title = title;
+  });
+
+  onThumbnail((key) => {
+    for (const card of Array.from(home.querySelectorAll<HTMLElement>(`.ui-card[data-thumb="${key}"]`))) showThumb(card, key);
+  });
+  let pendingThumb: string | null = null;
+  live.on('character', (m) => { if (m.change === 'saved' && typeof m.project === 'string') pendingThumb = m.project; });
+  libraryStore.onChange((lib) => {
+    const entry = pendingThumb ? lib.recent.find((e) => e.path === pendingThumb) : undefined;
+    if (!entry) return;
+    pendingThumb = null;
+    void keepFrom(entry.thumb, '/api/character/clm').catch(() => undefined);
   });
 
   libraryStore.onChange(paintLibrary);
