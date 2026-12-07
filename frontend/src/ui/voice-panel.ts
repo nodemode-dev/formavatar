@@ -57,11 +57,19 @@ onCharacterView(({ voice, stage }) => {
   installHere.addEventListener('click', () => { installHere.disabled = true; void runCommand('voice.install_local'); });
   live.on('voice_install', (m) => {
     installHere.disabled = m.running === true;
+    if (m.running === true) holdSpeak('The local voice is being installed.');
     if (m.running === true) setText(where, `${typeof m.phase === 'string' ? m.phase : 'Installing'}... ${Math.round(Number(m.done ?? 0) * 100)}%`);
     else void loadVoices();
   });
   live.on('preferences', () => { void loadVoices(); });
   let open = false;
+  let held = '';
+  let speaking = false;
+  const holdSpeak = (why: string): void => {
+    held = why;
+    speak.disabled = speaking || Boolean(why);
+    setAttr(speak, 'title', why || 'Say the line and keep it as a take (Mod+Enter)');
+  };
   let sync: LipSync | null = null;
   let playing: { id: string; audio: HTMLAudioElement; url: string } | null = null;
 
@@ -74,6 +82,7 @@ onCharacterView(({ voice, stage }) => {
       if (pick.dataset.names !== names) { pick.dataset.names = names; pick.replaceChildren(...(local ? byLanguage(r.voices) : r.voices.map((v) => new Option(v, v)))); }
       pick.value = r.voice;
       setHidden(installHere, !local || r.local?.ready === true);
+      holdSpeak(local && r.local?.ready !== true ? 'Install the local voice first, or choose a voice server in Preferences, Voice.' : '');
       if (local) setText(where, r.local?.ready ? 'The local voice, on this computer.' : 'The local voice is not installed yet. Install it once (about 350 MB), or choose a voice server in Preferences, Voice.');
       else setText(where, r.listed ? `Voice server: ${r.server}` : `No voice server answered at ${r.server}. Start one on this computer, or set it in Preferences, Voice.`);
     } catch { setText(where, 'The voices could not be read.'); }
@@ -108,7 +117,9 @@ onCharacterView(({ voice, stage }) => {
   speak.addEventListener('click', () => {
     const line = text.value.trim();
     if (!line) { text.focus(); return; }
+    if (held) return;
     const clip = clipStore.view().current;
+    speaking = true;
     speak.disabled = true;
     setText(q(speak, '.ui-voice-speak-label'), 'Speaking...');
     const speed = Math.min(2, Math.max(0.5, Number(q<HTMLInputElement>(voice, '.ui-voice-speed').value) || 1));
@@ -120,7 +131,7 @@ onCharacterView(({ voice, stage }) => {
         notice(clip ? `Spoken onto ${clip.name} at ${time().toFixed(2)} s:${said}` : `Spoken:${said} Place the take on a clip to bake its lip sync.`, 'ok');
       })
       .catch(noticeError)
-      .finally(() => { speak.disabled = false; setText(q(speak, '.ui-voice-speak-label'), 'Speak'); });
+      .finally(() => { speaking = false; holdSpeak(held); setText(q(speak, '.ui-voice-speak-label'), 'Speak'); });
   });
 
   text.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); speak.click(); } });
