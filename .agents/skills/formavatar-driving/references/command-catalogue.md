@@ -4,8 +4,8 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 
 ## Contents
 
-- MCP tools: the 79 tools an agent sees, each with whether it only reads.
-- Commands: the 73 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 80 tools an agent sees, each with whether it only reads.
+- Commands: the 74 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -60,6 +60,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `cmd_character_zones` | yes | List the zones the open character marks, such as head and full_body, with the nodes each covers. Only reads. |
 | `cmd_clip_duplicate` | no | Copy one clip under a new name. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_clip_get` | yes | Read one clip: its rate, length, loop range and each lane with its ease and keys as [frame, value]. Only reads. |
+| `cmd_clip_key_pose` | no | Key the current pose into a clip at a time: every standard control that is off rest, and every control that already has a lane, in one step that Undo takes back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_clip_list` | yes | List the open character's clips with their length in frames and seconds. Only reads. |
 | `cmd_clip_new` | no | Make an empty clip on the open character. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_clip_record` | no | Write a performed take onto one lane of a clip: samples as [seconds, value], reduced to the fewest keys that keep its shape (fewer than one key in three frames), replacing the lane's keys within the take. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
@@ -138,6 +139,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `character.zones` | Character Zones | yes | none | List the zones the open character marks, such as head and full_body, with the nodes each covers. |
 | `clip.duplicate` | Duplicate Clip | no | `clip` (string), `name` (string) | Copy one clip under a new name. Undo takes it back. |
 | `clip.get` | Read Clip | yes | `clip` (string) | Read one clip: its rate, length, loop range and each lane with its ease and keys as [frame, value]. |
+| `clip.key_pose` | Key the Pose | no | `clip` (string), `time` (number) | Key the current pose into a clip at a time: every standard control that is off rest, and every control that already has a lane, in one step that Undo takes back. |
 | `clip.list` | Clips | yes | none | List the open character's clips with their length in frames and seconds. |
 | `clip.new` | New Clip | no | `name` (string), `seconds` (number, optional), `rate` (number, optional) | Make an empty clip on the open character. Undo takes it back. |
 | `clip.record` | Record a Take | no | `clip` (string), `kind` (string), `target` (string), `samples` (array) | Write a performed take onto one lane of a clip: samples as [seconds, value], reduced to the fewest keys that keep its shape (fewer than one key in three frames), replacing the lane's keys within the take. Undo takes it back. |

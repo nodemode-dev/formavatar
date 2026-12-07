@@ -165,6 +165,24 @@ def set_key(name: str, kind: str, target: str, time, value) -> dict:
     return _put(clip, "clip_set")
 
 
+def key_pose(name: str, time) -> dict:
+    clip = get(name)
+    frame = _frame_of(clip, time)
+    values = dict(_native("control_values"))
+    laned = {lane["control"] for lane in clip["lanes"] if "control" in lane}
+    chosen = {c: v for c, v in values.items() if abs(v) > 1e-4 or c in laned}
+    if not chosen:
+        raise CommandError("The pose is at rest and no control has a lane yet, so there is nothing to key. Move a control first.")
+    for control, value in chosen.items():
+        lane = _lane(clip, "control", control, True)
+        keys = {k["frame"]: k["value"] for k in lane["keyframes"]}
+        keys[frame] = round(float(value), 5)
+        lane["keyframes"] = [{"frame": f, "value": v} for f, v in sorted(keys.items())]
+    out = _put(clip, "clip_set")
+    out["keyed"] = sorted(chosen)
+    return out
+
+
 def remove_key(name: str, kind: str, target: str, time) -> dict:
     clip = get(name)
     lane = _lane(clip, kind, target, False)

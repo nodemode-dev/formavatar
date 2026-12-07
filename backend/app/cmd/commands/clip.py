@@ -75,6 +75,17 @@ def clip_set_key(_doc, clip: str, kind: str, target: str, time, value) -> dict:
     return service.set_key(clip, kind, target, time, value)
 
 
+@command(
+    "clip.key_pose",
+    "Key the Pose",
+    "Key the current pose into a clip at a time: every standard control that is off rest, and every control that already has a lane, in one step that Undo takes back.",
+    params=(NAME, TIME),
+    own_state=True,
+)
+def clip_key_pose(_doc, clip: str, time) -> dict:
+    return service.key_pose(clip, time)
+
+
 @command("clip.remove_key", "Remove Key", "Remove the key at a time from one lane of a clip; a lane left with no key goes. Undo puts it back.", params=(NAME, KIND, TARGET, TIME), own_state=True)
 def clip_remove_key(_doc, clip: str, kind: str, target: str, time) -> dict:
     return service.remove_key(clip, kind, target, time)
