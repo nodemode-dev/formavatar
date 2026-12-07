@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## Every installer carries NOTICE.md and the licence texts, not only the Linux packages · 0.2.0 (tauri.conf.json)
+
+From 0.2.0 the engine links catchlight's crates, whose MIT and BSD-2-Clause upstream notices must travel with every copy. The template put `NOTICE.md` only into the Linux packages' doc folders, so a Mac or Windows install carried no notice at all. `bundle.resources` now copies `NOTICE.md` and the whole `LICENSES/` folder into the app's resources under `notices/` on every platform, beside the engine; the Linux doc-folder copies stay as they were. Not run: there is no desktop build before 0.10.0, so the bundler has not yet been seen to accept the folder entry.
+
 ## The Mac window buttons sit in the middle of the window's 40 pixel top bar · 0.9.0 (src/traffic_lights.rs)
 
 `traffic_lights.rs` centred the buttons in a 38 pixel row, the height of the title bar of the app the module came from, while this window's top bar is `--topbar-h`, 40 pixels: the buttons sat a pixel above the middle of the bar beside them. `ROW` is now 40. The window holds the buttons' corner free itself (see `frontend/HASHOUT_LOG.md`); the shell is otherwise unchanged. Read, not run: no Mac is available here, and no lane builds the shell.

@@ -40,7 +40,7 @@
       "rpm": { "files": { "/usr/share/licenses/formavatar/LICENSE": "../LICENSE", "/usr/share/doc/formavatar/NOTICE.md": "../NOTICE.md" } },
       "appimage": { "files": { "/usr/share/doc/formavatar/LICENSE": "../LICENSE", "/usr/share/doc/formavatar/NOTICE.md": "../NOTICE.md" } }
     },
-    "resources": { "engine": "engine" },
+    "resources": { "engine": "engine", "../NOTICE.md": "notices/NOTICE.md", "../LICENSES/": "notices/LICENSES/" },
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
     "macOS": {
       "minimumSystemVersion": "14.0",
