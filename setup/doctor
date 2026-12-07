@@ -45,6 +45,8 @@ if [ -x "$venv_py" ]; then
 fi
 ff="${FORMAVATAR_FFMPEG:-$(command -v ffmpeg 2>/dev/null)}"
 if [ -z "$ff" ] && [ "$(app_os)" = macos ]; then for d in /opt/homebrew/bin /usr/local/bin /opt/local/bin; do [ -x "$d/ffmpeg" ] && ff="$d/ffmpeg" && break; done; fi
+voice_dir="$(cd "$FORMAVATAR_ROOT/backend" && [ -x venv/bin/python ] && venv/bin/python -c 'from app.voice import local; s = local.status(); print("ready" if s["ready"] else "missing")' 2>/dev/null || echo missing)"
+if [ "$voice_dir" = ready ]; then ok "local voice (Kokoro and its runtime)"; else warn "local voice" "Speak needs the local voice or a voice server on this computer: ./formavatar install-voice downloads Kokoro once (about 350 MB)"; fi
 if [ -n "$ff" ] && [ -x "$ff" ]; then ok "ffmpeg for video export $("$ff" -hide_banner -version 2>/dev/null | awk 'NR==1{print $3}')"; else warn "ffmpeg" "video export uses an FFmpeg already on this computer (brew install ffmpeg, or set FORMAVATAR_FFMPEG); frames, stills, .clm and web pages need none"; fi
 if [ -x "$venv_py" ] && "$venv_py" -c "import PyInstaller" 2>/dev/null; then ok "pyinstaller in the engine venv"; else warn "pyinstaller" "freezing the engine for a desktop build needs ./formavatar install-desktop"; fi
 if [ -n "$(ls "$FORMAVATAR_ROOT/src-tauri/icons" 2>/dev/null)" ]; then ok "desktop icons"; else warn "desktop icons" "src-tauri/icons is empty; the desktop bundle needs the app's icons"; fi

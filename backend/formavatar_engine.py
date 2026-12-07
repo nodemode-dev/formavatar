@@ -39,6 +39,10 @@ def selfcheck() -> int:
 
     found_ffmpeg = ffmpeg.probe()
     info["ffmpeg"] = found_ffmpeg.get("version") or "not found: video export needs one; frames, stills and web pages do not"
+    from app.voice import local
+
+    voice = local.status()
+    info["local_voice"] = ("ready, runs in " + voice["runs_in"]) if voice["ready"] else "not installed: Speak needs it or a voice server (./formavatar install-voice, or Preferences, Voice)"
     if files.player_dir():
         info["web_player"] = "ok"
     elif getattr(sys, "frozen", False):

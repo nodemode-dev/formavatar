@@ -14,6 +14,9 @@ if exist backend\venv\Scripts\python.exe ( "backend\venv\Scripts\python.exe" -c 
 if exist backend\venv\Scripts\python.exe ( "backend\venv\Scripts\python.exe" -c "import sys, favatar_core as c; sys.exit(0 if c.gpu()['ok'] else 1)" >nul 2>nul && ( echo   ok     gpu for export ) || ( echo   warn   gpu for export, no GPU adapter answered, or the character module predates rendering: run formavatar.bat install-native ) )
 set "FF=%FORMAVATAR_FFMPEG%"
 if not defined FF ( where ffmpeg >nul 2>nul && set "FF=ffmpeg" )
+set "VOICE=missing"
+if exist backend\venv\Scripts\python.exe for /f %%v in ('cd backend ^& venv\Scripts\python.exe -c "from app.voice import local; print('ready' if local.status()['ready'] else 'missing')" 2^>nul') do set "VOICE=%%v"
+if "%VOICE%"=="ready" ( echo   ok     local voice ^(Kokoro and its runtime^) ) else ( echo   warn   local voice, Speak needs it or a voice server on this computer: formavatar.bat install-voice downloads Kokoro once ^(about 350 MB^) )
 if defined FF ( echo   ok     ffmpeg for video export ) else ( echo   warn   ffmpeg, video export uses an FFmpeg already on this computer or FORMAVATAR_FFMPEG; frames, stills, .clm and web pages need none )
 if not exist backend\venv\Scripts\python.exe ( echo   warn   pyinstaller, freezing the engine needs formavatar.bat install-desktop ) else ( "backend\venv\Scripts\python.exe" -m PyInstaller --version >nul 2>nul && ( echo   ok     pyinstaller in the engine venv ) || ( echo   warn   pyinstaller, freezing the engine needs formavatar.bat install-desktop ) )
 if exist src-tauri\icons\icon.ico ( echo   ok     desktop icons ) else ( echo   warn   desktop icons, src-tauri\icons has no icon.ico )
