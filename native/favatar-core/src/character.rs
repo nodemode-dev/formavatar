@@ -1,4 +1,4 @@
-use catchlight_core::{Model, Puppet};
+use catchlight_core::{Model, ParamId, Puppet};
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 
@@ -59,5 +59,26 @@ impl Character {
             out.push(row);
         }
         Ok(out)
+    }
+
+    fn pose(&mut self, param: &str, value: f64) -> PyResult<f32> {
+        let id = self.param_id(param)?;
+        if !value.is_finite() {
+            return Err(refused("not_a_number", format!("{param} cannot be set to {value}")));
+        }
+        let range = self.model.param(&id).map_or((0.0, 0.0), |p| (p.min, p.max));
+        let set = (value as f32).clamp(range.0, range.1);
+        self.puppet.set_param_value(&id, set);
+        Ok(set)
+    }
+}
+
+impl Character {
+    fn param_id(&self, param: &str) -> PyResult<ParamId> {
+        let id = ParamId::new(param).map_err(|why| refused("unknown_param", why))?;
+        if self.model.param(&id).is_none() {
+            return Err(refused("unknown_param", format!("the character has no param {param}")));
+        }
+        Ok(id)
     }
 }

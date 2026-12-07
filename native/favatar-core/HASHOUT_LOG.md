@@ -2,6 +2,10 @@
 
 Why the native character module is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## A pose is clamped to the param's range, and a value that is not a number is refused · 0.2.0 (src/character.rs)
+
+`pose(param, value)` sets the puppet's value and gives back the value it set. It clamps to the param's own min and max, as catchlight's sliders do, so an agent asking for 2 on a -1 to 1 param gets 1 and sees it. NaN and infinities are refused as `not_a_number` before they reach the puppet: the catchlight review found that its own patch path lets NaN through and could not say whether the core rejects it everywhere. An id the model does not have is `unknown_param`, checked against the model rather than left to the puppet, which ignores an unknown id without a word.
+
 ## The tree is a flat list in pre-order, each row naming its parent · 0.2.0 (src/character.rs)
 
 `tree()` lists every node once, in the order catchlight's `.clm` writer and renderer walk them (roots first, children after their parent, siblings in order), with its id, name, kind, parent, enabled flag and z order. A flat list with parents is what the window's Layers panel patches row by row in a later version, and it crosses into Python as plain dicts without a recursive structure to rebuild.
