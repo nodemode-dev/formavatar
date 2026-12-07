@@ -280,3 +280,20 @@ def install(background: bool = True) -> dict:
     if _install["error"]:
         raise CommandError(_install["error"])
     return status()
+
+
+def remove() -> dict:
+    """Give the disk back: the two model files and the voice runtime this app made. Never a Python it did not make."""
+    with _lock:
+        if _install["running"]:
+            raise CommandError("The local voice is being installed; remove it once that has finished.")
+        _install.update(phase="", done=0.0, error=None)
+        _models.clear()
+    for name in FILES:
+        for path in (models_dir() / name, models_dir() / (name + ".json"), models_dir() / (name + ".download")):
+            path.unlink(missing_ok=True)
+    if runtime_dir().is_dir():
+        shutil.rmtree(runtime_dir())
+    _probe.clear()
+    events.publish({"type": "voice_install", **_install, **{k: v for k, v in status().items() if k != "installing"}})
+    return status()
