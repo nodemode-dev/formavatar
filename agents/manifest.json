@@ -250,6 +250,7 @@
         "add-command",
         "add-pane",
         "add-router",
+        "desktop-build",
         "export-and-handoff",
         "family-look",
         "install-and-boot",

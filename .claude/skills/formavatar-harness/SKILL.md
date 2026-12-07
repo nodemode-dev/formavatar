@@ -4,7 +4,7 @@ description: "Use when asked to install, boot, verify, debug or extend the FormA
 license: Apache-2.0
 metadata:
   product: FormAvatar
-  pack-version: "0.9.0"
+  pack-version: "0.10.0"
   audience: developer agent
 ---
 
@@ -32,6 +32,7 @@ The pack never repeats what the code can tell you. Command names come from the c
 | The timeline, clips, keys, playback and scrubbing, recording takes, Layers' bar and locks, the Motion tab | `sub-skills/timeline/SUB-SKILL.md` |
 | Voice takes, Speak, Bake, live lip sync, the voice rows, the graph editor, the mouth chart, keeping Kokoro outside | `sub-skills/voice-and-lipsync/SUB-SKILL.md` |
 | Export: the headless renderer, export jobs, FFmpeg and the mixed voice, the web page, the FormVFX and FormCut hand-offs, the Export dialog and its progress, the mesh overlay | `sub-skills/export-and-handoff/SUB-SKILL.md` |
+| The desktop app: toolchain, build_app, the frozen engine, bundles, running offline, WebKit, .fav association, icons | `sub-skills/desktop-build/SUB-SKILL.md` |
 
 For any task that edits files, load `laws-and-logs` as well as the specialist. It is short and its rules are not negotiable.
 
