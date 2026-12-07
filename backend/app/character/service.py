@@ -244,11 +244,20 @@ def held() -> tuple:
         return current(), _open["name"]
 
 
+_gpu: dict | None = None
+
+
 def gpu() -> dict:
+    global _gpu
+    if _gpu is not None:
+        return _gpu
     native = _native()
     if not hasattr(native, "gpu"):
         return {"ok": False, "why": "The character module was built before rendering was added; run ./formavatar install-native."}
-    return native.gpu()
+    found = native.gpu()
+    if found.get("ok"):
+        _gpu = found
+    return found
 
 
 def saved_as_project(path: str, manifest: dict, size: int) -> None:
