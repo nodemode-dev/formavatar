@@ -21,7 +21,7 @@ const SHAPES: Shape[] = [
 ];
 
 onCharacterView(({ voice }) => {
-  const box = el(`<details class="ui-mouth-chart"><summary>Mouth chart</summary><p class="ui-note">The eight mouths to draw for lip sync, after FormMorpheus's chart, and the standard visemes each one covers. A lit viseme is one this character has.</p><div class="ui-mouth-grid"></div><div class="ui-mouth-add" hidden><p class="ui-note">This character has none of the standard visemes, which Bake writes into.</p><button class="ui-btn" type="button">Add standard visemes</button></div></details>`);
+  const box = el(`<details class="ui-mouth-chart"><summary>Mouth chart</summary><p class="ui-note">The eight mouths to draw for lip sync, after FormMorpheus's chart, and the standard visemes each one covers. A lit viseme is one this character has.</p><div class="ui-mouth-grid"></div><p class="ui-note">To rig a character with its own mouths, draw a mouth sheet in FormVis: nine mouths on white, three by three at one scale (closed neutral, happy and sad; half open neutral, happy and sad; ee, oh and a wide ah), and give it to Rig under Drawn expressions.</p><div class="ui-mouth-add" hidden><p class="ui-note">This character has none of the standard visemes, which Bake writes into.</p><button class="ui-btn" type="button">Add standard visemes</button></div></details>`);
   voice.append(box);
   const grid = q(box, '.ui-mouth-grid');
   for (const s of SHAPES) {
