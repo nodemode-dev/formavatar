@@ -4,8 +4,6 @@ import { characterStore } from '../io/character';
 import { clipStore } from '../io/clips';
 import { commands } from './commands';
 import { itemsOf, MENUS } from './menu';
-import { notice } from './notice';
-import { VERSION } from '../version';
 
 /** The macOS menu bar, after FormVFX's and FormDeck's native-menu.ts (B19): in the desktop app on a Mac the menus live in
  *  the system's global bar, built from the same MENUS as the in-window bar so the two cannot disagree, and the in-window
@@ -57,7 +55,7 @@ async function build(): Promise<void> {
     const top: unknown[] = [await api.Submenu.new({
       text: 'FormAvatar',
       items: [
-        await entry('About FormAvatar', undefined, true, () => notice(`FormAvatar ${VERSION}, a Form family app. Apache-2.0.`, 'info')),
+        await entry('About FormAvatar', undefined, true, () => commands.run('help.about')),
         await sep(),
         await entry('Settings...', 'Mod+,', true, () => commands.run('preferences.open')),
         await sep(),
@@ -77,8 +75,6 @@ async function build(): Promise<void> {
       if (name === 'Window') items.push(await sep(), await predefined('Minimize'), await predefined('Fullscreen'));
       if (items.length) top.push(await api.Submenu.new({ text: name, items: items as never[] }));
     }
-    const help = [await entry('Search Commands...', 'Mod+K', true, () => commands.run('palette.open')), await entry('Every Command...', undefined, true, () => commands.run('palette.open'))];
-    top.push(await api.Submenu.new({ text: 'Help', items: help as never[] }));
     const menu = await api.Menu.new({ items: top as never[] });
     await menu.setAsAppMenu();
     document.documentElement.classList.add('has-native-menus');
