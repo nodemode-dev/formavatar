@@ -1,0 +1,9 @@
+.ui-prefs-section { display: grid; gap: var(--space-2); padding: var(--space-3) 0; border-top: var(--line-w) solid var(--line-1); }
+.ui-prefs-section:first-child { border-top: 0; padding-top: 0; }
+.ui-prefs-head { margin: 0; color: var(--text-primary); font-size: var(--fs-13); font-weight: var(--fw-bold); }
+.ui-prefs-section .ui-note { margin: 0; }
+.ui-prefs-choices { display: flex; gap: var(--space-4); }
+.ui-prefs-choice { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-primary); font-size: var(--fs-13); cursor: pointer; }
+.ui-prefs-rendering { height: var(--ctl); max-width: 100%; }
+.ui-prefs-agents { justify-self: start; }
+.ui-prefs-path { margin: 0; color: var(--text-primary); font-family: var(--font-mono); font-size: var(--fs-12); overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; min-height: 1lh; }
