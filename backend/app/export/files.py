@@ -53,8 +53,11 @@ def reveal(path: Path) -> dict:
 
 
 def player_dir() -> Path | None:
+    import sys
+
     built = config.dist_dir()
-    for folder in ((built / "embed-player") if built else None, config.REPO_DIR / "frontend" / "node_modules" / "@catchlight" / "player"):
+    packed = Path(getattr(sys, "_MEIPASS", "")) / "frontend_dist" / "embed-player" if getattr(sys, "frozen", False) else None
+    for folder in (packed, (built / "embed-player") if built else None, config.REPO_DIR / "frontend" / "node_modules" / "@catchlight" / "player"):
         if folder and (folder / "dist" / "wasm" / "catchlight_bg.wasm").is_file():
             return folder
     return None
