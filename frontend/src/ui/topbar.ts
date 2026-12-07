@@ -1,4 +1,5 @@
 import { onShellMounted } from '../app';
+import { characterStore } from '../io/character';
 import { CommandPalette } from './command-palette';
 import { commands, keyLabel } from './commands';
 import { el, q, setAttr } from './dom';
@@ -17,6 +18,16 @@ commands.add(
     group: 'Window',
     keys: 'Mod+Shift+H',
     run: () => showView('home'),
+  },
+  {
+    id: 'view.stage',
+    title: 'Back to the Stage',
+    summary: 'Leave Home and go back to the open character on the Stage.',
+    icon: 'chevronLeft',
+    group: 'Window',
+    keys: 'Alt+ArrowLeft',
+    enabled: () => currentView() === 'home' && characterStore.view().state.open,
+    run: () => showView('character'),
   },
   {
     id: 'palette.open',
