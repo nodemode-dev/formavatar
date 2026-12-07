@@ -229,13 +229,19 @@ def snapshot() -> tuple[bytes, dict]:
         return native_call(character.save), dict(_open["manifest"] or {})
 
 
-def renderer(clip: str | None, width: int, height: int, background: tuple | None):
+def renderer(clip: str | None, width: int, height: int, background: tuple | None, of: tuple | None = None):
     native = _native()
     if not hasattr(native, "Render"):
         raise CommandError("The character module was built before rendering was added. Run ./formavatar install-native, then restart FormAvatar.")
     with _lock:
-        character = current()
-        return native_call(native.Render, character, clip, width, height, background), Path(_open["name"] or "character").stem
+        character, name = of if of is not None else (current(), _open["name"])
+        return native_call(native.Render, character, clip, width, height, background), Path(name or "character").stem
+
+
+def held() -> tuple:
+    """The open character and its name, for work that must keep to it after the person switches tabs."""
+    with _lock:
+        return current(), _open["name"]
 
 
 def gpu() -> dict:
