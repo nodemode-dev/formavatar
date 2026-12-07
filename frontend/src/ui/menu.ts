@@ -6,7 +6,7 @@ import { icon } from './icons';
 import { barFloor, menuCap, MORE_PILL, moreHint } from './menu-fit';
 import { invoke } from './run';
 
-interface Item { key: string; label: string; meta: string; icon: string; why: string; enabled: boolean; run: () => void }
+export interface Item { key: string; label: string; meta: string; icon: string; why: string; enabled: boolean; run: () => void; keys?: string }
 
 const ITEM = '<button class="ui-menu-item" type="button" role="menuitem"><span class="ui-menu-icon"></span><span class="ui-menu-label"></span><span class="ui-menu-meta"></span></button>';
 
@@ -19,22 +19,22 @@ function fill(node: HTMLElement, item: Item): void {
 }
 
 const fromEngine = (c: CatalogueCommand): Item => ({ key: `engine:${c.name}`, label: c.params.length ? `${c.title}...` : c.title, meta: '', icon: 'command', why: c.summary, enabled: true, run: () => invoke(c) });
-const fromWindow = (c: WindowCommand): Item => ({ key: `window:${c.id}`, label: c.title, meta: keyLabel(c.keys), icon: c.icon, why: c.summary, enabled: commands.enabled(c), run: () => { commands.run(c.id); } });
+const fromWindow = (c: WindowCommand): Item => ({ key: `window:${c.id}`, label: c.title, meta: keyLabel(c.keys), icon: c.icon, why: c.summary, enabled: commands.enabled(c), run: () => { commands.run(c.id); }, keys: c.keys });
 const SEP: Item = { key: 'sep', label: '', meta: '', icon: '', why: '', enabled: false, run: () => undefined };
 
 /** The family's menu bar: each name opens its own menu of window commands (w:) and engine commands (e:), in the order
  *  FormVis and FormDeck use; Commands lists every engine command, as the single menu did before 0.12.0. A reference to a
  *  command that is not there (a part not loaded yet) is left out rather than shown dead. */
-const MENUS: Record<string, string[]> = {
-  File: ['w:view.home', 'w:view.stage', 'e:project.open', 'e:character.open', '-', 'w:rig.open', '-', 'e:project.save', 'e:character.save', '-', 'w:export.open', '-', 'e:character.close', '-', 'w:preferences.open'],
+export const MENUS: Record<string, string[]> = {
+  File: ['w:view.home', 'w:view.stage', 'e:project.open', 'e:character.open', '-', 'w:rig.open', 'e:take.import', '-', 'e:project.save', 'e:character.save', '-', 'w:export.open', '-', 'e:character.close', '-', 'w:preferences.open'],
   Edit: ['w:edit.undo', 'w:edit.redo', '-', 'e:character.reset', 'e:character.check'],
   View: ['w:view.zoom_in', 'w:view.zoom_out', 'w:view.fit', 'w:view.actual', '-', 'w:stage.pick', 'w:stage.pan', '-', 'w:stage.look', 'w:stage.blink', 'w:stage.motion', 'w:stage.zones', 'w:stage.mesh', '-', 'w:panels.fold', 'w:theme.toggle'],
-  Character: ['w:timeline.play', 'w:timeline.start', 'w:timeline.key', 'w:timeline.record', '-', 'e:clip.new', 'e:clip.duplicate', '-', 'w:voice.line', 'e:character.add_standard_visemes', '-', 'e:rig.again', 'e:rig.open_in_formvis'],
-  Window: ['w:tabs.next', 'w:tabs.previous', '-', 'w:dock.toggle', 'w:dock.terminal', '-', 'w:palette.open'],
+  Character: ['w:timeline.play', 'w:timeline.start', 'w:timeline.key', 'w:timeline.record', '-', 'e:clip.new', 'e:clip.duplicate', '-', 'w:rig.add_arms_window', 'e:motion.add', 'e:look.apply', '-', 'w:voice.line', 'e:character.add_standard_visemes', '-', 'e:rig.again', 'e:rig.open_in_formvis'],
+  Window: ['w:workspace.animate', 'w:workspace.layers_and_mesh', 'w:workspace.character', 'w:workspace.voice', 'w:workspace.reset', '-', 'w:tabs.next', 'w:tabs.previous', '-', 'w:dock.toggle', 'w:dock.terminal', '-', 'w:palette.open'],
   Commands: ['*'],
 };
 
-function itemsOf(name: string): Item[] {
+export function itemsOf(name: string): Item[] {
   if (MENUS[name]?.[0] === '*') return catalogue.all().map(fromEngine);
   const out: Item[] = [];
   for (const ref of MENUS[name] ?? []) {
