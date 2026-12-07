@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## build_native.bat does the same under cmd · 0.2.0 (build_native.bat)
+
+The Windows twin takes the same steps in the same order with `cmd`'s words: the venv's `activate.bat`, `where cargo`, `maturin develop` with `PROFILE` set from the arguments, and the same refusal of an unknown option. Every step ends the script with its own exit code on failure, and `pushd` is undone before an early exit so the caller's folder is left as it was. Not run: there is no Windows here.
+
 ## build_native builds the character module into the engine's venv · 0.2.0 (build_native)
 
 `setup/build_native` follows FormVFX's script of the same name (Apache-2.0, `setup/build_native` at FormVFX 0.62.1): activate the engine's venv, make sure cargo and maturin are there, `maturin develop` in `native/favatar-core` (release by default, `--dev` for a quick debug build), then import the module and print its capabilities, so a build that did not land in the venv fails here and not at the engine's first start. Two things differ. When rustup is on the machine it first runs `rustup toolchain install` in the crate's folder, which installs the Rust named by the crate's `rust-toolchain.toml` (1.100.1); rustup 1.28.0 stopped doing that by itself on first use, and without it a fresh machine fails with an unhelpful cargo error. An option other than `--dev` is refused with a sentence, as `install_all` refuses one other than `--lite`.
