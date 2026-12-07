@@ -160,6 +160,20 @@ impl Character {
         Ok(out)
     }
 
+    fn node<'py>(&self, py: Python<'py>, node: &str) -> PyResult<Bound<'py, PyDict>> {
+        let id = node_id(&self.model, node)?;
+        let row = PyDict::new(py);
+        if let Some(n) = self.model.node(&id) {
+            row.set_item("id", id.as_str())?;
+            row.set_item("name", n.properties.name.as_str())?;
+            row.set_item("kind", n.kind.name())?;
+            row.set_item("parent", n.parent().map(|p| p.as_str()))?;
+            row.set_item("enabled", n.properties.enabled)?;
+            row.set_item("z", n.properties.z_order)?;
+        }
+        Ok(row)
+    }
+
     fn params<'py>(&self, py: Python<'py>) -> PyResult<Vec<Bound<'py, PyDict>>> {
         let mut out = Vec::with_capacity(self.model.param_ids().len());
         for id in self.model.param_ids() {
