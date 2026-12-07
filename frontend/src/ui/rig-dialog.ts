@@ -12,8 +12,12 @@ const BODY = `<section class="ui-rig-way is-primary"><h3 class="ui-rig-head">${i
 <p class="ui-note">The default way in: a FormVis document (.fvd) with one layer for each part that moves, named as the rigger reads them (face, front hair, eyewhite-l and so on).</p>
 <div class="ui-rig-row"><input class="ui-input ui-rig-fvd" type="text" placeholder="/Users/you/art/character.fvd" aria-label="FormVis document path" spellcheck="false"><button class="ui-btn" type="button" data-rig="preview">Preview</button><button class="ui-btn ui-btn-primary" type="button" data-rig="formvis">Rig</button></div>
 <label class="ui-field"><span>Whole drawing (optional)</span><input class="ui-input ui-rig-drawing" type="text" placeholder="/Users/you/art/character-flat.png" aria-label="Whole drawing PNG path" spellcheck="false"><span class="ui-field-note">The character as one flat PNG, exported from FormVis; it helps the rigger fill parts hidden behind others.</span></label>
+<details class="ui-rig-art ui-disclosure"><summary>Drawn expressions (optional)</summary>
+<label class="ui-field"><span>Mouth sheet</span><input class="ui-input ui-rig-mouths" type="text" placeholder="/Users/you/art/character-mouths.png" aria-label="Mouth sheet PNG path" spellcheck="false"><span class="ui-field-note">Nine mouths drawn in FormVis on white, three by three at one scale: closed neutral, happy, sad; half open neutral, happy, sad; then ee, oh and a wide ah. The rig takes its mouths and visemes from them.</span></label>
+<label class="ui-field"><span>Closed eyes</span><input class="ui-input ui-rig-eyes" type="text" placeholder="/Users/you/art/character-eyes-closed.png" aria-label="Closed eyes PNG path" spellcheck="false"><span class="ui-field-note">The whole drawing again with both eyes shut, exported at the same size and place; the rig blinks with it.</span></label>
+</details>
 <div class="ui-rig-report" hidden></div></section>
-<details class="ui-rig-other"><summary>Other ways in</summary>
+<details class="ui-rig-other ui-disclosure"><summary>Other ways in</summary>
 <div class="ui-rig-way"><h3 class="ui-rig-head">A layered PSD</h3><div class="ui-rig-row"><input class="ui-input ui-rig-psd" type="text" placeholder="/Users/you/art/character.psd" aria-label="PSD path" spellcheck="false"><button class="ui-btn" type="button" data-rig="psd">Rig</button></div></div>
 <div class="ui-rig-way"><h3 class="ui-rig-head">A layer folder</h3><p class="ui-note">A folder of part pictures with an info.json, as some layer-separation tools write.</p><div class="ui-rig-row"><input class="ui-input ui-rig-folder" type="text" placeholder="/Users/you/art/character-layers" aria-label="Layer folder path" spellcheck="false"><button class="ui-btn" type="button" data-rig="folder">Rig</button></div></div>
 </details>
@@ -69,7 +73,10 @@ class RigDialog extends Dialog {
         }
       } else {
         const drawing = q<HTMLInputElement>(this.body, '.ui-rig-drawing').value.trim();
-        await api.run(act === 'formvis' ? 'rig.formvis' : act === 'psd' ? 'rig.psd' : 'rig.folder', { path, ...(act === 'formvis' && drawing ? { drawing } : {}) });
+        const mouths = this.field('.ui-rig-mouths');
+        const eyes = this.field('.ui-rig-eyes');
+        const art = { ...(mouths ? { mouth_sheet: mouths } : {}), ...(eyes ? { closed_eyes: eyes } : {}) };
+        await api.run(act === 'formvis' ? 'rig.formvis' : act === 'psd' ? 'rig.psd' : 'rig.folder', { path, ...(act === 'formvis' && drawing ? { drawing } : {}), ...art });
         setText(this.status, '');
         this.close();
       }

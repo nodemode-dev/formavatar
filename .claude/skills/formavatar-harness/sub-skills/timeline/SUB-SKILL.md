@@ -25,6 +25,7 @@ Read the 0.7.0 entries of `native/favatar-core/HASHOUT_LOG.md`, `backend/HASHOUT
 - The playhead moves by `transform` only, once a frame; lanes and keys are keyed and patched with `patchList`.
 - A clip change redraws the Stage (`clip_set` is in the Stage's reload set); the transport plays again after the redraw when it was playing.
 - A take is reduced in the engine (fewer than one key in three frames) and replaces the lane only within its span.
+- The head is one row and must fit: it is a size container, and its `@container` steps (1060, 860, 720 px) drop words, then the zoom, then fold the clip buttons into the Clip menu. A new head control needs its own step or a place in that menu; measure `scrollWidth` against `clientWidth` at a 1024 px window in WebKit.
 
 ## Prove it
 

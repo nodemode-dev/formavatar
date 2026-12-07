@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "FormAvatar",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "identifier": "ai.nodemode.formavatar",
   "build": {
     "frontendDist": "../frontend/dist"
@@ -30,14 +30,17 @@
   "bundle": {
     "active": true,
     "targets": "all",
-    "category": "Productivity",
+    "category": "GraphicsAndDesign",
     "shortDescription": "2.5D character avatars made layer by layer in FormVis: rig, animate and give them a voice, on your own computer.",
     "longDescription": "2.5D character avatars made layer by layer in FormVis: rig, animate and give them a voice, on your own computer.",
     "copyright": "Copyright 2026 NodeAgentc, Inc.",
+    "fileAssociations": [
+      { "ext": ["fav"], "name": "FormAvatar Project", "description": "FormAvatar character project", "role": "Editor", "mimeType": "application/x-formavatar" }
+    ],
     "licenseFile": "../LICENSE",
     "linux": {
-      "deb": { "files": { "/usr/share/doc/formavatar/LICENSE": "../LICENSE", "/usr/share/doc/formavatar/NOTICE.md": "../NOTICE.md" } },
-      "rpm": { "files": { "/usr/share/licenses/formavatar/LICENSE": "../LICENSE", "/usr/share/doc/formavatar/NOTICE.md": "../NOTICE.md" } },
+      "deb": { "depends": ["libvulkan1"], "files": { "/usr/share/doc/formavatar/LICENSE": "../LICENSE", "/usr/share/doc/formavatar/NOTICE.md": "../NOTICE.md" } },
+      "rpm": { "depends": ["vulkan-loader"], "files": { "/usr/share/licenses/formavatar/LICENSE": "../LICENSE", "/usr/share/doc/formavatar/NOTICE.md": "../NOTICE.md" } },
       "appimage": { "files": { "/usr/share/doc/formavatar/LICENSE": "../LICENSE", "/usr/share/doc/formavatar/NOTICE.md": "../NOTICE.md" } }
     },
     "resources": { "engine": "engine", "../NOTICE.md": "notices/NOTICE.md", "../LICENSES/": "notices/LICENSES/" },

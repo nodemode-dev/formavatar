@@ -4,9 +4,9 @@ import { icon } from './icons';
 import { runCommand } from './run';
 import { onTimeline } from './timeline';
 
-const TIMING = `<label>Length<input class="ui-num" type="number" min="0.1" max="600" step="0.5" data-field="seconds" aria-label="Length in seconds"><span>s</span></label>
-<label>Rate<input class="ui-num" type="number" min="1" max="240" step="1" data-field="rate" aria-label="Frames a second"><span>fps</span></label>
-<label>Loop<input class="ui-num" type="number" min="0" step="0.1" data-field="loop_start" aria-label="Loop start in seconds"><span>to</span><input class="ui-num" type="number" min="0" step="0.1" data-field="loop_end" aria-label="Loop end in seconds"></label>`;
+const TIMING = `<label title="Length in seconds"><span class="ui-tl-word">Length</span><input class="ui-num" type="number" min="0.1" max="600" step="0.5" data-field="seconds" aria-label="Length in seconds"><span class="ui-tl-unit">s</span></label>
+<label title="Frames a second"><span class="ui-tl-word">Rate</span><input class="ui-num" type="number" min="1" max="240" step="1" data-field="rate" aria-label="Frames a second"><span class="ui-tl-unit">fps</span></label>
+<label title="Loop range in seconds"><span class="ui-tl-word">Loop</span><input class="ui-num" type="number" min="0" step="0.1" data-field="loop_start" aria-label="Loop start in seconds"><span>to</span><input class="ui-num" type="number" min="0" step="0.1" data-field="loop_end" aria-label="Loop end in seconds"></label>`;
 
 const HEIGHT_KEY = 'formavatar.tlHeight';
 const FOLD_KEY = 'formavatar.tlFolded';

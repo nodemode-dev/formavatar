@@ -2,6 +2,28 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.10.0
+
+Desktop readiness: the Linux desktop app is built and run with the network off, projects open from the file manager, the window is checked in the desktop's WebKit, and a character can get its mouths and blink from your own drawings.
+
+For the person using it:
+
+- Open a `.fav` project from the file manager, or give it to FormAvatar on the command line: it opens in the window, and in the window already open when FormAvatar is running. The app is listed under Graphics and Design.
+- Rig takes two drawings beside the layers, under Drawn expressions: a mouth sheet (nine mouths on white, three by three) and the eyes closed. The character gets its mouth shapes for lip sync and its blink from them, and Rig Again uses them again. The mouth chart says how to draw the sheet.
+- Edit in FormVis: select a part of a character rigged from FormVis and the button in Layers' bar opens the document and names the layer to change. A part the rigger made itself is refused with a sentence that says so.
+- The window fits narrow and short windows: the timeline's head gives way word by word and then folds its clip buttons into one Clip menu, the Export dialog lays its formats out beside the options, and the Stage still draws at the smallest window.
+- Selects, number fields and the folding sections look the same in the desktop app as in a browser.
+- The app carries a plain stand-in icon until the owners' icon arrives.
+
+For developers:
+
+- `src-tauri`: `open_files.rs` hands `.fav` paths from the launch, a second launch and the Mac's Open event to the window; `fileAssociations`, the GraphicsAndDesign category, and the Vulkan loader as a `.deb` and `.rpm` dependency; `rustfmt.toml` at the shell's width. Built as deb, rpm and AppImage on Linux and run with no network; macOS and Windows not run.
+- `native/favatar-core`: `rig_layers` and `rig_psd` take `mouth_sheet` and `closed_eyes` (the auto-rigger's `ExpressionArt`).
+- Engine: `rig.formvis`, `rig.psd` and `rig.folder` take `mouth_sheet` and `closed_eyes`, kept in the project's source; `rig.open_in_formvis` takes a `node`. An unmade thumbnail answers 204. The self-check passes from source without a built window and still fails a frozen engine that lacks the web player (CI's engine job failed on it).
+- CI: a `shell` job runs `cargo fmt --check` and `clippy -D warnings` over the desktop shell.
+- A third skill pack, `formavatar-rigging`; the harness pack's `desktop-build` sub-skill; `EVALS.json` in each pack.
+- `docs/REVIEW.md` answers the clauses `formapp validate` leaves to the owners.
+
 ## 0.9.0
 
 Export: FormAvatar now sends a character to FormVFX and FormCut, and exports it as video, frames, a still, a .clm file or a web page.

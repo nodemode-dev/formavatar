@@ -36,7 +36,16 @@
 .ui-input { height: var(--ctl-md); min-width: 0; padding: 0 var(--space-2); border: var(--line-w) solid var(--line-2); border-radius: var(--radius-md); background: var(--surface-field); color: var(--text-primary); font: inherit; font-size: var(--fs-13); user-select: text; -webkit-user-select: text; }
 .ui-input:focus { outline: none; border-color: var(--accent-line); }
 .ui-input::placeholder { color: var(--text-muted); }
+select.ui-input { -webkit-appearance: none; appearance: none; padding-right: var(--space-6); background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%); background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%; background-size: 5px 5px; background-repeat: no-repeat; cursor: pointer; }
+select.ui-input:hover { border-color: var(--line-3); }
+.ui-num { -moz-appearance: textfield; appearance: textfield; }
+.ui-num::-webkit-inner-spin-button, .ui-num::-webkit-outer-spin-button { -webkit-appearance: none; appearance: none; margin: 0; }
 
 .ui-note { color: var(--text-muted); font-size: var(--fs-11); line-height: var(--lh); }
+
+.ui-disclosure > summary { display: flex; align-items: center; gap: var(--space-2); list-style: none; }
+.ui-disclosure > summary::-webkit-details-marker { display: none; }
+.ui-disclosure > summary::before { content: ""; flex: none; border-block: 4px solid transparent; border-left: 5px solid currentColor; }
+.ui-disclosure[open] > summary::before { transform: rotate(90deg); }
 
 :focus-visible { outline: var(--space-hair) solid var(--accent-line); outline-offset: var(--line-w); }

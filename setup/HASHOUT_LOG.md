@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## The commit identity is the makers', set in the checkout · 0.10.0 (../CLAUDE.md, ../AGENTS.md)
+
+kit fix rules-summary-and-author: CLAUDE.md already opens with FormAvatar's own summary, and its author is its makers, `nodemode-ai <mackin@nodemode.ai>` (the owner's word at 0.1.0), not the template's owner. The fix's advice to take whatever identity git has on a computer is not followed, because the owner chose one identity for every machine that commits here; the rules now say to set it in the checkout with `git config user.name` and `git config user.email` (or `-c`), never globally and never from another repository. `src-tauri/Cargo.toml` has no authors line.
+
 ## doctor names the GPU and FFmpeg; CI renders a frame · 0.9.0 (doctor, doctor.bat, ../.github/workflows/ci.yml)
 
 Export needs a GPU adapter (any wgpu PRIMARY backend; lavapipe on a Linux box without one) and, for video only, an FFmpeg already installed. doctor asks the character module's `gpu()` and looks for FFmpeg as the engine does, and both are warnings, never FAIL, because the rest of the app runs without them. CI's engine job installs `mesa-vulkan-drivers` and renders one frame of Lan's idle clip through the module, so a change that breaks rendering fails in CI rather than on a person's computer; its time limit rose to 25 minutes for wgpu's build.

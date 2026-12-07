@@ -97,7 +97,7 @@ export async function binary(method: 'GET' | 'PUT', path: string, body?: Blob): 
   } catch {
     throw new ApiError(0, 'The engine is not reachable');
   }
-  if (res.status === 404 && method === 'GET') return null;
+  if ((res.status === 404 || res.status === 204) && method === 'GET') return null;
   if (!res.ok) throw await failure(res);
   return method === 'GET' ? await res.arrayBuffer() : null;
 }

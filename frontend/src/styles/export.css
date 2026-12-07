@@ -1,5 +1,9 @@
-.ui-dialog.ui-dialog-export { width: min(720px, calc(100vw - var(--space-8))); }
-.ui-dialog-export .ui-dialog-body { display: grid; gap: var(--space-4); }
+.ui-dialog.ui-dialog-export { width: min(780px, calc(100vw - var(--space-8))); }
+.ui-dialog-export .ui-dialog-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: var(--space-4); }
+.ui-export-family { grid-column: 1 / -1; }
+.ui-export-options { grid-column: 2; grid-row: 2; margin-top: calc(var(--fs-11) * 1.4 + var(--space-2)); }
+.ui-export-card:focus, .ui-export-row:focus { outline: none; }
+.ui-export-card:focus-visible, .ui-export-row:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 2px; }
 .ui-dialog-export .ui-dialog-foot { display: flex; align-items: center; gap: var(--space-2); }
 .ui-export-head { margin: 0 0 var(--space-2); color: var(--text-muted); font-size: var(--fs-11); font-weight: var(--fw-medium); letter-spacing: 0.04em; text-transform: uppercase; }
 .ui-export-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
@@ -13,13 +17,15 @@
 .ui-export-line { grid-column: 2; color: var(--text-muted); font-size: var(--fs-11); line-height: var(--lh); }
 .ui-export-card .ui-export-title::after { content: ""; display: inline-block; width: var(--space-2); height: var(--space-2); margin-left: var(--space-2); border-radius: var(--radius-pill); background: var(--text-muted); vertical-align: middle; }
 .ui-export-card.is-running .ui-export-title::after { background: var(--ok); }
-.ui-export-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
-.ui-export-row { padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); }
+.ui-export-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
+.ui-export-row { grid-template-columns: auto auto minmax(0, 1fr); grid-template-rows: auto; padding: 7px var(--space-3); border-radius: var(--radius-md); }
+.ui-export-row .ui-icon { grid-row: auto; }
+.ui-export-row .ui-export-line { grid-column: 3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-export-options { display: grid; gap: var(--space-2); padding: var(--space-3); border: var(--line-w) solid var(--line-1); border-radius: var(--radius-lg); background: var(--bg-secondary); }
-.ui-export-opt { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: var(--space-3); color: var(--text-secondary); font-size: var(--fs-12); }
+.ui-export-opt { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; gap: var(--space-3); color: var(--text-secondary); font-size: var(--fs-12); }
 .ui-export-opt[hidden] { display: grid; visibility: hidden; }
 .ui-export-opt.ui-check[hidden] { display: flex; }
-.ui-export-opt.ui-check { display: flex; padding-left: calc(96px + var(--space-3)); }
+.ui-export-opt.ui-check { display: flex; padding-left: calc(76px + var(--space-3)); }
 .ui-export-opt > .ui-segmented { justify-self: start; }
 .ui-dialog-export .ui-grow { flex: 1; }
 .ui-export-size, .ui-export-bg { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }

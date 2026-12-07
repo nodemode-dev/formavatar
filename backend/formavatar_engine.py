@@ -39,7 +39,12 @@ def selfcheck() -> int:
 
     found_ffmpeg = ffmpeg.probe()
     info["ffmpeg"] = found_ffmpeg.get("version") or "not found: video export needs one; frames, stills and web pages do not"
-    info["web_player"] = "ok" if files.player_dir() else "missing: build the window to carry it"
+    if files.player_dir():
+        info["web_player"] = "ok"
+    elif getattr(sys, "frozen", False):
+        info["web_player"] = "missing: the packed window does not carry it"
+    else:
+        info["web_player"] = "not built: ./formavatar build puts it beside the window, for web page export"
     info["dist_bundled"] = os.path.isdir(os.path.join(resource_dir(), "frontend_dist"))
     if getattr(sys, "frozen", False):
         info["window"] = "ok" if info["dist_bundled"] else "missing: the window (frontend_dist) was not packed"
