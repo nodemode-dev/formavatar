@@ -3,6 +3,7 @@ import { clipStore, type ClipView, type ClipsState } from '../io/clips';
 import { onCharacterView } from './character-view';
 import { q, setAttr, setClass, setDisabled, setHidden } from './dom';
 import { icon } from './icons';
+import { PointMenu, type PointItem } from './point-menu';
 import { invoke, runCommand } from './run';
 import type { Stage } from './stage';
 
@@ -12,6 +13,7 @@ const VIEW = `<div class="ui-group-head ui-tl-head">
 <button class="ui-icon-btn" type="button" data-act="duplicate" title="Duplicate the clip" aria-label="Duplicate the clip">${icon('copy')}</button>
 <button class="ui-icon-btn" type="button" data-act="rename" title="Rename the clip" aria-label="Rename the clip">${icon('edit')}</button>
 <button class="ui-icon-btn" type="button" data-act="remove" title="Remove the clip" aria-label="Remove the clip">${icon('delete')}</button>
+<button class="ui-icon-btn ui-tl-clip-more" type="button" data-act="clip-menu" title="Clip" aria-label="Clip" aria-haspopup="menu">${icon('more')}</button>
 <span class="ui-tl-sep"></span>
 <span class="ui-tl-transport"></span>
 <span class="ui-tl-grow"></span>
@@ -63,8 +65,16 @@ onCharacterView(({ timeline, stage }) => {
   };
 
   select.addEventListener('change', () => clipStore.choose(select.value));
+  const clipMenu = new PointMenu('Clip');
   timeline.addEventListener('click', (e) => {
-    const act = (e.target as HTMLElement).closest<HTMLElement>('[data-act]')?.dataset.act;
+    const button = (e.target as HTMLElement).closest<HTMLElement>('[data-act]');
+    if (button?.dataset.act === 'clip-menu') {
+      const r = button.getBoundingClientRect();
+      const item = (label: string, glyph: string, name: string): PointItem => ({ label, icon: glyph, run: () => { head.querySelector<HTMLElement>(`:scope > [data-act="${name}"]`)?.click(); } });
+      clipMenu.openAt(r.left, r.bottom + 4, [item('New clip', 'add', 'new'), ...(state.current ? [item('Duplicate the clip', 'copy', 'duplicate'), item('Rename the clip', 'edit', 'rename'), item('Remove the clip', 'delete', 'remove')] : [])], button);
+      return;
+    }
+    const act = button?.dataset.act;
     const current = state.current;
     if (act === 'new') {
       const name = uniqueName('Clip', state.names);

@@ -22,6 +22,11 @@
   .ui-tl-timing .ui-num { width: 40px; }
   .ui-tl-head .ui-tl-zoom { display: none; }
 }
+.ui-tl-head .ui-tl-clip-more { display: none; }
+@container (max-width: 720px) {
+  .ui-tl-head > [data-act="new"], .ui-tl-head > [data-act="duplicate"], .ui-tl-head > [data-act="rename"], .ui-tl-head > [data-act="remove"], .ui-tl-head > .ui-tl-sep, .ui-tl-unit { display: none; }
+  .ui-tl-head .ui-tl-clip-more { display: inline-flex; }
+}
 .ui-char-stage-col.is-tl-folded .ui-tl-body, .ui-char-stage-col.is-tl-folded .ui-timeline .ui-group-empty { display: none; }
 .ui-icon-btn.is-on { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-ink); }
 .ui-icon-btn.ui-tl-rec.is-on { color: var(--danger); }
