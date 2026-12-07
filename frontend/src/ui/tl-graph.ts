@@ -43,6 +43,7 @@ onTimeline(({ body }) => {
     const reply = (await api.run('clip.curve', { clip: c.name, kind: lane.kind, target: lane.target, points: 300 })) as { result?: { frames: number[]; values: number[] } };
     if (t !== ticket || !reply.result) return;
     const { frames, values } = reply.result;
+    graph.style.top = `${24 + (track.querySelector<HTMLElement>('.ui-tl-audio-lanes')?.offsetHeight ?? 0)}px`;
     const [lo, hi] = range(lane, values);
     const w = Math.max(1, track.clientWidth);
     const h = Math.max(1, graph.clientHeight);

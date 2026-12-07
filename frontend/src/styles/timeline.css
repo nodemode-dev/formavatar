@@ -39,7 +39,7 @@
 .ui-tl-playhead::before { content: ""; position: absolute; top: 0; left: -5px; width: 11px; height: 10px; clip-path: polygon(0 0, 100% 0, 50% 100%); background: var(--accent-color); }
 .ui-tl-graph { position: absolute; left: 0; right: 0; top: 24px; bottom: 0; z-index: var(--z-raised); min-height: 140px; border-top: var(--line-w) solid var(--line-0); background: color-mix(in srgb, var(--surface-0) 94%, transparent); }
 .ui-tl-graph[hidden] { display: none; }
-.ui-tl-graph-title { position: absolute; left: 8px; top: 6px; color: var(--text-muted); font-size: var(--fs-11); text-transform: capitalize; pointer-events: none; }
+.ui-tl-graph-title { position: absolute; left: 8px; top: 6px; color: var(--text-muted); font-size: var(--fs-11); pointer-events: none; }
 .ui-tl-graph-svg { display: block; width: 100%; height: 100%; }
 .ui-tl-graph-curve { fill: none; stroke: var(--accent-color); stroke-width: 1.5; }
 .ui-tl-graph-zero { fill: none; stroke: var(--line-2); stroke-dasharray: 3 3; }
