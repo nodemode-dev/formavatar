@@ -75,6 +75,24 @@ impl Character {
         Ok(set)
     }
 
+    fn pose_many(&mut self, values: Vec<(String, f64)>) -> PyResult<Vec<f32>> {
+        let mut checked = Vec::with_capacity(values.len());
+        for (param, value) in &values {
+            let id = self.param_id(param)?;
+            if !value.is_finite() {
+                return Err(refused("not_a_number", format!("{param} cannot be set to {value}")));
+            }
+            let range = self.model.param(&id).map_or((0.0, 0.0), |p| (p.min, p.max));
+            checked.push((id, (*value as f32).clamp(range.0, range.1)));
+        }
+        let mut set = Vec::with_capacity(checked.len());
+        for (id, value) in checked {
+            self.puppet.set_param_value(&id, value);
+            set.push(value);
+        }
+        Ok(set)
+    }
+
     fn value(&self, param: &str) -> PyResult<f32> {
         let id = self.param_id(param)?;
         let default = self.model.param(&id).map_or(0.0, |p| p.default);
