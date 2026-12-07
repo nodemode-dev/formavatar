@@ -4,12 +4,13 @@ import { live } from '../io/live';
 import { playerRuntime } from '../io/runtime';
 import { el, q, setClass, setHidden, setText } from './dom';
 import { icon } from './icons';
+import { notice, noticeError } from './notice';
 import { onTools, tools } from './stage-tools';
 
 const RELOAD = new Set(['opened', 'shown', 'hidden', 'moved', 'undone', 'redone', 'param_default', 'reset', 'mapped', 'unmapped', 'expression_set', 'expression_removed', 'look', 'reordered', 'motion', 'clip_set', 'clip_removed']);
 
 const VIEW = `<div class="ui-stage" aria-label="Stage"><div class="ui-stage-canvases"></div><div class="ui-stage-zones" aria-hidden="true" hidden></div><svg class="ui-stage-mesh" aria-hidden="true" hidden><path class="ui-stage-mesh-edges"/><path class="ui-stage-mesh-points"/></svg>
-<div class="ui-stage-tools" role="toolbar" aria-label="Stage"><div class="ui-segmented" role="group" aria-label="Framing"><button type="button" data-zone="">Whole</button><button type="button" data-zone="head">Head</button></div><span class="ui-stage-gap"></span><button class="ui-icon-btn" type="button" data-zoom="-1" title="Zoom out" aria-label="Zoom out">${icon('zoomOut')}</button><span class="ui-stage-zoom">100%</span><button class="ui-icon-btn" type="button" data-zoom="1" title="Zoom in" aria-label="Zoom in">${icon('zoomIn')}</button><button class="ui-icon-btn" type="button" data-fit title="Fit the framing again" aria-label="Fit">${icon('fit')}</button></div>
+<div class="ui-stage-tools" role="toolbar" aria-label="Stage"><div class="ui-segmented" role="group" aria-label="Framing"><button type="button" data-zone="">Whole</button><button type="button" data-zone="head">Head</button></div><span class="ui-stage-gap"></span><button class="ui-icon-btn" type="button" data-zoom="-1" title="Zoom out" aria-label="Zoom out">${icon('zoomOut')}</button><span class="ui-stage-zoom">100%</span><button class="ui-icon-btn" type="button" data-zoom="1" title="Zoom in" aria-label="Zoom in">${icon('zoomIn')}</button><button class="ui-icon-btn" type="button" data-fit title="Fit the framing again" aria-label="Fit">${icon('fit')}</button><button class="ui-icon-btn" type="button" data-still title="Save a PNG still of the pose, with alpha, in the exports folder" aria-label="Save a still of the pose">${icon('image')}</button></div>
 <p class="ui-stage-note" role="status" hidden></p></div>`;
 
 interface ParamRow { id: string; default: number; value: number }
@@ -56,6 +57,8 @@ export class Stage {
       const z = (e.target as HTMLElement).closest<HTMLElement>('[data-zoom]');
       if (z) { this.zoom = Math.max(0.5, Math.min(4, this.zoom * (z.dataset.zoom === '1' ? 1.25 : 0.8))); this.fit(this.player); return; }
       if ((e.target as HTMLElement).closest('[data-fit]')) { this.zoom = 1; this.offset = [0, 0]; this.fit(this.player); return; }
+      const still = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-still]');
+      if (still) { void this.still(still); return; }
       const b = (e.target as HTMLElement).closest<HTMLElement>('[data-zone]');
       if (!b) return;
       this.zone = b.dataset.zone ?? '';
@@ -126,6 +129,19 @@ export class Stage {
     const height = fitted.height / this.zoom;
     const perPixel = height / h;
     return { center: [fitted.center[0] - this.offset[0] * perPixel, fitted.center[1] + this.offset[1] * perPixel], height };
+  }
+
+  private async still(button: HTMLButtonElement): Promise<void> {
+    if (!this.player) return;
+    button.disabled = true;
+    try {
+      const reply = (await api.run('export.still', { preset: 'portrait' })) as { result?: { path?: string } };
+      if (reply.result?.path) notice(`Saved a still of the pose: ${reply.result.path}`, 'ok');
+    } catch (err) {
+      noticeError(err);
+    } finally {
+      button.disabled = false;
+    }
   }
 
   showMesh(node: string | null): void {
