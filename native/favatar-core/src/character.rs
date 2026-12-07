@@ -1,4 +1,5 @@
 use catchlight_core::{Model, ParamId, Puppet};
+use catchlight_extension_animations::Animations;
 use catchlight_extension_expressions::{Expressions, Group};
 use catchlight_extension_humanoid::Humanoid;
 use pyo3::prelude::*;
@@ -124,6 +125,22 @@ impl Character {
         };
         out.set_item("expressions", faces)?;
         out.set_item("visemes", visemes)?;
+        Ok(out)
+    }
+
+    fn clips<'py>(&self, py: Python<'py>) -> PyResult<Vec<Bound<'py, PyDict>>> {
+        let Ok(animations) = self.model.extension::<Animations>() else {
+            return Ok(Vec::new());
+        };
+        let mut out = Vec::new();
+        for clip in animations.clips() {
+            let row = PyDict::new(py);
+            row.set_item("name", clip.name.as_str())?;
+            row.set_item("frames", clip.length)?;
+            row.set_item("seconds_per_frame", clip.timestep)?;
+            row.set_item("seconds", clip.timestep * clip.length as f32)?;
+            out.push(row);
+        }
         Ok(out)
     }
 }

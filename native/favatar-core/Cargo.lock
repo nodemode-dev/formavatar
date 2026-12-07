@@ -86,6 +86,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "catchlight-extension-animations"
+version = "0.8.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "70709809c99c7fc98ae45987fe28ea6d9819cda3c7be76124a05f5d9fb92bc93"
+dependencies = [
+ "catchlight-core",
+ "catchlight-extension-expressions",
+ "catchlight-extension-humanoid",
+ "ciborium",
+ "serde",
+ "serde_bytes",
+ "tracing",
+]
+
+[[package]]
 name = "catchlight-extension-expressions"
 version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -222,6 +237,7 @@ name = "favatar-core"
 version = "0.1.0"
 dependencies = [
  "catchlight-core",
+ "catchlight-extension-animations",
  "catchlight-extension-expressions",
  "catchlight-extension-humanoid",
  "pyo3",
