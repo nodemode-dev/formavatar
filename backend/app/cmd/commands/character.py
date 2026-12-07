@@ -92,3 +92,15 @@ def pose(_doc, param: str, value) -> dict:
 def reset(_doc) -> dict:
     service.current().reset()
     return {"reset": True}
+
+
+@command(
+    "character.check",
+    "Check Character",
+    "List what the open character's model check finds, each with the node it names when it names one; an empty list means nothing was found.",
+    read_only=True,
+    own_state=True,
+)
+def check(_doc) -> dict:
+    found = [dict(row) for row in service.current().check()]
+    return {"warnings": found, "count": len(found)}

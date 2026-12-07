@@ -4,8 +4,8 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 
 ## Contents
 
-- MCP tools: the 17 tools an agent sees, each with whether it only reads.
-- Commands: the 11 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 18 tools an agent sees, each with whether it only reads.
+- Commands: the 12 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -17,6 +17,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `formavatar_redo` | no | Redo changes that formavatar_undo took back, one step each. A new change after an undo empties what can be redone. Returns {revision, labels, label}. |
 | `formavatar_status` | yes | Read what this FormAvatar is: its version, the document's revision and note count, how many commands there are, its data folder, whether the window's engine is running, and the person's standing choice for outside agents (ask, allowed or blocked). Call it first. |
 | `formavatar_undo` | no | Undo the last changes, one step per command. Returns {revision, labels, label}: the new revision and the titles of the commands taken back, newest first. Nothing to undo answers an empty labels list. |
+| `cmd_character_check` | yes | List what the open character's model check finds, each with the node it names when it names one; an empty list means nothing was found. Only reads. |
 | `cmd_character_close` | no | Close the open character without saving it. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_open` | no | Open a character file (.clm) from its full path, in place of the character that is open. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_params` | yes | List the open character's params, each with its id, name, range, default and current value. Only reads. |
@@ -33,6 +34,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 
 | Command | Title | Reads only | Parameters | What it does |
 | --- | --- | --- | --- | --- |
+| `character.check` | Check Character | yes | none | List what the open character's model check finds, each with the node it names when it names one; an empty list means nothing was found. |
 | `character.close` | Close Character | no | none | Close the open character without saving it. |
 | `character.open` | Open Character | no | `path` (string) | Open a character file (.clm) from its full path, in place of the character that is open. |
 | `character.params` | Character Params | yes | none | List the open character's params, each with its id, name, range, default and current value. |
