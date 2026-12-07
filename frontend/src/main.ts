@@ -9,6 +9,7 @@ import './ui/pose-panel';
 import './ui/faces-panel';
 import './ui/layer-tools';
 import './ui/motion-panel';
+import './ui/movement-panel';
 import './ui/voice-panel';
 import './ui/mouth-chart';
 import './ui/timeline';
