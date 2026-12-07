@@ -68,6 +68,28 @@ impl Character {
         Ok(shown)
     }
 
+    fn set_depth(&mut self, node: &str, z: f64) -> PyResult<f32> {
+        let id = node_id(&self.model, node)?;
+        if !z.is_finite() {
+            return Err(refused(
+                "not_a_number",
+                format!("{node}'s depth cannot be {z}"),
+            ));
+        }
+        let depth = z as f32;
+        let same = self
+            .model
+            .node(&id)
+            .is_some_and(|n| n.properties.z_order == depth);
+        if !same {
+            let mut next = self.model.clone();
+            next.update_node(&id, |p| p.z_order = depth)
+                .map_err(|why| refused("refused_edit", why))?;
+            self.commit(next)?;
+        }
+        Ok(depth)
+    }
+
     fn history<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
         let (undo, redo) = self.edits.depths();
         let out = PyDict::new(py);
