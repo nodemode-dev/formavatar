@@ -87,6 +87,14 @@ The demo characters FormAvatar carries. Each is dedicated to the public domain b
 
 Video export runs an FFmpeg the person already has, as a separate program fed frames on a pipe; FormAvatar never links, downloads or bundles one, so its licence (LGPL or GPL, as its distributor built it) stays with that copy. A web page export copies `@catchlight/player` 0.8.0 (MIT OR Apache-2.0) into the exported folder with its `LICENSE-APACHE`, `LICENSE-MIT` and `THIRD-PARTY-NOTICES.md`, so the page carries its own notices.
 
-### Voice servers (not bundled)
+### The local voice and voice servers (not bundled)
 
-Speak talks over HTTP on 127.0.0.1 to a speech server the user runs, such as FormMorpheus's voice or Kokoro-FastAPI. Nothing of those servers is in FormAvatar, its engine, its venv or its desktop bundle. Kokoro's model weights are Apache-2.0, but its usual loader pulls in eSpeak NG, which is GPL-3.0, so it stays a separate program and is never vendored or installed by FormAvatar. Takes are read with Python's own `wave` module; no audio library is added.
+From 0.12.0 Speak runs the local voice as FormCut does. None of it is in the app, the engine's venv or the desktop bundle; each piece is fetched only when the person installs the local voice, into the data folder:
+
+| Work | Licence | Where |
+| --- | --- | --- |
+| Kokoro-82M v1.0 (hexgrad/Kokoro-82M), as the ONNX export `kokoro-v1.0.onnx` and the voices file `voices-v1.0.bin` from thewh1teagle/kokoro-onnx's release model-files-v1.1, pinned to SHA-256 beb0d184...f0df3a and bca610b8...c7fbf7d | Apache-2.0 | downloaded into `[data folder]/models`, never bundled |
+| kokoro-onnx 0.6.1 (thewh1teagle/kokoro-onnx), with onnxruntime and numpy | MIT; MIT; BSD-3-Clause | installed from PyPI into `[data folder]/voice-runtime`, never into the engine |
+| phonemizer and espeakng-loader, with eSpeak NG (through kokoro-onnx) | GPL-3.0 | installed only into `[data folder]/voice-runtime`, a separate program FormAvatar runs; excluded from the frozen engine (`setup/freeze_backend`) and never linked |
+
+Speak can instead talk over HTTP on 127.0.0.1 to a speech server the user runs, such as FormMorpheus's voice or Kokoro-FastAPI; nothing of those servers is in FormAvatar. Takes are read with Python's own `wave` module; no audio library is added.
