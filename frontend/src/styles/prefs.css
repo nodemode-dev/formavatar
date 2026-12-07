@@ -28,7 +28,7 @@
 
 .ui-prefs-wire { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; z-index: var(--z-base); }
 .ui-prefs-wire path { fill: none; stroke-linecap: round; }
-.ui-prefs-wire-shade { stroke: #000; stroke-opacity: 0.45; stroke-width: 6px; transform: translateY(3px); }
+.ui-prefs-wire-shade { stroke: var(--wire-shade); stroke-opacity: 0.45; stroke-width: 6px; transform: translateY(3px); }
 .ui-prefs-wire-line { stroke: var(--text-muted); stroke-width: 2px; }
 .ui-prefs-port { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border: 2px solid var(--text-muted); border-radius: var(--radius-pill); background: var(--bg-secondary); box-shadow: var(--shadow-sm); pointer-events: none; z-index: var(--z-raised); }
 .ui-prefs-port::after { content: ""; position: absolute; inset: 2px; border-radius: var(--radius-pill); background: var(--text-muted); }
