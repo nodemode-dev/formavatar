@@ -218,6 +218,8 @@ export function mountHome(app: HTMLElement): HTMLElement {
     if (state.open) setText(q(home, '.ui-home-back-label'), `Back to ${state.name ?? 'the character'}`);
     if (state.open !== wasOpen) showView(state.open ? 'character' : 'home');
     wasOpen = state.open;
+    const title = state.open ? `${state.name ?? 'Character'}${state.unsaved ? ' (unsaved)' : ''} · FormAvatar` : 'FormAvatar';
+    if (document.title !== title) document.title = title;
   });
 
   libraryStore.onChange(paintLibrary);
