@@ -2,6 +2,27 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## Unreleased
+
+Posing and the Form family's look: FormAvatar now poses a character by its standard controls, keeps expressions, and looks like the rest of the Form apps.
+
+For the person using it:
+
+- The window wears FormVis's Studio Dark: the orange accent, black panel heads with raised tabs, hairline cards, glass menus, a white primary button, no scrollbars. Preferences, Appearance offers the family's fourteen appearances, eight accent colours and the accent strength; the choice is on screen before the first frame of the next start.
+- The character view is laid out like FormVis: a tool rail on the left, the Stage on a dotted pasteboard with a glass tool pill (Whole or Head, zoom, fit), and Pose and Faces over Layers on the right, with a splitter between them.
+- A rigged character arrives with its standard controls mapped (head, body, eyes, brows, mouth) and its head and body zones marked, so its head turns from the Head Yaw slider.
+- Pose: drag a control and the Stage follows as you drag; letting go keeps one step, which Undo takes back and Redo puts again. Params shows every param for what no control reaches. Reset returns to rest. Map standard controls appears for a character that maps none.
+- Faces: play an expression and it fades in over the time you set; Neutral fades back. Keep pose saves the current pose as a new expression; remove one from its row.
+- The rail: Pick or Pan (or hold Space, or drag with the middle button), eyes that follow the pointer, blinking, swaying hair and cloth, and the hit zones drawn over the Stage. Each has a key.
+- Not yet: Layers' opacity, blend modes, locks and reordering, editing the moving parts' period and damping, per-part edit in FormVis, and the optional drawing, head and mouth sheet; they move to 0.7.0.
+
+For developers:
+
+- `native/favatar-core` adds `src/humanoid.rs`: `map_standard` (the 35 standard controls by name or alias, the head and full_body zones), `map_control`, `unmap_control`, `pose_control`, `control_values`, `add_expression`, `remove_expression`, `zones`; the rigger's output is mapped before it opens.
+- The engine keeps a pose as an undo step beside the native edits; new commands `character.control_values`, `pose_controls`, `pose_params`, `map_standard`, `map_control`, `unmap_control`, `add_expression`, `remove_expression`, `zones`. Commands may take an object. 52 commands, 58 MCP tools.
+- The window: `ui/profiles.ts` (FormVis's appearances), the theme boot in `index.html`, the Studio Dark tokens, `styles/groups.css`, `styles/rail.css`, `styles/pose.css`; `ui/tool-rail.ts` replaces the commands list (every command stays in the palette); `io/pose.ts`, `ui/pose-panel.ts`, `ui/faces-panel.ts`. The suite's design audit reads 0 FAIL (3 before) and its recipe inventory 25 of 32 (7 before).
+- PROVENANCE B14; the skill packs reach 0.6.0 with a posing sub-skill and a family-look sub-skill.
+
 ## 0.5.0
 
 Rigging and the Stage: FormAvatar now rigs a character from a FormVis document and draws it.
