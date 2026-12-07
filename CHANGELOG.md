@@ -2,7 +2,7 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
-## Unreleased
+## 0.3.0
 
 Editing and the project file: the window lists the open character's parts, you rename them and show or hide them in place, every edit undoes, and a character is kept as a FormAvatar project, a `.fav` file.
 
