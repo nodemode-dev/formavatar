@@ -30,7 +30,7 @@ Windows uses the `.bat` twins: `formavatar_oc_install.bat`, `formavatar.bat`, `b
 | `./formavatar build` then `./formavatar serve` | The window built into `frontend/dist`, served by the engine on 8320. |
 | `./formavatar desktop dev` | The Tauri shell with the frozen engine beside it (freezes once if there is none). |
 | `./formavatar mcp` | The MCP server on stdio (the formavatar-driving pack). |
-| `./formavatar cli <command> [args]` | One catalogue command from the shell. |
+| `./formavatar cli [command] [args]` | One catalogue command from the shell; options such as `--compact` go after the command's words, because a first word that is an option starts the engine instead. |
 
 After booting, `python3 skills/formavatar-harness/scripts/health_probe.py --wait 30` waits for `GET /api/health`. A busy port stops the boot with a sentence. Move the engine with `FORMAVATAR_PORT` (the window's proxy follows it) instead of stopping a process you did not start; other agents may boot from the same tree.
 
