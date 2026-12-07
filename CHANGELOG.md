@@ -2,7 +2,7 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
-## Unreleased
+## 0.6.0
 
 Posing and the Form family's look: FormAvatar now poses a character by its standard controls, keeps expressions, and looks like the rest of the Form apps.
 
