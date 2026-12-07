@@ -3,6 +3,7 @@ import { catalogue, type CatalogueCommand } from '../io/catalogue';
 import { commands, keyLabel, type WindowCommand } from './commands';
 import { el, patchList, q, setAttr, setHidden, setHtml, setText, setTitle } from './dom';
 import { icon } from './icons';
+import { MENU_PAD, menuCap, MORE_PILL, moreHint } from './menu-fit';
 import { invoke } from './run';
 
 interface Item { key: string; label: string; meta: string; icon: string; why: string; enabled: boolean; run: () => void }
@@ -22,7 +23,9 @@ const fromWindow = (c: WindowCommand): Item => ({ key: c.id, label: c.title, met
 
 onShellMounted(({ hosts }) => {
   const { menu, menuButton } = hosts;
-  menu.innerHTML = '<div class="ui-menu-head">Commands</div><div class="ui-menu-group" data-group="engine"></div><p class="ui-menu-empty">The engine has not sent its commands yet.</p><div class="ui-menu-sep"></div><div class="ui-menu-head">Window</div><div class="ui-menu-group" data-group="window"></div>';
+  menu.innerHTML = `<div class="ui-menu-list" role="none"><div class="ui-menu-head">Window</div><div class="ui-menu-group" data-group="window"></div><div class="ui-menu-sep"></div><div class="ui-menu-head">Commands</div><div class="ui-menu-group" data-group="engine"></div><p class="ui-menu-empty">The engine has not sent its commands yet.</p></div>${MORE_PILL}`;
+  const list = q(menu, '.ui-menu-list');
+  list.addEventListener('scroll', () => moreHint(menu, list), { passive: true });
   const engineGroup = q(menu, '[data-group="engine"]');
   const windowGroup = q(menu, '[data-group="window"]');
   const empty = q(menu, '.ui-menu-empty');
@@ -50,7 +53,12 @@ onShellMounted(({ hosts }) => {
 
   const open = (): void => {
     paint();
+    menu.style.visibility = 'hidden';
     setHidden(menu, false);
+    menu.style.maxHeight = `${menuCap(menuButton.getBoundingClientRect().bottom + MENU_PAD)}px`;
+    list.scrollTop = 0;
+    moreHint(menu, list, true);
+    menu.style.visibility = '';
     setAttr(menuButton, 'aria-expanded', 'true');
     buttons()[0]?.focus();
     void catalogue.refresh();
@@ -75,6 +83,6 @@ onShellMounted(({ hosts }) => {
   document.addEventListener('pointerdown', (e) => {
     if (!menu.hidden && !menu.contains(e.target as Node) && !menuButton.contains(e.target as Node)) close(false);
   });
-  catalogue.onChange(() => { if (!menu.hidden) paint(); });
+  catalogue.onChange(() => { if (!menu.hidden) { paint(); moreHint(menu, list); } });
   paint();
 });
