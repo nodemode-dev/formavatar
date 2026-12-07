@@ -2,7 +2,7 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
-## Unreleased
+## 0.11.0
 
 The Form family's last controls and panels, several characters open at once, and the template's example notes gone.
 
