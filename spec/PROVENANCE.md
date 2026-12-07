@@ -1,0 +1,20 @@
+# Provenance
+
+This is the one file of the specification where other products and companies are named, and only to say where a page or code came from. Product names are trademarks of their owners and are used here only to identify the sources.
+
+## Clean-room statement
+
+FormAvatar is specified clean room, with one exception the owner ruled on 6 December 2026: catchlight's code, which is open source under MIT OR Apache-2.0, may be used under Apache-2.0 as the Form App Contract allows for permissive sources (clause 8.7). Only its Rust, TypeScript and CSS is used, never its React or gpui front ends; each piece taken is listed under Borrowed parts with its version, and `NOTICE.md` carries its notice and the notices of the projects catchlight itself credits, in the same commit as the code. Every other behaviour of FormAvatar is learned from the public sources below and written in our own words; no other product's source code, binary, help text, artwork or data is opened, copied or used. The Form family's own Apache-2.0 apps lend code as Borrowed parts too.
+
+## Sources
+
+Each entry gives the source id used in `SPEC.md`, the title, the address, the kind of source, the date it was read, and what it established.
+
+1. **[S1]** catchlight 0.8.0, commit c6bb2f4. https://github.com/hyperlogue/catchlight · open-source repository, MIT OR Apache-2.0. Read 6 December 2026. Established: the 2.5D model of layered parts deformed by triangle meshes and keyed parameters, the .clm character file, rigging from named layers, spring motion for hair, lip sync from sound, and the libraries FormAvatar takes from 0.2.0.
+2. **[S2]** See-through. https://github.com/shitagaki-lab/see-through · open-source repository. Read 6 December 2026. Established: the layered export (a PSD or a layer folder with its info file) that FormAvatar takes as a character's input, and the layer names a rig is read from.
+3. **[S3]** inochi2d. https://github.com/Inochi2D/inochi2d · open-source repository, BSD-2-Clause. Read 6 December 2026. Established: the upstream whose tick order, keyframe timing, mesh groups and interpolation catchlight credits; FormAvatar carries its notice through catchlight.
+4. **[S4]** inox2d. https://github.com/Inochi2D/inox2d · open-source repository, BSD-2-Clause. Read 6 December 2026. Established: the upstream renderer catchlight began from; FormAvatar carries its notice through catchlight.
+
+## Borrowed parts
+
+Each entry is code taken from a Form family repository or from a permissive source the owner allowed: the repository, the path, the tag and commit it was taken at, its licence, the day it was taken and what it is used for here. FormAvatar 0.1.0 is the template alone, which `NOTICE.md` credits; the first borrowed parts land in 0.2.0.
