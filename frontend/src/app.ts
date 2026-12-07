@@ -5,8 +5,9 @@ import { anyDialogOpen } from './ui/dialogs';
 import { docStore } from './ui/doc-store';
 import { q, revealApp } from './ui/dom';
 import { icon } from './ui/icons';
+import { bindViews } from './ui/views';
 
-const SHELL = `<div class="ui-app">
+const SHELL = `<div class="ui-app" data-view="home">
 <header class="ui-topbar">
 <div class="ui-menu-wrap"><button class="ui-icon-btn ui-menu-btn" type="button" title="Menu" aria-label="Menu" aria-haspopup="menu" aria-expanded="false">${icon('menu')}</button><div class="ui-menu" role="menu" aria-label="Menu" hidden></div></div>
 <span class="ui-brand">FormAvatar</span>
@@ -87,6 +88,7 @@ export function startApp(): void {
   const appHost = document.getElementById('app');
   if (!appHost) return;
   const hosts = mountShell(appHost);
+  bindViews(hosts.root);
   context = { hosts };
   bindCommandButtons(hosts.root);
   bindShortcuts();
