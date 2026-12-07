@@ -19,7 +19,8 @@ FormAvatar keeps one document, a list of notes, in its engine. The window, the c
 | Registering the server, the first call, the person's approval, results and refusals | `sub-skills/connect-and-status/SUB-SKILL.md` |
 | Adding, removing and clearing notes, running a command by name, undo and redo | `sub-skills/notes-and-commands/SUB-SKILL.md` |
 | Working from a tab of the agent dock, beside a person in the open window | `sub-skills/agent-dock/SUB-SKILL.md` |
-| Opening a character or a demo character, reading its params, controls, expressions and clips, posing it, checking it and saving it | `sub-skills/characters/SUB-SKILL.md` |
+| Opening a character or a demo character, reading its params, controls, expressions and clips, posing it, editing it, undoing edits, checking it and saving it | `sub-skills/characters/SUB-SKILL.md` |
+| Opening or saving a FormAvatar project (.fav), unsaved edits, project refusals | `sub-skills/projects/SUB-SKILL.md` |
 
 ## Core loop
 
