@@ -3,6 +3,7 @@ import { catalogue, type CatalogueCommand } from '../io/catalogue';
 import { commands, keyCaps, keyLabel, type WindowCommand } from './commands';
 import { el, patchList, q, setAttr, setHidden, setHtml, setText, setTitle } from './dom';
 import { icon } from './icons';
+import { keysFor, onKeys } from './keymap';
 import { barFloor, menuCap, MORE_PILL, moreHint } from './menu-fit';
 import { invoke } from './run';
 
@@ -18,8 +19,14 @@ function fill(node: HTMLElement, item: Item): void {
   (node as HTMLButtonElement).disabled = !item.enabled;
 }
 
-const fromEngine = (c: CatalogueCommand): Item => ({ key: `engine:${c.name}`, label: c.params.length ? `${c.title}...` : c.title, meta: '', icon: 'command', why: c.summary, enabled: true, run: () => invoke(c) });
-const fromWindow = (c: WindowCommand): Item => ({ key: `window:${c.id}`, label: c.title, meta: keyLabel(c.keys), icon: c.icon, why: c.summary, enabled: commands.enabled(c), run: () => { commands.run(c.id); }, keys: c.keys });
+const fromEngine = (c: CatalogueCommand): Item => {
+  const keys = keysFor(`e:${c.name}`);
+  return { key: `engine:${c.name}`, label: c.params.length ? `${c.title}...` : c.title, meta: keyLabel(keys), icon: 'command', why: c.summary, enabled: true, run: () => invoke(c), keys };
+};
+const fromWindow = (c: WindowCommand): Item => {
+  const keys = commands.keysOf(c);
+  return { key: `window:${c.id}`, label: c.title, meta: keyLabel(keys), icon: c.icon, why: c.summary, enabled: commands.enabled(c), run: () => { commands.run(c.id); }, keys };
+};
 const SEP: Item = { key: 'sep', label: '', meta: '', icon: '', why: '', enabled: false, run: () => undefined };
 
 /** The family's menu bar: each name opens its own menu of window commands (w:) and engine commands (e:), in the order
@@ -138,6 +145,7 @@ onShellMounted(({ hosts }) => {
     if (!menu.hidden && !menu.contains(e.target as Node) && !bar.contains(e.target as Node)) close(false);
   });
   catalogue.onChange(() => { if (!menu.hidden) { paint(); moreHint(menu, list); } });
+  onKeys(() => { if (!menu.hidden) paint(); });
   window.addEventListener('resize', () => close(false));
   paint();
 });

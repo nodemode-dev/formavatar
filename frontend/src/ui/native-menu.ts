@@ -3,6 +3,7 @@ import { catalogue } from '../io/catalogue';
 import { characterStore } from '../io/character';
 import { clipStore } from '../io/clips';
 import { commands } from './commands';
+import { onKeys } from './keymap';
 import { itemsOf, MENUS } from './menu';
 
 /** The macOS menu bar, after FormVFX's and FormDeck's native-menu.ts (B19): in the desktop app on a Mac the menus live in
@@ -99,4 +100,5 @@ onShellMounted(() => {
   catalogue.onChange(() => schedule(300));
   characterStore.onChange((v) => { if (v.whole) schedule(600); });
   clipStore.onChange(() => schedule(600));
+  onKeys(() => schedule(0));
 });
