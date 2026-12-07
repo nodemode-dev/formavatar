@@ -1,0 +1,6 @@
+.ui-rail { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--space-2) 0; border-right: var(--line-w) solid var(--line-0); background: linear-gradient(to bottom, color-mix(in srgb, var(--accent-color) calc(10% * var(--accent-intensity)), var(--surface-1)) 0%, var(--surface-1) 12%, var(--surface-1) 86%, color-mix(in srgb, var(--accent-color) calc(14% * var(--accent-intensity)), var(--surface-1)) 100%); }
+.ui-rail-tool { display: inline-grid; place-items: center; width: 34px; height: var(--ctl-md); padding: 0; border: var(--line-w) solid transparent; border-radius: 7px; background: transparent; color: var(--text-secondary); cursor: pointer; }
+.ui-rail-tool .ui-icon { width: 20px; height: 20px; }
+.ui-rail-tool:hover { background: var(--surface-raised); color: var(--text-primary); }
+.ui-rail-tool.is-active { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-ink); }
+.ui-rail-dash { flex: none; width: 6px; height: 2px; margin: 6px 0; border-radius: var(--radius-pill); background: var(--line-3); }

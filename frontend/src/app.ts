@@ -13,7 +13,7 @@ const SHELL = `<div class="ui-app" data-view="home">
 <span class="ui-brand"><span class="ui-brand-mark" aria-hidden="true">${ICONS.brand}</span>FormAvatar</span>
 <div class="ui-topbar-tools"></div>
 </header>
-<aside class="ui-panel" aria-label="Commands"></aside>
+<aside class="ui-panel ui-rail" aria-label="Stage tools"></aside>
 <main class="ui-main" aria-label="Character"></main>
 <footer class="ui-status"></footer>
 </div>`;
