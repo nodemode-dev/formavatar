@@ -18,3 +18,12 @@ Each entry gives the source id used in `SPEC.md`, the title, the address, the ki
 ## Borrowed parts
 
 Each entry is code taken from a Form family repository or from a permissive source the owner allowed: the repository, the path, the tag and commit it was taken at, its licence, the day it was taken and what it is used for here. FormAvatar 0.1.0 is the template alone, which `NOTICE.md` credits; the first borrowed parts land in 0.2.0.
+
+- **[B1]** FormVFX (`nodemode-dev/formvfx`) · `setup/build_native` · v0.62.1 at 85522db0569c · Apache-2.0. Taken 6 December 2026. Used for: setup/build_native and setup/build_native.bat, which build FormAvatar's native character module into the engine's venv with maturin.
+- **[B2]** catchlight (`hyperlogue/catchlight`) · `crates/catchlight-core` · v0.8.0 at c6bb2f40819977a9 · Apache-2.0. Taken 6 December 2026. Used for: the character model, its file format, posing and saving, as the crates.io package catchlight-core 0.8.0 linked unmodified into native/favatar-core.
+- **[B3]** catchlight (`hyperlogue/catchlight`) · `crates/catchlight-extension-humanoid` · v0.8.0 at c6bb2f40819977a9 · Apache-2.0. Taken 6 December 2026. Used for: standard controls, as the crates.io package linked unmodified.
+- **[B4]** catchlight (`hyperlogue/catchlight`) · `crates/catchlight-extension-expressions` · v0.8.0 at c6bb2f40819977a9 · Apache-2.0. Taken 6 December 2026. Used for: expressions and visemes, as the crates.io package linked unmodified.
+- **[B5]** catchlight (`hyperlogue/catchlight`) · `crates/catchlight-extension-animations` · v0.8.0 at c6bb2f40819977a9 · Apache-2.0. Taken 6 December 2026. Used for: animation clips, as the crates.io package linked unmodified.
+- **[B6]** catchlight (`hyperlogue/catchlight`) · `tests/models/lan.clm` · v0.8.0 at c6bb2f40819977a9 · CC0-1.0. Taken 6 December 2026. Used for: the demo character Lan, backend/app/data/characters/lan.clm.
+- **[B7]** catchlight (`hyperlogue/catchlight`) · `assets/characters/han-chuan.clm` · v0.8.0 at c6bb2f40819977a9 · CC0-1.0. Taken 6 December 2026. Used for: the demo character han-chuan, backend/app/data/characters/han-chuan.clm.
+- **[B8]** catchlight (`hyperlogue/catchlight`) · `assets/characters/tang-yue.clm` · v0.8.0 at c6bb2f40819977a9 · CC0-1.0. Taken 6 December 2026. Used for: the demo character tang-yue, backend/app/data/characters/tang-yue.clm.
