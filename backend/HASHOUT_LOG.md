@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A pose is a step of the undo history · 0.6.0 (app/character/service.py, app/cmd/commands/character.py, app/cmd/registry.py)
+
+The native history holds the model, and a pose lives on the puppet, so the engine keeps its own list of steps beside it: an `edit` step stands for one native entry, a `pose` step holds the params it changed with their values before and after. Undo and redo take the newest step of their side: a pose step is put back with `pose_many` and announced as `posed_many`, an edit step goes to the native history. A pose that changes nothing records nothing. The counts the window shows add the pose steps to the native ones. Opening, rigging or closing a character forgets the steps. `character.pose_controls` works out each param from the control's stops in the engine before anything is set, so the before values are the real ones. Commands may now take an object (`values`); the registry checks it is one.
+
 ## One rig at a time, its source kept, and the round trip with FormVis · 0.5.0 (app/rig/service.py, app/cmd/commands/rig.py, app/character/service.py)
 
 Rigging is a few seconds of native work with the GIL released; a second rig while one runs is refused with a sentence rather than queued, and `rig` events (started, finished, failed) let the window say what is happening whoever asked. The result opens unsaved (`saved = -1`) with its source in the project manifest: `source.formvis` for a FormVis document, and `psd` or `folder` beside a null `formvis` for the other ways in, never in its place. `rig.again` rebuilds from that source after the person changes it; `rig.open_in_formvis` asks the computer to open the `.fvd` and waits for the opener's exit status, because `xdg-open` with nothing set fails after the fact and a fire-and-forget call reported success. Problems in a FormVis document stop the rig by layer name before any native work.
