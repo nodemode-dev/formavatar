@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The demo characters are read from the engine's own data folder, by name only · 0.2.0 (app/character/service.py, app/cmd/commands/character.py, app/data/characters/)
+
+The three CC0 characters live in `backend/app/data/characters/`, which `setup/freeze_backend` already packs as `app/data` when the folder exists, so the service finds them beside its own module in a checkout and in a frozen engine alike. `character.samples` lists them by file stem; `character.open_sample` takes only a name from that list, never a path, so it cannot be steered at another file. A demo character opens with no path of its own: saving it needs a path the person chooses, and its bundled file is never replaced.
+
 ## The self-check fails without the character module · 0.2.0 (formavatar_engine.py)
 
 `--selfcheck` imports `favatar_core` and reports its version and file format as `character_module`, or `missing: ...`, which makes the exit non-zero like any other missing part. The command modules import the native module only when a character opens, so without this line a frozen engine that lacked the module would pass its self-check and fail at the person's first open; the freeze's last step is this self-check, and CI's engine job runs it too.

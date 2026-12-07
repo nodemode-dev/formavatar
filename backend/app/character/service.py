@@ -7,6 +7,7 @@ from app.doc import events
 
 SUFFIX = ".clm"
 MAX_BYTES = 256 * 1024 * 1024
+SAMPLES = Path(__file__).resolve().parents[1] / "data" / "characters"
 
 _lock = threading.RLock()
 _open: dict = {"character": None, "path": None, "name": None, "bytes": 0}
@@ -105,6 +106,20 @@ def save_path(path: str) -> dict:
             _open.update(path=str(file), name=file.name, bytes=len(data))
     changed("saved")
     return {"saved": str(file), "bytes": len(data)}
+
+
+def samples() -> list[dict]:
+    if not SAMPLES.is_dir():
+        return []
+    return [{"name": f.stem, "bytes": f.stat().st_size} for f in sorted(SAMPLES.glob("*" + SUFFIX)) if f.is_file()]
+
+
+def open_sample(name: str) -> dict:
+    known = {s["name"] for s in samples()}
+    if name not in known:
+        raise CommandError("There is no demo character %s. The demo characters are: %s." % (name, ", ".join(sorted(known)) or "none"))
+    file = SAMPLES / (name + SUFFIX)
+    return open_bytes(file.read_bytes(), file.name, None)
 
 
 def close() -> dict:

@@ -153,3 +153,14 @@ def clips(_doc) -> dict:
 )
 def save(_doc, path: str) -> dict:
     return service.save_path(path)
+
+
+@command(
+    "character.samples",
+    "Demo Characters",
+    "List the demo characters FormAvatar carries, by name, with their size in bytes.",
+    read_only=True,
+    own_state=True,
+)
+def samples(_doc) -> dict:
+    return {"samples": service.samples()}
