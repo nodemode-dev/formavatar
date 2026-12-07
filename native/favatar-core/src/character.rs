@@ -368,6 +368,13 @@ impl Character {
         Ok(name)
     }
 
+    fn replace_clip(&mut self, old: &str, json: &str) -> PyResult<String> {
+        let mut next = self.model.clone();
+        let name = clips::replace(&mut next, old, json)?;
+        self.commit(next)?;
+        Ok(name)
+    }
+
     fn remove_clip(&mut self, name: &str) -> PyResult<()> {
         let mut next = self.model.clone();
         clips::remove(&mut next, name)?;

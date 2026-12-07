@@ -72,6 +72,11 @@ pub fn write(model: &mut Model, json: &str) -> PyResult<String> {
     Ok(name)
 }
 
+pub fn replace(model: &mut Model, old: &str, json: &str) -> PyResult<String> {
+    remove(model, old)?;
+    write(model, json)
+}
+
 pub fn remove(model: &mut Model, name: &str) -> PyResult<()> {
     read(model, name)?;
     model
