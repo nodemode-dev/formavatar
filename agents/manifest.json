@@ -106,6 +106,7 @@
         "install-and-boot",
         "laws-and-logs",
         "native-module",
+        "project-file",
         "verify"
       ]
     }
