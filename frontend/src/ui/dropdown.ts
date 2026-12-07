@@ -9,6 +9,8 @@ let pop: HTMLElement | null = null;
 let list: HTMLElement | null = null;
 let current: Open | null = null;
 let picked = 0;
+let typed = '';
+let typedTimer = 0;
 
 const items = (): HTMLElement[] => (list ? Array.from(list.querySelectorAll<HTMLElement>('.ui-dd-item')) : []);
 const mark = (): void => { items().forEach((item, n) => setClass(item, 'is-picked', n === picked)); };
@@ -51,10 +53,27 @@ function popup(): { pop: HTMLElement; list: HTMLElement } {
       all[picked].focus();
       return;
     }
-    if (e.key === 'Enter' || e.key === ' ') {
+    if (e.key === 'Enter' || (e.key === ' ' && !typed)) {
       e.preventDefault();
       const v = all[picked]?.dataset.value;
       if (v !== undefined) choose(v);
+      return;
+    }
+    if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && all.length) {
+      e.preventDefault();
+      window.clearTimeout(typedTimer);
+      typed += e.key.toLowerCase();
+      typedTimer = window.setTimeout(() => { typed = ''; }, 700);
+      const from = typed.length === 1 ? picked + 1 : picked;
+      for (let n = 0; n < all.length; n++) {
+        const i = (from + n) % all.length;
+        if ((all[i].textContent ?? '').trim().toLowerCase().startsWith(typed)) {
+          picked = i;
+          mark();
+          all[i].focus();
+          break;
+        }
+      }
     }
   });
   document.addEventListener('pointerdown', (e) => {
