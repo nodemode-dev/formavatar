@@ -1,0 +1,7 @@
+# HASHOUT_LOG · native module (native/favatar-core/)
+
+Why the native character module is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
+
+## The native module is a Python extension built on catchlight's published crates · 0.2.0 (Cargo.toml, pyproject.toml, src/lib.rs)
+
+The engine owns the character (contract 4.12), and the character's runtime is catchlight's: its model, pose and save are Rust, published on crates.io at 0.8.0 under MIT OR Apache-2.0 and taken under Apache-2.0 by the owner's ruling of 6 December 2026. A Rust crate compiled as a CPython extension with PyO3 and built by maturin puts that runtime inside the engine's own process, the shape FormVFX's `native/fvx-core` already ships through formcompiler. It is built for the stable ABI from Python 3.10 (`abi3-py310`), so one build serves every Python the engine runs on. catchlight's crates and PyO3 are pinned to exact versions, since catchlight renamed things between minor versions seven times in two weeks; each bump is its own change. The crate forbids `unsafe` and denies `unwrap`, `expect` and `panic`, as catchlight's own workspace does, so a character file never takes the engine down. The crate's name and module name are FormAvatar's own (`favatar-core`, `favatar_core`); catchlight's name appears only in the dependency lines (CLAUDE.md law 10).
