@@ -1,6 +1,6 @@
 import { onShellMounted } from '../app';
 import { characterStore, type CharacterNode, type CharacterView } from '../io/character';
-import { el, patchList, q, setAttr, setClass, setDisabled, setHidden, setText, setTitle } from './dom';
+import { el, patchList, q, setAttr, setClass, setDisabled, setHidden, setText, setTitle, store, stored } from './dom';
 import { icon } from './icons';
 import { runCommand } from './run';
 import { Stage } from './stage';
@@ -9,8 +9,11 @@ const VIEW = `<div class="ui-char-head"><h1 class="ui-char-title">No character</
 <div class="ui-char-tools"><button class="ui-btn ui-btn-ghost ui-char-formvis" type="button" title="Open the FormVis document this character was rigged from, to change its parts" hidden>${icon('layers')}<span>Open in FormVis</span></button><button class="ui-btn ui-btn-ghost ui-char-again" type="button" title="Rig again from the source, after changing it; edits made here since are not kept" hidden><span>Rig Again</span></button><button class="ui-icon-btn ui-char-undo" type="button" title="Undo the last character edit" aria-label="Undo the last character edit" disabled>${icon('undo')}</button><button class="ui-icon-btn ui-char-redo" type="button" title="Redo the character edit" aria-label="Redo the character edit" disabled>${icon('redo')}</button></div></div>
 <div class="ui-char-work"><div class="ui-char-stage-host"></div><div class="ui-side" aria-label="Character panels">
 <section class="ui-group ui-group-pose"><div class="ui-group-head"><div class="ui-group-tabs" role="tablist" aria-label="Pose and faces"><button class="ui-group-tab is-active" type="button" role="tab" aria-selected="true" data-tab="pose">Pose</button><button class="ui-group-tab" type="button" role="tab" aria-selected="false" data-tab="faces">Faces</button></div></div><div class="ui-group-body" data-body="pose"></div><div class="ui-group-body" data-body="faces" hidden></div></section>
+<div class="ui-split" role="separator" aria-orientation="horizontal" aria-label="Resize Pose and Layers" tabindex="0"></div>
 <section class="ui-group ui-group-layers"><div class="ui-group-head"><div class="ui-group-tabs"><span class="ui-group-tab is-active">Layers <span class="ui-char-layers-count"></span></span></div></div><div class="ui-char-scroll" hidden><ol class="ui-char-tree" aria-label="Layers, in drawing order"></ol></div></section>
 </div></div>`;
+
+const SPLIT_KEY = 'formavatar.poseShare';
 
 export interface CharacterParts { stage: Stage; pose: HTMLElement; faces: HTMLElement }
 let parts: CharacterParts | null = null;
@@ -144,6 +147,33 @@ onShellMounted(({ hosts }) => {
       setAttr(t, 'aria-selected', String(t === tab));
     }
     for (const b of Array.from(pose.querySelectorAll<HTMLElement>('.ui-group-body'))) setHidden(b, b.dataset.body !== tab.dataset.tab);
+  });
+
+  const side = q(main, '.ui-side');
+  const split = q(main, '.ui-split');
+  const share = (pct: number): void => {
+    const v = Math.min(85, Math.max(15, pct));
+    side.style.setProperty('--pose-share', `${v}%`);
+    setAttr(split, 'aria-valuenow', String(Math.round(v)));
+  };
+  share(Number(stored(SPLIT_KEY) ?? '55') || 55);
+  split.addEventListener('pointerdown', (e) => {
+    split.setPointerCapture(e.pointerId);
+    const box = side.getBoundingClientRect();
+    const move = (m: PointerEvent): void => share(((m.clientY - box.top) / box.height) * 100);
+    const up = (): void => {
+      split.removeEventListener('pointermove', move);
+      store(SPLIT_KEY, side.style.getPropertyValue('--pose-share').replace('%', ''));
+    };
+    split.addEventListener('pointermove', move);
+    split.addEventListener('pointerup', up, { once: true });
+  });
+  split.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    const now = Number(side.style.getPropertyValue('--pose-share').replace('%', '')) || 55;
+    share(now + (e.key === 'ArrowUp' ? -5 : 5));
+    store(SPLIT_KEY, side.style.getPropertyValue('--pose-share').replace('%', ''));
   });
 
   const stage = new Stage();
