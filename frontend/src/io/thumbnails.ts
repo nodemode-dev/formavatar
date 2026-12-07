@@ -23,7 +23,15 @@ function remember(key: string, png: Blob): void {
   for (const fn of listeners) fn(key);
 }
 
-async function draw(bytes: ArrayBuffer): Promise<Blob | null> {
+let queue: Promise<unknown> = Promise.resolve();
+
+function draw(bytes: ArrayBuffer): Promise<Blob | null> {
+  const next = queue.then(() => drawNow(bytes));
+  queue = next.catch(() => undefined);
+  return next;
+}
+
+async function drawNow(bytes: ArrayBuffer): Promise<Blob | null> {
   const wasm = await playerRuntime();
   const image = await Player.snapshot(wasm, bytes, { width: W, height: H, padding: 0.12 });
   const canvas = document.createElement('canvas');
