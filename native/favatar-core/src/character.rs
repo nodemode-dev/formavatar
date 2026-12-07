@@ -1,4 +1,6 @@
-use catchlight_core::{Model, NodeId, ParamId, Puppet};
+use catchlight_core::{
+    BindingKey, BindingTarget, Model, ModelNode, ModelParam, NodeId, ParamId, Puppet,
+};
 use catchlight_extension_animations::Animations;
 use catchlight_extension_expressions::{Expressions, Group};
 use catchlight_extension_humanoid::Humanoid;
@@ -123,6 +125,81 @@ impl Character {
             self.commit(next)?;
         }
         Ok(set)
+    }
+
+    /// The node's rest mesh bounds as (min x, min y, max x, max y), in the space its keyed deforms are written in.
+    fn rest_bounds(&self, node: &str) -> PyResult<(f32, f32, f32, f32)> {
+        let id = node_id(&self.model, node)?;
+        let mesh = self
+            .model
+            .node(&id)
+            .and_then(ModelNode::mesh)
+            .ok_or_else(|| refused("not_meshed", format!("{node} has no mesh")))?;
+        let mut b = (f32::MAX, f32::MAX, f32::MIN, f32::MIN);
+        for v in mesh.verts.chunks_exact(2) {
+            b = (b.0.min(v[0]), b.1.min(v[1]), b.2.max(v[0]), b.3.max(v[1]));
+        }
+        Ok(b)
+    }
+
+    /// A new param driving a keyed deform of one meshed node: each key is (position 0 to 1 along the param's range,
+    /// angle in degrees, scale x, scale y, move x, move y), applied to the rest mesh about the pivot. This is how arms
+    /// get a raise and a swing, and how a look gets a head size, on characters rigged without them. One undo step.
+    #[allow(clippy::too_many_arguments)]
+    fn add_motion_param(
+        &mut self,
+        param: &str,
+        node: &str,
+        min: f64,
+        max: f64,
+        pivot: (f64, f64),
+        keys: Vec<(f64, f64, f64, f64, f64, f64)>,
+    ) -> PyResult<usize> {
+        let pid = ParamId::new(param).map_err(|why| refused("bad_param", why))?;
+        if self.model.param(&pid).is_some() {
+            return Err(refused(
+                "exists",
+                format!("the character already has a param {param}"),
+            ));
+        }
+        let nid = node_id(&self.model, node)?;
+        let verts = self
+            .model
+            .node(&nid)
+            .and_then(ModelNode::mesh)
+            .map(|m| m.verts.clone())
+            .ok_or_else(|| refused("not_meshed", format!("{node} has no mesh")))?;
+        if keys.len() < 2 {
+            return Err(refused(
+                "too_few_keys",
+                "a motion param needs at least two keys",
+            ));
+        }
+        let mut next = self.model.clone();
+        let default = 0.0_f32.clamp(min as f32, max as f32);
+        next.add_param_with_id(
+            pid.clone(),
+            ModelParam::new(name(param)?, min as f32, max as f32, default),
+        )
+        .map_err(|why| refused("refused_edit", why))?;
+        let key = BindingKey::new(pid, nid, BindingTarget::Deform);
+        let positions: Vec<f32> = keys.iter().map(|k| k.0 as f32).collect();
+        next.add_binding_with_positions(&key, vec![positions])
+            .map_err(|why| refused("refused_edit", why))?;
+        let (px, py) = (pivot.0 as f32, pivot.1 as f32);
+        for (i, &(_, angle, sx, sy, dx, dy)) in keys.iter().enumerate() {
+            let (sin, cos) = (angle as f32).to_radians().sin_cos();
+            let mut offsets = Vec::with_capacity(verts.len());
+            for v in verts.chunks_exact(2) {
+                let (x, y) = ((v[0] - px) * sx as f32, (v[1] - py) * sy as f32);
+                offsets.push(x * cos - y * sin + px + dx as f32 - v[0]);
+                offsets.push(x * sin + y * cos + py + dy as f32 - v[1]);
+            }
+            next.set_deform_vertices(&key, [i as u32, 0], offsets)
+                .map_err(|why| refused("refused_edit", why))?;
+        }
+        self.commit(next)?;
+        Ok(keys.len())
     }
 
     fn history<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
