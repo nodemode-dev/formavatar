@@ -8,6 +8,7 @@ import './ui/pose-panel';
 import './ui/faces-panel';
 import './ui/layer-tools';
 import './ui/motion-panel';
+import './ui/voice-panel';
 import './ui/timeline';
 import './ui/tl-track';
 import './ui/tl-transport';

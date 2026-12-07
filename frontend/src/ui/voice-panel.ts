@@ -1,0 +1,128 @@
+import type { LipSync } from '@catchlight/player';
+import { api } from '../io/api';
+import { catalogue } from '../io/catalogue';
+import { clipStore } from '../io/clips';
+import { takeStore, type Take } from '../io/takes';
+import { onCharacterView } from './character-view';
+import { el, patchList, q, setAttr, setClass, setHidden, setText } from './dom';
+import { icon } from './icons';
+import { notice } from './notice';
+import { invoke, runCommand } from './run';
+import { time } from './tl-clock';
+
+const VIEW = `<div class="ui-voice-script"><textarea class="ui-input ui-voice-text" rows="3" maxlength="2000" placeholder="Type a line for the character to say" aria-label="Line to say"></textarea>
+<div class="ui-group-bar"><select class="ui-input ui-voice-pick" aria-label="Voice"></select><span class="ui-grow"></span><button class="ui-btn ui-btn-primary ui-voice-speak" type="button">${icon('voice')}<span>Speak</span></button></div>
+<p class="ui-note ui-voice-where"></p></div>
+<div class="ui-group-bar"><button class="ui-btn ui-btn-ghost" type="button" data-act="import">${icon('folder')}<span>Import a take...</span></button><span class="ui-grow"></span><button class="ui-icon-btn ui-voice-mic" type="button" title="Mouth follows the microphone" aria-label="Mouth follows the microphone">${icon('voice')}</button></div>
+<h4 class="ui-group-sub">Takes</h4>
+<ol class="ui-voice-list" aria-label="Voice takes"></ol>
+<div class="ui-group-empty" data-empty="none" hidden>No takes yet. Speak a line, or import a WAV from FormMorpheus.</div>
+<div class="ui-group-empty" data-empty="closed">Open a character to give it a voice.</div>`;
+
+const ROW = `<li class="ui-voice-row"><button class="ui-faces-play ui-voice-play" type="button">${icon('play')}<span class="ui-voice-name"></span></button><span class="ui-voice-meta"></span>
+<button class="ui-icon-btn" type="button" data-take="place" title="Place on the clip at the playhead" aria-label="Place on the clip at the playhead">${icon('key')}</button>
+<button class="ui-btn ui-btn-ghost ui-voice-bake" type="button" data-take="bake">Bake</button>
+<button class="ui-icon-btn" type="button" data-take="remove" title="Remove the take" aria-label="Remove the take">${icon('delete')}</button></li>`;
+
+onCharacterView(({ voice, stage }) => {
+  voice.innerHTML = VIEW;
+  const text = q<HTMLTextAreaElement>(voice, '.ui-voice-text');
+  const pick = q<HTMLSelectElement>(voice, '.ui-voice-pick');
+  const speak = q<HTMLButtonElement>(voice, '.ui-voice-speak');
+  const where = q(voice, '.ui-voice-where');
+  const list = q<HTMLOListElement>(voice, '.ui-voice-list');
+  const none = q(voice, '[data-empty="none"]');
+  const closed = q(voice, '[data-empty="closed"]');
+  const mic = q<HTMLButtonElement>(voice, '.ui-voice-mic');
+  let open = false;
+  let sync: LipSync | null = null;
+  let playing: { id: string; audio: HTMLAudioElement; url: string } | null = null;
+
+  const loadVoices = async (): Promise<void> => {
+    try {
+      const r = ((await api.run('voice.voices')) as { result?: { voices: string[]; voice: string; server: string; listed: boolean } }).result;
+      if (!r) return;
+      pick.replaceChildren(...r.voices.map((v) => new Option(v, v)));
+      pick.value = r.voice;
+      setText(where, r.listed ? `Voice server: ${r.server}` : `No voice server answered at ${r.server}. Start one on this computer, or set it in Preferences, Voice.`);
+    } catch { setText(where, 'The voices could not be read.'); }
+  };
+
+  const stopPreview = (): void => {
+    sync?.stop();
+    sync = null;
+    if (playing) { playing.audio.pause(); URL.revokeObjectURL(playing.url); }
+    playing = null;
+    setClass(mic, 'is-on', false);
+    for (const row of Array.from(list.children)) setClass(row, 'is-active', false);
+  };
+
+  const paint = (takes: Take[]): void => {
+    setHidden(closed, open);
+    setHidden(none, !(open && !takes.length));
+    patchList(list, open ? takes : [], {
+      key: (t) => t.id,
+      create: () => el(ROW),
+      update: (row, t) => {
+        setText(q(row, '.ui-voice-name'), t.name);
+        const used = t.seconds - t.trim_in - t.trim_out;
+        setText(q(row, '.ui-voice-meta'), `${used.toFixed(1)} s${t.clip ? ` · ${t.clip} at ${t.start.toFixed(2)} s` : ''}`);
+        row.title = t.text ?? t.source;
+        setAttr(q(row, '.ui-voice-bake'), 'title', t.clip ? `Bake its lip sync into ${t.clip}` : 'Place it on a clip first');
+      },
+    });
+  };
+
+  speak.addEventListener('click', () => {
+    const line = text.value.trim();
+    if (!line) { text.focus(); return; }
+    const clip = clipStore.view().current;
+    speak.disabled = true;
+    setText(q(speak, 'span'), 'Speaking...');
+    void runCommand('voice.speak', { text: line, voice: pick.value, ...(clip ? { clip: clip.name, start: time() } : {}) })
+      .then((ok) => { if (ok) { text.value = ''; notice(clip ? `Spoken onto ${clip.name} at ${time().toFixed(2)} s.` : 'Spoken. Place the take on a clip to bake its lip sync.', 'ok'); } })
+      .finally(() => { speak.disabled = false; setText(q(speak, 'span'), 'Speak'); });
+  });
+
+  voice.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    if (t.closest('[data-act="import"]')) { const cmd = catalogue.find('take.import'); if (cmd) invoke(cmd); return; }
+    const row = t.closest<HTMLElement>('.ui-voice-row');
+    const id = row?.dataset.key;
+    if (!id) return;
+    const act = t.closest<HTMLElement>('[data-take]')?.dataset.take;
+    const clip = clipStore.view().current;
+    if (act === 'remove') { void runCommand('take.remove', { take: id }); return; }
+    if (act === 'place') {
+      if (!clip) { notice('Make or choose a clip in the timeline first.', 'info'); return; }
+      void runCommand('take.place', { take: id, clip: clip.name, start: time() });
+      return;
+    }
+    if (act === 'bake') { void runCommand('take.bake', { take: id, mode: 'visemes' }).then((ok) => { if (!ok) void runCommand('take.bake', { take: id, mode: 'mouth' }); }); return; }
+    if (t.closest('.ui-voice-play')) {
+      const same = playing?.id === id;
+      stopPreview();
+      if (same) return;
+      void takeStore.bytes(id).then(async (buf) => {
+        if (!buf) return;
+        const url = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+        const audio = new Audio(url);
+        playing = { id, audio, url };
+        sync = await stage.listen(audio);
+        setClass(row, 'is-active', true);
+        audio.addEventListener('ended', stopPreview, { once: true });
+        await audio.play();
+      }).catch(() => stopPreview());
+    }
+  });
+
+  mic.addEventListener('click', () => {
+    if (sync && !playing) { stopPreview(); return; }
+    stopPreview();
+    void stage.listen().then((s) => { sync = s; setClass(mic, 'is-on', Boolean(s)); }).catch(() => notice('The microphone could not be opened.', 'error'));
+  });
+
+  takeStore.onChange((t) => { void api.run('character.status').then((r) => { open = Boolean((r as { result?: { open?: boolean } }).result?.open); paint(t); }); });
+  takeStore.start();
+  void loadVoices();
+});
