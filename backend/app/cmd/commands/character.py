@@ -67,3 +67,17 @@ def tree(_doc) -> dict:
 )
 def params(_doc) -> dict:
     return {"params": [dict(row) for row in service.current().params()]}
+
+
+@command(
+    "character.pose",
+    "Pose Character",
+    "Set one param of the open character to a value, kept inside the param's range; the character file is not changed.",
+    params=(
+        Param("param", "string", "The param's id, as character.params lists it.", True, 200),
+        Param("value", "number", "The value to set; one outside the param's range is moved to its nearest end.", True),
+    ),
+    own_state=True,
+)
+def pose(_doc, param: str, value) -> dict:
+    return {"param": param, "value": service.native_call(service.current().pose, param, float(value))}

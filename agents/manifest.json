@@ -13,6 +13,7 @@
       "cmd_character_close",
       "cmd_character_open",
       "cmd_character_params",
+      "cmd_character_pose",
       "cmd_character_status",
       "cmd_character_summary",
       "cmd_character_tree",
@@ -35,6 +36,7 @@
       "formavatar_undo",
       "cmd_character_close",
       "cmd_character_open",
+      "cmd_character_pose",
       "cmd_note_add",
       "cmd_note_clear",
       "cmd_note_remove"

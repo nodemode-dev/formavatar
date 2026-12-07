@@ -24,6 +24,13 @@ def _sentence(exc: ValueError) -> str:
     return why or text
 
 
+def native_call(method, *args):
+    try:
+        return method(*args)
+    except ValueError as exc:
+        raise CommandError(_sentence(exc)[:1].upper() + _sentence(exc)[1:] + ".") from exc
+
+
 def state() -> dict:
     with _lock:
         if _open["character"] is None:

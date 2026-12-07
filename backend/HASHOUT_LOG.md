@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Posing changes the open character's pose, never its file · 0.2.0 (app/cmd/commands/character.py, app/character/service.py)
+
+`character.pose` sets one param through the native module, which clamps it to the param's range and refuses what is not a finite number; the answer carries the value actually set, so an agent that asked for 99 on a -30 to 30 head turn reads 30. A pose lives in the puppet and is not part of the character, so it is lost on close and never written by save; the timeline keeps poses from 0.7.0. It is not read-only, because it changes what the window will show, so an outside agent's call waits for the person like any change. `service.native_call` turns the module's coded refusal into the sentence after the code, capitalised.
+
 ## Character commands live in one module and keep their own state · 0.2.0 (app/cmd/commands/character.py)
 
 Every character command is declared in `app/cmd/commands/character.py` with `own_state=True`, so it runs against the character service and never against the notes. The commands are named `character.*`, the MCP tools `cmd_character_*`, in FormAvatar's own words (CLAUDE.md law 10). `character.open` changes what is open, so it is not read-only: an outside agent's call waits for the person in the window, as every change does. It takes a path, not bytes, because an agent names a file the person can see, and the engine is the one place that reads it.
