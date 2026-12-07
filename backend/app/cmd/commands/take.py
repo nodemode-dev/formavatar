@@ -109,6 +109,17 @@ def voice_install_local(_doc) -> dict:
 
 
 @command(
+    "voice.remove_local",
+    "Remove the Local Voice",
+    "Delete Kokoro's model files and the voice runtime from the data folder to give the disk back; Speak then needs the local voice installed again, or a voice server. Takes already spoken are kept. Only the person can do it, from the window.",
+    window_only=True,
+    own_state=True,
+)
+def voice_remove_local(_doc) -> dict:
+    return local.remove()
+
+
+@command(
     "voice.speak",
     "Speak a Line",
     "Have the local voice, or the voice server on this computer that preferences name, say a line and keep it as a take of the open character; optionally place it on a clip at a time.",
