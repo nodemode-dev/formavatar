@@ -13,6 +13,7 @@ description: "Changing FormAvatar's Stage (catchlight's player in the window), t
 - The hit tester is made once per player and dropped with it.
 - Framing (`fit()`) carries the zone and the zoom; call it rather than `player.frame` directly.
 - Navigation is FormVis's and lives in `bindNavigation()`: the wheel pans; Ctrl, Cmd or Alt with the wheel (a trackpad pinch arrives as Ctrl with fractional steps) zooms at the pointer; WebKit's gesture events zoom too; two touch fingers zoom and pan; Ctrl or Cmd with Space dragged zooms. Every zoom goes through `zoomAt(next, x, y)`, which keeps the point under the pointer still and clamps to `ZOOM_MIN`..`ZOOM_MAX`; buttons and View commands use `zoomStep`, `fitView` and `panBy`. Never write the zoom or offset from an input handler directly, and never add a second wheel listener.
+- Mesh drafts draw on `.ui-stage-draft`, a second SVG over the canvas, from `editDraft(draft)`; the Stage turns pointer work into `draft-move`, `draft-add` and `draft-picked` events and never runs `mesh.*` itself (the Mesh panel, `ui/mesh-panel.ts`, does). While a draft is open the character is drawn at rest, because the draft is in rest-pose world units; closing reloads the pose. The native side is `native/favatar-core/src/meshedit.rs` on catchlight-editor-core's `MeshDraft`; Apply is the only step that enters the character's undo.
 - The desktop policy in `src-tauri/tauri.conf.json` keeps `'wasm-unsafe-eval'` in `script-src` and `blob:` in `img-src`; the Stage and thumbnails need both.
 
 ## Thumbnails (`frontend/src/io/thumbnails.ts`)

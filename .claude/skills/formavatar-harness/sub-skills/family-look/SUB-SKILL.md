@@ -14,9 +14,10 @@ FormAvatar looks like FormVis, FormDeck and the other Form apps. The language is
 - Every z-index is a `var(--z-*)` band. No scrollbar is drawn (`scrollbars.css` loads last).
 - No control is left to the engine's own drawing, which differs between Chromium and the desktop's WebKit: every select is shown as the glass list by `ui/dropdown.ts` (a new select needs nothing; `data-native` opts out), number fields are restyled in `controls.css`, and a `details` takes `.ui-disclosure`, which draws its triangle from `currentColor`.
 - A notice is `notice(text, tone)` from `ui/notice.ts`; it shows as a toast over the Stage (`ui/toast.ts`), never in the status bar, which keeps status only. A shortcut shown in a menu is `keyCaps()` from `ui/commands.ts`.
-- The side column folds to an icon strip and its panels move (`ui/side-dock.ts`): a new panel in it needs a strip icon in `character-view.ts` and, if it is a tab, a `data-tab` so it can move. Groups trade places with CSS `order`; do not move their nodes.
+- Panels live in FormVFX's dock (`ui/panel-dock.ts`): a new panel registers itself and is placed in `WORKSPACES`; see `sub-skills/window-views/SUB-SKILL.md`. Its body is `.ui-group-body`, its section heads `.ui-move-head`.
+- Icons are FormDeck's (`ui/deck-icons.ts`, verbatim, B19), reached through `icon(name)` in `ui/icons.ts`; a name of ours that FormDeck spells differently goes in `FROM_DECK`. Never draw a new glyph: the owner draws any the set lacks.
 - Open characters are document tabs (`ui/doc-tabs.ts`) fed by `state.tabs` on every `character` event; a view that keeps per-character state must reload on `opened`, which a switch also sends.
-- Appearances live in `frontend/src/ui/profiles.ts` (the fourteen, from FormVis) and the boot in `frontend/index.html` (`script#theme-boot`); keep the two tables the same. Light appearances set `data-theme="light"` on the root. Change the appearance only through `setProfile`, `setAccent` and `setIntensity` in `themes.ts`.
+- Appearances live in `frontend/src/ui/profiles.ts` (FormVis's thirty, AMOLED Black included) and the boot in `frontend/index.html` (`script#theme-boot`); keep the two tables the same. Light appearances set `data-theme="light"` on the root; AMOLED sets `data-oled`, answered in `tokens.css` with true black. Change the appearance only through `setProfile`, `setAccent` and `setIntensity` in `themes.ts`.
 
 ## The recipes
 
