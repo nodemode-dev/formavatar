@@ -5,7 +5,7 @@ use catchlight_extension_humanoid::Humanoid;
 use pyo3::prelude::*;
 use pyo3::types::{PyBytes, PyDict};
 
-use crate::edit::{Edits, carry_pose};
+use crate::edit::{Edits, carry_pose, name, node_id};
 use crate::error::refused;
 
 #[pyclass(module = "favatar_core")]
@@ -35,6 +35,22 @@ impl Character {
 
     fn redo(&mut self) -> PyResult<bool> {
         self.step(false)
+    }
+
+    fn rename_node(&mut self, node: &str, text: &str) -> PyResult<String> {
+        let id = node_id(&self.model, node)?;
+        let label = name(text)?;
+        let same = self
+            .model
+            .node(&id)
+            .is_some_and(|n| n.properties.name == label);
+        if !same {
+            let mut next = self.model.clone();
+            next.update_node(&id, |p| p.name = label.clone())
+                .map_err(|why| refused("refused_edit", why))?;
+            self.commit(next)?;
+        }
+        Ok(label.as_str().to_owned())
     }
 
     fn history<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
@@ -219,6 +235,13 @@ impl Character {
 }
 
 impl Character {
+    fn commit(&mut self, next: Model) -> PyResult<()> {
+        self.edits.record(&next)?;
+        self.puppet = carry_pose(&next, &self.puppet);
+        self.model = next;
+        Ok(())
+    }
+
     fn step(&mut self, back: bool) -> PyResult<bool> {
         let Some(model) = self.edits.step(back)? else {
             return Ok(false);
