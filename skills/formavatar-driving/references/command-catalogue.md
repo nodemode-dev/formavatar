@@ -4,8 +4,8 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 
 ## Contents
 
-- MCP tools: the 36 tools an agent sees, each with whether it only reads.
-- Commands: the 30 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 41 tools an agent sees, each with whether it only reads.
+- Commands: the 35 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -41,6 +41,11 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `cmd_character_summary` | yes | Count the open character's nodes, params and textures and list its root nodes. Only reads. |
 | `cmd_character_tree` | yes | List the open character's nodes in drawing order, each with its id, name, kind, parent, whether it is enabled and its z order. Only reads. |
 | `cmd_character_undo` | no | Take back the open character's last edit (a rename, show or hide, depth or rest value). Poses are not edits and are not undone. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_library_empty_trash` | no | Forget every project in Trash. No file is deleted; the projects only leave FormAvatar's lists. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_library_pin` | no | Pin a project to the top of Recent, or unpin it. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_library_recent` | yes | List the FormAvatar projects (.fav) opened or saved lately, pinned first then newest, each with its path, name, when it was last opened, whether it is pinned and whether the file still exists; and the projects in Trash. Only reads. |
+| `cmd_library_remove` | no | Take a project off Recent and put it in Trash, from where it can be restored. The file itself is not touched. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_library_restore` | no | Put a project from Trash back on Recent. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_note_add` | no | Add a note with the given text to the end of the list. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_note_clear` | no | Remove every note from the list. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_note_remove` | no | Remove the note with the given id from the list. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
@@ -76,6 +81,11 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `character.summary` | Character Summary | yes | none | Count the open character's nodes, params and textures and list its root nodes. |
 | `character.tree` | Character Tree | yes | none | List the open character's nodes in drawing order, each with its id, name, kind, parent, whether it is enabled and its z order. |
 | `character.undo` | Undo Character Edit | no | none | Take back the open character's last edit (a rename, show or hide, depth or rest value). Poses are not edits and are not undone. |
+| `library.empty_trash` | Empty Trash | no | none | Forget every project in Trash. No file is deleted; the projects only leave FormAvatar's lists. |
+| `library.pin` | Pin Project | no | `path` (string), `pinned` (boolean) | Pin a project to the top of Recent, or unpin it. |
+| `library.recent` | Recent Projects | yes | none | List the FormAvatar projects (.fav) opened or saved lately, pinned first then newest, each with its path, name, when it was last opened, whether it is pinned and whether the file still exists; and the projects in Trash. |
+| `library.remove` | Remove from Recent | no | `path` (string) | Take a project off Recent and put it in Trash, from where it can be restored. The file itself is not touched. |
+| `library.restore` | Restore from Trash | no | `path` (string) | Put a project from Trash back on Recent. |
 | `note.add` | Add Note | no | `text` (string) | Add a note with the given text to the end of the list. |
 | `note.clear` | Clear Notes | no | none | Remove every note from the list. |
 | `note.remove` | Remove Note | no | `id` (string) | Remove the note with the given id from the list. |
