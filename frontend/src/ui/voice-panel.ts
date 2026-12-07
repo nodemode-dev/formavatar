@@ -7,12 +7,12 @@ import { bakeTake } from './bake';
 import { onCharacterView } from './character-view';
 import { el, patchList, q, setAttr, setClass, setHidden, setText } from './dom';
 import { icon } from './icons';
-import { notice } from './notice';
+import { notice, noticeError } from './notice';
 import { invoke, runCommand } from './run';
 import { time } from './tl-clock';
 
 const VIEW = `<div class="ui-voice-script"><textarea class="ui-input ui-voice-text" rows="3" maxlength="2000" placeholder="Type a line for the character to say" aria-label="Line to say"></textarea>
-<div class="ui-group-bar"><select class="ui-input ui-voice-pick" aria-label="Voice"></select><span class="ui-grow"></span><button class="ui-btn ui-btn-primary ui-voice-speak" type="button">${icon('voice')}<span class="ui-voice-speak-label">Speak</span></button></div>
+<div class="ui-group-bar"><select class="ui-input ui-voice-pick" aria-label="Voice"></select><input class="ui-num ui-voice-speed" type="number" min="0.5" max="2" step="0.1" value="1" aria-label="Speed" title="Speed, 0.5 to 2"><span class="ui-grow"></span><button class="ui-btn ui-btn-primary ui-voice-speak" type="button">${icon('voice')}<span class="ui-voice-speak-label">Speak</span></button></div>
 <p class="ui-note ui-voice-where"></p></div>
 <div class="ui-group-bar"><button class="ui-btn ui-btn-ghost" type="button" data-act="import">${icon('folder')}<span>Import a take...</span></button><span class="ui-grow"></span><button class="ui-icon-btn ui-voice-mic" type="button" title="Mouth follows the microphone" aria-label="Mouth follows the microphone">${icon('voice')}</button></div>
 <h4 class="ui-group-sub">Takes</h4>
@@ -81,10 +81,19 @@ onCharacterView(({ voice, stage }) => {
     const clip = clipStore.view().current;
     speak.disabled = true;
     setText(q(speak, '.ui-voice-speak-label'), 'Speaking...');
-    void runCommand('voice.speak', { text: line, voice: pick.value, ...(clip ? { clip: clip.name, start: time() } : {}) })
-      .then((ok) => { if (ok) { text.value = ''; notice(clip ? `Spoken onto ${clip.name} at ${time().toFixed(2)} s.` : 'Spoken. Place the take on a clip to bake its lip sync.', 'ok'); } })
+    const speed = Math.min(2, Math.max(0.5, Number(q<HTMLInputElement>(voice, '.ui-voice-speed').value) || 1));
+    void api.run('voice.speak', { text: line, voice: pick.value, speed, ...(clip ? { clip: clip.name, start: time() } : {}) })
+      .then((r) => {
+        const take = (r as { result?: { seconds: number; took?: number } }).result;
+        text.value = '';
+        const said = take ? ` ${take.seconds.toFixed(1)} s of voice in ${take.took ?? 0} s.` : '';
+        notice(clip ? `Spoken onto ${clip.name} at ${time().toFixed(2)} s:${said}` : `Spoken:${said} Place the take on a clip to bake its lip sync.`, 'ok');
+      })
+      .catch(noticeError)
       .finally(() => { speak.disabled = false; setText(q(speak, '.ui-voice-speak-label'), 'Speak'); });
   });
+
+  text.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); speak.click(); } });
 
   voice.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
