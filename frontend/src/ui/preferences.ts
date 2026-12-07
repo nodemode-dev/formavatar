@@ -221,6 +221,7 @@ class Preferences extends Dialog {
     }
     const value = String(Math.round((choice.intensity ?? 1) * 100));
     if (this.intensity.value !== value) this.intensity.value = value;
+    this.intensity.style.setProperty('--fill', `${(Number(value) / 150) * 100}%`);
   }
 
   private async load(): Promise<void> {
