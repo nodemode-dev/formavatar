@@ -175,3 +175,23 @@ def samples(_doc) -> dict:
 )
 def open_sample(_doc, name: str) -> dict:
     return service.open_sample(name)
+
+
+@command(
+    "character.undo",
+    "Undo Character Edit",
+    "Take back the open character's last edit (a rename, show or hide, depth or rest value). Poses are not edits and are not undone.",
+    own_state=True,
+)
+def undo(_doc) -> dict:
+    return service.step(back=True)
+
+
+@command(
+    "character.redo",
+    "Redo Character Edit",
+    "Put back the character edit that was last undone.",
+    own_state=True,
+)
+def redo(_doc) -> dict:
+    return service.step(back=False)
