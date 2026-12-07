@@ -44,7 +44,7 @@ Everything runs on your computer. The window, the command line and an agent in t
 
 ## Quick start
 
-**Requires:** Node 22.12 or newer and Python 3.12 or newer; Rust only for the desktop app.
+**Requires:** Node 22.12 or newer, Python 3.12 or newer, and Rust through rustup: the character module is built from source on install, and the crate's own `rust-toolchain.toml` picks the version.
 
 ```sh
 git clone https://github.com/nodemode-dev/formavatar.git
