@@ -71,10 +71,10 @@ onCharacterView(({ dock, stage }) => {
   void api.run('motion.list').then((r) => {
     const motions = (r as { result?: { motions: Motion[] } }).result?.motions ?? [];
     grid.replaceChildren(...motions.map((m) => {
-      const b = el<HTMLButtonElement>(`<button class="ui-btn ui-move-motion" type="button">${icon(GLYPH[m.name] ?? 'play')}<span></span></button>`);
+      const b = el<HTMLButtonElement>(`<button class="ui-btn ui-move-motion" type="button">${icon(GLYPH[m.name] ?? 'play')}<span class="ui-move-motion-name"></span></button>`);
       b.dataset.motion = m.name;
       b.title = m.summary;
-      setText(q(b, 'span'), m.name.replace(/_/g, ' '));
+      setText(q(b, '.ui-move-motion-name'), m.name.replace(/_/g, ' '));
       return b;
     }));
   }).catch(() => undefined);
