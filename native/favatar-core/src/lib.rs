@@ -71,6 +71,10 @@ fn capabilities(py: Python<'_>) -> PyResult<Bound<'_, PyDict>> {
     out.set_item("methods", METHODS.to_vec())?;
     out.set_item("rigs_from", ["layers", "psd"].to_vec())?;
     out.set_item(
+        "lip_sync_visemes",
+        catchlight_extension_expressions::LIP_SYNC_VISEMES.to_vec(),
+    )?;
+    out.set_item(
         "clip_lanes",
         ["param", "control", "expression", "viseme"].to_vec(),
     )?;
