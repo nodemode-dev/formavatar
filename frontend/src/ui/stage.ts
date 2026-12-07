@@ -3,11 +3,12 @@ import { api, binary } from '../io/api';
 import { live } from '../io/live';
 import { playerRuntime } from '../io/runtime';
 import { el, q, setClass, setHidden, setText } from './dom';
+import { icon } from './icons';
 
 const RELOAD = new Set(['opened', 'shown', 'hidden', 'moved', 'undone', 'redone', 'param_default', 'reset']);
 
 const VIEW = `<div class="ui-stage" aria-label="Stage"><div class="ui-stage-canvases"></div>
-<div class="ui-stage-tools"><button class="ui-btn ui-btn-ghost" type="button" data-zone="">Whole</button><button class="ui-btn ui-btn-ghost" type="button" data-zone="head">Head</button><span class="ui-stage-gap"></span><button class="ui-btn ui-btn-ghost" type="button" data-zoom="-1" title="Zoom out" aria-label="Zoom out">-</button><button class="ui-btn ui-btn-ghost" type="button" data-zoom="1" title="Zoom in" aria-label="Zoom in">+</button></div>
+<div class="ui-stage-tools" role="toolbar" aria-label="Stage"><div class="ui-segmented" role="group" aria-label="Framing"><button type="button" data-zone="">Whole</button><button type="button" data-zone="head">Head</button></div><span class="ui-stage-gap"></span><button class="ui-icon-btn" type="button" data-zoom="-1" title="Zoom out" aria-label="Zoom out">${icon('zoomOut')}</button><span class="ui-stage-zoom">100%</span><button class="ui-icon-btn" type="button" data-zoom="1" title="Zoom in" aria-label="Zoom in">${icon('zoomIn')}</button><button class="ui-icon-btn" type="button" data-fit title="Fit the framing again" aria-label="Fit">${icon('fit')}</button><span class="ui-stage-gap ui-stage-gap-live"></span></div>
 <p class="ui-stage-note" role="status" hidden></p></div>`;
 
 interface ParamRow { id: string; default: number; value: number }
@@ -17,6 +18,7 @@ export class Stage {
   private readonly host: HTMLElement;
   private canvas: HTMLCanvasElement | null = null;
   private readonly note: HTMLElement;
+  private readonly zoomText: HTMLElement;
   private player: Player | null = null;
   private tester: Promise<HitTester> | null = null;
   private testerOf: Player | null = null;
@@ -28,9 +30,11 @@ export class Stage {
     this.root = el(VIEW);
     this.host = q(this.root, '.ui-stage-canvases');
     this.note = q(this.root, '.ui-stage-note');
+    this.zoomText = q(this.root, '.ui-stage-zoom');
     this.root.addEventListener('click', (e) => {
       const z = (e.target as HTMLElement).closest<HTMLElement>('[data-zoom]');
       if (z) { this.zoom = Math.max(0.5, Math.min(4, this.zoom * (z.dataset.zoom === '1' ? 1.25 : 0.8))); this.fit(this.player); return; }
+      if ((e.target as HTMLElement).closest('[data-fit]')) { this.zoom = 1; this.fit(this.player); return; }
       const b = (e.target as HTMLElement).closest<HTMLElement>('[data-zone]');
       if (!b) return;
       this.zone = b.dataset.zone ?? '';
@@ -46,6 +50,7 @@ export class Stage {
 
   private fit(player: Player | null): void {
     player?.frame(this.zone || undefined, { zoom: this.zoom });
+    setText(this.zoomText, `${Math.round(this.zoom * 100)}%`);
   }
 
   private async pick(e: MouseEvent): Promise<void> {
