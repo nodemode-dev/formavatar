@@ -91,6 +91,24 @@ def clip_remove_key(_doc, clip: str, kind: str, target: str, time) -> dict:
     return service.remove_key(clip, kind, target, time)
 
 
+KEYS = Param("keys", "array", "The keys, each {kind, target, frame} as clip.get lists them.", True)
+
+
+@command("clip.move_keys", "Move Keys", "Shift keys on any lanes of a clip by a number of frames in one step that Undo takes back; they stay inside the clip, and a key landing on another replaces it.", params=(NAME, KEYS, Param("by", "integer", "Frames to move, negative for earlier.", True)), own_state=True)
+def clip_move_keys(_doc, clip: str, keys: list, by: int) -> dict:
+    return service.move_keys(clip, keys, by)
+
+
+@command("clip.remove_keys", "Remove Keys", "Remove several keys from any lanes of a clip in one step that Undo puts back; a lane left with no key goes.", params=(NAME, KEYS), own_state=True)
+def clip_remove_keys(_doc, clip: str, keys: list) -> dict:
+    return service.remove_keys(clip, keys)
+
+
+@command("clip.paste_keys", "Paste Keys", "Lay keys {kind, target, frame, value} into a clip with the earliest at a frame, making lanes as needed, in one step that Undo takes back.", params=(NAME, Param("keys", "array", "The keys, each {kind, target, frame, value}.", True), Param("at", "integer", "The frame the earliest key lands on.", True)), own_state=True)
+def clip_paste_keys(_doc, clip: str, keys: list, at: int) -> dict:
+    return service.paste_keys(clip, keys, at)
+
+
 @command("clip.remove_lane", "Remove Lane", "Remove one lane and all its keys from a clip. Undo puts it back.", params=(NAME, KIND, TARGET), own_state=True)
 def clip_remove_lane(_doc, clip: str, kind: str, target: str) -> dict:
     return service.remove_lane(clip, kind, target)
