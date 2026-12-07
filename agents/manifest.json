@@ -108,6 +108,8 @@
       "cmd_take_remove",
       "cmd_take_rename",
       "cmd_take_trim",
+      "cmd_voice_install_local",
+      "cmd_voice_local",
       "cmd_voice_speak",
       "cmd_voice_voices"
     ],
@@ -147,6 +149,7 @@
       "cmd_rig_preview_formvis",
       "cmd_take_list",
       "cmd_take_peaks",
+      "cmd_voice_local",
       "cmd_voice_voices"
     ],
     "approval_gated": [
@@ -219,6 +222,7 @@
       "cmd_take_remove",
       "cmd_take_rename",
       "cmd_take_trim",
+      "cmd_voice_install_local",
       "cmd_voice_speak"
     ],
     "transports": [
