@@ -1,7 +1,7 @@
 import { api } from './api';
 import { live } from './live';
 
-export interface CharacterNode { id: string; name: string; kind: string; parent: string | null; enabled: boolean; z: number }
+export interface CharacterNode { id: string; name: string; kind: string; parent: string | null; enabled: boolean; z: number; opacity?: number; blend?: string }
 export interface CharacterState {
   open: boolean;
   name?: string | null;
@@ -15,7 +15,7 @@ export interface CharacterState {
 export interface CharacterSample { name: string; bytes: number }
 export interface CharacterView { state: CharacterState; nodes: CharacterNode[]; changed: Set<string>; whole: boolean }
 
-const WHOLE = new Set(['opened', 'closed', 'undone', 'redone']);
+const WHOLE = new Set(['opened', 'closed', 'undone', 'redone', 'reordered']);
 
 function sourceOf(raw: unknown): string | null {
   if (!raw || typeof raw !== 'object') return null;

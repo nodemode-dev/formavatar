@@ -2,6 +2,28 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.7.0
+
+The timeline: FormAvatar now animates a character in clips, plays and scrubs them on the Stage, and records a take.
+
+For the person using it:
+
+- A timeline under the Stage, after FormVFX: choose a clip, make, duplicate, rename or remove one, and set its length, rate and loop range. Each lane (a control, a param or an expression) shows its keys and its ease (Cubic, Linear, Stepped, Nearest).
+- Play (P) runs the clip on the Stage at its own rate and loops it if you want; drag on the track to scrub to any frame, snapping to keys if you want; the arrow keys step a frame (ten with Shift); zoom in with the buttons or Ctrl and the wheel.
+- Key the pose (K) keys every control you moved at the playhead. Double-click a lane to add a key there; click a key to go to it and Delete to remove it. Faces keys an expression at the playhead, fading in.
+- Record (R): arm it, play, and drag the Pose sliders; on pause the take is kept as a handful of keys and the status bar says how many.
+- Layers: the selected part's blend mode and opacity above the list; a lock on each row; drag a row among its siblings to change its order.
+- Motion: every moving part (hair, cloth) with its period and damping to tune, and a button to pause them.
+- Not yet: the graph editor, the mesh overlay, editing one part in FormVis, and the optional drawing, head and mouth sheet; they move to 0.8.0.
+
+For developers:
+
+- `native/favatar-core`: `src/clips.rs` (clips as JSON through serde_json, checked before they are stored, sampled with catchlight's own sampler) and `src/parts.rs` (opacity, blend, moving parts, sibling order); 41 methods.
+- `backend/app/clip/`: every clip edit, `key_pose`, and a take reduced to fewer than one key in three frames; commands `clip.list`, `get`, `new`, `duplicate`, `rename`, `remove`, `set_timing`, `set_key`, `key_pose`, `remove_key`, `remove_lane`, `set_ease`, `sample`, `record`; and `character.set_opacity`, `blend_modes`, `set_blend`, `move_node`, `lock_node`, `locks`, `motion`, `set_motion`. Locks are kept in the project. Commands may take an array. 74 commands, 80 MCP tools.
+- Fixed: a bad `character.pose_controls` crashed instead of refusing (a missing import, since 0.6.0).
+- The window: `ui/timeline.ts` with `ui/tl-track.ts`, `tl-transport.ts`, `tl-keys.ts`, `tl-layout.ts`, `tl-clock.ts`; `io/clips.ts`, `ui/take.ts`, `ui/layer-tools.ts`, `ui/motion-panel.ts`, `styles/timeline.css`.
+- The skill packs reach 0.7.0 with animating, layers-and-motion and timeline sub-skills.
+
 ## 0.6.0
 
 Posing and the Form family's look: FormAvatar now poses a character by its standard controls, keeps expressions, and looks like the rest of the Form apps.

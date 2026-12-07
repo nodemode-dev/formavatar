@@ -18,8 +18,8 @@ export async function runCommand(name: string, params: Record<string, unknown> =
 
 let form: ParamForm | null = null;
 
-export function invoke(cmd: CatalogueCommand): void {
+export function invoke(cmd: CatalogueCommand, preset: Record<string, string> = {}): void {
   if (!cmd.params.length) { void runCommand(cmd.name); return; }
   form ??= new ParamForm(runCommand);
-  form.show(cmd);
+  form.show(cmd, preset);
 }

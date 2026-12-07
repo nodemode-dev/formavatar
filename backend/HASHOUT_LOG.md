@@ -2,6 +2,14 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Clips are edited whole, in the engine · 0.7.0 (app/clip/service.py, app/cmd/commands/clip.py)
+
+The native module reads and writes a whole clip as JSON; `app/clip/service.py` makes every change on that JSON and writes it back through `character.edit`, so each command is one undo step announced as `clip_set` or `clip_removed`. Times are seconds at the edge and frames inside. Changing the rate keeps each key's time (frames are rescaled and duplicates merge); a shorter length drops the keys past it and says how many. `clip.key_pose` keys every control off rest plus every control that already has a lane, so keying a return to rest works. `clip.record` turns a performed take into keys: samples land on frames, the latest wins, then a Ramer-Douglas-Peucker pass with a tolerance of 1 percent of the take's range keeps the shape, and the tolerance grows until there are fewer keys than one in three frames; the take replaces the lane's keys inside its span only and sets the lane to Linear. `clip.sample` is the engine-side playback agents read. Commands may now take an array.
+
+## Locks live in the project, not the character · 0.7.0 (app/character/service.py, app/project/service.py)
+
+A lock is an editing choice, not part of the `.clm`, so locks sit in the project manifest (`locks`) and are written with the project. A locked node refuses rename, show or hide, depth, opacity, blend and move with a sentence naming it; posing is not an edit of the node and is not refused.
+
 ## A pose is a step of the undo history · 0.6.0 (app/character/service.py, app/cmd/commands/character.py, app/cmd/registry.py)
 
 The native history holds the model, and a pose lives on the puppet, so the engine keeps its own list of steps beside it: an `edit` step stands for one native entry, a `pose` step holds the params it changed with their values before and after. Undo and redo take the newest step of their side: a pose step is put back with `pose_many` and announced as `posed_many`, an edit step goes to the native history. A pose that changes nothing records nothing. The counts the window shows add the pose steps to the native ones. Opening, rigging or closing a character forgets the steps. `character.pose_controls` works out each param from the control's stops in the engine before anything is set, so the before values are the real ones. Commands may now take an object (`values`); the registry checks it is one.

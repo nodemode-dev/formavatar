@@ -4,8 +4,8 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 
 ## Contents
 
-- MCP tools: the 58 tools an agent sees, each with whether it only reads.
-- Commands: the 52 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 80 tools an agent sees, each with whether it only reads.
+- Commands: the 74 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -18,6 +18,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `formavatar_status` | yes | Read what this FormAvatar is: its version, the document's revision and note count, how many commands there are, its data folder, whether the window's engine is running, and the person's standing choice for outside agents (ask, allowed or blocked). Call it first. |
 | `formavatar_undo` | no | Undo the last changes, one step per command. Returns {revision, labels, label}: the new revision and the titles of the commands taken back, newest first. Nothing to undo answers an empty labels list. |
 | `cmd_character_add_expression` | no | Keep the open character's current pose as a named expression, such as happy: its controls where they are mapped, its params elsewhere. A name already used is replaced. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_character_blend_modes` | yes | List the blend modes a part can draw with, such as Normal, Multiply and Screen. Only reads. |
 | `cmd_character_check` | yes | List what the open character's model check finds, each with the node it names when it names one; an empty list means nothing was found. Only reads. |
 | `cmd_character_clips` | yes | List the open character's animation clips, each with its name and its length in frames and in seconds. Only reads. |
 | `cmd_character_close` | no | Close the open character without saving it. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
@@ -25,8 +26,12 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `cmd_character_controls` | yes | List the standard controls the open character maps, such as its head turn, gaze and blink, each with the param it drives and that param's values at the control's -1, 0 and 1. Only reads. |
 | `cmd_character_expressions` | yes | List the open character's expressions (faces such as happy) and its visemes (mouth shapes for speech) by name. Only reads. |
 | `cmd_character_history` | yes | Say how many edits of the open character can be undone and redone, and whether it has unsaved edits. Only reads. |
+| `cmd_character_lock_node` | no | Lock one node of the open character so that no command renames, hides, moves or restyles it, or unlock it. Locks are kept in the project. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_character_locks` | yes | List the open character's locked nodes. Only reads. |
 | `cmd_character_map_control` | no | Map one standard control, such as head_yaw, onto one param of the open character; its -1, 0 and 1 become the param's minimum, rest value and maximum. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_map_standard` | no | Map every standard control the open character has a param for (by the control's own name or its usual alias) and mark its head and body zones, leaving mappings it already has. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_character_motion` | yes | List the open character's moving parts (hair strands, cloth): each with its id, name, period in seconds, damping and the param it drives. Only reads. |
+| `cmd_character_move_node` | no | Move one node of the open character to another place among its siblings, 0 being the first. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_node` | yes | Read one node of the open character by its id: its name, kind, parent, whether it shows and its depth. Only reads. |
 | `cmd_character_open` | no | Open a character file (.clm) from its full path, in place of the character that is open. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_open_sample` | no | Open one of the demo characters by its name, as character.samples lists it, in place of the character that is open. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
@@ -41,8 +46,11 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `cmd_character_reset` | no | Return every param of the open character to its default and stop its moving parts. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_samples` | yes | List the demo characters FormAvatar carries, by name, with their size in bytes. Only reads. |
 | `cmd_character_save` | no | Save the open character to a .clm file at a full path; the open character's own file may be replaced, any other existing file is refused. A pose is not saved. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_character_set_blend` | no | Set the blend mode one part of the open character draws with, one that character.blend_modes lists. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_set_default` | no | Set the value one param of the open character rests at, kept inside its range. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_set_depth` | no | Set one node's drawing depth; among siblings a lower depth draws behind. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_character_set_motion` | no | Set one moving part's period (seconds per sway, 0.02 to 10) and damping (0 keeps swinging, 1 settles without overshoot). Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_character_set_opacity` | no | Set how opaque one part of the open character draws, 0 to 1. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_show_node` | no | Show or hide one node of the open character, with what it holds. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_status` | yes | Say whether a character is open, and if so its file name, path and size in bytes. Only reads. |
 | `cmd_character_summary` | yes | Count the open character's nodes, params and textures and list its root nodes. Only reads. |
@@ -50,6 +58,20 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `cmd_character_undo` | no | Take back the open character's last edit (a rename, show or hide, depth or rest value). Poses are not edits and are not undone. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_unmap_control` | no | Take one standard control's mapping off the open character. Undo puts it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_zones` | yes | List the zones the open character marks, such as head and full_body, with the nodes each covers. Only reads. |
+| `cmd_clip_duplicate` | no | Copy one clip under a new name. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_clip_get` | yes | Read one clip: its rate, length, loop range and each lane with its ease and keys as [frame, value]. Only reads. |
+| `cmd_clip_key_pose` | no | Key the current pose into a clip at a time: every standard control that is off rest, and every control that already has a lane, in one step that Undo takes back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_clip_list` | yes | List the open character's clips with their length in frames and seconds. Only reads. |
+| `cmd_clip_new` | no | Make an empty clip on the open character. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_clip_record` | no | Write a performed take onto one lane of a clip: samples as [seconds, value], reduced to the fewest keys that keep its shape (fewer than one key in three frames), replacing the lane's keys within the take. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_clip_remove` | no | Remove one clip from the open character. Undo puts it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_clip_remove_key` | no | Remove the key at a time from one lane of a clip; a lane left with no key goes. Undo puts it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_clip_remove_lane` | no | Remove one lane and all its keys from a clip. Undo puts it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_clip_rename` | no | Give one clip a new name. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_clip_sample` | yes | Read what a clip sets at a time: the value of each lane, by params, controls, expressions and visemes, as the Stage plays it. Only reads. |
+| `cmd_clip_set_ease` | no | Set how one lane moves between its keys: Linear, Cubic (smooth), Stepped (holds until the next key) or Nearest. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_clip_set_key` | no | Set a key on one lane of a clip at a time, making the lane if there is none; a control's value is -1 to 1, a param's is raw, an expression's is a weight 0 to 1. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_clip_set_timing` | no | Change a clip's length in seconds, its rate (its keys keep their times) and the loop range it repeats after its lead-in. Keys past a shorter end are dropped and counted. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_library_empty_trash` | no | Forget every project in Trash. No file is deleted; the projects only leave FormAvatar's lists. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_library_pin` | no | Pin a project to the top of Recent, or unpin it. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_library_recent` | yes | List the FormAvatar projects (.fav) opened or saved lately, pinned first then newest, each with its path, name, when it was last opened, whether it is pinned and whether the file still exists; and the projects in Trash. Only reads. |
@@ -75,6 +97,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | Command | Title | Reads only | Parameters | What it does |
 | --- | --- | --- | --- | --- |
 | `character.add_expression` | Make Expression from Pose | no | `name` (string) | Keep the open character's current pose as a named expression, such as happy: its controls where they are mapped, its params elsewhere. A name already used is replaced. Undo takes it back. |
+| `character.blend_modes` | Blend Modes | yes | none | List the blend modes a part can draw with, such as Normal, Multiply and Screen. |
 | `character.check` | Check Character | yes | none | List what the open character's model check finds, each with the node it names when it names one; an empty list means nothing was found. |
 | `character.clips` | Character Clips | yes | none | List the open character's animation clips, each with its name and its length in frames and in seconds. |
 | `character.close` | Close Character | no | none | Close the open character without saving it. |
@@ -82,8 +105,12 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `character.controls` | Character Controls | yes | none | List the standard controls the open character maps, such as its head turn, gaze and blink, each with the param it drives and that param's values at the control's -1, 0 and 1. |
 | `character.expressions` | Character Expressions | yes | none | List the open character's expressions (faces such as happy) and its visemes (mouth shapes for speech) by name. |
 | `character.history` | Character Edit History | yes | none | Say how many edits of the open character can be undone and redone, and whether it has unsaved edits. |
+| `character.lock_node` | Lock or Unlock Node | no | `node` (string), `locked` (boolean) | Lock one node of the open character so that no command renames, hides, moves or restyles it, or unlock it. Locks are kept in the project. |
+| `character.locks` | Locked Nodes | yes | none | List the open character's locked nodes. |
 | `character.map_control` | Map Control | no | `control` (string), `param` (string) | Map one standard control, such as head_yaw, onto one param of the open character; its -1, 0 and 1 become the param's minimum, rest value and maximum. Undo takes it back. |
 | `character.map_standard` | Map Standard Controls | no | none | Map every standard control the open character has a param for (by the control's own name or its usual alias) and mark its head and body zones, leaving mappings it already has. Undo takes it back. |
+| `character.motion` | Moving Parts | yes | none | List the open character's moving parts (hair strands, cloth): each with its id, name, period in seconds, damping and the param it drives. |
+| `character.move_node` | Move Node | no | `node` (string), `index` (integer) | Move one node of the open character to another place among its siblings, 0 being the first. Undo takes it back. |
 | `character.node` | Character Node | yes | `node` (string) | Read one node of the open character by its id: its name, kind, parent, whether it shows and its depth. |
 | `character.open` | Open Character | no | `path` (string) | Open a character file (.clm) from its full path, in place of the character that is open. |
 | `character.open_sample` | Open Demo Character | no | `name` (string) | Open one of the demo characters by its name, as character.samples lists it, in place of the character that is open. |
@@ -98,8 +125,11 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `character.reset` | Reset Pose | no | none | Return every param of the open character to its default and stop its moving parts. |
 | `character.samples` | Demo Characters | yes | none | List the demo characters FormAvatar carries, by name, with their size in bytes. |
 | `character.save` | Save Character | no | `path` (string) | Save the open character to a .clm file at a full path; the open character's own file may be replaced, any other existing file is refused. A pose is not saved. |
+| `character.set_blend` | Set Part Blend Mode | no | `node` (string), `blend` (string) | Set the blend mode one part of the open character draws with, one that character.blend_modes lists. Undo takes it back. |
 | `character.set_default` | Set Param Rest Value | no | `param` (string), `value` (number) | Set the value one param of the open character rests at, kept inside its range. Undo takes it back. |
 | `character.set_depth` | Set Node Depth | no | `node` (string), `depth` (number) | Set one node's drawing depth; among siblings a lower depth draws behind. Undo takes it back. |
+| `character.set_motion` | Set Moving Part | no | `node` (string), `period` (number), `damping` (number) | Set one moving part's period (seconds per sway, 0.02 to 10) and damping (0 keeps swinging, 1 settles without overshoot). Undo takes it back. |
+| `character.set_opacity` | Set Part Opacity | no | `node` (string), `opacity` (number) | Set how opaque one part of the open character draws, 0 to 1. Undo takes it back. |
 | `character.show_node` | Show or Hide Node | no | `node` (string), `shown` (boolean) | Show or hide one node of the open character, with what it holds. Undo takes it back. |
 | `character.status` | Character Status | yes | none | Say whether a character is open, and if so its file name, path and size in bytes. |
 | `character.summary` | Character Summary | yes | none | Count the open character's nodes, params and textures and list its root nodes. |
@@ -107,6 +137,20 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `character.undo` | Undo Character Edit | no | none | Take back the open character's last edit (a rename, show or hide, depth or rest value). Poses are not edits and are not undone. |
 | `character.unmap_control` | Unmap Control | no | `control` (string) | Take one standard control's mapping off the open character. Undo puts it back. |
 | `character.zones` | Character Zones | yes | none | List the zones the open character marks, such as head and full_body, with the nodes each covers. |
+| `clip.duplicate` | Duplicate Clip | no | `clip` (string), `name` (string) | Copy one clip under a new name. Undo takes it back. |
+| `clip.get` | Read Clip | yes | `clip` (string) | Read one clip: its rate, length, loop range and each lane with its ease and keys as [frame, value]. |
+| `clip.key_pose` | Key the Pose | no | `clip` (string), `time` (number) | Key the current pose into a clip at a time: every standard control that is off rest, and every control that already has a lane, in one step that Undo takes back. |
+| `clip.list` | Clips | yes | none | List the open character's clips with their length in frames and seconds. |
+| `clip.new` | New Clip | no | `name` (string), `seconds` (number, optional), `rate` (number, optional) | Make an empty clip on the open character. Undo takes it back. |
+| `clip.record` | Record a Take | no | `clip` (string), `kind` (string), `target` (string), `samples` (array) | Write a performed take onto one lane of a clip: samples as [seconds, value], reduced to the fewest keys that keep its shape (fewer than one key in three frames), replacing the lane's keys within the take. Undo takes it back. |
+| `clip.remove` | Remove Clip | no | `clip` (string) | Remove one clip from the open character. Undo puts it back. |
+| `clip.remove_key` | Remove Key | no | `clip` (string), `kind` (string), `target` (string), `time` (number) | Remove the key at a time from one lane of a clip; a lane left with no key goes. Undo puts it back. |
+| `clip.remove_lane` | Remove Lane | no | `clip` (string), `kind` (string), `target` (string) | Remove one lane and all its keys from a clip. Undo puts it back. |
+| `clip.rename` | Rename Clip | no | `clip` (string), `name` (string) | Give one clip a new name. Undo takes it back. |
+| `clip.sample` | Sample Clip | yes | `clip` (string), `time` (number) | Read what a clip sets at a time: the value of each lane, by params, controls, expressions and visemes, as the Stage plays it. |
+| `clip.set_ease` | Set Lane Ease | no | `clip` (string), `kind` (string), `target` (string), `ease` (string) | Set how one lane moves between its keys: Linear, Cubic (smooth), Stepped (holds until the next key) or Nearest. Undo takes it back. |
+| `clip.set_key` | Set Key | no | `clip` (string), `kind` (string), `target` (string), `time` (number), `value` (number) | Set a key on one lane of a clip at a time, making the lane if there is none; a control's value is -1 to 1, a param's is raw, an expression's is a weight 0 to 1. Undo takes it back. |
+| `clip.set_timing` | Set Clip Timing | no | `clip` (string), `seconds` (number, optional), `rate` (number, optional), `loop_start` (number, optional), `loop_end` (number, optional) | Change a clip's length in seconds, its rate (its keys keep their times) and the loop range it repeats after its lead-in. Keys past a shorter end are dropped and counted. Undo takes it back. |
 | `library.empty_trash` | Empty Trash | no | none | Forget every project in Trash. No file is deleted; the projects only leave FormAvatar's lists. |
 | `library.pin` | Pin Project | no | `path` (string), `pinned` (boolean) | Pin a project to the top of Recent, or unpin it. |
 | `library.recent` | Recent Projects | yes | none | List the FormAvatar projects (.fav) opened or saved lately, pinned first then newest, each with its path, name, when it was last opened, whether it is pinned and whether the file still exists; and the projects in Trash. |

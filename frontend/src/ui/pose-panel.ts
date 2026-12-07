@@ -4,6 +4,7 @@ import { el, patchList, q, setAttr, setClass, setHidden, setText } from './dom';
 import { icon } from './icons';
 import { runCommand } from './run';
 import type { Stage } from './stage';
+import { capture, isArmed } from './take';
 
 const GROUPS: [string, RegExp][] = [
   ['Head', /^head_/],
@@ -74,9 +75,11 @@ export function mountPose(body: HTMLElement, stage: Stage): void {
     const live = (v: number): void => {
       if (isControl) stage.liveControl(id, v);
       else stage.liveParam(id, v);
+      capture(isControl ? 'control' : 'param', id, v);
     };
     const commit = (v: number): void => {
       dragging = null;
+      if (isArmed()) return;
       void runCommand(isControl ? 'character.pose_controls' : 'character.pose_params', { values: { [id]: v } });
     };
     range.addEventListener('pointerdown', () => { dragging = range.id; });

@@ -6,7 +6,7 @@ import { el, q, setClass, setHidden, setText } from './dom';
 import { icon } from './icons';
 import { onTools, tools } from './stage-tools';
 
-const RELOAD = new Set(['opened', 'shown', 'hidden', 'moved', 'undone', 'redone', 'param_default', 'reset', 'mapped', 'unmapped', 'expression_set', 'expression_removed']);
+const RELOAD = new Set(['opened', 'shown', 'hidden', 'moved', 'undone', 'redone', 'param_default', 'reset', 'mapped', 'unmapped', 'expression_set', 'expression_removed', 'look', 'reordered', 'motion', 'clip_set', 'clip_removed']);
 
 const VIEW = `<div class="ui-stage" aria-label="Stage"><div class="ui-stage-canvases"></div><div class="ui-stage-zones" aria-hidden="true" hidden></div>
 <div class="ui-stage-tools" role="toolbar" aria-label="Stage"><div class="ui-segmented" role="group" aria-label="Framing"><button type="button" data-zone="">Whole</button><button type="button" data-zone="head">Head</button></div><span class="ui-stage-gap"></span><button class="ui-icon-btn" type="button" data-zoom="-1" title="Zoom out" aria-label="Zoom out">${icon('zoomOut')}</button><span class="ui-stage-zoom">100%</span><button class="ui-icon-btn" type="button" data-zoom="1" title="Zoom in" aria-label="Zoom in">${icon('zoomIn')}</button><button class="ui-icon-btn" type="button" data-fit title="Fit the framing again" aria-label="Fit">${icon('fit')}</button></div>
@@ -130,6 +130,34 @@ export class Stage {
     for (const [control, value] of Object.entries(reply.result?.values ?? {})) player.setControl(control, Math.abs(value) < 1e-4 ? undefined : value);
   }
 
+  playClip(name: string): boolean {
+    return this.player?.play(name) ?? false;
+  }
+
+  stopClip(): void {
+    this.player?.stop();
+  }
+
+  clipTime(): number | undefined {
+    return this.player?.playing()?.time;
+  }
+
+  applySample(sample: { params?: Record<string, number>; controls?: Record<string, number>; expressions?: Record<string, number> }): void {
+    const player = this.player;
+    if (!player) return;
+    for (const [p, v] of Object.entries(sample.params ?? {})) player.setParam(p, v);
+    for (const [c, v] of Object.entries(sample.controls ?? {})) player.setControl(c, v);
+    for (const [x, v] of Object.entries(sample.expressions ?? {})) player.setExpressionWeight(x, v);
+  }
+
+  releaseSample(sample: { controls?: Record<string, number>; expressions?: Record<string, number> }): void {
+    const player = this.player;
+    if (!player) return;
+    for (const c of Object.keys(sample.controls ?? {})) player.setControl(c, undefined);
+    for (const x of Object.keys(sample.expressions ?? {})) player.setExpressionWeight(x, undefined);
+    void this.holdControls(player);
+  }
+
   liveControl(control: string, value: number | undefined): void {
     this.player?.setControl(control, value);
   }
@@ -218,6 +246,7 @@ export class Stage {
         old?.remove();
         this.player = player;
         this.canvas = back;
+        this.root.dispatchEvent(new CustomEvent('stage-loaded'));
       });
       this.say(player.loadWarnings.length ? `Drawn with ${player.loadWarnings.length} warning(s): ${player.loadWarnings[0]}` : '');
     } catch (err) {

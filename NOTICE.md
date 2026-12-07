@@ -30,7 +30,8 @@ FormAvatar's character runtime is catchlight (https://github.com/hyperlogue/catc
 | catchlight-core 0.8.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: the character model, its file format, posing and saving |
 | catchlight-extension-humanoid 0.8.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: standard controls |
 | catchlight-extension-expressions 0.8.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: expressions and visemes |
-| catchlight-extension-animations 0.8.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: animation clips |
+| catchlight-extension-animations 0.8.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: animation clips, edited and sampled for the timeline |
+| serde_json 1.0.156 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: clips passed to the engine as JSON (already in the tree through catchlight-core) |
 | catchlight-editor-core 0.8.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: the edit history behind undo and redo |
 | catchlight-auto-rig 0.8.0, default features off (no `gpt`, so no network client) | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: rigging a character from named part layers (a FormVis document, a layered PSD or a layer folder) |
 | spade 2.15.1 (through catchlight-editor-core) | MIT OR Apache-2.0 | linked into the native module |

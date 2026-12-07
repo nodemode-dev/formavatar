@@ -152,6 +152,30 @@ def saved_as_project(path: str, manifest: dict, size: int) -> None:
     changed("saved")
 
 
+def locks() -> list:
+    with _lock:
+        current()
+        return sorted((_open["manifest"] or {}).get("locks") or [])
+
+
+def set_locked(node: str, locked: bool) -> list:
+    with _lock:
+        native_call(current().node, node)
+        manifest = dict(_open["manifest"] or {"name": _open["name"]})
+        held = set(manifest.get("locks") or [])
+        held.add(node) if locked else held.discard(node)
+        manifest["locks"] = sorted(held)
+        _open["manifest"] = manifest
+    changed("locked" if locked else "unlocked", node=node)
+    return sorted(held)
+
+
+def unlocked(node: str) -> None:
+    with _lock:
+        if node in ((_open["manifest"] or {}).get("locks") or []):
+            raise CommandError("%s is locked, so it was not changed. Unlock it in Layers first." % node)
+
+
 def _forget_steps() -> None:
     _steps["undo"].clear()
     _steps["redo"].clear()
