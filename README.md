@@ -1,7 +1,7 @@
 <h1 align="center">FormAvatar</h1>
 
 <p align="center">
-  <b>2.5D character avatars from layered art.</b><br>
+  <b>2.5D character avatars, made layer by layer in FormVis.</b><br>
   Rig a character from its layers, animate it on a timeline and give it a voice, on your own computer with no account.<br>
   Agents drive every step over MCP. Part of the Form family.
 </p>
