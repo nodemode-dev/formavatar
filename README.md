@@ -26,13 +26,13 @@
 
 ## What it is
 
-FormAvatar is where a 2.5D character is made and brought to life. You bring a character drawn in layers (a layered PSD, or the layer folder a layer-separation tool writes) and FormAvatar builds its rig: triangle meshes for every part, head and body turns, blinks, gaze, hair that sways, and a mouth that can speak. Then you pose it, animate it on a timeline, give it a generated voice with matching lip sync, and export it as video or as a character file that plays on a web page.
+FormAvatar is where a 2.5D character is brought to life. You make the character layer by layer in [FormVis](https://github.com/nodemode-dev/formvis), the Form family's layered image editor, one layer for each part that moves, and FormAvatar builds its rig from that FormVis document: triangle meshes for every part, head and body turns, blinks, gaze, hair that sways, and a mouth that can speak. Then you pose it, animate it on a timeline, give it a generated voice with matching lip sync, and export it as video or as a character file that plays on a web page.
 
 Everything runs on your computer. The window, the command line and an agent in the dock all reach the same engine, so a person and their agent work on one character together, and every change an agent makes waits for you to allow it.
 
 <table>
   <tr>
-    <td width="33%" valign="top"><h3>Rig from layers</h3>Layers in, a posable character out: meshes, turns, blinks, gaze, hair and mouth, each one editable afterwards.</td>
+    <td width="33%" valign="top"><h3>Rig from FormVis layers</h3>A FormVis document in, a posable character out: meshes, turns, blinks, gaze, hair and mouth, each one editable afterwards.</td>
     <td width="33%" valign="top"><h3>Animate and speak</h3>A timeline of the character's controls, live performance capture, and a voice that the mouth follows.</td>
     <td width="33%" valign="top"><h3>Built for agents</h3>One command catalogue feeds the window's palette, the command line and the MCP tools.</td>
   </tr>
