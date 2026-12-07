@@ -6,6 +6,7 @@ import { live } from '../io/live';
 import { catalogue } from '../io/catalogue';
 import { openPreferences } from './preferences';
 import { invoke, runCommand } from './run';
+import { showView } from './views';
 import { el, patchList, q, setAttr, setClass, setHidden, setText, setTitle } from './dom';
 import { icon } from './icons';
 
@@ -100,6 +101,7 @@ export function mountHome(app: HTMLElement): HTMLElement {
     if (act === 'agents') openOutsideAgents();
     if (act === 'prefs') openPreferences();
     if (act === 'open') { const cmd = catalogue.find('project.open'); if (cmd) invoke(cmd); }
+    if (act === 'back') showView('character');
   });
   const grid = (name: string): HTMLElement => q(home, `[data-grid="${name}"]`);
   const none = (name: string): HTMLElement => q(home, `[data-none="${name}"]`);
@@ -118,6 +120,14 @@ export function mountHome(app: HTMLElement): HTMLElement {
     for (const name of ['characters', 'characters-start']) patchList<CharacterSample>(grid(name), list, { key: (s) => `sample:${s.name}`, create: () => el(CARD), update: fillSample });
     count('characters', list.length);
   };
+
+  let wasOpen = false;
+  characterStore.onChange(({ state }) => {
+    setHidden(q(home, '.ui-home-back'), !state.open);
+    if (state.open) setText(q(home, '.ui-home-back-label'), `Back to ${state.name ?? 'the character'}`);
+    if (state.open !== wasOpen) showView(state.open ? 'character' : 'home');
+    wasOpen = state.open;
+  });
 
   libraryStore.onChange(paintLibrary);
   paintLibrary(libraryStore.value);
