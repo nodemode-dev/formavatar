@@ -19,7 +19,7 @@ A `.fav` is a zip written and read only by `backend/app/project/service.py`. It 
 1. The reader refuses another `format`, a `version` it does not know, a non-zip, and a zip missing either member. It never guesses or repairs.
 2. Saving writes `[name].part-[pid]` and then `os.replace`s it; only the open project's own file may be replaced.
 3. Names, times and the FormVis link are kept across saves: `created` and `source` come from the manifest the project was opened with.
-4. Characters are made in FormVis. The project points at the FormVis document; it never embeds a PSD or another program's layers.
+4. Characters are made in FormVis by default, and `source.formvis` points at that document. A character rigged from another source (a layered PSD, a folder of layers) is a secondary path: record its source in its own field beside `formvis`, never in place of it, and keep the source file outside the project.
 
 ## Adding a member in a later phase
 
