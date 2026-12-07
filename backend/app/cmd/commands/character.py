@@ -444,7 +444,7 @@ def set_opacity(_doc, node: str, opacity) -> dict:
     own_state=True,
 )
 def blend_modes(_doc) -> dict:
-    return {"modes": list(service.current().blend_modes())}
+    return {"modes": list(service._native().Character.blend_modes())}
 
 
 @command(
