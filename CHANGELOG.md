@@ -2,7 +2,7 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
-## Unreleased
+## 0.4.0
 
 Home and Preferences: FormAvatar opens on Home, keeps your recent projects, and its menus and Preferences take the Form family's shape.
 
