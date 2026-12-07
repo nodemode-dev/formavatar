@@ -218,3 +218,18 @@ def history(_doc) -> dict:
 )
 def node(_doc, node: str) -> dict:
     return dict(service.native_call(service.current().node, node))
+
+
+@command(
+    "character.rename_node",
+    "Rename Node",
+    "Give one node of the open character a new name; its id stays the same. Undo takes it back.",
+    params=(
+        Param("node", "string", "The node's id, as character.tree lists it.", True, 200),
+        Param("name", "string", "The new name, with at least one letter.", True, 200),
+    ),
+    own_state=True,
+)
+def rename_node(_doc, node: str, name: str) -> dict:
+    named = service.edit("renamed", "rename_node", node, name, node=node)
+    return {"node": node, "name": named}
