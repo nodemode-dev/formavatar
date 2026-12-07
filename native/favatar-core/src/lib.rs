@@ -10,7 +10,7 @@ use catchlight_extension_humanoid::Humanoid;
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 
-const METHODS: [&str; 19] = [
+const METHODS: [&str; 20] = [
     "summary",
     "tree",
     "params",
@@ -30,6 +30,7 @@ const METHODS: [&str; 19] = [
     "rename_node",
     "show_node",
     "set_depth",
+    "rename_param",
 ];
 
 #[pyfunction]

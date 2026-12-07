@@ -90,6 +90,19 @@ impl Character {
         Ok(depth)
     }
 
+    fn rename_param(&mut self, param: &str, text: &str) -> PyResult<String> {
+        let id = self.param_id(param)?;
+        let label = name(text)?;
+        let same = self.model.param(&id).is_some_and(|p| p.name == label);
+        if !same {
+            let mut next = self.model.clone();
+            next.set_param_name(&id, label.clone())
+                .map_err(|why| refused("refused_edit", why))?;
+            self.commit(next)?;
+        }
+        Ok(label.as_str().to_owned())
+    }
+
     fn history<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
         let (undo, redo) = self.edits.depths();
         let out = PyDict::new(py);
