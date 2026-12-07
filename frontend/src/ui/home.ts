@@ -34,9 +34,9 @@ ${NAV_ITEM('trash', 'trash', 'Trash', 'trash')}
 <section class="ui-home-section"><div class="ui-home-section-head"><h2 class="ui-home-section-title">Recent avatars</h2><button class="ui-btn ui-btn-ghost" type="button" data-page-to="recent">See all</button></div><div class="ui-card-grid" data-grid="recent-start"></div><p class="ui-note ui-home-none" data-none="recent-start">No projects yet. Save a character as a project (.fav) and it shows here.</p></section>
 <section class="ui-home-section"><div class="ui-home-section-head"><h2 class="ui-home-section-title">Characters</h2><span class="ui-note">Demo characters, free to use and change (CC0)</span></div><div class="ui-card-grid" data-grid="characters-start"></div></section>
 </div>
-<div class="ui-home-page" data-page="recent" hidden></div>
-<div class="ui-home-page" data-page="characters" hidden></div>
-<div class="ui-home-page" data-page="trash" hidden></div>
+<div class="ui-home-page" data-page="recent" hidden><div class="ui-home-head"><div><h1 class="ui-home-title">Recent avatars</h1><p class="ui-home-sub">The projects you opened or saved, pinned ones first, then newest. Each is a .fav file wherever you keep it.</p></div><div class="ui-home-actions"><button class="ui-btn" type="button" data-home-act="open">${icon('folder')}<span>Open project...</span></button></div></div><div class="ui-card-grid" data-grid="recent"></div><p class="ui-note ui-home-none" data-none="recent">No projects yet.</p></div>
+<div class="ui-home-page" data-page="characters" hidden><div class="ui-home-head"><div><h1 class="ui-home-title">Characters</h1><p class="ui-home-sub">Demo characters that come with FormAvatar, dedicated to the public domain (CC0). Open one, edit it, and save it as your own project.</p></div></div><div class="ui-card-grid" data-grid="characters"></div></div>
+<div class="ui-home-page" data-page="trash" hidden><div class="ui-home-head"><div><h1 class="ui-home-title">Trash</h1><p class="ui-home-sub">Projects taken off Recent. Their files are not touched: restoring one puts it back on Recent, and emptying Trash only forgets them.</p></div><div class="ui-home-actions"><button class="ui-btn" type="button" data-home-act="empty" disabled>${icon('trash')}<span>Empty Trash</span></button></div></div><ul class="ui-home-trash" aria-label="Trash"></ul><p class="ui-note ui-home-none" data-none="trash">Trash is empty.</p></div>
 </div>
 </section>`;
 
