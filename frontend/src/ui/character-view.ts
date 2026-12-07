@@ -7,7 +7,19 @@ import { Stage } from './stage';
 
 const VIEW = `<div class="ui-char-head"><h1 class="ui-char-title">No character</h1><span class="ui-char-where"></span>
 <div class="ui-char-tools"><button class="ui-btn ui-btn-ghost ui-char-formvis" type="button" title="Open the FormVis document this character was rigged from, to change its parts" hidden>${icon('layers')}<span>Open in FormVis</span></button><button class="ui-btn ui-btn-ghost ui-char-again" type="button" title="Rig again from the source, after changing it; edits made here since are not kept" hidden><span>Rig Again</span></button><button class="ui-icon-btn ui-char-undo" type="button" title="Undo the last character edit" aria-label="Undo the last character edit" disabled>${icon('undo')}</button><button class="ui-icon-btn ui-char-redo" type="button" title="Redo the character edit" aria-label="Redo the character edit" disabled>${icon('redo')}</button></div></div>
-<div class="ui-char-work"><div class="ui-char-stage-host"></div><div class="ui-char-body"><div class="ui-char-layers-head">Layers <span class="ui-char-layers-count"></span></div><div class="ui-char-scroll" hidden><ol class="ui-char-tree" aria-label="Layers, in drawing order"></ol></div></div></div>`;
+<div class="ui-char-work"><div class="ui-char-stage-host"></div><div class="ui-side" aria-label="Character panels">
+<section class="ui-group ui-group-pose"><div class="ui-group-head"><div class="ui-group-tabs" role="tablist" aria-label="Pose and faces"><button class="ui-group-tab is-active" type="button" role="tab" aria-selected="true" data-tab="pose">Pose</button><button class="ui-group-tab" type="button" role="tab" aria-selected="false" data-tab="faces">Faces</button></div></div><div class="ui-group-body" data-body="pose"></div><div class="ui-group-body" data-body="faces" hidden></div></section>
+<section class="ui-group ui-group-layers"><div class="ui-group-head"><div class="ui-group-tabs"><span class="ui-group-tab is-active">Layers <span class="ui-char-layers-count"></span></span></div></div><div class="ui-char-scroll" hidden><ol class="ui-char-tree" aria-label="Layers, in drawing order"></ol></div></section>
+</div></div>`;
+
+export interface CharacterParts { stage: Stage; pose: HTMLElement; faces: HTMLElement }
+let parts: CharacterParts | null = null;
+const waiting: ((p: CharacterParts) => void)[] = [];
+
+export function onCharacterView(fn: (p: CharacterParts) => void): void {
+  if (parts) fn(parts);
+  else waiting.push(fn);
+}
 
 const ROW = `<li class="ui-char-row"><button class="ui-icon-btn ui-char-eye" type="button"></button><span class="ui-char-name" spellcheck="false"></span><span class="ui-char-kind"></span></li>`;
 
@@ -123,8 +135,21 @@ onShellMounted(({ hosts }) => {
   undo.addEventListener('click', () => { void runCommand('character.undo'); });
   redo.addEventListener('click', () => { void runCommand('character.redo'); });
 
+  const pose = q(main, '.ui-group-pose');
+  pose.addEventListener('click', (e) => {
+    const tab = (e.target as HTMLElement).closest<HTMLElement>('.ui-group-tab[data-tab]');
+    if (!tab) return;
+    for (const t of Array.from(pose.querySelectorAll<HTMLElement>('.ui-group-tab[data-tab]'))) {
+      setClass(t, 'is-active', t === tab);
+      setAttr(t, 'aria-selected', String(t === tab));
+    }
+    for (const b of Array.from(pose.querySelectorAll<HTMLElement>('.ui-group-body'))) setHidden(b, b.dataset.body !== tab.dataset.tab);
+  });
+
   const stage = new Stage();
   q(main, '.ui-char-stage-host').append(stage.root);
+  parts = { stage, pose: q(pose, '[data-body="pose"]'), faces: q(pose, '[data-body="faces"]') };
+  for (const fn of waiting.splice(0)) fn(parts);
   let selected: string | null = null;
   const select = (id: string | null, reveal: boolean): void => {
     if (selected === id) return;
