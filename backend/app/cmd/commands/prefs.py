@@ -37,3 +37,14 @@ def rendering(_doc, choice: str) -> dict:
 )
 def voice(_doc, server: str | None = None, model: str | None = None, voice: str | None = None) -> dict:
     return service.set_voice(server, model, voice)
+
+
+@command(
+    "prefs.lip_sync",
+    "Set Lip-Sync Reader",
+    "Choose how a voice is read into mouth shapes, for Bake and the Stage: fitted (catchlight's default, a small network fitted to synthesized speech, shipped as its shapes.bin) or formants (rules on the vowel's first two formants, with no fitted data).",
+    params=(Param("reader", "string", "fitted or formants.", True, 16),),
+    own_state=True,
+)
+def lip_sync(_doc, reader: str) -> dict:
+    return service.set_lip_sync(reader)

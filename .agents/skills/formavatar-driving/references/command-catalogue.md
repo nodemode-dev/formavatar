@@ -4,8 +4,8 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 
 ## Contents
 
-- MCP tools: the 103 tools an agent sees, each with whether it only reads.
-- Commands: the 97 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 104 tools an agent sees, each with whether it only reads.
+- Commands: the 98 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -92,6 +92,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `cmd_library_recent` | yes | List the FormAvatar projects (.fav) opened or saved lately, pinned first then newest, each with its path, name, when it was last opened, whether it is pinned and whether the file still exists; and the projects in Trash. Only reads. |
 | `cmd_library_remove` | no | Take a project off Recent and put it in Trash, from where it can be restored. The file itself is not touched. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_library_restore` | no | Put a project from Trash back on Recent. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_prefs_lip_sync` | no | Choose how a voice is read into mouth shapes, for Bake and the Stage: fitted (catchlight's default, a small network fitted to synthesized speech, shipped as its shapes.bin) or formants (rules on the vowel's first two formants, with no fitted data). Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_prefs_read` | yes | Read FormAvatar's preferences: the renderer the Stage asks for, the data folder and where it came from, and what FormAvatar sends over the network. Only reads. |
 | `cmd_prefs_rendering` | no | Keep a renderer choice for the Stage: auto, webgpu or webgl2. Today the Stage always uses WebGPU where the computer has it, else WebGL2; the choice applies once the character runtime lets FormAvatar choose. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_prefs_voice` | no | Keep where Speak finds its voice: an OpenAI-compatible speech server on this computer (such as Kokoro-FastAPI at http://127.0.0.1:8880/v1), its model and the voice to use. A server elsewhere is refused. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
@@ -194,6 +195,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `library.recent` | Recent Projects | yes | none | List the FormAvatar projects (.fav) opened or saved lately, pinned first then newest, each with its path, name, when it was last opened, whether it is pinned and whether the file still exists; and the projects in Trash. |
 | `library.remove` | Remove from Recent | no | `path` (string) | Take a project off Recent and put it in Trash, from where it can be restored. The file itself is not touched. |
 | `library.restore` | Restore from Trash | no | `path` (string) | Put a project from Trash back on Recent. |
+| `prefs.lip_sync` | Set Lip-Sync Reader | no | `reader` (string) | Choose how a voice is read into mouth shapes, for Bake and the Stage: fitted (catchlight's default, a small network fitted to synthesized speech, shipped as its shapes.bin) or formants (rules on the vowel's first two formants, with no fitted data). |
 | `prefs.read` | Read Preferences | yes | none | Read FormAvatar's preferences: the renderer the Stage asks for, the data folder and where it came from, and what FormAvatar sends over the network. |
 | `prefs.rendering` | Set Renderer | no | `choice` (string) | Keep a renderer choice for the Stage: auto, webgpu or webgl2. Today the Stage always uses WebGPU where the computer has it, else WebGL2; the choice applies once the character runtime lets FormAvatar choose. |
 | `prefs.voice` | Set Voice Server | no | `server` (string, optional), `model` (string, optional), `voice` (string, optional) | Keep where Speak finds its voice: an OpenAI-compatible speech server on this computer (such as Kokoro-FastAPI at http://127.0.0.1:8880/v1), its model and the voice to use. A server elsewhere is refused. |

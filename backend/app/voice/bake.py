@@ -1,6 +1,7 @@
 from app.character import service as character
 from app.clip import service as clips
 from app.cmd.registry import CommandError
+from app.prefs import service as prefs
 from app.voice import takes
 
 MODES = ("visemes", "mouth")
@@ -37,7 +38,7 @@ def bake(take_id: str, mode: str) -> dict:
     clip = clips.get(take["clip"])
     native = character._native()
     values, rate = takes.samples(take)
-    names, rows, latency = character.native_call(native.listen, values, rate, float(clip["timestep"]))
+    names, rows, latency = character.native_call(native.listen, values, rate, float(clip["timestep"]), prefs.lip_sync())
     start = float(take.get("start", 0.0))
     step = clip["timestep"]
     by_frame: dict = {}

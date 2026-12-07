@@ -8,7 +8,8 @@ from app.doc import events
 
 STATE_FILE = "preferences.json"
 RENDERING = ("auto", "webgpu", "webgl2")
-DEFAULTS = {"rendering": "auto", "voice_server": "http://127.0.0.1:8880/v1", "voice_model": "kokoro", "voice": "af_heart"}
+LIP_SYNC = ("fitted", "formants")
+DEFAULTS = {"rendering": "auto", "voice_server": "http://127.0.0.1:8880/v1", "voice_model": "kokoro", "voice": "af_heart", "lip_sync": "fitted"}
 LOOPBACK = ("127.0.0.1", "localhost", "::1", "[::1]")
 
 _lock = threading.RLock()
@@ -24,6 +25,8 @@ def _load() -> dict:
         _state.update(DEFAULTS)
         if isinstance(data, dict) and data.get("rendering") in RENDERING:
             _state["rendering"] = data["rendering"]
+        if isinstance(data, dict) and data.get("lip_sync") in LIP_SYNC:
+            _state["lip_sync"] = data["lip_sync"]
         for key in ("voice_server", "voice_model", "voice"):
             if isinstance(data, dict) and isinstance(data.get(key), str) and data[key].strip():
                 _state[key] = data[key].strip()
@@ -47,6 +50,7 @@ def read() -> dict:
     return {
         **prefs,
         "rendering_choices": list(RENDERING),
+        "lip_sync_choices": list(LIP_SYNC),
         "data_folder": str(config.data_dir()),
         "data_folder_source": config.data_dir_source(),
         "network": "FormAvatar sends nothing over the network: no account, no telemetry, no update check. The engine listens on this computer only, and Speak talks only to a voice server on this computer.",
@@ -85,3 +89,22 @@ def set_rendering(choice: str) -> dict:
     if changed:
         events.publish({"type": "preferences"})
     return read()
+
+
+def set_lip_sync(reader: str) -> dict:
+    if reader not in LIP_SYNC:
+        raise CommandError("The lip-sync reader is fitted or formants, not %s." % reader)
+    with _lock:
+        _load()
+        changed = _state["lip_sync"] != reader
+        _state["lip_sync"] = reader
+        if changed:
+            _save()
+    if changed:
+        events.publish({"type": "preferences"})
+    return read()
+
+
+def lip_sync() -> str:
+    with _lock:
+        return _load()["lip_sync"]
