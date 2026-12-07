@@ -40,7 +40,7 @@ FormAvatar keeps one document, a list of notes, in its engine. The window, the c
 | `formavatar_execute` | Runs any command by name: `{command: "note.add", params: {text: "..."}}`. |
 | `formavatar_undo`, `formavatar_redo` | Take back or put back changes, one step per command; optional `steps`. |
 | `cmd_note_add`, `cmd_note_remove`, `cmd_note_clear` | One tool per command, its parameters as the schema: `{text}`, `{id}`, nothing. |
-| `cmd_character_*` | The thirteen character commands: status, samples, open, open_sample, summary, tree, params, controls, expressions, clips, pose, reset, check, save, close. `sub-skills/characters/SUB-SKILL.md` gives their order. |
+| `cmd_character_*` | The fifteen character commands: status, samples, open, open_sample, summary, tree, params, controls, expressions, clips, pose, reset, check, save, close. `sub-skills/characters/SUB-SKILL.md` gives their order. |
 
 ## Traps
 
