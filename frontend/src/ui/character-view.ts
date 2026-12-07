@@ -111,7 +111,8 @@ onShellMounted(({ hosts }) => {
   });
 
   tree.addEventListener('focusout', (e) => {
-    const row = (e.target as HTMLElement).closest<HTMLElement>('.ui-char-row');
+    const name = e.target as HTMLElement;
+    const row = name.classList.contains('ui-char-name') ? name.closest<HTMLElement>('.ui-char-row') : null;
     if (row && editing === row.dataset.key) finish(row, true);
   });
 
