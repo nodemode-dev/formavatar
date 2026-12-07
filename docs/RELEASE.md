@@ -48,4 +48,6 @@ sudo apt install libwebkit2gtk-4.1-dev libdbus-1-dev patchelf librsvg2-dev
 
 `./build_app` builds the window, freezes the engine with the character module (and its GPU renderer) into `src-tauri/engine`, and bundles a `.deb`, an `.rpm` and an AppImage under `src-tauri/target/release/bundle`. Check the frozen engine with `src-tauri/engine/formavatar-engine --selfcheck` (exit 0, `window` and `packs` ok, `web_player` ok). Export renders through Vulkan: on a machine without a GPU, Mesa's `mesa-vulkan-drivers` answer.
 
+To check a bundle before handing it on: start it with a `.fav` as its argument and see the project open, start it again with another while it runs and see the first window take it, export a still, and use it with the network off (`unshare -rn` on Linux) to see that nothing waits on it. `src-tauri/HASHOUT_LOG.md` records each of these as run for 0.10.0.
+
 On macOS (`./build_app`, which copies the app to Applications) and Windows (`build_app.bat`) the same steps apply with Xcode's command line tools or Visual Studio's C++ build tools. Neither has been run for this version; formcompiler's runners are the first.
