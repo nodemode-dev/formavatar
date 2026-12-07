@@ -1,4 +1,4 @@
-use catchlight_core::{Model, ParamId, Puppet};
+use catchlight_core::{Model, NodeId, ParamId, Puppet};
 use catchlight_extension_animations::Animations;
 use catchlight_extension_expressions::{Expressions, Group};
 use catchlight_extension_humanoid::Humanoid;
@@ -145,33 +145,16 @@ impl Character {
     fn tree<'py>(&self, py: Python<'py>) -> PyResult<Vec<Bound<'py, PyDict>>> {
         let mut out = Vec::with_capacity(self.model.node_count());
         for id in self.model.nodes_in_order() {
-            let Some(node) = self.model.node(&id) else {
-                continue;
-            };
-            let row = PyDict::new(py);
-            row.set_item("id", id.as_str())?;
-            row.set_item("name", node.properties.name.as_str())?;
-            row.set_item("kind", node.kind.name())?;
-            row.set_item("parent", node.parent().map(|p| p.as_str()))?;
-            row.set_item("enabled", node.properties.enabled)?;
-            row.set_item("z", node.properties.z_order)?;
-            out.push(row);
+            if self.model.node(&id).is_some() {
+                out.push(self.row(py, &id)?);
+            }
         }
         Ok(out)
     }
 
     fn node<'py>(&self, py: Python<'py>, node: &str) -> PyResult<Bound<'py, PyDict>> {
         let id = node_id(&self.model, node)?;
-        let row = PyDict::new(py);
-        if let Some(n) = self.model.node(&id) {
-            row.set_item("id", id.as_str())?;
-            row.set_item("name", n.properties.name.as_str())?;
-            row.set_item("kind", n.kind.name())?;
-            row.set_item("parent", n.parent().map(|p| p.as_str()))?;
-            row.set_item("enabled", n.properties.enabled)?;
-            row.set_item("z", n.properties.z_order)?;
-        }
-        Ok(row)
+        self.row(py, &id)
     }
 
     fn params<'py>(&self, py: Python<'py>) -> PyResult<Vec<Bound<'py, PyDict>>> {
@@ -319,6 +302,19 @@ impl Character {
 }
 
 impl Character {
+    fn row<'py>(&self, py: Python<'py>, id: &NodeId) -> PyResult<Bound<'py, PyDict>> {
+        let row = PyDict::new(py);
+        if let Some(n) = self.model.node(id) {
+            row.set_item("id", id.as_str())?;
+            row.set_item("name", n.properties.name.as_str())?;
+            row.set_item("kind", n.kind.name())?;
+            row.set_item("parent", n.parent().map(|p| p.as_str()))?;
+            row.set_item("enabled", n.properties.enabled)?;
+            row.set_item("z", n.properties.z_order)?;
+        }
+        Ok(row)
+    }
+
     fn commit(&mut self, next: Model) -> PyResult<()> {
         self.edits.record(&next)?;
         self.puppet = carry_pose(&next, &self.puppet);
