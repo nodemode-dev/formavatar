@@ -8,6 +8,8 @@ class LibraryStore {
   private current: Library = { recent: [], trash: [], loaded: false };
   private readonly listeners = new Set<(l: Library) => void>();
   private ticket = 0;
+  private settle: () => void = () => undefined;
+  readonly ready: Promise<void> = new Promise((resolve) => { this.settle = resolve; });
 
   get value(): Library { return this.current; }
 
@@ -27,6 +29,7 @@ class LibraryStore {
     if (ticket !== this.ticket) return;
     this.current = { recent: reply.result?.recent ?? [], trash: reply.result?.trash ?? [], loaded: true };
     for (const fn of this.listeners) fn(this.current);
+    this.settle();
   }
 }
 

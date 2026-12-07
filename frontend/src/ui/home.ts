@@ -1,4 +1,4 @@
-import { onShellMounted } from '../app';
+import { holdReveal, onShellMounted } from '../app';
 import { openOutsideAgents } from '../dock-outside';
 import { characterStore, type CharacterSample } from '../io/character';
 import { libraryStore, type Library, type LibraryEntry } from '../io/library';
@@ -214,7 +214,11 @@ export function mountHome(app: HTMLElement): HTMLElement {
   libraryStore.onChange(paintLibrary);
   paintLibrary(libraryStore.value);
   libraryStore.start();
-  live.onState((s) => { if (s === 'open') characterStore.samples().then(paintSamples).catch(() => undefined); });
+  let samplesIn: () => void = () => undefined;
+  holdReveal(new Promise<void>((resolve) => { samplesIn = resolve; }));
+  holdReveal(libraryStore.ready);
+  holdReveal(characterStore.ready);
+  live.onState((s) => { if (s === 'open') characterStore.samples().then(paintSamples).catch(() => undefined).finally(() => samplesIn()); });
 
   show('start');
   return home;

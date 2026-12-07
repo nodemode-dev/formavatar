@@ -1,5 +1,4 @@
 import { catalogue } from './io/catalogue';
-import { characterStore } from './io/character';
 import { live } from './io/live';
 import { comboOf, commands } from './ui/commands';
 import { anyDialogOpen } from './ui/dialogs';
@@ -79,9 +78,15 @@ function bindShortcuts(): void {
   });
 }
 
+const holds: Array<Promise<unknown>> = [];
+
+export function holdReveal(until: Promise<unknown>): void {
+  holds.push(until.catch(() => undefined));
+}
+
 function reveal(): void {
   const fonts = (document as Document & { fonts?: { ready: Promise<unknown> } }).fonts;
-  const both = Promise.all([fonts ? fonts.ready : Promise.resolve(), characterStore.ready]);
+  const both = Promise.all([fonts ? fonts.ready : Promise.resolve(), ...holds]);
   const settled = Promise.race([both, new Promise((r) => setTimeout(r, 2500))]);
   void settled.then(revealApp);
 }
