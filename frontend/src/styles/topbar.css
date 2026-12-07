@@ -23,3 +23,12 @@
 .ui-menu-wrap { position: relative; display: flex; align-items: center; gap: 1px; min-width: 0; overflow: visible; }
 .ui-menu-btn[aria-expanded="true"] { background: var(--bg-tertiary); color: var(--text-primary); }
 .ui-topbar .ui-icon-btn { border-radius: 7px; }
+.ui-topbar-tools > .ui-icon-btn { width: 30px; height: 30px; border-color: var(--line-1); background: var(--surface-raised); }
+.ui-topbar-tools > .ui-icon-btn:hover { border-color: var(--line-2); background: var(--bg-hover); }
+.ui-topbar-title { position: absolute; left: 50%; top: 50%; max-width: 30%; margin: 0; overflow: hidden; transform: translate(-50%, -50%); color: var(--text-secondary); font-size: var(--fs-13); font-weight: var(--fw-medium); text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
+@media (max-width: 1100px) { .ui-topbar-title { display: none; } }
+.ui-help-keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-3) var(--space-5); }
+.ui-help-list { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--fs-12); }
+.ui-help-list dt { color: var(--text-secondary); }
+.ui-help-list dd { margin: 0; }
+.ui-help-name { margin: 0 0 var(--space-2); color: var(--text-primary); font-size: var(--fs-14); font-weight: var(--fw-bold); }

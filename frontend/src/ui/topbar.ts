@@ -75,4 +75,13 @@ onShellMounted(({ hosts }) => {
   const paintHome = (v: View): void => { setAttr(brand, 'aria-current', v === 'home' ? 'page' : 'false'); };
   paintHome(currentView());
   onView(paintHome);
+  const title = q(hosts.topbar, '.ui-topbar-title');
+  const paintTitle = (): void => {
+    const s = characterStore.view().state;
+    const text = currentView() === 'home' || !s.open ? 'FormAvatar' : String(s.name ?? 'Character').replace(/\.(clm|fav)$/i, '');
+    if (title.textContent !== text) title.textContent = text;
+  };
+  paintTitle();
+  onView(paintTitle);
+  characterStore.onChange(paintTitle);
 });
