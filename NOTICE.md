@@ -20,6 +20,10 @@ FormAvatar was made from FormAnything's app template, which is FormCAD's skeleto
 | FormVis (nodemode-dev/formvis): the design tokens, theme boot, shell, splash and window state | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `frontend/`, `src-tauri/` |
 | The family's shared agent dock module, copied unchanged and listed file by file in its `MANIFEST.json` | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `frontend/src/dock/` |
 
+### Character work (from 0.2.0)
+
+FormAvatar 0.1.0 carries no character code yet. From 0.2.0 it carries catchlight (https://github.com/hyperlogue/catchlight, Copyright the catchlight authors, MIT OR Apache-2.0, used under Apache-2.0) as Rust crates in the engine's native module and as packages in the window, and with it the notices catchlight carries for the works its code derives from: inochi2d, nijilive and inox2d (BSD-2-Clause), inmath (MIT), and the results of OpenCV (Apache-2.0), SciPy and NumPy (BSD-3-Clause) and Pillow (MIT-CMU) that its rigger reproduces. Each lands here as a row, with its full licence text in `LICENSES/`, in the same commit as the code that uses it. `spec/PROVENANCE.md` lists what each source established.
+
 ### Window (frontend)
 
 | Work | Licence | Where |

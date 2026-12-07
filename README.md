@@ -1,9 +1,9 @@
 <h1 align="center">FormAvatar</h1>
 
 <p align="center">
-  <b>The smallest real Form app.</b><br>
-  An engine, a window and a list of notes, on your own computer with no account.<br>
-  Agents use it over MCP. Copy it, rename it, and it becomes a new app.
+  <b>2.5D character avatars from layered art.</b><br>
+  Rig a character from its layers, animate it on a timeline and give it a voice, on your own computer with no account.<br>
+  Agents drive every step over MCP. Part of the Form family.
 </p>
 
 <p align="center">
@@ -26,15 +26,21 @@
 
 ## What it is
 
-FormAvatar keeps a list of notes. You add a note, remove one or clear the list, from the window, from the command line or through an agent; all three reach the same engine, so they always see the same list. That is all it does, on purpose: it is a whole Form app (launcher, engine, window, desktop shell, MCP server, skill packs, agent dock, check workflow and registry entry) with as little work of its own as an app can have, so a new app can start from something that already boots, builds and passes its checks.
+FormAvatar is where a 2.5D character is made and brought to life. You bring a character drawn in layers (a layered PSD, or the layer folder a layer-separation tool writes) and FormAvatar builds its rig: triangle meshes for every part, head and body turns, blinks, gaze, hair that sways, and a mouth that can speak. Then you pose it, animate it on a timeline, give it a generated voice with matching lip sync, and export it as video or as a character file that plays on a web page.
+
+Everything runs on your computer. The window, the command line and an agent in the dock all reach the same engine, so a person and their agent work on one character together, and every change an agent makes waits for you to allow it.
 
 <table>
   <tr>
-    <td width="33%" valign="top"><h3>One engine</h3>The engine owns the notes and every command. The window only shows what the engine says and sends it commands.</td>
-    <td width="33%" valign="top"><h3>One catalogue</h3>Each command is declared once; the MCP tools, the command line and the skill packs' reference are made from that list.</td>
-    <td width="33%" valign="top"><h3>Ready to rename</h3>One name, <code>formavatar</code>, in every file and identifier, so a new app is a plain substitution away.</td>
+    <td width="33%" valign="top"><h3>Rig from layers</h3>Layers in, a posable character out: meshes, turns, blinks, gaze, hair and mouth, each one editable afterwards.</td>
+    <td width="33%" valign="top"><h3>Animate and speak</h3>A timeline of the character's controls, live performance capture, and a voice that the mouth follows.</td>
+    <td width="33%" valign="top"><h3>Built for agents</h3>One command catalogue feeds the window's palette, the command line and the MCP tools.</td>
   </tr>
 </table>
+
+### Where it is now
+
+0.1.0 is the app's foundation, made from the Form family's app template: the launcher, the engine, the window, the desktop shell, the MCP server, the skill packs and the agent dock all work, and the only document is still the template's list of notes. The character work arrives version by version: the character runtime in 0.2.0, editing in 0.3.0, Home and Preferences in 0.4.0, rigging from layers in 0.5.0, controls and expressions in 0.6.0, the timeline in 0.7.0, voice and lip sync in 0.8.0, export in 0.9.0, and the desktop release in 0.10.0.
 
 ## Quick start
 
@@ -94,8 +100,10 @@ Read [CLAUDE.md](CLAUDE.md) before changing anything; its laws bind people and a
 
 ## Status
 
-0.1.0, pre-release. It is made to run from source on macOS, Linux and Windows, and has been run from source on Linux; desktop builds come from formcompiler once the app has its icons. Releases are made by the family's compiler from [`apps/formavatar.json`](apps/formavatar.json), never by this repository.
+0.1.0, pre-release: the foundation, with no character work yet (see Where it is now). It is made to run from source on macOS, Linux and Windows; desktop builds come from formcompiler once the app has its icons. Releases are made by the family's compiler from [`apps/formavatar.json`](apps/formavatar.json), never by this repository.
 
 ## Licensing
 
-Apache-2.0, see [LICENSE](LICENSE). Copyright 2026 NodeAgentc, Inc. Every dependency and every family source is listed in [NOTICE.md](NOTICE.md).
+Apache-2.0, see [LICENSE](LICENSE). Copyright 2026 NodeAgentc, Inc. Every dependency and every family source is listed in [NOTICE.md](NOTICE.md), and [PROVENANCE.md](PROVENANCE.md) says what each source established.
+
+The character work stands on [catchlight](https://github.com/hyperlogue/catchlight) by hyperlogue (MIT OR Apache-2.0), whose runtime, auto-rigger and editor host FormAvatar uses from 0.2.0 with credit in `NOTICE.md`, and through it on the work catchlight itself credits: [inochi2d](https://github.com/Inochi2D/inochi2d), [inox2d](https://github.com/Inochi2D/inox2d), nijilive and inmath. Layered input follows the layer naming of [See-through](https://github.com/shitagaki-lab/see-through).
