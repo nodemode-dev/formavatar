@@ -2,6 +2,16 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The family's title bar, Back to the Stage, FormVis's navigation, the local voice in Preferences · 0.12.0 (ui/menu.ts, ui/topbar.ts, ui/character-view.ts, ui/home.ts, ui/stage.ts, ui/preferences.ts, ui/voice-panel.ts, app.ts, styles/topbar.css, styles/home.css, styles/prefs.css, styles/pose.css)
+
+The owner, at 0.10.0 on macOS: no back to canvas button, the UI not like FormDeck, FormVis and FormVFX, and the canvas navigation not FormVis's.
+
+- The single menu button became FormDeck's menu bar: File, Edit, View, Character, Window and Commands, declared in `MENUS` as `w:<id>` (a window command), `e:<name>` (an engine command) and `-`. One `.ui-menu` popup is moved under whichever top button is open; hover moves between open menus and Left and Right walk them, as a native menu bar does. Items carry their keycaps and their disabled reason from the same registries the palette reads, so the two cannot disagree.
+- The brand is a button that opens Home, as FormDeck's is, and carries `aria-current` while Home shows. The title tools are FormDeck's: undo and redo, the palette, Export as a labelled button, the dock and Preferences at the end. The theme moved to View and the Home button went, because the brand is Home. `character-view.ts` puts its undo, redo and Export into the bar when a character opens; below 900 px the brand keeps its mark, the menu names tighten and Export shows its icon only, so nothing overlaps at the 720 px minimum.
+- Home's Back to the character row stands above every Home page, always present, disabled with the reason when nothing is open, as FormDeck's Back to decks does; `view.stage` (Alt+Left, in File) does the same from the keyboard.
+- The Stage navigates as FormVis's canvas does: the wheel and two-finger scroll pan; Ctrl, Cmd or Alt with the wheel zooms at the pointer, and a trackpad pinch arrives as Ctrl with the wheel in fractional steps, so it zooms smoothly; WebKit's `gesturestart`/`gesturechange` are read too, since Safari's pinch does not arrive as a wheel; two fingers on a touch screen zoom and pan; Ctrl or Cmd with Space, dragged, zooms. Zoom keeps the point under the pointer still (`off' = p - (z'/z)(p - off)`, offset from the fitted centre) between 10% and 1600%. Mod+=, Mod+-, Mod+0 (fit) and Mod+1 (100%) and Mod+Backslash (fold the side panels) are View commands.
+- Preferences' Voice chooses the local voice or a voice server and shows the local voice's state with Install and a progress bar fed by `voice_install`; the Voice panel offers the same Install, and replaces its voice list only when the names change, so a refresh does not flash the select.
+
 ## Rail flyouts, Home's other open characters, putting the panels back, the lip-sync choice · 0.11.0 (ui/tool-rail.ts, ui/home.ts, ui/preferences.ts, ui/stage.ts, styles/rail.css, styles/home.css)
 
 - The Stage tools' system tooltips (the `title` attribute, drawn by the system after a long pause, unstyled) became the family's flyout: the tool's name and its key as a cap, glass, beside the rail, after 350 ms on hover and at once on keyboard focus. The button keeps its `aria-label` and gains `aria-keyshortcuts`. One flyout element, made on first use.
