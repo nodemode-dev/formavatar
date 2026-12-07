@@ -54,7 +54,7 @@ None of these connections exist yet; each arrives with the version that needs it
 
 ### Where it is now
 
-0.1.0 laid the app's foundation: the launcher, the engine, the window, the desktop shell, the MCP server, the skill packs and the agent dock. 0.2.0 adds the character core: a native module that opens `.clm` character files, reads their parts, params, standard controls, expressions, visemes and clips, poses them, checks them and saves them back byte for byte. It ships with three demo characters, and an agent reaches all of it through fifteen `cmd_character_*` tools. The window does not draw a character yet. The rest arrives version by version: editing in 0.3.0, Home and Preferences in 0.4.0, rigging from layers in 0.5.0, controls and expressions in 0.6.0, the timeline in 0.7.0, voice and lip sync in 0.8.0, export in 0.9.0, and the desktop release in 0.10.0.
+0.1.0 laid the app's foundation: the launcher, the engine, the window, the desktop shell, the MCP server, the skill packs and the agent dock. 0.2.0 adds the character core: a native module that opens `.clm` character files, reads their parts, params, standard controls, expressions, visemes and clips, poses them, checks them and saves them back byte for byte. It ships with three demo characters, and an agent reaches all of it through fifteen `cmd_character_*` tools. The window does not draw a character yet. The rest arrives version by version: editing in 0.3.0, Home and Preferences in 0.4.0, rigging from a FormVis document in 0.5.0, controls and expressions in 0.6.0, the timeline in 0.7.0, voice and lip sync with FormMorpheus in 0.8.0, export for FormVFX and FormCut in 0.9.0, and the desktop release in 0.10.0.
 
 ## Quick start
 
