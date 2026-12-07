@@ -67,6 +67,7 @@
       "name": "formavatar-driving",
       "sub_skills": [
         "agent-dock",
+        "characters",
         "connect-and-status",
         "notes-and-commands"
       ]
