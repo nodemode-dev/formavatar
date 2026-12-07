@@ -8,7 +8,7 @@
   "identifier": "ai.nodemode.formavatar",
   "repository": "https://github.com/nodemode-dev/formavatar",
   "licence": "Apache-2.0",
-  "project_extensions": [],
+  "project_extensions": [".fav"],
   "minimum_os": {
     "macos": "macOS 14"
   }

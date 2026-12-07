@@ -59,7 +59,7 @@
     "identifier": "ai.nodemode.formavatar",
     "licence": "Apache-2.0",
     "state": "prelaunch",
-    "project_extensions": [],
+    "project_extensions": [".fav"],
     "minimum_os": {
       "macos": "macOS 14",
       "windows": "",
