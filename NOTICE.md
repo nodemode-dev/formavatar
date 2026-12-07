@@ -95,6 +95,7 @@ From 0.12.0 Speak runs the local voice as FormCut does. None of it is in the app
 | --- | --- | --- |
 | Kokoro-82M v1.0 (hexgrad/Kokoro-82M), as the ONNX export `kokoro-v1.0.onnx` and the voices file `voices-v1.0.bin` from thewh1teagle/kokoro-onnx's release model-files-v1.1, pinned to SHA-256 beb0d184...f0df3a and bca610b8...c7fbf7d | Apache-2.0 | downloaded into `[data folder]/models`, never bundled |
 | kokoro-onnx 0.6.1 (thewh1teagle/kokoro-onnx), with onnxruntime and numpy | MIT; MIT; BSD-3-Clause | installed from PyPI into `[data folder]/voice-runtime`, never into the engine |
+| CPython 3.12.16 from astral-sh/python-build-standalone release 20261026, `install_only` build for the computer's system, pinned by SHA-256 per platform; fetched only when no Python 3.10 to 3.13 is on the computer | PSF-2.0 (CPython), with the build's own notices (MIT, BSD and others listed in the archive) | downloaded into `[data folder]/voice-python` as part of Install, never bundled |
 | phonemizer and espeakng-loader, with eSpeak NG (through kokoro-onnx) | GPL-3.0 | installed only into `[data folder]/voice-runtime`, a separate program FormAvatar runs; excluded from the frozen engine (`setup/freeze_backend`) and never linked |
 
 Speak can instead talk over HTTP on 127.0.0.1 to a speech server the user runs, such as FormMorpheus's voice or Kokoro-FastAPI; nothing of those servers is in FormAvatar. Takes are read with Python's own `wave` module; no audio library is added.
