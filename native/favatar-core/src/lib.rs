@@ -1,6 +1,7 @@
 mod character;
 mod edit;
 mod error;
+mod humanoid;
 mod rig;
 
 use catchlight_core::extension::register_official;
@@ -11,7 +12,7 @@ use catchlight_extension_humanoid::Humanoid;
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 
-const METHODS: [&str; 22] = [
+const METHODS: [&str; 30] = [
     "summary",
     "tree",
     "params",
@@ -34,6 +35,14 @@ const METHODS: [&str; 22] = [
     "rename_param",
     "set_default",
     "node",
+    "map_standard",
+    "map_control",
+    "unmap_control",
+    "pose_control",
+    "control_values",
+    "add_expression",
+    "remove_expression",
+    "zones",
 ];
 
 #[pyfunction]
