@@ -103,6 +103,26 @@ impl Character {
         Ok(label.as_str().to_owned())
     }
 
+    fn set_default(&mut self, param: &str, value: f64) -> PyResult<f32> {
+        let id = self.param_id(param)?;
+        if !value.is_finite() {
+            return Err(refused(
+                "not_a_number",
+                format!("{param}'s default cannot be {value}"),
+            ));
+        }
+        let range = self.model.param(&id).map_or((0.0, 0.0), |p| (p.min, p.max));
+        let set = (value as f32).clamp(range.0, range.1);
+        let same = self.model.param(&id).is_some_and(|p| p.default == set);
+        if !same {
+            let mut next = self.model.clone();
+            next.set_param_default(&id, set)
+                .map_err(|why| refused("refused_edit", why))?;
+            self.commit(next)?;
+        }
+        Ok(set)
+    }
+
     fn history<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
         let (undo, redo) = self.edits.depths();
         let out = PyDict::new(py);
