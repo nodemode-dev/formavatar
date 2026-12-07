@@ -12,6 +12,7 @@ SAMPLES = Path(__file__).resolve().parents[1] / "data" / "characters"
 _lock = threading.RLock()
 _open: dict = {"character": None, "path": None, "name": None, "bytes": 0, "saved": 0, "project": None, "manifest": None}
 _steps: dict = {"undo": [], "redo": []}
+_revision = {"value": 0}
 
 
 def _native():
@@ -36,17 +37,25 @@ def native_call(method, *args):
 
 
 def changed(what: str, **detail) -> None:
+    with _lock:
+        _revision["value"] += 1
     events.publish({"type": "character", "change": what, **state(), **detail})
+
+
+def revision() -> int:
+    with _lock:
+        return _revision["value"]
 
 
 def state() -> dict:
     with _lock:
         if _open["character"] is None:
-            return {"open": False}
+            return {"open": False, "revision": _revision["value"]}
         history = _open["character"].history()
         poses = {side: sum(1 for s in _steps[side] if s["kind"] == "pose") for side in ("undo", "redo")}
         return {
             "open": True,
+            "revision": _revision["value"],
             "path": _open["path"],
             "name": _open["name"],
             "bytes": _open["bytes"],
