@@ -18,7 +18,6 @@ const VIEW = `<div class="ui-group-head ui-tl-head">
 <span class="ui-tl-transport"></span>
 <span class="ui-tl-grow"></span>
 <span class="ui-tl-timing"></span>
-<button class="ui-icon-btn" type="button" data-act="fold" title="Fold the timeline" aria-label="Fold the timeline">${icon('chevronDown')}</button>
 </div>
 <div class="ui-tl-body"></div>
 <div class="ui-group-empty" data-empty="closed">Open a character to animate it.</div>
