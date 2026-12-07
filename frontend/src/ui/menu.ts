@@ -32,6 +32,7 @@ export const MENUS: Record<string, string[]> = {
   Character: ['w:timeline.play', 'w:timeline.start', 'w:timeline.key', 'w:timeline.record', '-', 'e:clip.new', 'e:clip.duplicate', '-', 'w:rig.add_arms_window', 'e:motion.add', 'e:look.apply', '-', 'w:voice.line', 'e:character.add_standard_visemes', '-', 'e:rig.again', 'e:rig.open_in_formvis'],
   Window: ['w:workspace.animate', 'w:workspace.layers_and_mesh', 'w:workspace.character', 'w:workspace.voice', 'w:workspace.reset', '-', 'w:tabs.next', 'w:tabs.previous', '-', 'w:dock.toggle', 'w:dock.terminal', '-', 'w:palette.open'],
   Commands: ['*'],
+  Help: ['w:help.keys', 'w:palette.open', '-', 'w:help.check', '-', 'w:help.about'],
 };
 
 export function itemsOf(name: string): Item[] {

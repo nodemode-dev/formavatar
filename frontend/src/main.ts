@@ -1,6 +1,7 @@
 import { startApp } from './app';
 import './ui/themes';
 import './ui/topbar';
+import './ui/help';
 import './ui/menu';
 import './ui/native-menu';
 import './ui/tool-rail';
