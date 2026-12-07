@@ -61,6 +61,17 @@
   --danger: #ef4444;
   --danger-text: #fca5a5;
 
+  /* FormAvatar's own: the timeline's lane colours, as FormVFX colours its layer bars, one per part of the body. */
+  --lane-head: #5b8def;
+  --lane-body: #9b7ae0;
+  --lane-eyes: #3cb7b0;
+  --lane-brows: #d9b648;
+  --lane-mouth: #e0605c;
+  --lane-face: #d873b4;
+  --lane-arms: #6bbf6a;
+  --lane-hair: #c98a52;
+  --lane-other: #8a8f98;
+
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
