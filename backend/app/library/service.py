@@ -88,3 +88,16 @@ def touch(path: str, name: str) -> None:
         _state["recent"] = _ordered(_state["recent"])[:MAX_RECENT]
         _save()
     _changed()
+
+
+def remove(path: str) -> dict:
+    with _lock:
+        _load()
+        found = _find(_state["recent"], path)
+        if found is None:
+            raise CommandError("%s is not in Recent." % path)
+        _state["recent"] = [e for e in _state["recent"] if e["path"] != path]
+        _state["trash"] = ([{**found, "pinned": False}] + [e for e in _state["trash"] if e["path"] != path])[:MAX_TRASH]
+        _save()
+    _changed()
+    return {"removed": path}
