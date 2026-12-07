@@ -61,6 +61,7 @@
 .ui-prefs-accent:hover { border-color: var(--line-3); }
 .ui-prefs-accent.is-active { border-color: var(--text-primary); box-shadow: 0 0 0 2px var(--surface-2) inset; }
 .ui-prefs-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, 46%); align-items: center; column-gap: 12px; color: var(--text-secondary); font-size: var(--fs-12); }
+.ui-prefs-row > .ui-btn-ghost { justify-self: start; border-color: var(--line-3); }
 .ui-prefs-rendering { height: 30px; }
 .ui-prefs-agents { justify-self: start; align-self: flex-start; }
 .ui-prefs-path { margin: 0; color: var(--text-primary); font-family: var(--font-mono); font-size: var(--fs-12); overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; min-height: 1lh; }
