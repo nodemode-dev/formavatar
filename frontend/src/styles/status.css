@@ -12,7 +12,8 @@
 .ui-status-rev, .ui-status-version { font-variant-numeric: tabular-nums; }
 .ui-status-rev { min-width: var(--status-rev-w); text-align: right; }
 .ui-status-message { grid-column: 2; }
-.ui-status-export { grid-column: 3; display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-secondary); }
+.ui-status-export { grid-column: 3; display: inline-flex; align-items: center; gap: var(--space-2); width: var(--status-export-w); color: var(--text-secondary); }
+.ui-status-export-text { flex: 1; }
 .ui-status-export[hidden], .ui-status-export [hidden] { display: none; }
 .ui-status-rev { grid-column: 4; }
 .ui-status-version { grid-column: 5; }
