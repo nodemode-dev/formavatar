@@ -2,7 +2,7 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
-## Unreleased
+## 0.12.0
 
 A voice built in, the family's title bar, Back to the Stage, and FormVis's navigation on the Stage.
 
