@@ -14,6 +14,7 @@ import './ui/tl-track';
 import './ui/tl-transport';
 import './ui/tl-keys';
 import './ui/tl-layout';
+import './ui/tl-audio';
 import './ui/preferences';
 import './ui/home';
 import './ui/rig-dialog';
