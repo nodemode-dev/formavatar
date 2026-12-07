@@ -141,7 +141,8 @@ fn single_instance() -> tauri::plugin::TauriPlugin<tauri::Wry> {
     });
     #[cfg(target_os = "linux")]
     let plugin = {
-        let hash = data_folder().to_string_lossy().bytes().fold(0xcbf29ce484222325u64, |h, b| (h ^ u64::from(b)).wrapping_mul(0x100000001b3));
+        let hash =
+            data_folder().to_string_lossy().bytes().fold(0xcbf29ce484222325u64, |h, b| (h ^ u64::from(b)).wrapping_mul(0x100000001b3));
         plugin.dbus_id(format!("ai.nodemode.formavatar.d{hash:016x}"))
     };
     plugin.build()
