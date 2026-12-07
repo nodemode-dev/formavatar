@@ -49,7 +49,7 @@ def state() -> dict:
             "name": _open["name"],
             "bytes": _open["bytes"],
             "project": _open["project"],
-            "unsaved": history["revision"] != _open["saved"],
+            "unsaved": history["entry"] != _open["saved"],
             "undo": history["undo"],
             "redo": history["redo"],
         }
@@ -113,7 +113,7 @@ def save_path(path: str) -> dict:
         raise CommandError("%s could not be written: %s." % (file, exc.strerror or exc)) from exc
     with _lock:
         if _open["character"] is character:
-            _open.update(path=str(file), name=file.name, bytes=len(data), saved=character.history()["revision"])
+            _open.update(path=str(file), name=file.name, bytes=len(data), saved=character.history()["entry"])
     changed("saved")
     return {"saved": str(file), "bytes": len(data)}
 
@@ -127,7 +127,7 @@ def snapshot() -> tuple[bytes, dict]:
 def saved_as_project(path: str, manifest: dict, size: int) -> None:
     with _lock:
         character = current()
-        _open.update(project=path, manifest=manifest, name=manifest.get("name"), bytes=size, saved=character.history()["revision"])
+        _open.update(project=path, manifest=manifest, name=manifest.get("name"), bytes=size, saved=character.history()["entry"])
     changed("saved")
 
 
