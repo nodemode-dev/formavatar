@@ -136,7 +136,7 @@ impl Character {
             .and_then(ModelNode::mesh)
             .ok_or_else(|| refused("not_meshed", format!("{node} has no mesh")))?;
         let mut b = (f32::MAX, f32::MAX, f32::MIN, f32::MIN);
-        for v in mesh.verts.chunks_exact(2) {
+        for v in mesh.verts.as_chunks::<2>().0 {
             b = (b.0.min(v[0]), b.1.min(v[1]), b.2.max(v[0]), b.3.max(v[1]));
         }
         Ok(b)
@@ -190,7 +190,7 @@ impl Character {
         for (i, &(_, angle, sx, sy, dx, dy)) in keys.iter().enumerate() {
             let (sin, cos) = (angle as f32).to_radians().sin_cos();
             let mut offsets = Vec::with_capacity(verts.len());
-            for v in verts.chunks_exact(2) {
+            for v in verts.as_chunks::<2>().0 {
                 let (x, y) = ((v[0] - px) * sx as f32, (v[1] - py) * sy as f32);
                 offsets.push(x * cos - y * sin + px + dx as f32 - v[0]);
                 offsets.push(x * sin + y * cos + py + dy as f32 - v[1]);
