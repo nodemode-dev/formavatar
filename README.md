@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.2.0" src="https://img.shields.io/badge/version-0.2.0-eef0f4?style=flat-square">
+  <img alt="version 0.2.1" src="https://img.shields.io/badge/version-0.2.1-eef0f4?style=flat-square">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square">
   <img alt="Python" src="https://img.shields.io/badge/Python-FastAPI-3776AB?style=flat-square">
   <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-2f7bf5?style=flat-square">
@@ -115,7 +115,7 @@ Read [CLAUDE.md](CLAUDE.md) before changing anything; its laws bind people and a
 
 ## Status
 
-0.2.0, pre-release: the character core, driven by commands and agents, with nothing drawn in the window yet (see Where it is now). It is made to run from source on macOS, Linux and Windows; desktop builds come from formcompiler once the app has its icons. Releases are made by the family's compiler from [`apps/formavatar.json`](apps/formavatar.json), never by this repository.
+0.2.1, pre-release: the character core, driven by commands and agents, with nothing drawn in the window yet (see Where it is now). It is made to run from source on macOS, Linux and Windows; desktop builds come from formcompiler once the app has its icons. Releases are made by the family's compiler from [`apps/formavatar.json`](apps/formavatar.json), never by this repository.
 
 ## Licensing
 

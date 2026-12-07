@@ -2,7 +2,7 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
-## Unreleased
+## 0.2.1
 
 A correction to how FormAvatar describes itself: characters are made layer by layer in FormVis, the Form family's image editor, and FormAvatar rigs them from the FormVis document. It never takes a PSD or another program's layer export. Nothing the app does changed.
 
