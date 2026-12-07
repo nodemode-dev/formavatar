@@ -1,6 +1,7 @@
 import { onCharacterView } from './character-view';
 import { el, setAttr, setClass, store, stored } from './dom';
 import { icon } from './icons';
+import { PANELS_RESET } from './preferences';
 
 const ORDER_KEY = 'formavatar.sideOrder';
 const TABS_KEY = 'formavatar.sideTabs';
@@ -24,11 +25,19 @@ onCharacterView(({ layers }) => {
     store(ORDER_KEY, on ? 'layers' : 'pose');
   };
   layersFirst(stored(ORDER_KEY) === 'layers');
-  const saved = (stored(TABS_KEY) ?? '').split(',').filter(Boolean);
-  for (const id of saved) {
-    const tab = tabsRow.querySelector<HTMLElement>(`.ui-group-tab[data-tab="${CSS.escape(id)}"]`);
-    if (tab) tabsRow.append(tab);
-  }
+  const first = Array.from(tabsRow.querySelectorAll<HTMLElement>('.ui-group-tab[data-tab]')).map((t) => t.dataset.tab ?? '');
+  const arrange = (ids: string[]): void => {
+    for (const id of ids) {
+      const tab = tabsRow.querySelector<HTMLElement>(`.ui-group-tab[data-tab="${CSS.escape(id)}"]`);
+      if (tab && tabsRow.lastElementChild !== tab) tabsRow.append(tab);
+    }
+  };
+  arrange((stored(TABS_KEY) ?? '').split(',').filter(Boolean));
+  window.addEventListener(PANELS_RESET, () => {
+    layersFirst(false);
+    arrange(first);
+    store(TABS_KEY, first.join(','));
+  });
 
   for (const group of [pose, layers]) {
     const head = group.querySelector<HTMLElement>('.ui-group-head') as HTMLElement;

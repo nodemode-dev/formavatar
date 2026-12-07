@@ -2,6 +2,7 @@ import { onShellMounted } from '../app';
 import { characterStore, type CharacterNode, type CharacterView } from '../io/character';
 import { el, patchList, q, setAttr, setClass, setDisabled, setHidden, setText, setTitle, store, stored } from './dom';
 import { openExport } from './export-dialog';
+import { PANELS_RESET } from './preferences';
 import { icon } from './icons';
 import { runCommand } from './run';
 import { Stage } from './stage';
@@ -182,6 +183,11 @@ onShellMounted(({ hosts }) => {
     setAttr(split, 'aria-valuenow', String(Math.round(v)));
   };
   share(Number(stored(SPLIT_KEY) ?? '55') || 55);
+  window.addEventListener(PANELS_RESET, () => {
+    fold(false);
+    share(55);
+    store(SPLIT_KEY, '55');
+  });
   split.addEventListener('pointerdown', (e) => {
     split.setPointerCapture(e.pointerId);
     const box = side.getBoundingClientRect();
