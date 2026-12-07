@@ -3,6 +3,7 @@ import { api } from '../io/api';
 import { catalogue } from '../io/catalogue';
 import { clipStore } from '../io/clips';
 import { takeStore, type Take } from '../io/takes';
+import { bakeTake } from './bake';
 import { onCharacterView } from './character-view';
 import { el, patchList, q, setAttr, setClass, setHidden, setText } from './dom';
 import { icon } from './icons';
@@ -99,7 +100,7 @@ onCharacterView(({ voice, stage }) => {
       void runCommand('take.place', { take: id, clip: clip.name, start: time() });
       return;
     }
-    if (act === 'bake') { void runCommand('take.bake', { take: id, mode: 'visemes' }).then((ok) => { if (!ok) void runCommand('take.bake', { take: id, mode: 'mouth' }); }); return; }
+    if (act === 'bake') { void bakeTake(id); return; }
     if (t.closest('.ui-voice-play')) {
       const same = playing?.id === id;
       stopPreview();

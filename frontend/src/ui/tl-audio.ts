@@ -1,5 +1,6 @@
 import { clipStore } from '../io/clips';
 import { takeStore, type Take } from '../io/takes';
+import { bakeTake } from './bake';
 import { el, patchList, q, setText } from './dom';
 import { icon } from './icons';
 import { runCommand } from './run';
@@ -76,7 +77,7 @@ onTimeline(({ body }) => {
     const id = (e.target as HTMLElement).closest<HTMLElement>('.ui-tl-audio-name')?.dataset.key;
     if (!id) return;
     if (act === 'off') void runCommand('take.place', { take: id, clip: '' });
-    if (act === 'bake') void runCommand('take.bake', { take: id, mode: 'visemes' }).then((ok) => { if (!ok) void runCommand('take.bake', { take: id, mode: 'mouth' }); });
+    if (act === 'bake') void bakeTake(id);
   });
 
   lanes.addEventListener('pointerdown', (e) => {
