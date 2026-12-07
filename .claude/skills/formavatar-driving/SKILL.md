@@ -1,10 +1,10 @@
 ---
 name: formavatar-driving
-description: "Use when asked to rig a FormAvatar character from a FormVis document (or a PSD), pose one by its standard controls, make an expression from a pose, open or edit one, undo an edit, list its params, controls, expressions or clips, save it or open and save a .fav project, list or tidy recent projects, read preferences, add or tidy notes, run a FormAvatar command, register the formavatar MCP server with an agent program, or work from a tab of FormAvatar's agent dock. Operates a running FormAvatar through its MCP server (./formavatar mcp, or the engine's /mcp route from a dock tab) to open, read, pose, check and save 2.5D characters (.clm files and the demo characters), to read, add, remove and clear notes, undo and redo, and run any command of the catalogue by name. Covers the first call (formavatar_status), the six fixed tools and the cmd_ tool made for each command, the person's approval of changes, results and refusals. Not for changing FormAvatar's source code, installing or building it (formavatar-harness)."
+description: "Use when asked to rig a FormAvatar character from a FormVis document (or a PSD), pose one by its standard controls, make an expression from a pose, open or edit one, undo an edit, animate it in clips with keys or a recorded take, list its params, controls or expressions, save it or open and save a .fav project, list or tidy recent projects, read preferences, add or tidy notes, run a FormAvatar command, register the formavatar MCP server with an agent program, or work from a tab of FormAvatar's agent dock. Operates a running FormAvatar through its MCP server (./formavatar mcp, or the engine's /mcp route from a dock tab) to open, read, pose, animate, check and save 2.5D characters (.clm files and the demo characters), to manage notes, undo and redo, and run any command of the catalogue by name. Covers the first call (formavatar_status), the six fixed tools and the cmd_ tool made for each command, the person's approval of changes, results and refusals. Not for changing FormAvatar's source code, installing or building it (formavatar-harness)."
 license: Apache-2.0
 metadata:
   product: FormAvatar
-  pack-version: "0.6.0"
+  pack-version: "0.7.0"
   audience: operating agent
 ---
 
@@ -24,6 +24,8 @@ FormAvatar keeps one document, a list of notes, in its engine. The window, the c
 | Recent projects, pinning, Trash, and reading or setting preferences | `sub-skills/home-and-preferences/SUB-SKILL.md` |
 | Rigging a character from a FormVis document (first) or a PSD or layer folder, previewing, rigging again, opening in FormVis | `sub-skills/rigging/SUB-SKILL.md` |
 | Posing by standard controls or params, mapping controls, making and removing expressions, zones | `sub-skills/posing/SUB-SKILL.md` |
+| Clips, keys, ease, timing and loop, keying the pose, recording a take, sampling a clip | `sub-skills/animating/SUB-SKILL.md` |
+| A part's opacity and blend, a node's order, locks, the moving parts' period and damping | `sub-skills/layers-and-motion/SUB-SKILL.md` |
 
 ## Core loop
 
@@ -46,6 +48,7 @@ FormAvatar keeps one document, a list of notes, in its engine. The window, the c
 | `cmd_note_add`, `cmd_note_remove`, `cmd_note_clear` | One tool per command, its parameters as the schema: `{text}`, `{id}`, nothing. |
 | `cmd_character_*` | The character commands: status, samples, open, open_sample, summary, tree, node, params, controls, expressions, clips, pose, reset, rename_node, show_node, set_depth, rename_param, set_default, undo, redo, history, check, save, close (`sub-skills/characters/SUB-SKILL.md`); and control_values, pose_controls, pose_params, map_standard, map_control, unmap_control, add_expression, remove_expression, zones (`sub-skills/posing/SUB-SKILL.md`). |
 | `cmd_project_*` | open, save and status for `.fav` projects; `sub-skills/projects/SUB-SKILL.md`. |
+| `cmd_clip_*` | list, get, new, duplicate, rename, remove, set_timing, set_key, key_pose, remove_key, remove_lane, set_ease, sample, record. `sub-skills/animating/SUB-SKILL.md`. Also set_opacity, blend_modes, set_blend, move_node, lock_node, locks, motion and set_motion among the `cmd_character_*` tools: `sub-skills/layers-and-motion/SUB-SKILL.md`. |
 | `cmd_rig_*` | preview_formvis and formvis (the default), psd and folder (after it), again and open_in_formvis. `sub-skills/rigging/SUB-SKILL.md`. |
 | `cmd_library_*`, `cmd_prefs_*` | recent, pin, remove, restore and empty_trash; read and rendering. `sub-skills/home-and-preferences/SUB-SKILL.md`. |
 
