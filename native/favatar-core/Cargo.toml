@@ -14,6 +14,7 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 catchlight-core = "=0.8.0"
 catchlight-extension-humanoid = "=0.8.0"
+catchlight-extension-expressions = "=0.8.0"
 pyo3 = { version = "=0.29.3", features = ["abi3-py310", "extension-module"] }
 
 [lints.rust]

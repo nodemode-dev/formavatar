@@ -1,4 +1,5 @@
 use catchlight_core::{Model, ParamId, Puppet};
+use catchlight_extension_expressions::{Expressions, Group};
 use catchlight_extension_humanoid::Humanoid;
 use pyo3::prelude::*;
 use pyo3::types::{PyBytes, PyDict};
@@ -112,6 +113,17 @@ impl Character {
             row.set_item("stops", mapping.stops.to_vec())?;
             out.push(row);
         }
+        Ok(out)
+    }
+
+    fn expressions<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
+        let out = PyDict::new(py);
+        let (faces, visemes): (Vec<&str>, Vec<&str>) = match self.model.extension::<Expressions>() {
+            Ok(set) => (set.names(Group::Expression).collect(), set.names(Group::Viseme).collect()),
+            Err(_) => (Vec::new(), Vec::new()),
+        };
+        out.set_item("expressions", faces)?;
+        out.set_item("visemes", visemes)?;
         Ok(out)
     }
 }

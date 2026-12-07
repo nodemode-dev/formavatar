@@ -2,6 +2,10 @@
 
 Why the native character module is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## Expressions and visemes are listed apart · 0.2.0 (Cargo.toml, src/character.rs)
+
+catchlight's expressions extension keeps two groups: expressions (a face such as happy, made of control and param settings) and visemes (a mouth shape for lip sync, up to 21 from the rigger). `expressions()` lists both by name, in their blending order, because a person picks a face and a voice drives the mouth, and the two never share a list in FormAvatar's window. A character without the extension has two empty lists. This crate brings catchlight's lip-sync code into the build too; FormAvatar does not call it before 0.8.0, and its `shapes.bin` weights stay an open question in the plan.
+
 ## Controls come from the character's humanoid extension, and none is not an error · 0.2.0 (Cargo.toml, src/character.rs)
 
 catchlight's humanoid extension maps standard controls (head turn, gaze, blink and the rest) onto each character's own params, with three stops per control. `controls()` lists those mappings so an agent can pose any character by the same names. A character made by hand may carry no humanoid extension at all, or one this version cannot read; both give an empty list rather than a refusal, since nothing about the character is wrong. The extension is read straight off the model, which needs no registry.
