@@ -46,6 +46,12 @@ onShellMounted(({ hosts }) => {
     if (tone !== 'error') timer = window.setTimeout(rest, CLEAR_AFTER_MS);
   };
   onNotice(({ text, tone }) => say(text, tone));
+  live.on('rig', (m) => {
+    const name = typeof m.name === 'string' ? m.name : 'the character';
+    if (m.change === 'started') { window.clearTimeout(timer); setAttr(message, 'data-tone', 'info'); setText(message, `Rigging ${name}...`); }
+    if (m.change === 'finished') say(`Rigged ${name}. It is open, unsaved; keep it with Save Project.`, 'info');
+    if (m.change === 'failed') say(`Rigging ${name} stopped: ${typeof m.why === 'string' ? m.why : 'see the message'}`, 'error');
+  });
   docStore.onFailure(() => say('The notes could not be read from the engine.', 'error'));
   live.onState((s) => { if (s === 'open' && message.dataset.tone === 'error') rest(); });
 
