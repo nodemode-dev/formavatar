@@ -6,8 +6,8 @@
 .ui-home-resizer { position: absolute; top: 0; bottom: 0; left: calc(var(--home-nav-w) - 3px); width: 6px; z-index: var(--z-raised); cursor: col-resize; }
 .ui-home-resizer:hover, .ui-home-resizer.is-dragging { background: var(--accent-color-dim); }
 .ui-home.is-nav-hidden > .ui-home-resizer { display: none; }
-.ui-home-nav-hide, .ui-home-nav-show { position: absolute; bottom: var(--space-3); z-index: var(--z-raised); }
-.ui-home-nav-hide { left: calc(var(--home-nav-w) - var(--ctl) - var(--space-2)); opacity: 0; }
+.ui-home-nav-hide, .ui-home-nav-show { position: absolute; top: 50%; z-index: var(--z-raised); transform: translateY(-50%); background: var(--bg-secondary); }
+.ui-home-nav-hide { left: calc(var(--home-nav-w) - var(--ctl) / 2); opacity: 0; }
 .ui-home-nav:hover ~ .ui-home-nav-hide, .ui-home-nav-hide:hover, .ui-home-nav-hide:focus-visible { opacity: 1; }
 .ui-home-nav-show { left: var(--space-2); }
 .ui-home:not(.is-nav-hidden) > .ui-home-nav-show, .ui-home.is-nav-hidden > .ui-home-nav-hide { display: none; }
