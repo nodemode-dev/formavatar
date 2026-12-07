@@ -74,7 +74,7 @@ class Command:
             raise CommandError("%s takes no parameter %s." % (self.name, ", ".join(extra)))
         out = {}
         for p in self.params:
-            if p.name not in given:
+            if p.name not in given or (given[p.name] is None and not p.required):
                 if p.required:
                     raise CommandError("%s needs %s (%s)." % (self.name, p.name, p.type))
                 continue
