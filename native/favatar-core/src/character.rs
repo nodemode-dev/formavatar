@@ -5,12 +5,14 @@ use catchlight_extension_humanoid::Humanoid;
 use pyo3::prelude::*;
 use pyo3::types::{PyBytes, PyDict};
 
+use crate::edit::{Edits, carry_pose};
 use crate::error::refused;
 
 #[pyclass(module = "favatar_core")]
 pub struct Character {
     pub(crate) model: Model,
     pub(crate) puppet: Puppet,
+    edits: Edits,
 }
 
 #[pymethods]
@@ -19,7 +21,29 @@ impl Character {
     fn open(data: &[u8]) -> PyResult<Self> {
         let model = Model::from_clm_bytes(data).map_err(|why| refused("unreadable", why))?;
         let puppet = Puppet::new(&model);
-        Ok(Self { model, puppet })
+        let edits = Edits::new(&model);
+        Ok(Self {
+            model,
+            puppet,
+            edits,
+        })
+    }
+
+    fn undo(&mut self) -> PyResult<bool> {
+        self.step(true)
+    }
+
+    fn redo(&mut self) -> PyResult<bool> {
+        self.step(false)
+    }
+
+    fn history<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
+        let (undo, redo) = self.edits.depths();
+        let out = PyDict::new(py);
+        out.set_item("undo", undo)?;
+        out.set_item("redo", redo)?;
+        out.set_item("revision", self.edits.revision())?;
+        Ok(out)
     }
 
     fn summary<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
@@ -195,6 +219,15 @@ impl Character {
 }
 
 impl Character {
+    fn step(&mut self, back: bool) -> PyResult<bool> {
+        let Some(model) = self.edits.step(back)? else {
+            return Ok(false);
+        };
+        self.puppet = carry_pose(&model, &self.puppet);
+        self.model = model;
+        Ok(true)
+    }
+
     fn param_id(&self, param: &str) -> PyResult<ParamId> {
         let id = ParamId::new(param).map_err(|why| refused("unknown_param", why))?;
         if self.model.param(&id).is_none() {
