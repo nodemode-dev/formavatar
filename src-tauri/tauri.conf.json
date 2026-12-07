@@ -39,8 +39,8 @@
     ],
     "licenseFile": "../LICENSE",
     "linux": {
-      "deb": { "files": { "/usr/share/doc/formavatar/LICENSE": "../LICENSE", "/usr/share/doc/formavatar/NOTICE.md": "../NOTICE.md" } },
-      "rpm": { "files": { "/usr/share/licenses/formavatar/LICENSE": "../LICENSE", "/usr/share/doc/formavatar/NOTICE.md": "../NOTICE.md" } },
+      "deb": { "depends": ["libvulkan1"], "files": { "/usr/share/doc/formavatar/LICENSE": "../LICENSE", "/usr/share/doc/formavatar/NOTICE.md": "../NOTICE.md" } },
+      "rpm": { "depends": ["vulkan-loader"], "files": { "/usr/share/licenses/formavatar/LICENSE": "../LICENSE", "/usr/share/doc/formavatar/NOTICE.md": "../NOTICE.md" } },
       "appimage": { "files": { "/usr/share/doc/formavatar/LICENSE": "../LICENSE", "/usr/share/doc/formavatar/NOTICE.md": "../NOTICE.md" } }
     },
     "resources": { "engine": "engine", "../NOTICE.md": "notices/NOTICE.md", "../LICENSES/": "notices/LICENSES/" },
