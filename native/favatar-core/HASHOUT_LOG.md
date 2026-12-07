@@ -2,6 +2,10 @@
 
 Why the native character module is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## CI holds the crate to rustfmt's defaults and clippy with warnings as errors · 0.2.0 (../../.github/workflows/ci.yml)
+
+The `native` job installs the Rust this crate pins, then runs `cargo fmt --check` and `cargo clippy --locked --all-targets -- -D warnings`. rustfmt's defaults are the family's (no `rustfmt.toml` in FormVFX's crate or here), and `--locked` fails when `Cargo.lock` was not updated with `Cargo.toml`. A format fix is made by hand like any edit (CLAUDE.md law 1), never by running `cargo fmt` over the tree.
+
 ## Several params are posed all or none · 0.2.0 (src/character.rs, src/lib.rs)
 
 `pose_many([(param, value), ...])` checks every pair (a known id, a finite number) before it sets any, so a pose an agent sends in one call either lands whole or changes nothing. A head turn is several params moving together, and half of one is a broken face.
