@@ -7,6 +7,7 @@ use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_shell::process::{CommandChild, CommandEvent};
 use tauri_plugin_shell::ShellExt;
 
+mod open_files;
 mod packaged;
 mod reveal;
 mod traffic_lights;
@@ -134,8 +135,9 @@ fn data_folder() -> std::path::PathBuf {
 }
 
 fn single_instance() -> tauri::plugin::TauriPlugin<tauri::Wry> {
-    let plugin = tauri_plugin_single_instance::Builder::<tauri::Wry>::new().callback(|app, _args, _cwd| {
+    let plugin = tauri_plugin_single_instance::Builder::<tauri::Wry>::new().callback(|app, args, cwd| {
         show_main_window(app);
+        open_files::hand(app, open_files::projects_in(&args, Some(std::path::Path::new(&cwd))));
     });
     #[cfg(target_os = "linux")]
     let plugin = {
@@ -189,6 +191,7 @@ fn open_main(handle: &tauri::AppHandle, port: u16, key: Option<String>) {
     let builder = builder.on_page_load(|window, payload| {
         if matches!(payload.event(), tauri::webview::PageLoadEvent::Finished) {
             traffic_lights::place(&window.as_ref().window());
+            open_files::flush(&window);
         }
     });
     match builder.build() {
@@ -211,6 +214,7 @@ fn main() {
     let app = builder
         .plugin(single_instance())
         .manage(window_state::Memory::default())
+        .manage(open_files::Waiting::default())
         .on_window_event(|window, event| {
             window_state::track(window, event);
             if window.label() == "main"
@@ -227,6 +231,7 @@ fn main() {
             let handle = app.handle().clone();
             reveal::round_splash(&handle);
             let launch_args: Vec<String> = std::env::args().collect();
+            open_files::hand(&handle, open_files::projects_in(&launch_args, std::env::current_dir().ok().as_deref()));
             let engine = match (packaged::engine_folder(), packaged::dev_backend()) {
                 (Some(program), _) => app.shell().command(program),
                 (None, Some((python, script))) => app.shell().command(python).args([script]),
@@ -311,10 +316,22 @@ fn main() {
         .build(tauri::generate_context!())
         .expect("error while building the FormAvatar app");
 
-    app.run(|handle, event| {
-        if let RunEvent::Exit = event {
+    app.run(|handle, event| match event {
+        RunEvent::Exit => {
             window_state::flush(handle);
             kill_backend(handle);
         }
+        #[cfg(target_os = "macos")]
+        RunEvent::Opened { urls } => {
+            let paths = urls
+                .iter()
+                .filter_map(|url| url.to_file_path().ok())
+                .filter(|p| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("fav")))
+                .map(|p| p.to_string_lossy().into_owned())
+                .collect();
+            show_main_window(handle);
+            open_files::hand(handle, paths);
+        }
+        _ => {}
     });
 }
