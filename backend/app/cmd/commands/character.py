@@ -81,3 +81,14 @@ def params(_doc) -> dict:
 )
 def pose(_doc, param: str, value) -> dict:
     return {"param": param, "value": service.native_call(service.current().pose, param, float(value))}
+
+
+@command(
+    "character.reset",
+    "Reset Pose",
+    "Return every param of the open character to its default and stop its moving parts.",
+    own_state=True,
+)
+def reset(_doc) -> dict:
+    service.current().reset()
+    return {"reset": True}
