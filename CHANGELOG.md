@@ -14,7 +14,7 @@ For the person using it:
 - Bake turns a take into keys on the four standard visemes (or on mouth open, when the character has no visemes), only within the take's span, so the rest of the clip is kept.
 - A graph editor: click a lane's name to see its curve and drag its keys up and down.
 - The mouth chart shows the eight mouths to draw, the visemes each covers and which the character has, and adds catchlight's standard visemes in one undoable step.
-- Preferences, Voice: the server (on this computer only), model and voice, and a button that tests the server. Rigging from FormVis takes an optional drawing to trace.
+- Preferences, Voice: the server (on this computer only), model and voice, and a button that tests the server. Rigging from FormVis takes an optional flat drawing of the whole character, which helps place parts hidden behind others.
 - Takes are kept in the project, and a project with unsaved take edits says so.
 - Not yet: the mesh overlay, editing one part in FormVis, the mouth sheet, and a managed voice install; they move to 0.9.0.
 
