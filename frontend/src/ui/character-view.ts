@@ -117,6 +117,20 @@ onShellMounted(({ hosts }) => {
 
   const stage = new Stage();
   q(main, '.ui-char-stage-host').append(stage.root);
+  let selected: string | null = null;
+  const select = (id: string | null, reveal: boolean): void => {
+    if (selected === id) return;
+    if (selected) setClass(tree.querySelector<HTMLElement>(`.ui-char-row[data-key="${CSS.escape(selected)}"]`), 'is-selected', false);
+    selected = id;
+    const row = id ? tree.querySelector<HTMLElement>(`.ui-char-row[data-key="${CSS.escape(id)}"]`) : null;
+    setClass(row, 'is-selected', true);
+    if (row && reveal) row.scrollIntoView({ block: 'nearest' });
+  };
+  stage.root.addEventListener('stage-pick', (e) => select((e as CustomEvent<string | null>).detail, true));
+  tree.addEventListener('click', (e) => {
+    const row = (e.target as HTMLElement).closest<HTMLElement>('.ui-char-row');
+    if (row && !(e.target as HTMLElement).closest('.ui-char-eye')) select(row.dataset.key ?? null, false);
+  });
   void characterStore.ready.then(() => { if (characterStore.view().state.open) void stage.load(); });
 
   characterStore.onChange(paint);
