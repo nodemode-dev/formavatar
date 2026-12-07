@@ -4,8 +4,8 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 
 ## Contents
 
-- MCP tools: the 105 tools an agent sees, each with whether it only reads.
-- Commands: the 99 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 106 tools an agent sees, each with whether it only reads.
+- Commands: the 100 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -77,6 +77,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `cmd_clip_set_timing` | no | Change a clip's length in seconds, its rate (its keys keep their times) and the loop range it repeats after its lead-in. Keys past a shorter end are dropped and counted. Undo takes it back. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_export_cancel` | no | Stop the running export, or the one named; what it had written is removed. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_export_clm` | no | Write a copy of the open character as a .clm file, for catchlight's player and other apps; the open file and project stay as they are. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_export_family` | yes | Whether FormVFX and FormCut are running on this computer now, so a hand-off goes straight in. Only reads. |
 | `cmd_export_formats` | yes | What FormAvatar can export here: the family hand-offs first (FormVFX and FormCut, and whether each is running), then each format, the GPU that renders and the FFmpeg that encodes. Only reads. |
 | `cmd_export_frames` | no | Render a clip to a folder of numbered PNG frames with alpha, and voice.wav when takes are placed on it. Needs no FFmpeg for the frames. Returns a job; export.status follows it. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_export_jobs` | yes | The recent exports, newest first, and the one running. Only reads. |
@@ -181,6 +182,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `clip.set_timing` | Set Clip Timing | no | `clip` (string), `seconds` (number, optional), `rate` (number, optional), `loop_start` (number, optional), `loop_end` (number, optional) | Change a clip's length in seconds, its rate (its keys keep their times) and the loop range it repeats after its lead-in. Keys past a shorter end are dropped and counted. Undo takes it back. |
 | `export.cancel` | Stop Export | no | `job` (string, optional) | Stop the running export, or the one named; what it had written is removed. |
 | `export.clm` | Export Character File | no | `path` (string, optional) | Write a copy of the open character as a .clm file, for catchlight's player and other apps; the open file and project stay as they are. |
+| `export.family` | Family Apps Running | yes | none | Whether FormVFX and FormCut are running on this computer now, so a hand-off goes straight in. |
 | `export.formats` | Export Formats | yes | none | What FormAvatar can export here: the family hand-offs first (FormVFX and FormCut, and whether each is running), then each format, the GPU that renders and the FFmpeg that encodes. |
 | `export.frames` | Export PNG Frames | no | `clip` (string), `path` (string, optional), `first` (integer, optional), `last` (integer, optional), `width` (integer, optional), `height` (integer, optional), `preset` (string, optional), `background` (string, optional), `voice` (boolean, optional) | Render a clip to a folder of numbered PNG frames with alpha, and voice.wav when takes are placed on it. Needs no FFmpeg for the frames. Returns a job; export.status follows it. |
 | `export.jobs` | Export Jobs | yes | none | The recent exports, newest first, and the one running. |

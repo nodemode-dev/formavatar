@@ -40,6 +40,11 @@ def export_formats(_doc) -> dict:
     return {"family": family, "formats": formats, "gpu": gpu, "ffmpeg": {k: v for k, v in info.items() if k in ("found", "path", "version", "encoders", "h264", "why")}, "presets": render.SIZES, "folder": str(render.folder())}
 
 
+@command("export.family", "Family Apps Running", "Whether FormVFX and FormCut are running on this computer now, so a hand-off goes straight in.", read_only=True, own_state=True)
+def export_family(_doc) -> dict:
+    return {"formvfx": handoff.formvfx_url() is not None, "formcut": handoff.formcut_url() is not None}
+
+
 @command("export.send", "Send to a Family App", "Render a clip for FormVFX (an alpha PNG sequence and voice.wav, imported into its open composition) or FormCut (ProRes 4444 with alpha and PCM sound, imported into its media library). The app asks its person to allow FormAvatar; when it is not running the files wait in the exports folder. Returns a job; export.status follows it.", params=(Param("app", "string", "formvfx or formcut.", True, 16), CLIP, *SIZE_PARAMS), own_state=True)
 def export_send(_doc, app: str, clip: str, first=None, last=None, width=None, height=None, preset=None, background=None, voice=None) -> dict:
     return handoff.send(app, clip, **_options(first, last, width, height, preset, background, voice))
