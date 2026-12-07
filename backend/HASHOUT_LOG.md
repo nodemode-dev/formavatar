@@ -2,6 +2,17 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Arms, motions, looks, mesh drafts, file listing and key editing · 0.13.0 (app/character/body.py, app/character/looks.py, app/cmd/commands/body.py, looks.py, mesh.py, clip.py, app/clip/service.py, app/routers/files.py, app/main.py)
+
+The owner asked for arm and head movement that does something, presets for clothing, hair, eyes and head shape, mesh editing and file pickers.
+
+- **Arms.** None of the three demo characters had arm params, and Han and Tang only a swing. `body.add_arms()` finds the arm mesh groups ("Left/Right Arm Roll Pitch"), their shoulder as the top centre of each group's rest bounds (y down in the model), and gives each arm `arm_<side>_raise` and `arm_<side>_swing` from -1 to 1 through the native `add_motion_param`: keyed rotations about the shoulder at -1, 0 and 1, with the sign mirrored per side. A param already there is left, so the command is safe to run twice; each one added is its own undo step.
+- **Motions.** `MOTIONS` are plans of (lane, times, values) scaled by intensity and length: idle, nod, shake, look_around, wave, arms_up, shrug, talk, jump. `motion()` writes them into a named clip as keys, replacing keys inside the span only, so motions can be laid one after another. Head and body use the standard controls (head range plus or minus 30); arms are param lanes, because the standard controls have none. `body_move_y` rests at 0, not 0.5: 0.12.0's assumption put the character half a unit up.
+- **Looks.** A part group is a set of parts whose names match a pattern (hair, eyes, skin, brows, topwear, bottomwear, legwear, footwear, headwear, handwear). Colour is the part's `tint` and `screen_tint`, because the format has no colour bindings on mesh groups: `tint = 1 - s(1 - c)` darkens toward the colour keeping shading, `screen = 0.42 s c` lifts the darks so a black part can turn red. Proportions (head size and width, eye size, body width) are `look_*` params made by `add_motion_param` on first use and set as the param's default, so they hold in every clip and save with the character. Built-in looks are colour and proportion sets; saved looks go to `looks.json` in the data folder. `character.set_tint` and `character.tint` do the same for one part.
+- **Mesh drafts.** `mesh.*` wrap the native draft (see the native log): begin, state, move, add, delete, edge, auto (contour or grid), undo, redo, apply, cancel. Only apply goes through `service.edit`, so the draft's own steps never enter the character's undo, and Apply is one step.
+- **Files.** `/api/fs/roots` (home, Desktop, Documents, Downloads, the data folder, the demo characters) and `/api/fs/list` (folders first, then files, hidden names left out, an extension filter) for the in-window file browser in a browser. Both need the window key and are loopback only, as every route is.
+- **Keys.** `clip.move_keys`, `clip.remove_keys` and `clip.paste_keys` take lists of (kind, target, time) so the timeline's selection is one command and one undo step.
+
 ## The voice runtime's Python, chosen by version · 0.13.0 (app/voice/local.py)
 
 The owner's Install on macOS failed with "No matching distribution found for kokoro-onnx==0.6.1". kokoro-onnx 0.6.1 publishes wheels for Python 3.10 to 3.13 only (checked here: pip finds it for 3.10 and 3.13 and nothing for 3.9 or 3.14). The 0.12.0 finder took `sys.executable` in a checkout and the first `python3` it found in the app, and on a Mac that is Apple's 3.9 or Homebrew's current 3.14. Removed:
