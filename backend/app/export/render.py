@@ -82,7 +82,7 @@ def span(clip: str, first: int | None, last: int | None) -> tuple:
     b = frames if last is None else int(last)
     if not (0 <= a < b <= frames):
         raise CommandError("A range runs from frame 0 to %d of %s, first before last; %s to %s is outside it." % (frames, clip, a, b))
-    return a, b, float(found["seconds_per_frame"])
+    return a, b, float(found["seconds_per_frame"]), frames
 
 
 def size(width: int | None, height: int | None, preset: str | None, even: bool) -> tuple:
@@ -182,13 +182,14 @@ def clip_export(fmt: str, clip: str, path: str | None = None, first: int | None 
         raise CommandError("An export format is %s." % ", ".join(FORMATS))
     spec = FORMATS[fmt]
     character.current()
-    a, b, step = span(clip, first, last)
+    a, b, step, whole = span(clip, first, last)
     w, h = size(width, height, preset, fmt == "mp4")
     bg = colour(background, spec["alpha"])
     info = ffmpeg.probe()
     if spec["video"]:
         info = ffmpeg.need(*needed(fmt, ffmpeg.need()))
-    name = stem((folder_name or character.state().get("name") or "character").rsplit(".", 1)[0] + " " + clip)
+    part = "" if (a, b) == (0, whole) else " frames %d-%d" % (a, b - 1)
+    name = stem((folder_name or character.state().get("name") or "character").rsplit(".", 1)[0] + " " + clip + part)
     out = destination(path, spec["suffix"], name)
     fps = 1.0 / step
     sound = audio.mix(clip, a * step, b * step, 1 if spec["video"] else 0) if voice and fmt != "gif" else None
