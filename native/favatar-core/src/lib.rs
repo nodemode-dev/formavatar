@@ -5,6 +5,7 @@ mod error;
 mod humanoid;
 mod parts;
 mod rig;
+mod voice;
 
 use catchlight_core::extension::register_official;
 use catchlight_core::formats::clm::{FORMAT_VERSION, MAGIC};
@@ -14,7 +15,7 @@ use catchlight_extension_humanoid::Humanoid;
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 
-const METHODS: [&str; 41] = [
+const METHODS: [&str; 43] = [
     "summary",
     "tree",
     "params",
@@ -56,6 +57,8 @@ const METHODS: [&str; 41] = [
     "motion",
     "set_motion",
     "move_node",
+    "add_standard_visemes",
+    "sample_lane",
 ];
 
 #[pyfunction]
@@ -95,5 +98,6 @@ fn favatar_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(is_character, m)?)?;
     m.add_function(wrap_pyfunction!(rig::rig_layers, m)?)?;
     m.add_function(wrap_pyfunction!(rig::rig_psd, m)?)?;
+    m.add_function(wrap_pyfunction!(voice::listen_py, m)?)?;
     Ok(())
 }
