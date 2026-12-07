@@ -116,6 +116,8 @@ Nothing. It has no account, no telemetry and no update check, and the engine lis
 | `./formavatar build` | production build of the window into `frontend/dist` |
 | `./formavatar serve` | the built window served by the engine on 127.0.0.1:8320 |
 | `./formavatar freeze` | the engine frozen into `src-tauri/engine` |
+| `./formavatar desktop dev` | the desktop window over the dev window, after `./formavatar install-desktop` |
+| `./build_app` | the desktop bundle for this computer: on macOS copied to Applications (`--no-install` leaves it), on Linux a deb, rpm and AppImage (`--install` installs the deb) |
 | `./formavatar desktop build --config <file>` | the desktop bundle, as formcompiler builds it |
 | `./formavatar clean [--all]` | remove build output (and the installs) |
 | `./formavatar version` | the version and commit |
