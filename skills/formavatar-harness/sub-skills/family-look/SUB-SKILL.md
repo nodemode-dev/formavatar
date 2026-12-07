@@ -24,7 +24,9 @@ FormAvatar looks like FormVis, FormDeck and the other Form apps. The language is
 | Buttons, segmented bar, slider (`.ui-range`, set `--fill`), numeric field (`.ui-num`) | `styles/controls.css` |
 | Menus (glass), dialogs (blurred scrim, radius 14) | `styles/menu.css`, `styles/dialogs.css` |
 | Stage pasteboard, glass tool pill, zones | `styles/character.css`, `ui/stage.ts` |
-| Pose and Faces panels | `ui/pose-panel.ts`, `ui/faces-panel.ts`, `styles/pose.css` |
+| Pose, Faces and Motion panels | `ui/pose-panel.ts`, `ui/faces-panel.ts`, `ui/motion-panel.ts`, `styles/pose.css` |
+| Layers' bar, locks and drop line | `ui/layer-tools.ts`, `styles/character.css` |
+| Timeline (after FormVFX): head, lanes, keys, playhead | `ui/timeline.ts`, `ui/tl-*.ts`, `styles/timeline.css` |
 
 ## Posing without churn
 

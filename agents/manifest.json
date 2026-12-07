@@ -202,6 +202,7 @@
         "native-module",
         "project-file",
         "stage-and-rig",
+        "timeline",
         "verify",
         "window-views"
       ]
