@@ -5,6 +5,7 @@ import './ui/menu';
 import './ui/side-panel';
 import './ui/character-view';
 import './ui/preferences';
+import './ui/home';
 import './ui/status';
 import './dock-adapter';
 

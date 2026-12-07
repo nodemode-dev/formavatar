@@ -1,0 +1,16 @@
+.ui-home { --home-nav-w: 232px; display: grid; grid-template-columns: var(--home-nav-w) minmax(0, 1fr); min-height: 0; background: var(--bg-primary); }
+.ui-home-nav { display: flex; flex-direction: column; gap: var(--space-1); min-height: 0; overflow-y: auto; padding: var(--space-3) var(--space-2); border-right: var(--line-w) solid var(--line-1); background: var(--bg-secondary); }
+.ui-home-nav-item { display: grid; grid-template-columns: var(--icon-lg) minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-2); min-height: var(--ctl-md); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-secondary); font-size: var(--fs-13); text-align: left; cursor: pointer; }
+.ui-home-nav-item:hover, .ui-home-nav-item:focus-visible { outline: none; background: var(--bg-tertiary); color: var(--text-primary); }
+.ui-home-nav-item.is-active { background: var(--accent-color-dim); color: var(--text-primary); }
+.ui-home-nav-item.is-static { cursor: default; }
+.ui-home-nav-item.is-static:hover { background: transparent; color: var(--text-secondary); }
+.ui-home-nav-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-home-count { min-width: 2.2ch; color: var(--text-muted); font-size: var(--fs-11); font-variant-numeric: tabular-nums; text-align: right; }
+.ui-home-nav-sep { height: var(--line-w); margin: var(--space-2) var(--space-1); background: var(--line-1); }
+.ui-home-nav-title { padding: var(--space-1) var(--space-2); color: var(--text-muted); font-size: var(--fs-11); font-weight: var(--fw-bold); }
+.ui-home-nav-foot { display: flex; flex-direction: column; gap: var(--space-1); margin-top: auto; padding-top: var(--space-2); border-top: var(--line-w) solid var(--line-1); }
+
+.ui-home-main { min-width: 0; min-height: 0; overflow-y: auto; padding: var(--space-6) var(--space-8) var(--space-8); }
+.ui-home-page[hidden] { display: none; }
+.ui-home-page { display: flex; flex-direction: column; gap: var(--space-6); max-width: var(--home-max-w); }

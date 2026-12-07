@@ -122,6 +122,8 @@
   --dialog-w: 440px;
   --palette-w: 560px;
   --menu-w: 280px;
+  --home-max-w: 1100px;
+  --card-w: 200px;
 
   --transition-fast: 0.15s ease;
 
