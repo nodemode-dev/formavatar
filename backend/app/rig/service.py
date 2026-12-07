@@ -1,3 +1,4 @@
+import json
 import threading
 from pathlib import Path
 
@@ -38,6 +39,43 @@ def _rig(kind: str, name: str, source: dict, build) -> dict:
         return character.open_rigged(built, name, source)
     finally:
         _busy.release()
+
+
+def rig_psd(path: str) -> dict:
+    file = Path(path).expanduser()
+    if not file.is_absolute():
+        raise CommandError("Give the PSD's full path, such as /Users/you/art/lan.psd.")
+    if file.suffix.lower() != PSD_SUFFIX:
+        raise CommandError("%s is not a .psd file." % file.name)
+    if not file.is_file():
+        raise CommandError("There is no file at %s." % file)
+    if file.stat().st_size > MAX_PSD:
+        raise CommandError("%s is larger than the 1 GB a PSD may be here." % file.name)
+    data = file.read_bytes()
+    native = character._native()
+    return _rig("psd", file.stem, {"formvis": None, "psd": str(file)}, lambda: native.rig_psd(data))
+
+
+def rig_folder(path: str) -> dict:
+    folder = Path(path).expanduser()
+    if not folder.is_absolute():
+        raise CommandError("Give the layer folder's full path.")
+    info_file = folder / "info.json"
+    if not info_file.is_file():
+        raise CommandError("%s has no info.json, so it is not a layer folder." % folder)
+    info = info_file.read_bytes()
+    try:
+        parts = json.loads(info).get("parts") or {}
+    except (ValueError, AttributeError) as exc:
+        raise CommandError("%s's info.json is not readable JSON." % folder) from exc
+    images = {}
+    for name in parts:
+        png = folder / ("%s.png" % name)
+        if "/" in name or "\\" in name or not png.is_file():
+            raise CommandError("The layer folder is missing %s.png, named in its info.json." % name)
+        images[name] = png.read_bytes()
+    native = character._native()
+    return _rig("folder", folder.name, {"formvis": None, "folder": str(folder)}, lambda: native.rig_layers(info, images))
 
 
 def preview_formvis(path: str) -> dict:
