@@ -53,6 +53,21 @@ impl Character {
         Ok(label.as_str().to_owned())
     }
 
+    fn show_node(&mut self, node: &str, shown: bool) -> PyResult<bool> {
+        let id = node_id(&self.model, node)?;
+        let same = self
+            .model
+            .node(&id)
+            .is_some_and(|n| n.properties.enabled == shown);
+        if !same {
+            let mut next = self.model.clone();
+            next.update_node(&id, |p| p.enabled = shown)
+                .map_err(|why| refused("refused_edit", why))?;
+            self.commit(next)?;
+        }
+        Ok(shown)
+    }
+
     fn history<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
         let (undo, redo) = self.edits.depths();
         let out = PyDict::new(py);
