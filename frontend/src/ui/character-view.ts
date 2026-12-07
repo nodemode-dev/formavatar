@@ -6,7 +6,7 @@ import { runCommand } from './run';
 import { Stage } from './stage';
 
 const VIEW = `<div class="ui-char-head"><h1 class="ui-char-title">No character</h1><span class="ui-char-where"></span>
-<div class="ui-char-tools"><button class="ui-icon-btn ui-char-undo" type="button" title="Undo the last character edit" aria-label="Undo the last character edit" disabled>${icon('undo')}</button><button class="ui-icon-btn ui-char-redo" type="button" title="Redo the character edit" aria-label="Redo the character edit" disabled>${icon('redo')}</button></div></div>
+<div class="ui-char-tools"><button class="ui-btn ui-btn-ghost ui-char-formvis" type="button" title="Open the FormVis document this character was rigged from, to change its parts" hidden>${icon('layers')}<span>Open in FormVis</span></button><button class="ui-btn ui-btn-ghost ui-char-again" type="button" title="Rig again from the source, after changing it; edits made here since are not kept" hidden><span>Rig Again</span></button><button class="ui-icon-btn ui-char-undo" type="button" title="Undo the last character edit" aria-label="Undo the last character edit" disabled>${icon('undo')}</button><button class="ui-icon-btn ui-char-redo" type="button" title="Redo the character edit" aria-label="Redo the character edit" disabled>${icon('redo')}</button></div></div>
 <div class="ui-char-work"><div class="ui-char-stage-host"></div><div class="ui-char-body"><div class="ui-char-layers-head">Layers</div><div class="ui-char-scroll" hidden><ol class="ui-char-tree" aria-label="Layers, in drawing order"></ol></div></div></div>`;
 
 const ROW = `<li class="ui-char-row"><button class="ui-icon-btn ui-char-eye" type="button"></button><span class="ui-char-name" spellcheck="false"></span><span class="ui-char-kind"></span></li>`;
@@ -40,6 +40,10 @@ onShellMounted(({ hosts }) => {
   const where = q(main, '.ui-char-where');
   const undo = q<HTMLButtonElement>(main, '.ui-char-undo');
   const redo = q<HTMLButtonElement>(main, '.ui-char-redo');
+  const formvis = q<HTMLButtonElement>(main, '.ui-char-formvis');
+  const again = q<HTMLButtonElement>(main, '.ui-char-again');
+  formvis.addEventListener('click', () => { void runCommand('rig.open_in_formvis'); });
+  again.addEventListener('click', () => { void runCommand('rig.again'); });
   const scroll = q(main, '.ui-char-scroll');
   const tree = q<HTMLOListElement>(main, '.ui-char-tree');
   let editing: string | null = null;
@@ -53,6 +57,8 @@ onShellMounted(({ hosts }) => {
     setText(where, s.open ? `${from}${s.unsaved ? ' · unsaved' : ''}` : '');
     setDisabled(undo, !s.open || !s.undo);
     setDisabled(redo, !s.open || !s.redo);
+    setHidden(formvis, !(s.open && s.source && /\.(fvd|fmv|formvis)$/i.test(s.source)));
+    setHidden(again, !(s.open && s.source));
     setHidden(scroll, !s.open);
     const depth = depths(v.nodes);
     patchList<CharacterNode>(tree, v.nodes, {

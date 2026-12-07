@@ -15,7 +15,8 @@
 .ui-char-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; column-gap: var(--space-3); min-height: var(--ctl); }
 .ui-char-title { margin: 0; font-size: var(--fs-18); font-weight: var(--fw-bold); color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ui-char-where { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); font-size: var(--fs-12); }
-.ui-char-tools { display: flex; gap: var(--space-1); align-self: center; }
+.ui-char-tools { display: flex; align-items: center; gap: var(--space-1); align-self: center; }
+.ui-char-tools .ui-btn[hidden] { display: none; }
 
 .ui-char-body { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; border: var(--line-w) solid var(--line-1); border-radius: var(--radius-lg); background: var(--bg-secondary); }
 .ui-char-scroll[hidden] { display: none; }
