@@ -9,12 +9,14 @@ import { Stage } from './stage';
 const VIEW = `<div class="ui-char-head"><h1 class="ui-char-title">No character</h1><span class="ui-char-where"></span>
 <div class="ui-char-tools"><button class="ui-btn ui-btn-ghost ui-char-formvis" type="button" title="Open the FormVis document this character was rigged from, to change its parts" hidden>${icon('layers')}<span>Open in FormVis</span></button><button class="ui-btn ui-btn-ghost ui-char-again" type="button" title="Rig again from the source, after changing it; edits made here since are not kept" hidden><span>Rig Again</span></button><button class="ui-btn ui-btn-ghost ui-char-export" type="button" title="Send to FormVFX or FormCut, or export a video, frames, a still, a .clm file or a web page" hidden>${icon('export')}<span>Export</span></button><button class="ui-icon-btn ui-char-undo" type="button" title="Undo the last character edit" aria-label="Undo the last character edit" disabled>${icon('undo')}</button><button class="ui-icon-btn ui-char-redo" type="button" title="Redo the character edit" aria-label="Redo the character edit" disabled>${icon('redo')}</button></div></div>
 <div class="ui-char-work"><div class="ui-char-stage-col"><div class="ui-char-stage-host"></div><div class="ui-tl-split" role="separator" aria-orientation="horizontal" aria-label="Resize the timeline" tabindex="0"></div><section class="ui-timeline" aria-label="Timeline" tabindex="-1"></section></div><div class="ui-side" aria-label="Character panels">
-<section class="ui-group ui-group-pose"><div class="ui-group-head"><div class="ui-group-tabs" role="tablist" aria-label="Pose and faces"><button class="ui-group-tab is-active" type="button" role="tab" aria-selected="true" data-tab="pose">Pose</button><button class="ui-group-tab" type="button" role="tab" aria-selected="false" data-tab="faces">Faces</button><button class="ui-group-tab" type="button" role="tab" aria-selected="false" data-tab="motion">Motion</button><button class="ui-group-tab" type="button" role="tab" aria-selected="false" data-tab="voice">Voice</button></div></div><div class="ui-group-body" data-body="pose"></div><div class="ui-group-body" data-body="faces" hidden></div><div class="ui-group-body" data-body="motion" hidden></div><div class="ui-group-body" data-body="voice" hidden></div></section>
+<nav class="ui-side-strip" aria-label="Character panels, folded"><button class="ui-icon-btn" type="button" data-strip="pose" title="Pose" aria-label="Pose">${icon('pose')}</button><button class="ui-icon-btn" type="button" data-strip="faces" title="Faces" aria-label="Faces">${icon('smile')}</button><button class="ui-icon-btn" type="button" data-strip="motion" title="Motion" aria-label="Motion">${icon('wind')}</button><button class="ui-icon-btn" type="button" data-strip="voice" title="Voice" aria-label="Voice">${icon('voice')}</button><span class="ui-side-strip-sep"></span><button class="ui-icon-btn" type="button" data-strip="layers" title="Layers" aria-label="Layers">${icon('layers')}</button><button class="ui-icon-btn ui-side-unfold" type="button" data-strip="unfold" title="Show the panels" aria-label="Show the panels">${icon('chevronLeft')}</button></nav>
+<section class="ui-group ui-group-pose"><div class="ui-group-head"><div class="ui-group-tabs" role="tablist" aria-label="Pose and faces"><button class="ui-group-tab is-active" type="button" role="tab" aria-selected="true" data-tab="pose">Pose</button><button class="ui-group-tab" type="button" role="tab" aria-selected="false" data-tab="faces">Faces</button><button class="ui-group-tab" type="button" role="tab" aria-selected="false" data-tab="motion">Motion</button><button class="ui-group-tab" type="button" role="tab" aria-selected="false" data-tab="voice">Voice</button></div><button class="ui-icon-btn ui-side-fold" type="button" title="Fold the panels to icons" aria-label="Fold the panels to icons">${icon('chevronRight')}</button></div><div class="ui-group-body" data-body="pose"></div><div class="ui-group-body" data-body="faces" hidden></div><div class="ui-group-body" data-body="motion" hidden></div><div class="ui-group-body" data-body="voice" hidden></div></section>
 <div class="ui-split" role="separator" aria-orientation="horizontal" aria-label="Resize Pose and Layers" tabindex="0"></div>
 <section class="ui-group ui-group-layers"><div class="ui-group-head"><div class="ui-group-tabs"><span class="ui-group-tab is-active">Layers <span class="ui-char-layers-count"></span></span></div></div><div class="ui-layer-bar" hidden></div><div class="ui-char-scroll" hidden><ol class="ui-char-tree" aria-label="Layers, in drawing order"></ol></div></section>
 </div></div>`;
 
 const SPLIT_KEY = 'formavatar.poseShare';
+const FOLD_KEY = 'formavatar.sideFolded';
 
 export interface CharacterParts { stage: Stage; pose: HTMLElement; faces: HTMLElement; motion: HTMLElement; voice: HTMLElement; layers: HTMLElement; tree: HTMLElement; work: HTMLElement; timeline: HTMLElement }
 let parts: CharacterParts | null = null;
@@ -157,6 +159,22 @@ onShellMounted(({ hosts }) => {
   });
 
   const side = q(main, '.ui-side');
+  const work = q(main, '.ui-char-work');
+  const fold = (folded: boolean): void => {
+    setClass(side, 'is-collapsed', folded);
+    setClass(work, 'is-side-collapsed', folded);
+    store(FOLD_KEY, folded ? '1' : '0');
+  };
+  fold(stored(FOLD_KEY) === '1');
+  q(main, '.ui-side-fold').addEventListener('click', () => fold(true));
+  q(side, '.ui-side-strip').addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-strip]');
+    if (!b) return;
+    fold(false);
+    const tab = pose.querySelector<HTMLElement>(`.ui-group-tab[data-tab="${b.dataset.strip ?? ''}"]`);
+    if (tab) { tab.click(); tab.focus(); }
+    else if (b.dataset.strip === 'layers') q(main, '.ui-group-layers').scrollIntoView({ block: 'nearest' });
+  });
   const split = q(main, '.ui-split');
   const share = (pct: number): void => {
     const v = Math.min(85, Math.max(15, pct));
