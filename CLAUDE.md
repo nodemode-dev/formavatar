@@ -35,7 +35,8 @@ The character work stands on catchlight (https://github.com/hyperlogue/catchligh
 - `frontend/src/dock/` is the family's shared agent dock, copied unchanged and checked against its `MANIFEST.json`; reach it through `frontend/src/dock-adapter.ts`.
 - `apps/formavatar.json` and `apps/products-row.json` are the proposed registry entry and portal row.
 - Licence: Apache-2.0 (`LICENSE`), Copyright 2026 NodeAgentc, Inc. Code is taken only from Apache-2.0 or more permissive sources, never from a GPL repository, keeps its own notice and gets its `NOTICE.md` row. From FormAnything only its Apache-2.0 `kit/` is ever used; the rest of FormAnything is GPL-3.0-only.
-- Family sources and what each lends: FormDeck (Home and Preferences), FormVis (the Layers panel and reading PSD files), FormMorpheus (voice, performance capture, mouth charts), FormVFX (the timeline and the native module's build), FormDepth (the path from the template to an app). All are Apache-2.0.
+- Family sources and what each lends: FormDeck (Home and Preferences), FormVis (the Layers panel and reading its own `.fvd` documents), FormMorpheus (voice, performance capture, mouth charts), FormVFX (the timeline and the native module's build), FormDepth (the path from the template to an app). All are Apache-2.0.
+- FormAvatar is a Form app, connected to the family, not to outside tools. A character is made layer by layer in FormVis, and FormAvatar's input is the FormVis document (`.fvd`, format `com.nodemode.formvis`), never a PSD or another program's layer export; a part goes back to FormVis to be redrawn. Later versions connect FormMorpheus (voice and performance), FormVFX (a character as a timeline layer) and FormCut (rendered takes in an edit). Describe the app that way in every text, and add no other input format without the owner's word.
 - `README.md` follows the Form family layout; keep it honest about what the current version does.
 
 ## Commits
