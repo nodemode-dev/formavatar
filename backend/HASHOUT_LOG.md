@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A command may keep its own state outside the notes document · 0.2.0 (app/cmd/registry.py, app/cmd/runner.py)
+
+The runner ran every changing command inside the notes document's `change()`, which snapshots the notes for undo and bumps their revision. A character command changes the open character, not the notes, so going through `change()` would put a useless step in the notes' undo history and tell the window the notes changed. A command declared `own_state=True` is run directly with no document (its first argument is `None`) and answers with the notes' unchanged revision. Read-only and window-only rules, parameter checks and the MCP approval gate are untouched: the gate asks for every command that is not read-only, whatever its state. The character gets its own undo when the editing host arrives in 0.3.0.
+
 ## A command only the window may run is refused before any question, and a question says what will run · 0.9.0 (app/cmd/registry.py, app/automation/mcp.py, app/automation/cli.py, app/services/consent.py)
 
 A made app had a command that only the person may start (a fetch from the network), refused by the engine only once it ran; over MCP the server first asked the person to allow it, so the agent waited up to the full two minutes for a question whose answer could not matter. A command can now be declared `window_only=True`: its catalogue entry says `windowOnly`, the MCP server refuses it at once with a sentence naming it and saying to ask the person to run it in the window, before parameters are read or anyone is asked, and the command line refuses it the same way before reaching the engine. The window runs it as before. Parameters are also checked before the question now, so a call that would fail never asks.
