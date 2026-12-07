@@ -2,6 +2,10 @@
 
 Why the native character module is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## Reset makes a new puppet · 0.2.0 (src/character.rs)
+
+`reset()` returns the character to its rest pose by making a fresh puppet from the model, which also zeroes the springs, rather than walking every param back to its default and leaving hair still swinging.
+
 ## A pose is clamped to the param's range, and a value that is not a number is refused · 0.2.0 (src/character.rs)
 
 `pose(param, value)` sets the puppet's value and gives back the value it set. It clamps to the param's own min and max, as catchlight's sliders do, so an agent asking for 2 on a -1 to 1 param gets 1 and sees it. NaN and infinities are refused as `not_a_number` before they reach the puppet: the catchlight review found that its own patch path lets NaN through and could not say whether the core rejects it everywhere. An id the model does not have is `unknown_param`, checked against the model rather than left to the puppet, which ignores an unknown id without a word.

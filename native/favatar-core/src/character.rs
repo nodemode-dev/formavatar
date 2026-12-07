@@ -71,6 +71,10 @@ impl Character {
         self.puppet.set_param_value(&id, set);
         Ok(set)
     }
+
+    fn reset(&mut self) {
+        self.puppet = Puppet::new(&self.model);
+    }
 }
 
 impl Character {
