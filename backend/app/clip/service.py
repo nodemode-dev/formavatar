@@ -307,7 +307,7 @@ def table(name: str) -> dict:
                     earlier.append(round(value, 5))
             row[where[key]] = round(value, 5)
         rows.append(row)
-    return {"clip": name, "rate": 1.0 / clip["timestep"], "frames": last, "columns": columns, "rows": rows}
+    return {"clip": name, "rate": round(1.0 / clip["timestep"], 4), "frames": last, "columns": columns, "rows": rows}
 
 
 def _reduce(points: list, tolerance: float) -> list:
