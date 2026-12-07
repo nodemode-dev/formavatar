@@ -289,6 +289,27 @@ def sample(name: str, time) -> dict:
     return {"clip": name, "time": round(frame * clip["timestep"], 6), "frame": frame, **{k + "s": v for k, v in out.items()}}
 
 
+def table(name: str) -> dict:
+    clip = get(name)
+    last = int(clip["length"])
+    columns: list = []
+    where: dict = {}
+    rows: list = []
+    for frame in range(last + 1):
+        row = [0.0] * len(columns)
+        for kind, target, value in _native("sample_clip", name, float(frame)):
+            key = (kind, target)
+            if key not in where:
+                where[key] = len(columns)
+                columns.append([kind, target])
+                row.append(0.0)
+                for earlier in rows:
+                    earlier.append(round(value, 5))
+            row[where[key]] = round(value, 5)
+        rows.append(row)
+    return {"clip": name, "rate": 1.0 / clip["timestep"], "frames": last, "columns": columns, "rows": rows}
+
+
 def _reduce(points: list, tolerance: float) -> list:
     if len(points) < 3:
         return points

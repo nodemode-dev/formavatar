@@ -138,6 +138,18 @@ def clip_sample(_doc, clip: str, time) -> dict:
 
 
 @command(
+    "clip.table",
+    "Clip Frame Table",
+    "Read every frame of a clip at once, as the Stage plays it: the columns (kind and target of each lane) and one row of values per frame. The window plays from this so it can start, pause and resume at any frame.",
+    params=(NAME,),
+    read_only=True,
+    own_state=True,
+)
+def clip_table(_doc, clip: str) -> dict:
+    return service.table(clip)
+
+
+@command(
     "clip.record",
     "Record a Take",
     "Write a performed take onto one lane of a clip: samples as [seconds, value], reduced to the fewest keys that keep its shape (fewer than one key in three frames), replacing the lane's keys within the take. Undo takes it back.",
