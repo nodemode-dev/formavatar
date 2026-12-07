@@ -9,6 +9,15 @@
 .ui-group-empty[hidden] { display: none; }
 .ui-group-empty p { margin: 0; }
 
+.ui-motion-find { flex: 1 1 auto; height: var(--ctl-sm); font-size: var(--fs-12); }
+.ui-motion-head, .ui-motion-row { display: grid; grid-template-columns: minmax(0, 1fr) 64px 64px; align-items: center; column-gap: var(--space-2); }
+.ui-motion-head { padding: 0 8px 4px; color: var(--text-muted); font-size: var(--fs-11); letter-spacing: 0.04em; text-transform: uppercase; }
+.ui-motion-list { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.ui-motion-row { height: 32px; padding: 0 4px 0 8px; border: var(--line-w) solid transparent; border-radius: var(--radius-md); }
+.ui-motion-row:hover { border-color: var(--line-1); background: var(--surface-2); }
+.ui-motion-row .ui-num { width: 100%; height: var(--ctl-sm); }
+.ui-motion-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary); font-size: var(--fs-12); }
+
 .ui-faces-fade-label, .ui-faces-unit { color: var(--text-muted); font-size: var(--fs-12); }
 .ui-faces-fade { width: 56px; height: var(--ctl-sm); }
 .ui-faces-list { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
