@@ -67,6 +67,13 @@
   --shadow-window: 0 24px 60px rgba(0, 0, 0, 0.6);
 }
 
+:root[data-oled] {
+  --bg-hover: rgba(255, 255, 255, 0.1);
+  --border-soft: rgba(255, 255, 255, 0.12);
+  --surface-1: var(--bg-primary);
+  --line-0: var(--border-color);
+}
+
 :root[data-theme="light"] {
   color-scheme: light;
 
