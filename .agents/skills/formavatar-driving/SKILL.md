@@ -1,10 +1,10 @@
 ---
 name: formavatar-driving
-description: "Use when asked to open or pose a FormAvatar character, list its params, controls, expressions or clips, save it, add or tidy notes, run a FormAvatar command, register the formavatar MCP server with an agent program, or work from a tab of FormAvatar's agent dock. Operates a running FormAvatar through its MCP server (./formavatar mcp, or the engine's /mcp route from a dock tab) to open, read, pose, check and save 2.5D characters (.clm files and the demo characters), to read, add, remove and clear notes, undo and redo, and run any command of the catalogue by name. Covers the first call (formavatar_status), the six fixed tools and the cmd_ tool made for each command, the person's approval of changes, results and refusals. Not for changing FormAvatar's source code, installing or building it (formavatar-harness)."
+description: "Use when asked to open, pose, rename, hide or edit a FormAvatar character, undo an edit, list its params, controls, expressions or clips, save it or open and save a .fav project, add or tidy notes, run a FormAvatar command, register the formavatar MCP server with an agent program, or work from a tab of FormAvatar's agent dock. Operates a running FormAvatar through its MCP server (./formavatar mcp, or the engine's /mcp route from a dock tab) to open, read, pose, check and save 2.5D characters (.clm files and the demo characters), to read, add, remove and clear notes, undo and redo, and run any command of the catalogue by name. Covers the first call (formavatar_status), the six fixed tools and the cmd_ tool made for each command, the person's approval of changes, results and refusals. Not for changing FormAvatar's source code, installing or building it (formavatar-harness)."
 license: Apache-2.0
 metadata:
   product: FormAvatar
-  pack-version: "0.2.0"
+  pack-version: "0.3.0"
   audience: operating agent
 ---
 
@@ -41,7 +41,8 @@ FormAvatar keeps one document, a list of notes, in its engine. The window, the c
 | `formavatar_execute` | Runs any command by name: `{command: "note.add", params: {text: "..."}}`. |
 | `formavatar_undo`, `formavatar_redo` | Take back or put back changes, one step per command; optional `steps`. |
 | `cmd_note_add`, `cmd_note_remove`, `cmd_note_clear` | One tool per command, its parameters as the schema: `{text}`, `{id}`, nothing. |
-| `cmd_character_*` | The fifteen character commands: status, samples, open, open_sample, summary, tree, params, controls, expressions, clips, pose, reset, check, save, close. `sub-skills/characters/SUB-SKILL.md` gives their order. |
+| `cmd_character_*` | The twenty-four character commands: status, samples, open, open_sample, summary, tree, node, params, controls, expressions, clips, pose, reset, rename_node, show_node, set_depth, rename_param, set_default, undo, redo, history, check, save, close. `sub-skills/characters/SUB-SKILL.md` gives their order. |
+| `cmd_project_*` | open, save and status for `.fav` projects; `sub-skills/projects/SUB-SKILL.md`. |
 
 ## Traps
 
