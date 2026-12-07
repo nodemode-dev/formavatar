@@ -37,8 +37,20 @@
 
 .ui-char-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 6px 0 var(--space-2); }
 .ui-char-tree { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
-.ui-char-row { --depth: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-2); height: 34px; margin: 2px 8px; padding: 0 var(--space-2) 0 calc(var(--space-1) + min(var(--depth), 8) * var(--space-2)); border: var(--line-w) solid var(--line-1); border-radius: var(--radius-md); background: var(--surface-2); }
+.ui-char-row { --depth: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; column-gap: var(--space-2); height: 34px; margin: 2px 8px; padding: 0 var(--space-2) 0 calc(var(--space-1) + min(var(--depth), 8) * var(--space-2)); border: var(--line-w) solid var(--line-1); border-radius: var(--radius-md); background: var(--surface-2); }
 .ui-char-row:hover { border-color: var(--line-2); }
+.ui-char-lock { opacity: 0; }
+.ui-char-row:hover .ui-char-lock, .ui-char-lock:focus-visible, .ui-char-row.is-locked .ui-char-lock { opacity: 1; }
+.ui-char-row.is-locked .ui-char-lock { color: var(--accent-ink); }
+.ui-char-row.is-dragging { opacity: 0.45; }
+.ui-layer-drop { height: 2px; margin: 0 8px; border-radius: var(--radius-pill); background: var(--accent-color); list-style: none; }
+.ui-layer-bar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--space-2); padding: 8px 10px; border-bottom: var(--line-w) solid var(--line-0); background: var(--surface-0); }
+.ui-layer-bar[hidden] { display: none; }
+.ui-layer-field { display: grid; gap: 4px; min-width: 0; color: var(--text-muted); font-size: var(--fs-11); }
+.ui-layer-field .ui-input { height: var(--ctl-sm); font-size: var(--fs-12); }
+.ui-layer-opacity { grid-template-columns: minmax(0, 1fr) 52px; align-items: center; column-gap: var(--space-2); }
+.ui-layer-opacity > span { grid-column: 1 / -1; }
+.ui-layer-opacity .ui-num { width: 100%; height: var(--ctl-sm); }
 .ui-char-row.is-selected { border-color: var(--accent-glow); background: linear-gradient(90deg, var(--surface-raised), color-mix(in srgb, var(--accent-glow) 55%, var(--surface-raised))); }
 .ui-char-row.is-hidden .ui-char-name, .ui-char-row.is-hidden .ui-char-kind { color: var(--text-muted); }
 .ui-char-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-primary); font-size: var(--fs-13); border-radius: var(--radius); padding: 0 var(--space-1); outline: none; }
