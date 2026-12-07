@@ -1,10 +1,13 @@
 import type { CatalogueCommand, CommandParam } from '../io/catalogue';
 import { Dialog } from './dialogs';
 import { el, q, setHidden, setText } from './dom';
+import { pickFile } from './file-dialog';
+import { icon } from './icons';
 
 interface Row { box: HTMLElement; label: HTMLElement; input: HTMLInputElement; note: HTMLElement }
 
 const NUMERIC = new Set(['number', 'integer', 'int', 'float']);
+const PATHS = new Set(['path', 'drawing', 'mouth_sheet', 'closed_eyes']);
 
 function value(p: CommandParam, raw: string): unknown {
   if (NUMERIC.has(p.type)) return raw.trim() === '' ? undefined : Number(raw);
@@ -50,14 +53,24 @@ export class ParamForm extends Dialog {
       else r.input.removeAttribute('maxlength');
       r.input.name = p.name;
       r.input.value = preset[p.name] ?? '';
+      setHidden(q(r.box, '.ui-field-pick button'), !PATHS.has(p.name));
     });
     const first = this.rows.find((_r, i) => cmd.params[i] && !preset[cmd.params[i].name]);
     this.open((first ?? this.rows[0])?.input);
   }
 
   private row(): Row {
-    const box = el('<label class="ui-field"><span></span><input class="ui-input" autocomplete="off" spellcheck="false"><span class="ui-field-note"></span></label>');
+    const box = el(`<label class="ui-field"><span></span><span class="ui-field-pick"><input class="ui-input" autocomplete="off" spellcheck="false"><button class="ui-btn" type="button" hidden>${icon('folderOpen')}<span>Choose</span></button></span><span class="ui-field-note"></span></label>`);
     const row = { box, label: q(box, 'span'), input: q<HTMLInputElement>(box, 'input'), note: q(box, '.ui-field-note') };
+    const choose = q<HTMLButtonElement>(box, '.ui-field-pick button');
+    choose.addEventListener('click', (e) => {
+      e.preventDefault();
+      const name = row.input.name;
+      const folder = name === 'path' && /folder|frames|web/.test(this.current?.name ?? '');
+      const save = /save|export/.test(this.current?.name ?? '') && name === 'path';
+      const ext = name === 'path' ? undefined : ['png'];
+      void pickFile({ title: `Choose ${name.replace(/_/g, ' ')}`, mode: folder ? 'folder' : save ? 'save' : 'open', extensions: ext }).then((p) => { if (p) { row.input.value = p; row.input.focus(); } });
+    });
     this.form.append(box);
     return row;
   }
