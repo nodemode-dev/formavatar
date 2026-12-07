@@ -1,6 +1,12 @@
 .ui-main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--ctl-xl) minmax(0, 1fr); }
 .ui-char-work { display: grid; grid-template-columns: minmax(0, 1fr) var(--layers-w); min-height: 0; }
 .ui-char-stage-host { display: grid; min-width: 0; min-height: 0; }
+.ui-char-stage-col { display: grid; grid-template-rows: minmax(0, 1fr) 6px var(--tl-h, 220px); min-width: 0; min-height: 0; }
+.ui-char-stage-col.is-tl-folded { grid-template-rows: minmax(0, 1fr) 6px var(--ctl-xl); }
+.ui-tl-split { position: relative; background: var(--line-0); cursor: row-resize; touch-action: none; }
+.ui-tl-split::after { content: ""; position: absolute; left: 42%; right: 42%; top: 2px; height: 2px; border-radius: var(--radius-pill); background: transparent; }
+.ui-tl-split:hover::after, .ui-tl-split:focus-visible::after { background: var(--line-3); }
+.ui-tl-split:focus-visible { outline: none; }
 .ui-char-layers-count { color: var(--text-muted); font-weight: var(--fw-regular); font-variant-numeric: tabular-nums; }
 .ui-group-pose { flex: 0 0 calc(var(--pose-share, 55%) - 3px); border-bottom: 0; }
 .ui-group-layers { flex: 1 1 0; }

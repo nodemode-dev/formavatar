@@ -7,7 +7,7 @@ import { Stage } from './stage';
 
 const VIEW = `<div class="ui-char-head"><h1 class="ui-char-title">No character</h1><span class="ui-char-where"></span>
 <div class="ui-char-tools"><button class="ui-btn ui-btn-ghost ui-char-formvis" type="button" title="Open the FormVis document this character was rigged from, to change its parts" hidden>${icon('layers')}<span>Open in FormVis</span></button><button class="ui-btn ui-btn-ghost ui-char-again" type="button" title="Rig again from the source, after changing it; edits made here since are not kept" hidden><span>Rig Again</span></button><button class="ui-icon-btn ui-char-undo" type="button" title="Undo the last character edit" aria-label="Undo the last character edit" disabled>${icon('undo')}</button><button class="ui-icon-btn ui-char-redo" type="button" title="Redo the character edit" aria-label="Redo the character edit" disabled>${icon('redo')}</button></div></div>
-<div class="ui-char-work"><div class="ui-char-stage-host"></div><div class="ui-side" aria-label="Character panels">
+<div class="ui-char-work"><div class="ui-char-stage-col"><div class="ui-char-stage-host"></div><div class="ui-tl-split" role="separator" aria-orientation="horizontal" aria-label="Resize the timeline" tabindex="0"></div><section class="ui-timeline" aria-label="Timeline"></section></div><div class="ui-side" aria-label="Character panels">
 <section class="ui-group ui-group-pose"><div class="ui-group-head"><div class="ui-group-tabs" role="tablist" aria-label="Pose and faces"><button class="ui-group-tab is-active" type="button" role="tab" aria-selected="true" data-tab="pose">Pose</button><button class="ui-group-tab" type="button" role="tab" aria-selected="false" data-tab="faces">Faces</button><button class="ui-group-tab" type="button" role="tab" aria-selected="false" data-tab="motion">Motion</button></div></div><div class="ui-group-body" data-body="pose"></div><div class="ui-group-body" data-body="faces" hidden></div><div class="ui-group-body" data-body="motion" hidden></div></section>
 <div class="ui-split" role="separator" aria-orientation="horizontal" aria-label="Resize Pose and Layers" tabindex="0"></div>
 <section class="ui-group ui-group-layers"><div class="ui-group-head"><div class="ui-group-tabs"><span class="ui-group-tab is-active">Layers <span class="ui-char-layers-count"></span></span></div></div><div class="ui-layer-bar" hidden></div><div class="ui-char-scroll" hidden><ol class="ui-char-tree" aria-label="Layers, in drawing order"></ol></div></section>
@@ -15,7 +15,7 @@ const VIEW = `<div class="ui-char-head"><h1 class="ui-char-title">No character</
 
 const SPLIT_KEY = 'formavatar.poseShare';
 
-export interface CharacterParts { stage: Stage; pose: HTMLElement; faces: HTMLElement; motion: HTMLElement; layers: HTMLElement; tree: HTMLElement; work: HTMLElement }
+export interface CharacterParts { stage: Stage; pose: HTMLElement; faces: HTMLElement; motion: HTMLElement; layers: HTMLElement; tree: HTMLElement; work: HTMLElement; timeline: HTMLElement }
 let parts: CharacterParts | null = null;
 const waiting: ((p: CharacterParts) => void)[] = [];
 
@@ -178,7 +178,7 @@ onShellMounted(({ hosts }) => {
 
   const stage = new Stage();
   q(main, '.ui-char-stage-host').append(stage.root);
-  parts = { stage, pose: q(pose, '[data-body="pose"]'), faces: q(pose, '[data-body="faces"]'), motion: q(pose, '[data-body="motion"]'), layers: q(main, '.ui-group-layers'), tree, work: q(main, '.ui-char-work') };
+  parts = { stage, pose: q(pose, '[data-body="pose"]'), faces: q(pose, '[data-body="faces"]'), motion: q(pose, '[data-body="motion"]'), layers: q(main, '.ui-group-layers'), tree, work: q(main, '.ui-char-work'), timeline: q(main, '.ui-timeline') };
   for (const fn of waiting.splice(0)) fn(parts);
   let selected: string | null = null;
   const select = (id: string | null, reveal: boolean): void => {
