@@ -29,6 +29,8 @@ The engine writes `engine.port` (JSON: pid and port) and `session.token` in the 
 - Icons are the owner's; until they exist `src-tauri/icons` holds the template's plain stand-in. Never draw or borrow an app icon.
 - `.fav` opens from the system through `src/open_files.rs`; keep launch arguments, second launches and the Mac's Open event on that one path.
 - The `.deb` and `.rpm` depend on the Vulkan loader for export; do not bundle a Vulkan driver or FFmpeg.
+- The shell is formatted at the width in `src-tauri/rustfmt.toml` and CI's `shell` job runs `cargo fmt --check` and `clippy -D warnings` over it; run both in `src-tauri` before committing a shell change.
+- A second launch reaches the first through the session bus on Linux; to try it offline, start the bundle under `dbus-run-session` and launch it again with a relative `.fav` from another folder.
 
 ## Prove it
 
