@@ -49,3 +49,14 @@ def voice(_doc, engine: str | None = None, server: str | None = None, model: str
 )
 def lip_sync(_doc, reader: str) -> dict:
     return service.set_lip_sync(reader)
+
+
+@command(
+    "prefs.wheel",
+    "Set the Wheel",
+    "Choose what the mouse wheel does on the Stage, as FormVis lets you: pan (the default; Ctrl, Cmd or Alt with the wheel zooms) or zoom (the wheel zooms at the pointer; Shift with the wheel pans). A trackpad pinch always zooms.",
+    params=(Param("wheel", "string", "pan or zoom.", True, 8),),
+    own_state=True,
+)
+def wheel(_doc, wheel: str) -> dict:
+    return service.set_wheel(wheel)
