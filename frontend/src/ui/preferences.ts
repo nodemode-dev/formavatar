@@ -5,7 +5,7 @@ import { Dialog } from './dialogs';
 import { el, q, setAttr, setClass, setHidden, setText, store, stored } from './dom';
 import { icon } from './icons';
 import { noticeError } from './notice';
-import { currentTheme, onTheme, setTheme, type Theme } from './themes';
+import { THEMES, currentChoice, onTheme, setAccent, setIntensity, setProfile } from './themes';
 
 interface Prefs { rendering: string; data_folder: string; data_folder_source: string; network: string }
 interface Section { name: string; glyph: string; body: string }
@@ -13,11 +13,12 @@ interface Section { name: string; glyph: string; body: string }
 const RENDERING: Record<string, string> = { auto: 'Automatic (WebGPU, else WebGL2)', webgpu: 'WebGPU', webgl2: 'WebGL2' };
 const SOURCE: Record<string, string> = { default: 'The usual place for app data on this computer.', portable: 'Beside the app, as a portable install keeps it.', override: 'Chosen by the FORMAVATAR_DATA_DIR setting.' };
 const RAIL_KEY = 'formavatar.prefsRailCollapsed';
+const ACCENTS: [string, string][] = [['#f97316', 'Form orange'], ['#f59e0b', 'Amber'], ['#22c55e', 'Green'], ['#14b8a6', 'Teal'], ['#3b82f6', 'Blue'], ['#8b5cf6', 'Violet'], ['#ec4899', 'Pink'], ['#ef4444', 'Red']];
 
 const group = (label: string, inner: string): string => `<section class="ui-prefs-group"><h3 class="ui-prefs-label">${label}</h3>${inner}</section>`;
 
 const SECTIONS: Section[] = [
-  { name: 'Appearance', glyph: 'sun', body: group('Theme', '<div class="ui-prefs-choices" role="radiogroup" aria-label="Theme"><label class="ui-prefs-choice"><input type="radio" name="ui-prefs-theme" value="dark"><span>Dark</span></label><label class="ui-prefs-choice"><input type="radio" name="ui-prefs-theme" value="light"><span>Light</span></label></div><p class="ui-note">The theme is kept on this computer for the next start.</p>') },
+  { name: 'Appearance', glyph: 'sun', body: group('Appearance', '<div class="ui-prefs-swatches" role="radiogroup" aria-label="Appearance"></div><p class="ui-note">The Form family\'s appearances, the same in every Form app. Kept on this computer for the next start.</p>') + group('Accent', '<div class="ui-prefs-accents" role="radiogroup" aria-label="Accent colour"></div><label class="ui-prefs-row"><span>Accent strength</span><input class="ui-range ui-prefs-intensity" type="range" min="0" max="150" step="5" aria-label="Accent strength"></label>') },
   { name: 'Rendering', glyph: 'layers', body: group('Renderer', '<label class="ui-prefs-row"><span>Draw the character with</span><select class="ui-input ui-prefs-rendering" aria-label="Renderer"></select></label><p class="ui-note">The Stage chooses for itself today: WebGPU where this computer has it, else WebGL2. Your choice is kept and will apply once the character runtime lets FormAvatar choose.</p>') },
   { name: 'Voice', glyph: 'voice', body: group('Voices', '<p class="ui-note">Voices arrive in version 0.8.0, with FormMorpheus.</p>') },
   { name: 'Agents', glyph: 'agent', body: group('Outside agents', '<p class="ui-note">Whether agents outside this window, such as Claude Code, Codex, Cursor or Antigravity in a terminal, may change your character without asking.</p><button class="ui-btn ui-prefs-agents" type="button">Outside agents...</button>') },
@@ -34,7 +35,9 @@ class Preferences extends Dialog {
   private readonly line: SVGPathElement;
   private readonly sections = new Map<string, HTMLElement>();
   private readonly rendering: HTMLSelectElement;
-  private readonly themes: HTMLInputElement[];
+  private readonly swatches: HTMLButtonElement[] = [];
+  private readonly accents: HTMLButtonElement[] = [];
+  private readonly intensity: HTMLInputElement;
   private current = '';
   private wireRaf = 0;
   private spyRaf = 0;
@@ -68,9 +71,32 @@ class Preferences extends Dialog {
     this.rendering.addEventListener('change', () => {
       api.run('prefs.rendering', { choice: this.rendering.value }).catch((err: unknown) => { noticeError(err); void this.load(); });
     });
-    this.themes = Array.from(this.pages.querySelectorAll<HTMLInputElement>('input[name="ui-prefs-theme"]'));
-    for (const r of this.themes) r.addEventListener('change', () => { if (r.checked) setTheme(r.value as Theme); });
-    onTheme((t) => this.paintTheme(t));
+    const swatches = q(this.pages, '.ui-prefs-swatches');
+    for (const [id, profile] of Object.entries(THEMES)) {
+      const b = el<HTMLButtonElement>('<button class="ui-prefs-swatch" type="button" role="radio" aria-checked="false"><span class="ui-prefs-swatch-chip"></span><span class="ui-prefs-swatch-name"></span></button>');
+      b.dataset.profile = id;
+      b.style.setProperty('--sw-bg', profile.vars['--bg-secondary'] ?? '');
+      b.style.setProperty('--sw-line', profile.vars['--border-light'] ?? '');
+      b.style.setProperty('--sw-ink', profile.vars['--text-primary'] ?? '');
+      setText(q(b, '.ui-prefs-swatch-name'), profile.label);
+      b.addEventListener('click', () => setProfile(id));
+      swatches.append(b);
+      this.swatches.push(b);
+    }
+    const accents = q(this.pages, '.ui-prefs-accents');
+    for (const [hex, label] of ACCENTS) {
+      const b = el<HTMLButtonElement>('<button class="ui-prefs-accent" type="button" role="radio" aria-checked="false"></button>');
+      b.dataset.accent = hex;
+      b.title = label;
+      setAttr(b, 'aria-label', label);
+      b.style.setProperty('--sw-accent', hex);
+      b.addEventListener('click', () => setAccent(hex));
+      accents.append(b);
+      this.accents.push(b);
+    }
+    this.intensity = q<HTMLInputElement>(this.pages, '.ui-prefs-intensity');
+    this.intensity.addEventListener('input', () => setIntensity(Number(this.intensity.value) / 100));
+    onTheme(() => this.paintTheme());
     q(this.pages, '.ui-prefs-agents').addEventListener('click', () => { this.close(); openOutsideAgents(); });
 
     this.pages.addEventListener('scroll', () => this.queueSpy(), { passive: true });
@@ -181,8 +207,20 @@ class Preferences extends Dialog {
     if (portY !== this.portY) { this.portY = portY; this.port.style.transform = `translateY(${portY}px)`; }
   }
 
-  private paintTheme(t: Theme): void {
-    for (const r of this.themes) r.checked = r.value === t;
+  private paintTheme(): void {
+    const choice = currentChoice();
+    for (const b of this.swatches) {
+      const on = b.dataset.profile === choice.theme;
+      setClass(b, 'is-active', on);
+      setAttr(b, 'aria-checked', String(on));
+    }
+    for (const b of this.accents) {
+      const on = b.dataset.accent?.toLowerCase() === choice.accentColor.toLowerCase();
+      setClass(b, 'is-active', on);
+      setAttr(b, 'aria-checked', String(on));
+    }
+    const value = String(Math.round((choice.intensity ?? 1) * 100));
+    if (this.intensity.value !== value) this.intensity.value = value;
   }
 
   private async load(): Promise<void> {
@@ -196,7 +234,7 @@ class Preferences extends Dialog {
   }
 
   async show(): Promise<void> {
-    this.paintTheme(currentTheme());
+    this.paintTheme();
     try { await this.load(); } catch (err) { noticeError(err); }
     this.open(this.nav.querySelector<HTMLElement>('.ui-prefs-railtab.is-active') ?? undefined);
     this.queueWire();

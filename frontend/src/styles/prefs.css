@@ -50,6 +50,16 @@
 .ui-prefs-choices { display: flex; gap: var(--space-4); }
 .ui-prefs-choice { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-primary); font-size: var(--fs-13); cursor: pointer; }
 .ui-prefs-choice input { accent-color: var(--accent-color); }
+.ui-prefs-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: var(--space-2); }
+.ui-prefs-swatch { display: flex; align-items: center; gap: var(--space-2); height: var(--ctl-lg); padding: 0 10px 0 6px; border: var(--line-w) solid var(--line-1); border-radius: var(--radius-md); background: var(--surface-2); color: var(--text-secondary); font-size: var(--fs-12); text-align: left; cursor: pointer; }
+.ui-prefs-swatch:hover { border-color: var(--line-2); color: var(--text-primary); }
+.ui-prefs-swatch.is-active { border-color: var(--accent-line); background: var(--accent-soft); color: var(--text-primary); }
+.ui-prefs-swatch-chip { flex: none; width: 24px; height: 24px; border: var(--line-w) solid var(--sw-line); border-radius: var(--radius); background: linear-gradient(135deg, var(--sw-bg) 55%, var(--sw-ink) 55%); }
+.ui-prefs-swatch-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-prefs-accents { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.ui-prefs-accent { width: 28px; height: 28px; padding: 0; border: 2px solid var(--line-1); border-radius: var(--radius-pill); background: var(--sw-accent); cursor: pointer; }
+.ui-prefs-accent:hover { border-color: var(--line-3); }
+.ui-prefs-accent.is-active { border-color: var(--text-primary); box-shadow: 0 0 0 2px var(--surface-2) inset; }
 .ui-prefs-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, 46%); align-items: center; column-gap: 12px; color: var(--text-secondary); font-size: var(--fs-12); }
 .ui-prefs-rendering { height: 30px; }
 .ui-prefs-agents { justify-self: start; align-self: flex-start; }
