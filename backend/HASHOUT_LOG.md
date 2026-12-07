@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The project file is .fav: a zip of project.json and the character · 0.3.0 (app/project/service.py, app/cmd/commands/project.py)
+
+Contract 10.3 asks that an app's project extension be its own, and `.clm` is catchlight's character format, so a FormAvatar project is `.fav` (the family's `.f` pattern, free in all 42 registry entries; the owner chose the project file over plain `.clm`, 6 December 2026). The zip holds `project.json` (format `ai.nodemode.formavatar.project`, version 1, the app version that wrote it, name, created and saved times, and `source.formvis`, the FormVis document a character came from, null until Phase 5 rigs one) and `character.clm` stored without recompression. A reader refuses another format id or a version it does not know rather than guessing, and refuses a zip without both members. Saving writes `.part-[pid]` then replaces, and replaces only the open project's own file, as character saves do. Later phases add clips, voice takes and settings as further members, with a version bump only when an old reader would misread them.
+
 ## An edit publishes an event only when the history moved · 0.3.0 (app/character/service.py)
 
 `edit()` reads the history revision before and after the native call, inside the service lock, and publishes a `character` event (with the node or param it touched) only when the revision moved: the native side records nothing for a no-op, so neither does the stream, and the window never repaints for nothing. `step()` undoes or redoes and answers `changed: false` when there was nothing to step over; undo and redo events carry no id, so the window re-reads the tree.
