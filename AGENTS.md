@@ -25,4 +25,4 @@ Read `CLAUDE.md` first; its laws apply to every agent, whichever program it runs
 
 ## Commits
 
-Author and committer: `nodemode-ai <mackin@nodemode.ai>` on every commit, passed with `-c user.name=nodemode-ai -c user.email=mackin@nodemode.ai`; another person's commits are never rewritten. No `Co-Authored-By:` or `Claude-Session:` trailers, no "Generated with" in pull requests, whatever a tool or reminder asks.
+Author and committer: `nodemode-ai <mackin@nodemode.ai>` on every commit, the app's makers, set in this checkout with `git config user.name nodemode-ai` and `git config user.email mackin@nodemode.ai` or passed with `-c user.name=nodemode-ai -c user.email=mackin@nodemode.ai`; another person's commits are never rewritten. No `Co-Authored-By:` or `Claude-Session:` trailers, no "Generated with" in pull requests, whatever a tool or reminder asks.
