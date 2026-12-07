@@ -4,7 +4,7 @@ FormAvatar is a Form family desktop app: a Python and FastAPI engine in `backend
 
 What it is for, in one line: 2.5D character avatars made layer by layer in FormVis: rig, animate and give them a voice, on your own computer.
 
-It began as the Form family's app template, so every law below holds from its first commit. The list of notes it can keep (`backend/app/cmd/commands/notes.py`, `frontend/src/ui/notes-view.ts`) is the template's example: replace it with the app's own work as `docs/NEW_APP.md` says, and do not read it as what the app is for.
+It began as the Form family's app template, so every law below holds from its first commit. The template's list of notes was its example document; 0.11.0 removed it, and the open character is FormAvatar's document (`backend/app/character/service.py`), read by `formavatar_get_doc`.
 
 The character work stands on catchlight (https://github.com/hyperlogue/catchlight, MIT OR Apache-2.0, taken under Apache-2.0): its runtime, auto-rigger and editor host as Rust crates inside the engine's native module (the runtime and three extensions since 0.2.0), and its player and editor-core packages in the window. catchlight's React and gpui front ends are never used. Everything taken from it is Rust, Python, TypeScript or CSS, keeps its own notice and has its `NOTICE.md` row in the same commit; `spec/PROVENANCE.md` lists every source and what it established.
 

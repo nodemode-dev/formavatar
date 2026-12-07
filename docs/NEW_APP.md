@@ -35,7 +35,7 @@ Another SPDX id is not refused: it is marked for the owners' decision at review,
 python3 kit/tools/formapp.py validate <folder>   # from a FormAnything checkout: no MUST failure
 ```
 
-The checker's clause 1.5 reports any file of the new app that still names `formavatar`. Then replace the notes with the app's own work: a command in `backend/app/cmd/commands/`, its pane in the window, `./<app> agents sync`, and the `HASHOUT_LOG.md` entry that says why.
+The checker's clause 1.5 reports any file of the new app that still names `formavatar`. Then replace FormAvatar's character work with the app's own (FormAvatar has no template document left to replace; FormAnything's template keeps the notes example): a command in `backend/app/cmd/commands/`, its pane in the window, `./<app> agents sync`, and the `HASHOUT_LOG.md` entry that says why.
 
 ## What a new app writes for itself
 

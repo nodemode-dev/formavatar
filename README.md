@@ -88,7 +88,7 @@ The desktop app: `./formavatar install-desktop`, then `./formavatar desktop dev`
 ./formavatar agents sync | check       # write or check agents/manifest.json, the command reference and the mirrors
 ```
 
-A checkout already names the server for Claude Code ([`.mcp.json`](.mcp.json)), Cursor ([`.cursor/mcp.json`](.cursor/mcp.json)) and Codex ([`.codex/config.toml`](.codex/config.toml)). Three skill packs live in [`skills/`](skills): `formavatar-harness`, for changing this code, `formavatar-driving`, for using the running app, and `formavatar-rigging`, for drawing a character the rigger takes; its `references/command-catalogue.md` lists every tool and command and is written by `agents sync`. The agent dock in the window runs a terminal and the agent programs beside the notes, each tab connected to this engine.
+A checkout already names the server for Claude Code ([`.mcp.json`](.mcp.json)), Cursor ([`.cursor/mcp.json`](.cursor/mcp.json)) and Codex ([`.codex/config.toml`](.codex/config.toml)). Three skill packs live in [`skills/`](skills): `formavatar-harness`, for changing this code, `formavatar-driving`, for using the running app, and `formavatar-rigging`, for drawing a character the rigger takes; its `references/command-catalogue.md` lists every tool and command and is written by `agents sync`. The agent dock in the window runs a terminal and the agent programs beside the character, each tab connected to this engine.
 
 ## What FormAvatar sends over the network
 
