@@ -54,7 +54,7 @@
 .ui-layer-bar[hidden] { display: none; }
 .ui-layer-field { display: grid; gap: 4px; min-width: 0; color: var(--text-muted); font-size: var(--fs-11); }
 .ui-layer-field .ui-input { height: var(--ctl-sm); font-size: var(--fs-12); }
-.ui-layer-opacity { grid-template-columns: minmax(0, 1fr) 52px; align-items: center; column-gap: var(--space-2); }
+.ui-layer-opacity { grid-template-columns: minmax(0, 1fr) 64px; align-items: center; column-gap: var(--space-2); }
 .ui-layer-opacity > span { grid-column: 1 / -1; }
 .ui-layer-opacity .ui-num { width: 100%; height: var(--ctl-sm); }
 .ui-char-row.is-selected { border-color: var(--accent-glow); background: linear-gradient(90deg, var(--surface-raised), color-mix(in srgb, var(--accent-glow) 55%, var(--surface-raised))); }
