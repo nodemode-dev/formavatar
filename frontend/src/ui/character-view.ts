@@ -7,7 +7,7 @@ import { Stage } from './stage';
 
 const VIEW = `<div class="ui-char-head"><h1 class="ui-char-title">No character</h1><span class="ui-char-where"></span>
 <div class="ui-char-tools"><button class="ui-btn ui-btn-ghost ui-char-formvis" type="button" title="Open the FormVis document this character was rigged from, to change its parts" hidden>${icon('layers')}<span>Open in FormVis</span></button><button class="ui-btn ui-btn-ghost ui-char-again" type="button" title="Rig again from the source, after changing it; edits made here since are not kept" hidden><span>Rig Again</span></button><button class="ui-icon-btn ui-char-undo" type="button" title="Undo the last character edit" aria-label="Undo the last character edit" disabled>${icon('undo')}</button><button class="ui-icon-btn ui-char-redo" type="button" title="Redo the character edit" aria-label="Redo the character edit" disabled>${icon('redo')}</button></div></div>
-<div class="ui-char-work"><div class="ui-char-stage-host"></div><div class="ui-char-body"><div class="ui-char-layers-head">Layers</div><div class="ui-char-scroll" hidden><ol class="ui-char-tree" aria-label="Layers, in drawing order"></ol></div></div></div>`;
+<div class="ui-char-work"><div class="ui-char-stage-host"></div><div class="ui-char-body"><div class="ui-char-layers-head">Layers <span class="ui-char-layers-count"></span></div><div class="ui-char-scroll" hidden><ol class="ui-char-tree" aria-label="Layers, in drawing order"></ol></div></div></div>`;
 
 const ROW = `<li class="ui-char-row"><button class="ui-icon-btn ui-char-eye" type="button"></button><span class="ui-char-name" spellcheck="false"></span><span class="ui-char-kind"></span></li>`;
 
@@ -40,6 +40,7 @@ onShellMounted(({ hosts }) => {
   const where = q(main, '.ui-char-where');
   const undo = q<HTMLButtonElement>(main, '.ui-char-undo');
   const redo = q<HTMLButtonElement>(main, '.ui-char-redo');
+  const layersCount = q(main, '.ui-char-layers-count');
   const formvis = q<HTMLButtonElement>(main, '.ui-char-formvis');
   const again = q<HTMLButtonElement>(main, '.ui-char-again');
   formvis.addEventListener('click', () => { void runCommand('rig.open_in_formvis'); });
@@ -53,6 +54,7 @@ onShellMounted(({ hosts }) => {
     nodes = v.nodes;
     const s = v.state;
     setText(title, s.open ? (s.name ?? 'Untitled character') : 'No character');
+    setText(layersCount, s.open ? String(v.nodes.length) : '');
     const from = s.project ?? s.path ?? (s.source ? `rigged from ${s.source.replace(/^.*[\\/]/, '')}` : 'demo character');
     setText(where, s.open ? `${from}${s.unsaved ? ' · unsaved' : ''}` : '');
     setDisabled(undo, !s.open || !s.undo);
