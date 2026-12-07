@@ -195,3 +195,14 @@ def undo(_doc) -> dict:
 )
 def redo(_doc) -> dict:
     return service.step(back=False)
+
+
+@command(
+    "character.history",
+    "Character Edit History",
+    "Say how many edits of the open character can be undone and redone, and whether it has unsaved edits.",
+    read_only=True,
+    own_state=True,
+)
+def history(_doc) -> dict:
+    return service.state()
