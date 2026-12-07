@@ -2,6 +2,10 @@
 
 Why the native character module is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## catchlight's notices are carried whole, as text files · 0.2.0 (../../NOTICE.md, ../../LICENSES/)
+
+Every catchlight crate ships the same `THIRD-PARTY-NOTICES.md`, holding the licence texts of inochi2d, nijilive, inox2d and inmath, whose work parts of catchlight-core and catchlight-extension-animations derive from. `LICENSES/catchlight-THIRD-PARTY-NOTICES.txt` is that file byte for byte, and `LICENSES/catchlight-LICENSE-MIT.txt` keeps catchlight's copyright line (its Apache text has none, and FormAvatar's own `LICENSE` is the same Apache text). They are `.txt`, not `.md`, because the notices use the em dash, which no markdown file in this tree may hold (contract 9.8), and editing a licence notice to remove one is not ours to do. The rows reached `NOTICE.md` here, after the crates landed earlier in this version's series: from now on a dependency's row lands in the same commit as the dependency.
+
 ## The three official extensions are registered when the module loads · 0.2.0 (src/lib.rs)
 
 Reading an extension needs no registry, but catchlight's model check does: without one it reports every extension a character carries as "not checked: this program has not registered" it, which the first run of `character.check` showed on Lan, han-chuan and tang-yue. The module now registers the humanoid, expressions and animations extensions with `register_official` before it adds anything else. catchlight's registry is process-wide and registration is idempotent for the same type, so loading the module twice is harmless; a failure stops the import with an `extension:` refusal rather than leaving a module that checks half of a character.
