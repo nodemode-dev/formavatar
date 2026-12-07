@@ -2,6 +2,10 @@
 
 Why the native character module is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## The three official extensions are registered when the module loads · 0.2.0 (src/lib.rs)
+
+Reading an extension needs no registry, but catchlight's model check does: without one it reports every extension a character carries as "not checked: this program has not registered" it, which the first run of `character.check` showed on Lan, han-chuan and tang-yue. The module now registers the humanoid, expressions and animations extensions with `register_official` before it adds anything else. catchlight's registry is process-wide and registration is idempotent for the same type, so loading the module twice is harmless; a failure stops the import with an `extension:` refusal rather than leaving a module that checks half of a character.
+
 ## CI holds the crate to rustfmt's defaults and clippy with warnings as errors · 0.2.0 (../../.github/workflows/ci.yml)
 
 The `native` job installs the Rust this crate pins, then runs `cargo fmt --check` and `cargo clippy --locked --all-targets -- -D warnings`. rustfmt's defaults are the family's (no `rustfmt.toml` in FormVFX's crate or here), and `--locked` fails when `Cargo.lock` was not updated with `Cargo.toml`. A format fix is made by hand like any edit (CLAUDE.md law 1), never by running `cargo fmt` over the tree.

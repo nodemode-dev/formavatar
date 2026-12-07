@@ -1,7 +1,11 @@
 mod character;
 mod error;
 
+use catchlight_core::extension::register_official;
 use catchlight_core::formats::clm::{FORMAT_VERSION, MAGIC};
+use catchlight_extension_animations::Animations;
+use catchlight_extension_expressions::Expressions;
+use catchlight_extension_humanoid::Humanoid;
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 
@@ -37,8 +41,16 @@ fn is_character(data: &[u8]) -> bool {
     data.starts_with(&MAGIC)
 }
 
+fn register_extensions() -> PyResult<()> {
+    register_official::<Humanoid>().map_err(|why| error::refused("extension", why))?;
+    register_official::<Expressions>().map_err(|why| error::refused("extension", why))?;
+    register_official::<Animations>().map_err(|why| error::refused("extension", why))?;
+    Ok(())
+}
+
 #[pymodule]
 fn favatar_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    register_extensions()?;
     m.add("__version__", env!("CARGO_PKG_VERSION"))?;
     m.add_class::<character::Character>()?;
     m.add_function(wrap_pyfunction!(capabilities, m)?)?;
