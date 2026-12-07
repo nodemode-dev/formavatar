@@ -4,11 +4,21 @@ import { commands, keyLabel } from './commands';
 import { el, setHtml, setTitle } from './dom';
 import { icon } from './icons';
 import { runCommand } from './run';
+import { currentView, onView, showView, type View } from './views';
 import { currentTheme, onTheme, type Theme } from './themes';
 
 let palette: CommandPalette | null = null;
 
 commands.add(
+  {
+    id: 'view.home',
+    title: 'Home',
+    summary: 'Go to Home: recent projects, the demo characters, Trash, agents and Preferences. The open character stays open.',
+    icon: 'home',
+    group: 'Window',
+    keys: 'Mod+Shift+H',
+    run: () => showView('home'),
+  },
   {
     id: 'palette.open',
     title: 'Search Commands',
@@ -50,7 +60,11 @@ function button(id: string): HTMLButtonElement {
 onShellMounted(({ hosts }) => {
   const theme = button('theme.toggle');
   theme.dataset.part = 'theme';
-  hosts.tools.append(el('<span class="ui-topbar-gap"></span>'), button('palette.open'), theme);
+  const home = button('view.home');
+  hosts.tools.append(home, el('<span class="ui-topbar-gap"></span>'), button('palette.open'), theme);
+  const paintHome = (v: View): void => { home.disabled = v === 'home'; };
+  paintHome(currentView());
+  onView(paintHome);
   const paint = (t: Theme): void => {
     setHtml(theme, icon(t === 'dark' ? 'sun' : 'moon'), t);
     setTitle(theme, t === 'dark' ? 'Switch to the light theme' : 'Switch to the dark theme');

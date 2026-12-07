@@ -1,17 +1,14 @@
 import { onShellMounted } from '../app';
 import { characterStore, type CharacterNode, type CharacterView } from '../io/character';
-import { live } from '../io/live';
 import { el, patchList, q, setAttr, setClass, setDisabled, setHidden, setText, setTitle } from './dom';
 import { icon } from './icons';
 import { runCommand } from './run';
 
 const VIEW = `<div class="ui-char-head"><h1 class="ui-char-title">No character</h1><span class="ui-char-where"></span>
 <div class="ui-char-tools"><button class="ui-icon-btn ui-char-undo" type="button" title="Undo the last character edit" aria-label="Undo the last character edit" disabled>${icon('undo')}</button><button class="ui-icon-btn ui-char-redo" type="button" title="Redo the character edit" aria-label="Redo the character edit" disabled>${icon('redo')}</button></div></div>
-<div class="ui-char-body"><div class="ui-char-empty"><span class="ui-char-mark">${icon('character')}</span><p class="ui-char-lead">No character is open. Open a demo character, or ask an agent in the dock to open a .clm or .fav file.</p><div class="ui-char-samples" aria-label="Demo characters"></div></div>
-<div class="ui-char-scroll" hidden><ol class="ui-char-tree" aria-label="Parts in drawing order"></ol></div></div>`;
+<div class="ui-char-body"><div class="ui-char-scroll" hidden><ol class="ui-char-tree" aria-label="Parts in drawing order"></ol></div></div>`;
 
 const ROW = `<li class="ui-char-row"><button class="ui-icon-btn ui-char-eye" type="button"></button><span class="ui-char-name" spellcheck="false"></span><span class="ui-char-kind"></span></li>`;
-const SAMPLE = '<button class="ui-btn ui-char-sample" type="button"></button>';
 
 function depths(nodes: CharacterNode[]): Map<string, number> {
   const out = new Map<string, number>();
@@ -42,8 +39,6 @@ onShellMounted(({ hosts }) => {
   const where = q(main, '.ui-char-where');
   const undo = q<HTMLButtonElement>(main, '.ui-char-undo');
   const redo = q<HTMLButtonElement>(main, '.ui-char-redo');
-  const empty = q(main, '.ui-char-empty');
-  const samples = q(main, '.ui-char-samples');
   const scroll = q(main, '.ui-char-scroll');
   const tree = q<HTMLOListElement>(main, '.ui-char-tree');
   let editing: string | null = null;
@@ -56,7 +51,6 @@ onShellMounted(({ hosts }) => {
     setText(where, s.open ? `${s.project ?? s.path ?? 'demo character'}${s.unsaved ? ' · unsaved' : ''}` : '');
     setDisabled(undo, !s.open || !s.undo);
     setDisabled(redo, !s.open || !s.redo);
-    setHidden(empty, s.open);
     setHidden(scroll, !s.open);
     const depth = depths(v.nodes);
     patchList<CharacterNode>(tree, v.nodes, {
@@ -118,18 +112,6 @@ onShellMounted(({ hosts }) => {
 
   undo.addEventListener('click', () => { void runCommand('character.undo'); });
   redo.addEventListener('click', () => { void runCommand('character.redo'); });
-
-  samples.addEventListener('click', (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.ui-char-sample');
-    if (b?.dataset.key) void runCommand('character.open_sample', { name: b.dataset.key });
-  });
-
-  live.onState((state) => {
-    if (state !== 'open') return;
-    characterStore.samples().then((list) => {
-      patchList(samples, list, { key: (s) => s.name, create: () => el(SAMPLE), update: (b, s) => setText(b, s.name) });
-    }).catch(() => undefined);
-  });
 
   characterStore.onChange(paint);
   paint(characterStore.view());

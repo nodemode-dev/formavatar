@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.3.0" src="https://img.shields.io/badge/version-0.3.0-eef0f4?style=flat-square">
+  <img alt="version 0.4.0" src="https://img.shields.io/badge/version-0.4.0-eef0f4?style=flat-square">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square">
   <img alt="Python" src="https://img.shields.io/badge/Python-FastAPI-3776AB?style=flat-square">
   <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-2f7bf5?style=flat-square">
@@ -41,7 +41,7 @@ Everything runs on your computer. The window, the command line and an agent in t
 
 ### Part of the Form family
 
-FormAvatar is a Form app, and its characters travel between the family's apps rather than through outside tools:
+FormAvatar is a Form app. Its characters travel between the family's apps first: these are the default way in and out, and come first in every import and export.
 
 | App | What it does with FormAvatar |
 | --- | --- |
@@ -50,11 +50,13 @@ FormAvatar is a Form app, and its characters travel between the family's apps ra
 | [FormVFX](https://github.com/nodemode-dev/formvfx) | A character's animation placed as a layer on a VFX timeline. |
 | [FormCut](https://github.com/nodemode-dev/formcut) | A character's rendered takes edited into a video. |
 
-None of these connections exist yet; each arrives with the version that needs it (see Where it is now).
+Other formats are welcome as well, as choices after the family's: a layered PSD or a folder of layers to rig from, and standard exports such as video, image sequences, the `.clm` character file and a web embed.
+
+None of these connections or imports exist yet; each arrives with the version that needs it (see Where it is now).
 
 ### Where it is now
 
-0.1.0 laid the app's foundation: the launcher, the engine, the window, the desktop shell, the MCP server, the skill packs and the agent dock. 0.2.0 adds the character core: a native module that opens `.clm` character files, reads their parts, params, standard controls, expressions, visemes and clips, poses them, checks them and saves them back byte for byte. It ships with three demo characters. 0.3.0 makes it editable and gives it a home: the window lists a character's parts in drawing order, where you rename them and show or hide them, every edit undoes with Mod+Z, and a character is kept as a FormAvatar project, a `.fav` file. An agent reaches all of it through twenty-four `cmd_character_*` tools and three `cmd_project_*` tools. The window does not draw the character itself yet; the Stage arrives with rigging. The rest arrives version by version: Home and Preferences in 0.4.0, rigging from a FormVis document in 0.5.0, controls and expressions in 0.6.0, the timeline in 0.7.0, voice and lip sync with FormMorpheus in 0.8.0, export for FormVFX and FormCut in 0.9.0, and the desktop release in 0.10.0.
+0.1.0 laid the app's foundation: the launcher, the engine, the window, the desktop shell, the MCP server, the skill packs and the agent dock. 0.2.0 adds the character core: a native module that opens `.clm` character files, reads their parts, params, standard controls, expressions, visemes and clips, poses them, checks them and saves them back byte for byte. It ships with three demo characters. 0.3.0 makes it editable and gives it a home: the window lists a character's parts in drawing order, where you rename them and show or hide them, every edit undoes with Mod+Z, and a character is kept as a FormAvatar project, a `.fav` file. An agent reaches all of it through twenty-four `cmd_character_*` tools and three `cmd_project_*` tools. The window does not draw the character itself yet; the Stage arrives with rigging. 0.4.0 opens on Home: your recent projects with pins and a Trash that never deletes a file, the demo characters, the agents and Preferences, with menus that keep under the top bar and show when more is below. The rest arrives version by version: rigging from a FormVis document (and from a layered PSD or a folder of layers) in 0.5.0, controls and expressions in 0.6.0, the timeline in 0.7.0, voice and lip sync with FormMorpheus in 0.8.0, export for FormVFX and FormCut in 0.9.0, and the desktop release in 0.10.0.
 
 ## Quick start
 
@@ -116,7 +118,7 @@ Read [CLAUDE.md](CLAUDE.md) before changing anything; its laws bind people and a
 
 ## Status
 
-0.3.0, pre-release: characters you can open, edit with undo and keep as `.fav` projects, with their parts listed in the window but not yet drawn (see Where it is now). It is made to run from source on macOS, Linux and Windows; desktop builds come from formcompiler once the app has its icons. Releases are made by the family's compiler from [`apps/formavatar.json`](apps/formavatar.json), never by this repository.
+0.4.0, pre-release: Home, recent projects and Preferences, and characters you can open, edit with undo and keep as `.fav` projects, with their parts listed in the window but not yet drawn (see Where it is now). It is made to run from source on macOS, Linux and Windows; desktop builds come from formcompiler once the app has its icons. Releases are made by the family's compiler from [`apps/formavatar.json`](apps/formavatar.json), never by this repository.
 
 ## Licensing
 

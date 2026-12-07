@@ -33,6 +33,8 @@ class CharacterStore {
   private nodes: CharacterNode[] = [];
   private readonly listeners = new Set<(v: CharacterView) => void>();
   private loading = 0;
+  private settle: () => void = () => undefined;
+  readonly ready: Promise<void> = new Promise((resolve) => { this.settle = resolve; });
 
   view(): CharacterView { return { state: this.state, nodes: this.nodes, changed: new Set(), whole: true }; }
 
@@ -69,6 +71,7 @@ class CharacterStore {
     this.state = state;
     this.nodes = nodes;
     this.emit(new Set(nodes.map((n) => n.id)), true);
+    this.settle();
   }
 
   private async receive(msg: Record<string, unknown>): Promise<void> {

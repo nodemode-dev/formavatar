@@ -34,9 +34,16 @@
       "cmd_character_summary",
       "cmd_character_tree",
       "cmd_character_undo",
+      "cmd_library_empty_trash",
+      "cmd_library_pin",
+      "cmd_library_recent",
+      "cmd_library_remove",
+      "cmd_library_restore",
       "cmd_note_add",
       "cmd_note_clear",
       "cmd_note_remove",
+      "cmd_prefs_read",
+      "cmd_prefs_rendering",
       "cmd_project_open",
       "cmd_project_save",
       "cmd_project_status"
@@ -56,6 +63,8 @@
       "cmd_character_status",
       "cmd_character_summary",
       "cmd_character_tree",
+      "cmd_library_recent",
+      "cmd_prefs_read",
       "cmd_project_status"
     ],
     "approval_gated": [
@@ -75,9 +84,14 @@
       "cmd_character_set_depth",
       "cmd_character_show_node",
       "cmd_character_undo",
+      "cmd_library_empty_trash",
+      "cmd_library_pin",
+      "cmd_library_remove",
+      "cmd_library_restore",
       "cmd_note_add",
       "cmd_note_clear",
       "cmd_note_remove",
+      "cmd_prefs_rendering",
       "cmd_project_open",
       "cmd_project_save"
     ],
@@ -93,6 +107,7 @@
         "agent-dock",
         "characters",
         "connect-and-status",
+        "home-and-preferences",
         "notes-and-commands",
         "projects"
       ]
@@ -107,7 +122,8 @@
         "laws-and-logs",
         "native-module",
         "project-file",
-        "verify"
+        "verify",
+        "window-views"
       ]
     }
   ],

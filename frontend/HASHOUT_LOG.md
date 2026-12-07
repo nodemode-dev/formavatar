@@ -2,6 +2,28 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Preferences in the Form family's shape: a floating rail wired to the panel · 0.4.0 (src/ui/preferences.ts, src/styles/prefs.css)
+
+The first Preferences was a plain dialog of stacked sections; the owner pointed out that the family's (FormVis, FormDeck) is two floating panels joined by a wire, so it was rebuilt from FormVis 2.10.0's: a rail of section tabs floats to the panel's left and folds to icons (kept for the next start), each section is a foldable card in the panel, the scroll decides the current section, and a wire runs from the active tab's edge along a trunk in the gap to a port on the panel's edge at the header's divider. Only the two path data and the port's offset change when it moves, drawn once per frame. Below 760 px wide the rail shows icons only. Checked in Chrome under 4x CPU at 1280x800: the wire joins the tab and the port, a tab click scrolls to its card and moves the wire, the fold keeps it joined, no errors.
+
+## Home before first paint, held by holdReveal · 0.4.0 (src/app.ts, src/ui/home.ts, src/io/character.ts, src/io/library.ts)
+
+The window stays invisible until the fonts are in and every view that asked with `holdReveal` has its first data: Home holds it for the engine's character state (so a window opened while a character is open paints the character, not Home then a switch), for Recent and for the demo characters (so the cards are in place and nothing grows under the person's eyes). The 2.5 second cap stays: without an engine the window still shows Home. Checked in Chrome under 4x CPU on a fresh data folder: the first painted frame is Home with its cards, and no section moved in the next 2.5 seconds.
+
+## Home after FormDeck, and two views on one attribute · 0.4.0 (src/ui/home.ts, src/ui/views.ts, src/styles/home.css, src/styles/shell.css)
+
+Home takes the panel and main area of the shell's grid; `data-view` on the app decides between it and the character, which keeps its place hidden rather than being removed, so switching back is instant and its rows survive. The view follows the engine: a character opening (from the window, the dock or an agent) shows it, closing returns Home, and Home offers Back to the character while one is open. The nav (Start, Recent avatars, Characters, Trash, Agents, Local only, Preferences) is FormDeck's shape; its width and hidden state are read before Home is added to the page. Cards are a container holding two sibling buttons (open, and more), never a button inside a button. A card shows its name's first letter until the Stage can render a posed thumbnail in 0.5.0. Rig a FormVis document is shown, marked as arriving in 0.5.0, rather than hidden.
+
+## The menu fix, FORM-MENU-OVERLAP-FIX 1.2.0 · 0.4.0 (src/ui/menu-fit.ts, src/ui/menu.ts, src/ui/point-menu.ts, src/styles/menu.css)
+
+The menu was placed by CSS under its button and scrolled itself:
+
+```css
+.ui-menu { position: absolute; top: calc(100% + var(--space-1)); ... max-height: calc(100vh - var(--topbar-h) - var(--space-8)); overflow-y: auto; ... }
+```
+
+Its top landed at 38 against the topbar's bottom edge at 40, two pixels over the bar, and with 37 engine commands it ran past three quarters of a short window. Now `open()` sets the top from `barFloor()` (the topbar's bottom edge plus 4) and `max-height` from `menuCap()` (75% of the window, never past its bottom) before the menu shows; the rows scroll in `.ui-menu-list` inside a card that does not, so the more-below fade masks the rows and not the card, and the pill sits over it, present on opening, gone at the last row in 160 ms, back in 490 ms. Home and End reach the first and last rows; the menu closes on resize. `PointMenu` is the same for menus opened at a point (a recent card's right-click or more button): pointer corner, flipped when there is no room, never above the bar, capped, with the hint. Measured under 4x CPU at 1280x800, 1000x480 and 800x320: top 45 each time, 600, 360 and 240 tall; card menus inside the window and under the bar. Ported from FormDeck 0.49.0 (`menu.ts`), Apache-2.0, PROVENANCE B10.
+
 ## The main area is the character, patched row by row · 0.3.0 (src/ui/character-view.ts, src/io/character.ts, src/styles/character.css)
 
 The template's notes list gave way to the character: its name and where it came from, undo and redo, and its parts in drawing order. The view is written once at mount; each part is one row keyed by node id and created once, then only its changed properties are written (`setText`, `setClass`, `setAttr`; the eye's glyph only when it flips). The store re-reads the whole tree only on open, close, undo and redo; any other edit names one node, the store reads that node alone, and only its row is touched. Checked in Chrome under 4x CPU and network throttling on Lan's 152 parts: a rename, a hide and two undos each changed the one row and removed or added none. The empty state and the tree share one grid cell, so swapping them moves nothing. Rename edits the name span in place (`contenteditable`, no input swapped in); a refused rename puts the old name back. Mod+Z now undoes the character, and the topbar's undo and redo buttons went because the view's show when they can act.

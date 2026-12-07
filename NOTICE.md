@@ -17,7 +17,8 @@ FormAvatar was made from FormAnything's app template, which is FormCAD's skeleto
 | Work | Licence | Where |
 | --- | --- | --- |
 | FormCAD 0.31.0 (nodemode-dev/formCAD): the launcher, the setup scripts and their batch twins, the agents kit (`setup/agents.py`), the check workflow, the engine's entry, core layout and command registry, the root documents | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `formavatar`, `formavatar.bat`, `formavatar_oc_install`, `build_app`, `setup/`, `.github/workflows/ci.yml`, `backend/`, the root `.md` files |
-| FormVis (nodemode-dev/formvis): the design tokens, theme boot, shell, splash and window state | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `frontend/`, `src-tauri/` |
+| FormVis (nodemode-dev/formvis): the design tokens, theme boot, shell, splash and window state; from 2.10.0 (5bf447b) the Preferences layout, a floating section rail wired to the panel (`frontend/src/ui/preferences.ts`, `frontend/src/styles/prefs.css`) | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `frontend/`, `src-tauri/` |
+| FormDeck 0.49.0 (nodemode-dev/formdeck, c63af809f24a): the menu fix's cap, floor and more-below hint (FORM-MENU-OVERLAP-FIX 1.2.0), and the shape of Home with its left nav | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `frontend/src/ui/menu-fit.ts`, `frontend/src/ui/home.ts`, `frontend/src/styles/menu.css`, `frontend/src/styles/home.css` |
 | The family's shared agent dock module, copied unchanged and listed file by file in its `MANIFEST.json` | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `frontend/src/dock/` |
 
 ### Character work

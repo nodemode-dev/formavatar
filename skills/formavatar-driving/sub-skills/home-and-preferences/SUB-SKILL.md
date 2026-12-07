@@ -1,0 +1,27 @@
+---
+name: home-and-preferences
+description: "Using what FormAvatar's Home shows through the cmd_library and cmd_prefs tools: recent projects, pinning, Trash, and the preferences an agent may read or change."
+---
+
+# Home and preferences
+
+The window's Home lists the person's recent projects (`.fav` files they opened or saved), the demo characters, Trash, agents and Preferences. An agent reaches the same lists through tools; the window follows every change at once.
+
+## Recent projects
+
+1. `cmd_library_recent` (read): `recent`, pinned first then newest, and `trash`. Each entry has `path`, `name`, `opened` (seconds), `pinned` and `exists`. When `exists` is false the file has moved or gone; say so rather than opening it.
+2. Open one with `cmd_project_open` and its `path` (`sub-skills/projects/SUB-SKILL.md`). Opening or saving a project puts it at the top of Recent by itself.
+3. `cmd_library_pin` with `{path, pinned}` keeps a project at the top, or lets it fall back into time order.
+4. `cmd_library_remove` with `{path}` moves an entry to Trash. `cmd_library_restore` puts it back. `cmd_library_empty_trash` forgets everything in Trash.
+
+None of these touch a file. Removing from Recent and emptying Trash only change FormAvatar's lists; the `.fav` stays wherever the person keeps it. Say that in plain words when the person asks to "delete" a project, and do not try to delete files.
+
+## Preferences
+
+- `cmd_prefs_read` (read): the renderer choice (`auto`, `webgpu` or `webgl2`), the data folder and where it came from, and the sentence on what FormAvatar sends over the network (nothing).
+- `cmd_prefs_rendering` with `{choice}` sets the renderer the Stage asks for.
+- The theme is the person's choice in the window (Preferences, or the sun and moon button); no tool sets it.
+
+## Approval
+
+Reading never asks. Pinning, removing, restoring, emptying Trash and setting the renderer change what the person sees, so from outside the window each waits for the person to allow it.

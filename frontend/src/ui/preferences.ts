@@ -1,0 +1,221 @@
+import { openOutsideAgents } from '../dock-outside';
+import { api } from '../io/api';
+import { commands } from './commands';
+import { Dialog } from './dialogs';
+import { el, q, setAttr, setClass, setHidden, setText, store, stored } from './dom';
+import { icon } from './icons';
+import { noticeError } from './notice';
+import { currentTheme, onTheme, setTheme, type Theme } from './themes';
+
+interface Prefs { rendering: string; data_folder: string; data_folder_source: string; network: string }
+interface Section { name: string; glyph: string; body: string }
+
+const RENDERING: Record<string, string> = { auto: 'Automatic (WebGPU, else WebGL2)', webgpu: 'WebGPU', webgl2: 'WebGL2' };
+const SOURCE: Record<string, string> = { default: 'The usual place for app data on this computer.', portable: 'Beside the app, as a portable install keeps it.', override: 'Chosen by the FORMAVATAR_DATA_DIR setting.' };
+const RAIL_KEY = 'formavatar.prefsRailCollapsed';
+
+const group = (label: string, inner: string): string => `<section class="ui-prefs-group"><h3 class="ui-prefs-label">${label}</h3>${inner}</section>`;
+
+const SECTIONS: Section[] = [
+  { name: 'Appearance', glyph: 'sun', body: group('Theme', '<div class="ui-prefs-choices" role="radiogroup" aria-label="Theme"><label class="ui-prefs-choice"><input type="radio" name="ui-prefs-theme" value="dark"><span>Dark</span></label><label class="ui-prefs-choice"><input type="radio" name="ui-prefs-theme" value="light"><span>Light</span></label></div><p class="ui-note">The theme is kept on this computer for the next start.</p>') },
+  { name: 'Rendering', glyph: 'layers', body: group('Renderer', '<label class="ui-prefs-row"><span>Draw the character with</span><select class="ui-input ui-prefs-rendering" aria-label="Renderer"></select></label><p class="ui-note">What the Stage draws the character with, from version 0.5.0.</p>') },
+  { name: 'Voice', glyph: 'voice', body: group('Voices', '<p class="ui-note">Voices arrive in version 0.8.0, with FormMorpheus.</p>') },
+  { name: 'Agents', glyph: 'agent', body: group('Outside agents', '<p class="ui-note">Whether agents outside this window, such as Claude Code, Codex, Cursor or Antigravity in a terminal, may change your character without asking.</p><button class="ui-btn ui-prefs-agents" type="button">Outside agents...</button>') },
+  { name: 'Data folder', glyph: 'folder', body: group('Where FormAvatar keeps its data', '<p class="ui-prefs-path"></p><p class="ui-note ui-prefs-source"></p>') },
+  { name: 'Network', glyph: 'offline', body: group('What FormAvatar sends', '<p class="ui-note ui-prefs-network">FormAvatar sends nothing over the network.</p>') },
+];
+
+class Preferences extends Dialog {
+  private readonly nav = el('<div class="ui-prefs-nav" role="tablist" aria-label="Preferences sections" aria-orientation="vertical"></div>');
+  private readonly pages = el('<div class="ui-prefs-pages"></div>');
+  private readonly rail = el('<div class="ui-prefs-rail"></div>');
+  private readonly port = el('<span class="ui-prefs-port" aria-hidden="true"></span>');
+  private readonly shade: SVGPathElement;
+  private readonly line: SVGPathElement;
+  private readonly sections = new Map<string, HTMLElement>();
+  private readonly rendering: HTMLSelectElement;
+  private readonly themes: HTMLInputElement[];
+  private current = '';
+  private wireRaf = 0;
+  private spyRaf = 0;
+  private spyMuted = 0;
+  private wireD = '';
+  private portY = -1;
+
+  constructor() {
+    super('Preferences', 'prefs');
+    q(this.frame, '.ui-dialog-head').prepend(el(`<span class="ui-prefs-headicon">${icon('settings')}</span>`));
+    for (const s of SECTIONS) this.add(s);
+    this.body.append(this.pages);
+    const fold = el<HTMLButtonElement>(`<button class="ui-prefs-fold" type="button">${icon('chevronLeft')}</button>`);
+    let collapsed = stored(RAIL_KEY) === '1';
+    const paintRail = (): void => {
+      setClass(this.frame, 'is-rail-collapsed', collapsed);
+      fold.title = collapsed ? 'Show the section names' : 'Show icons only';
+      setAttr(fold, 'aria-label', fold.title);
+      setAttr(fold, 'aria-expanded', String(!collapsed));
+    };
+    fold.addEventListener('click', () => { collapsed = !collapsed; store(RAIL_KEY, collapsed ? '1' : '0'); paintRail(); this.queueWire(); });
+    paintRail();
+    this.rail.append(this.nav, fold);
+    const wire = el(`<svg class="ui-prefs-wire" aria-hidden="true"><path class="ui-prefs-wire-shade"></path><path class="ui-prefs-wire-line"></path></svg>`);
+    this.shade = q<SVGPathElement>(wire, '.ui-prefs-wire-shade');
+    this.line = q<SVGPathElement>(wire, '.ui-prefs-wire-line');
+    this.frame.append(this.rail, wire, this.port);
+
+    this.rendering = q<HTMLSelectElement>(this.pages, '.ui-prefs-rendering');
+    for (const [value, label] of Object.entries(RENDERING)) this.rendering.append(new Option(label, value));
+    this.rendering.addEventListener('change', () => {
+      api.run('prefs.rendering', { choice: this.rendering.value }).catch((err: unknown) => { noticeError(err); void this.load(); });
+    });
+    this.themes = Array.from(this.pages.querySelectorAll<HTMLInputElement>('input[name="ui-prefs-theme"]'));
+    for (const r of this.themes) r.addEventListener('change', () => { if (r.checked) setTheme(r.value as Theme); });
+    onTheme((t) => this.paintTheme(t));
+    q(this.pages, '.ui-prefs-agents').addEventListener('click', () => { this.close(); openOutsideAgents(); });
+
+    this.pages.addEventListener('scroll', () => this.queueSpy(), { passive: true });
+    new ResizeObserver(() => this.queueWire()).observe(this.frame);
+    window.addEventListener('resize', () => this.queueWire());
+    this.mark(SECTIONS[0]?.name ?? '');
+  }
+
+  private add(s: Section): void {
+    const tab = el<HTMLButtonElement>(`<button class="ui-prefs-railtab" type="button" role="tab" aria-selected="false"><span class="ui-prefs-tabicon">${icon(s.glyph)}</span><span class="ui-prefs-tablabel"></span></button>`);
+    tab.dataset.section = s.name;
+    tab.title = s.name;
+    setText(q(tab, '.ui-prefs-tablabel'), s.name);
+    tab.addEventListener('click', () => this.go(s.name));
+    this.nav.append(tab);
+    const page = el(`<section class="ui-prefs-sec" role="tabpanel" aria-label="${s.name}"><button class="ui-prefs-sechead" type="button" aria-expanded="true"><span class="ui-prefs-secicon">${icon(s.glyph)}</span><span class="ui-prefs-seclabel"></span><span class="ui-prefs-chev">${icon('chevronDown')}</span></button><div class="ui-prefs-secbody">${s.body}</div></section>`);
+    page.dataset.section = s.name;
+    setText(q(page, '.ui-prefs-seclabel'), s.name);
+    q(page, '.ui-prefs-sechead').addEventListener('click', () => this.fold(s.name));
+    this.pages.append(page);
+    this.sections.set(s.name, page);
+  }
+
+  private go(name: string): void {
+    const sec = this.sections.get(name);
+    if (!sec) return;
+    if (sec.classList.contains('is-folded')) this.fold(name);
+    this.mark(name);
+    const top = sec.getBoundingClientRect().top - this.pages.getBoundingClientRect().top + this.pages.scrollTop - 12;
+    this.spyMuted = performance.now() + 700;
+    this.pages.scrollTo({ top, behavior: 'smooth' });
+  }
+
+  private mark(name: string): void {
+    if (this.current === name) return;
+    this.current = name;
+    for (const [n, page] of this.sections) setClass(page, 'is-current', n === name);
+    for (const tab of Array.from(this.nav.children) as HTMLElement[]) {
+      const on = tab.dataset.section === name;
+      setClass(tab, 'is-active', on);
+      setAttr(tab, 'aria-selected', String(on));
+    }
+    this.queueWire();
+  }
+
+  private fold(name: string): void {
+    const sec = this.sections.get(name);
+    if (!sec) return;
+    const folded = !sec.classList.contains('is-folded');
+    setClass(sec, 'is-folded', folded);
+    setHidden(q(sec, '.ui-prefs-secbody'), folded);
+    setAttr(q(sec, '.ui-prefs-sechead'), 'aria-expanded', String(!folded));
+    this.queueWire();
+    this.queueSpy();
+  }
+
+  private queueSpy(): void {
+    if (this.spyRaf) return;
+    this.spyRaf = requestAnimationFrame(() => {
+      this.spyRaf = 0;
+      const pages = this.pages;
+      if (!pages.clientHeight || performance.now() < this.spyMuted) return;
+      const edge = pages.getBoundingClientRect().top + 24;
+      const names = Array.from(this.sections.keys());
+      let best = '';
+      let bestD = Infinity;
+      if (pages.scrollHeight > pages.clientHeight + 4 && pages.scrollTop + pages.clientHeight >= pages.scrollHeight - 2) best = names[names.length - 1] ?? '';
+      else for (const [n, sec] of this.sections) {
+        const top = sec.getBoundingClientRect().top;
+        const d = top <= edge ? edge - top : top - edge + 100000;
+        if (d < bestD) { bestD = d; best = n; }
+      }
+      if (best) this.mark(best);
+    });
+  }
+
+  private queueWire(): void {
+    if (this.wireRaf) return;
+    this.wireRaf = requestAnimationFrame(() => { this.wireRaf = 0; this.drawWire(); });
+  }
+
+  private drawWire(): void {
+    if (!this.isOpen) return;
+    const F = this.frame.getBoundingClientRect();
+    const tab = this.nav.querySelector<HTMLElement>('.ui-prefs-railtab.is-active');
+    const head = this.frame.querySelector<HTMLElement>('.ui-dialog-head');
+    if (!F.width || !tab || !head) return;
+    const N = this.nav.getBoundingClientRect();
+    let T = tab.getBoundingClientRect();
+    if (T.top < N.top || T.bottom > N.bottom) {
+      this.nav.scrollTop += T.top < N.top ? T.top - N.top - 6 : T.bottom - N.bottom + 6;
+      T = tab.getBoundingClientRect();
+    }
+    const R = this.rail.getBoundingClientRect();
+    const H = head.getBoundingClientRect();
+    const portY = Math.round(H.bottom - F.top);
+    const sx = Math.round(T.right - F.left);
+    const ty = Math.round(T.top - F.top + T.height / 2);
+    const rr = R.right - F.left;
+    const trunk = Math.round(rr - rr * 0.45);
+    const dy = portY - ty;
+    const r = 10;
+    const dir = dy > 0 ? 1 : -1;
+    const d = Math.abs(dy) < 2 * r
+      ? `M ${sx} ${ty} H ${trunk} V ${portY} H -7`
+      : `M ${sx} ${ty} H ${trunk - r} a ${r} ${r} 0 0 ${dir > 0 ? 1 : 0} ${r} ${dir * r} V ${portY - dir * r} a ${r} ${r} 0 0 ${dir > 0 ? 0 : 1} ${r} ${dir * r} H -7`;
+    if (d !== this.wireD) { this.wireD = d; this.shade.setAttribute('d', d); this.line.setAttribute('d', d); }
+    if (portY !== this.portY) { this.portY = portY; this.port.style.transform = `translateY(${portY}px)`; }
+  }
+
+  private paintTheme(t: Theme): void {
+    for (const r of this.themes) r.checked = r.value === t;
+  }
+
+  private async load(): Promise<void> {
+    const reply = (await api.run('prefs.read')) as { result?: Prefs };
+    const p = reply.result;
+    if (!p) return;
+    this.rendering.value = p.rendering;
+    setText(q(this.pages, '.ui-prefs-path'), p.data_folder);
+    setText(q(this.pages, '.ui-prefs-source'), SOURCE[p.data_folder_source] ?? '');
+    setText(q(this.pages, '.ui-prefs-network'), p.network);
+  }
+
+  async show(): Promise<void> {
+    this.paintTheme(currentTheme());
+    try { await this.load(); } catch (err) { noticeError(err); }
+    this.open(this.nav.querySelector<HTMLElement>('.ui-prefs-railtab.is-active') ?? undefined);
+    this.queueWire();
+  }
+}
+
+let dialog: Preferences | null = null;
+
+export function openPreferences(): void {
+  dialog ??= new Preferences();
+  void dialog.show();
+}
+
+commands.add({
+  id: 'preferences.open',
+  title: 'Preferences...',
+  summary: 'Open Preferences: the theme, the renderer, outside agents, the data folder and what FormAvatar sends over the network.',
+  icon: 'settings',
+  group: 'Window',
+  keys: 'Mod+,',
+  run: openPreferences,
+});
