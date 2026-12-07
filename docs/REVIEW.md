@@ -4,7 +4,7 @@
 
 | Clause | What it asks | Answer | Where to look |
 | --- | --- | --- | --- |
-| 1.3 | One kind of work, network use said plainly, no tracking, the family's look | Held | README (What it is, the Network line), Preferences, Network; no analytics anywhere; the formai design audit reads 0 FAIL |
+| 1.3 | One kind of work, network use said plainly, no tracking, the family's look | Held | README (What it is, the Network line), Preferences, Network: nothing sent on its own; the one download is the local voice's two Kokoro files, only when the person presses Install or runs `install`/`install-voice` (`--lite` skips it), each kept only when its SHA-256 matches the pin in `backend/app/voice/local.py`; no analytics anywhere; the formai design audit reads 0 FAIL |
 | 1.4 | Built from its own public source by formcompiler in contract mode on three systems | Not yet | `apps/formavatar.json` asks for contract mode; formcompiler has not run it |
 | 2.11 | formcompiler's three calls run unattended and fail with a non-zero exit | Held on Linux | `docs/RELEASE.md`; `./formavatar install --lite`, `install-desktop` and `desktop build` ran here without a question; macOS and Windows not run |
 | 3.9 | ci.yml type-checks, builds, self-checks the engine and runs the consistency checks | Held | `.github/workflows/ci.yml`: window type check and build, engine install, native build, compile, self-check (fixed in 0.10.0), a lavapipe frame, boot probe, Rust fmt and clippy, agents check, text scans |
@@ -18,7 +18,7 @@
 | 6.16 | The engine meets the dock's sixteen engine clauses | Held | `backend/HASHOUT_LOG.md`, Port notes (0.2.0) |
 | 6.20 | Each dock tab gets the address and its own token without touching the repository | Held | `backend/app/services/agent_programs.py`; the token goes in the tab's environment |
 | 7.4 | Versions are bumped by hand at every site in one commit | Held | each release commit, `chore(release): version x.y.z` |
-| 8.6 | The family's licence law holds for the engine and the shell | Held | `NOTICE.md`; every crate and package permissive; FFmpeg run, never bundled; Kokoro outside |
+| 8.6 | The family's licence law holds for the engine and the shell | Held | `NOTICE.md`; every crate and package permissive; FFmpeg run, never bundled; the local voice's kokoro-onnx (MIT) and the model (Apache-2.0) are downloaded on request into the data folder, and eSpeak NG (GPL-3.0, through phonemizer) stays in that separate voice runtime, excluded from the frozen engine by `setup/freeze_backend`, as FormCut does |
 | 8.7 | An Apache-2.0 app copies only from permissive sources, credited | Held | `spec/PROVENANCE.md` B1 to B16 and `NOTICE.md` |
 | 9.11 | The laws are kept in the history and the code | Held | `CLAUDE.md` laws; commits as `nodemode-ai <mackin@nodemode.ai>`, no trailers; HASHOUT logs beside the code |
 | 10.1 | Functional specs from public sources only, listed in PROVENANCE.md | Held | `spec/PROVENANCE.md` S1 to S8; catchlight under the owners' ruling |
@@ -35,5 +35,5 @@
 ## Also before submitting
 
 - The app icon is the template's stand-in; the owners' icon replaces it (`src-tauri/HASHOUT_LOG.md`).
-- Open questions in the plan: the lip-sync reader (fitted or rule-based), a managed Kokoro install, ElevenLabs.
+- Open questions in the plan: the lip-sync reader (fitted or rule-based), ElevenLabs. A managed Kokoro install was answered at 0.12.0: the local voice, as FormCut's.
 - Every kit fix in `kit/fixes.json` (0.10.0) is present or recorded with the words "kit fix" in a HASHOUT log.
