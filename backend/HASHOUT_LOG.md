@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Preferences the engine keeps are few; the theme stays in the window · 0.4.0 (app/prefs/service.py)
+
+`preferences.json` in the data folder holds what the engine or a later phase acts on: today only the renderer the Stage will ask for (auto, WebGPU or WebGL2; Phase 5 reads it). The theme stays in the window's storage, because the pre-paint boot reads it before any request can return, and moving it would bring back a flash on start. `read()` also reports the data folder, where it came from (default, portable or an override) and the one sentence on the network, so Preferences shows engine facts rather than the window's guesses. Voice settings join in Phase 8. An unknown value in the file is ignored for the default, never trusted.
+
 ## Recent projects live in library.json in the data folder, and Trash never touches a file · 0.4.0 (app/library/service.py)
 
 Home lists the `.fav` projects the person opened or saved, newest first with pinned ones on top, kept in `library.json` beside the engine's other state (written whole through `.part-[pid]` and `os.replace`, read once and held under a lock). The list keeps paths, names, the last open time and the pin; whether the file still exists is read fresh each time, so a moved project shows as missing instead of vanishing. Trash is a list of entries taken off Recent, restorable; emptying it forgets them. No file is ever moved or deleted: a project is the person's file wherever they keep it, and FormAvatar has no library folder of its own to tidy. A change publishes a `library` event and the window re-reads. Fifty entries each, the oldest unpinned dropped first.
