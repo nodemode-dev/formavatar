@@ -29,6 +29,8 @@ FormAvatar looks like FormVis, FormDeck and the other Form apps. The language is
 | Timeline (after FormVFX): head, lanes, keys, playhead | `ui/timeline.ts`, `ui/tl-*.ts`, `styles/timeline.css` |
 | Voice tab: script field, white Speak, take rows; the mouth chart | `ui/voice-panel.ts`, `ui/mouth-chart.ts`, `styles/pose.css` |
 | Voice rows (waveform in accent ink) and the graph editor over the lanes | `ui/tl-audio.ts`, `ui/tl-graph.ts`, `styles/timeline.css` |
+| Export dialog: family cards first, format rows, an options well, white primary in the foot | `ui/export-dialog.ts`, `styles/export.css` |
+| Export progress chip in the status bar; the Stage's mesh overlay (accent edges, white points) and still button | `ui/export-progress.ts`, `styles/status.css`, `ui/stage.ts`, `styles/character.css` |
 
 ## Posing without churn
 
