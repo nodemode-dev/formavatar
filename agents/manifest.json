@@ -135,6 +135,7 @@
         "laws-and-logs",
         "native-module",
         "project-file",
+        "stage-and-rig",
         "verify",
         "window-views"
       ]
