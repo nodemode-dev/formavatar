@@ -138,14 +138,21 @@ export class Stage {
    *  zoom about their midpoint and pan with it; Ctrl or Cmd with Space, dragged up or down, zooms about where it began. */
   private bindNavigation(): void {
     const host = this.host;
+    let wheelZooms = false;
+    const readWheel = (): void => {
+      void api.run('prefs.read').then((r) => { wheelZooms = (r as { result?: { wheel?: string } }).result?.wheel === 'zoom'; }, () => undefined);
+    };
+    readWheel();
+    live.on('preferences', readWheel);
     host.addEventListener('wheel', (e) => {
       e.preventDefault();
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? host.clientHeight : 1;
-      if (e.ctrlKey || e.metaKey || e.altKey) {
-        this.zoomAt(this.zoom * Math.exp(-(e.deltaY || e.deltaX) * unit * (e.ctrlKey && !Number.isInteger(e.deltaY) ? 0.01 : 0.0025)), e.clientX, e.clientY);
+      const pinched = e.ctrlKey && !Number.isInteger(e.deltaY);
+      if (e.ctrlKey || e.metaKey || e.altKey || (wheelZooms && !e.shiftKey && !pinched && !e.deltaX)) {
+        this.zoomAt(this.zoom * Math.exp(-(e.deltaY || e.deltaX) * unit * (pinched ? 0.01 : 0.0025)), e.clientX, e.clientY);
         return;
       }
-      const sideways = e.shiftKey && !e.deltaX;
+      const sideways = e.shiftKey && !e.deltaX && !wheelZooms;
       this.panBy(-(sideways ? e.deltaY : e.deltaX) * unit, -(sideways ? 0 : e.deltaY) * unit);
     }, { passive: false });
     let pinch: { z0: number } | null = null;
