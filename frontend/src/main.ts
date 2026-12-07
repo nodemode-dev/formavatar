@@ -5,6 +5,7 @@ import './ui/menu';
 import './ui/tool-rail';
 import './ui/character-view';
 import './ui/pose-panel';
+import './ui/faces-panel';
 import './ui/preferences';
 import './ui/home';
 import './ui/rig-dialog';
