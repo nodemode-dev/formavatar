@@ -206,3 +206,15 @@ def redo(_doc) -> dict:
 )
 def history(_doc) -> dict:
     return service.state()
+
+
+@command(
+    "character.node",
+    "Character Node",
+    "Read one node of the open character by its id: its name, kind, parent, whether it shows and its depth.",
+    params=(Param("node", "string", "The node's id, as character.tree lists it.", True, 200),),
+    read_only=True,
+    own_state=True,
+)
+def node(_doc, node: str) -> dict:
+    return dict(service.native_call(service.current().node, node))
