@@ -10,7 +10,7 @@ MAX_BYTES = 256 * 1024 * 1024
 SAMPLES = Path(__file__).resolve().parents[1] / "data" / "characters"
 
 _lock = threading.RLock()
-_open: dict = {"character": None, "path": None, "name": None, "bytes": 0, "saved": 0}
+_open: dict = {"character": None, "path": None, "name": None, "bytes": 0, "saved": 0, "project": None, "manifest": None}
 
 
 def _native():
@@ -48,6 +48,7 @@ def state() -> dict:
             "path": _open["path"],
             "name": _open["name"],
             "bytes": _open["bytes"],
+            "project": _open["project"],
             "unsaved": history["revision"] != _open["saved"],
             "undo": history["undo"],
             "redo": history["redo"],
@@ -61,7 +62,7 @@ def current():
         return _open["character"]
 
 
-def open_bytes(data: bytes, name: str, path: str | None) -> dict:
+def open_bytes(data: bytes, name: str, path: str | None, project: str | None = None, manifest: dict | None = None) -> dict:
     native = _native()
     if not native.is_character(data):
         raise CommandError("%s is not a FormAvatar character file: it does not start the way a .clm file does." % name)
@@ -70,7 +71,7 @@ def open_bytes(data: bytes, name: str, path: str | None) -> dict:
     except ValueError as exc:
         raise CommandError("%s could not be read: %s" % (name, _sentence(exc))) from exc
     with _lock:
-        _open.update(character=character, path=path, name=name, bytes=len(data), saved=0)
+        _open.update(character=character, path=path, name=name, bytes=len(data), saved=0, project=project, manifest=manifest)
     changed("opened")
     return state()
 
@@ -117,6 +118,19 @@ def save_path(path: str) -> dict:
     return {"saved": str(file), "bytes": len(data)}
 
 
+def snapshot() -> tuple[bytes, dict]:
+    with _lock:
+        character = current()
+        return native_call(character.save), dict(_open["manifest"] or {})
+
+
+def saved_as_project(path: str, manifest: dict, size: int) -> None:
+    with _lock:
+        character = current()
+        _open.update(project=path, manifest=manifest, name=manifest.get("name"), bytes=size, saved=character.history()["revision"])
+    changed("saved")
+
+
 def edit(what: str, method: str, *args, **detail):
     with _lock:
         character = current()
@@ -154,7 +168,7 @@ def open_sample(name: str) -> dict:
 def close() -> dict:
     with _lock:
         was = _open["name"]
-        _open.update(character=None, path=None, name=None, bytes=0, saved=0)
+        _open.update(character=None, path=None, name=None, bytes=0, saved=0, project=None, manifest=None)
     if was is not None:
         changed("closed")
     return {"closed": was}
