@@ -4,6 +4,7 @@ import './ui/topbar';
 import './ui/menu';
 import './ui/tool-rail';
 import './ui/character-view';
+import './ui/side-dock';
 import './ui/pose-panel';
 import './ui/faces-panel';
 import './ui/layer-tools';
