@@ -4,8 +4,8 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 
 ## Contents
 
-- MCP tools: the 104 tools an agent sees, each with whether it only reads.
-- Commands: the 98 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 106 tools an agent sees, each with whether it only reads.
+- Commands: the 100 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -22,7 +22,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `cmd_character_blend_modes` | yes | List the blend modes a part can draw with, such as Normal, Multiply and Screen. Only reads. |
 | `cmd_character_check` | yes | List what the open character's model check finds, each with the node it names when it names one; an empty list means nothing was found. Only reads. |
 | `cmd_character_clips` | yes | List the open character's animation clips, each with its name and its length in frames and in seconds. Only reads. |
-| `cmd_character_close` | no | Close the open character without saving it. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_character_close` | no | Close the open character, or the one in the given tab, without saving it. Another open character, if any, becomes the open one. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_control_values` | yes | Read the value of every standard control the open character maps, -1 to 1 (0 to 1 for a one-sided control such as mouth_open), worked out from the pose. Only reads. |
 | `cmd_character_controls` | yes | List the standard controls the open character maps, such as its head turn, gaze and blink, each with the param it drives and that param's values at the control's -1, 0 and 1. Only reads. |
 | `cmd_character_expressions` | yes | List the open character's expressions (faces such as happy) and its visemes (mouth shapes for speech) by name. Only reads. |
@@ -56,6 +56,8 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `cmd_character_show_node` | no | Show or hide one node of the open character, with what it holds. Undo takes it back. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_status` | yes | Say whether a character is open, and if so its file name, path and size in bytes. Only reads. |
 | `cmd_character_summary` | yes | Count the open character's nodes, params and textures and list its root nodes. Only reads. |
+| `cmd_character_switch` | no | Make the character in the given tab the open one, the one every command acts on. Each keeps its own undo history. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_character_tabs` | yes | List the characters open at once, one per tab: each tab's id, name, project, whether it is the one commands act on, and whether it has unsaved edits. Only reads. |
 | `cmd_character_tree` | yes | List the open character's nodes in drawing order, each with its id, name, kind, parent, whether it is enabled and its z order. Only reads. |
 | `cmd_character_undo` | no | Take back the open character's last edit (a rename, show or hide, depth or rest value). Poses are not edits and are not undone. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_unmap_control` | no | Take one standard control's mapping off the open character. Undo puts it back. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
@@ -125,7 +127,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `character.blend_modes` | Blend Modes | yes | none | List the blend modes a part can draw with, such as Normal, Multiply and Screen. |
 | `character.check` | Check Character | yes | none | List what the open character's model check finds, each with the node it names when it names one; an empty list means nothing was found. |
 | `character.clips` | Character Clips | yes | none | List the open character's animation clips, each with its name and its length in frames and in seconds. |
-| `character.close` | Close Character | no | none | Close the open character without saving it. |
+| `character.close` | Close Character | no | `tab` (string, optional) | Close the open character, or the one in the given tab, without saving it. Another open character, if any, becomes the open one. |
 | `character.control_values` | Control Values | yes | none | Read the value of every standard control the open character maps, -1 to 1 (0 to 1 for a one-sided control such as mouth_open), worked out from the pose. |
 | `character.controls` | Character Controls | yes | none | List the standard controls the open character maps, such as its head turn, gaze and blink, each with the param it drives and that param's values at the control's -1, 0 and 1. |
 | `character.expressions` | Character Expressions | yes | none | List the open character's expressions (faces such as happy) and its visemes (mouth shapes for speech) by name. |
@@ -159,6 +161,8 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `character.show_node` | Show or Hide Node | no | `node` (string), `shown` (boolean) | Show or hide one node of the open character, with what it holds. Undo takes it back. |
 | `character.status` | Character Status | yes | none | Say whether a character is open, and if so its file name, path and size in bytes. |
 | `character.summary` | Character Summary | yes | none | Count the open character's nodes, params and textures and list its root nodes. |
+| `character.switch` | Switch Character | no | `tab` (string) | Make the character in the given tab the open one, the one every command acts on. Each keeps its own undo history. |
+| `character.tabs` | Open Characters | yes | none | List the characters open at once, one per tab: each tab's id, name, project, whether it is the one commands act on, and whether it has unsaved edits. |
 | `character.tree` | Character Tree | yes | none | List the open character's nodes in drawing order, each with its id, name, kind, parent, whether it is enabled and its z order. |
 | `character.undo` | Undo Character Edit | no | none | Take back the open character's last edit (a rename, show or hide, depth or rest value). Poses are not edits and are not undone. |
 | `character.unmap_control` | Unmap Control | no | `control` (string) | Take one standard control's mapping off the open character. Undo puts it back. |

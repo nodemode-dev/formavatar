@@ -10,9 +10,76 @@ MAX_BYTES = 256 * 1024 * 1024
 SAMPLES = Path(__file__).resolve().parents[1] / "data" / "characters"
 
 _lock = threading.RLock()
+MAX_TABS = 8
 _open: dict = {"character": None, "path": None, "name": None, "bytes": 0, "saved": 0, "project": None, "manifest": None}
 _steps: dict = {"undo": [], "redo": []}
 _revision = {"value": 0}
+_tabs: list = [{"id": "t1", "open": _open, "steps": _steps}]
+_active = {"id": "t1", "next": 2}
+
+
+def _empty() -> dict:
+    return {"character": None, "path": None, "name": None, "bytes": 0, "saved": 0, "project": None, "manifest": None}
+
+
+def _activate(tab: dict) -> None:
+    global _open, _steps
+    _open = tab["open"]
+    _steps = tab["steps"]
+    _active["id"] = tab["id"]
+
+
+def _fresh_tab() -> None:
+    if _open["character"] is None:
+        return
+    if len(_tabs) >= MAX_TABS:
+        raise CommandError("%d characters are open, the most FormAvatar keeps at once. Close one first." % MAX_TABS)
+    tab = {"id": "t%d" % _active["next"], "open": _empty(), "steps": {"undo": [], "redo": []}}
+    _active["next"] += 1
+    at = next(i for i, t in enumerate(_tabs) if t["id"] == _active["id"])
+    _tabs.insert(at + 1, tab)
+    _activate(tab)
+
+
+def tabs() -> list:
+    with _lock:
+        out = []
+        for t in _tabs:
+            o = t["open"]
+            if o["character"] is None:
+                continue
+            history = o["character"].history()
+            out.append({
+                "id": t["id"],
+                "name": o["name"],
+                "project": o["project"],
+                "active": t["id"] == _active["id"],
+                "unsaved": history["entry"] != o["saved"] or bool(o.get("dirty")),
+            })
+        return out
+
+
+def switch(tab_id: str) -> dict:
+    with _lock:
+        tab = next((t for t in _tabs if t["id"] == tab_id and t["open"]["character"] is not None), None)
+        if tab is None:
+            raise CommandError("There is no open character %s; character.tabs lists them." % tab_id)
+        moved = tab["id"] != _active["id"]
+        _activate(tab)
+    if moved:
+        changed("opened", switched=True)
+    return state()
+
+
+def _open_tab_with(path: str | None, project: str | None) -> bool:
+    key, value = ("project", project) if project else ("path", path)
+    if not value:
+        return False
+    for t in _tabs:
+        if t["open"]["character"] is not None and t["open"][key] == value:
+            _activate(t)
+            return True
+    return False
 
 
 def _native():
@@ -50,12 +117,14 @@ def revision() -> int:
 def state() -> dict:
     with _lock:
         if _open["character"] is None:
-            return {"open": False, "revision": _revision["value"]}
+            return {"open": False, "revision": _revision["value"], "tab": None, "tabs": tabs()}
         history = _open["character"].history()
         poses = {side: sum(1 for s in _steps[side] if s["kind"] == "pose") for side in ("undo", "redo")}
         return {
             "open": True,
             "revision": _revision["value"],
+            "tab": _active["id"],
+            "tabs": tabs(),
             "path": _open["path"],
             "name": _open["name"],
             "bytes": _open["bytes"],
@@ -83,9 +152,14 @@ def open_bytes(data: bytes, name: str, path: str | None, project: str | None = N
     except ValueError as exc:
         raise CommandError("%s could not be read: %s" % (name, _sentence(exc))) from exc
     with _lock:
-        _open.update(character=character, path=path, name=name, bytes=len(data), saved=0, project=project, manifest=manifest, dirty=False)
-        _forget_steps()
-    changed("opened")
+        if _open_tab_with(path, project):
+            already = True
+        else:
+            already = False
+            _fresh_tab()
+            _open.update(character=character, path=path, name=name, bytes=len(data), saved=0, project=project, manifest=manifest, dirty=False)
+            _forget_steps()
+    changed("opened", switched=already)
     return state()
 
 
@@ -100,6 +174,7 @@ def source() -> dict:
 def open_rigged(character, name: str, source: dict) -> dict:
     size = len(native_call(character.save))
     with _lock:
+        _fresh_tab()
         _open.update(character=character, path=None, name=name, bytes=size, saved=-1, project=None, manifest={"name": name, "source": source})
         _forget_steps()
     changed("opened")
@@ -282,14 +357,37 @@ def open_sample(name: str) -> dict:
     if name not in known:
         raise CommandError("There is no demo character %s. The demo characters are: %s." % (name, ", ".join(sorted(known)) or "none"))
     file = SAMPLES / (name + SUFFIX)
+    with _lock:
+        again = next((t["id"] for t in _tabs if t["open"]["character"] is not None and t["open"]["name"] == file.name and not t["open"]["path"] and not t["open"]["project"] and not t["open"]["manifest"]), None)
+    if again:
+        return switch(again)
     return open_bytes(file.read_bytes(), file.name, None)
 
 
-def close() -> dict:
+def close(tab_id: str | None = None) -> dict:
     with _lock:
-        was = _open["name"]
-        _open.update(character=None, path=None, name=None, bytes=0, saved=0, project=None, manifest=None, dirty=False)
-        _forget_steps()
-    if was is not None:
+        if tab_id is not None and tab_id != _active["id"]:
+            tab = next((t for t in _tabs if t["id"] == tab_id and t["open"]["character"] is not None), None)
+            if tab is None:
+                raise CommandError("There is no open character %s; character.tabs lists them." % tab_id)
+            _tabs.remove(tab)
+            was = tab["open"]["name"]
+            behind = True
+        else:
+            behind = False
+            was = _open["name"]
+            at = next(i for i, t in enumerate(_tabs) if t["id"] == _active["id"])
+            others = [t for t in _tabs if t["id"] != _active["id"] and t["open"]["character"] is not None]
+            if others:
+                _tabs.pop(at)
+                _activate(_tabs[min(at, len(_tabs) - 1)])
+            else:
+                _open.update(character=None, path=None, name=None, bytes=0, saved=0, project=None, manifest=None, dirty=False)
+                _forget_steps()
+    if behind:
+        changed("tabs")
+    elif was is not None and _open["character"] is not None:
+        changed("opened", switched=True)
+    elif was is not None:
         changed("closed")
-    return {"closed": was}
+    return {"closed": was, **state()}
