@@ -11,6 +11,10 @@ if exist frontend\node_modules ( echo   ok     frontend node_modules ) else ( ec
 where cargo >nul 2>nul && ( echo   ok     rust for desktop builds ) || ( echo   warn   rust, desktop builds need https://rustup.rs )
 if exist frontend\node_modules\.bin\tauri.cmd ( echo   ok     tauri command line ) else ( echo   warn   tauri command line, desktop builds need formavatar.bat install-desktop )
 if exist backend\venv\Scripts\python.exe ( "backend\venv\Scripts\python.exe" -c "import favatar_core" >nul 2>nul && ( echo   ok     character module ) || ( echo   FAIL   character module, the engine cannot start without it: run formavatar.bat install-native, which needs Rust from https://rustup.rs & set "FAIL=1" ) )
+if exist backend\venv\Scripts\python.exe ( "backend\venv\Scripts\python.exe" -c "import sys, favatar_core as c; sys.exit(0 if c.gpu()['ok'] else 1)" >nul 2>nul && ( echo   ok     gpu for export ) || ( echo   warn   gpu for export, no GPU adapter answered, or the character module predates rendering: run formavatar.bat install-native ) )
+set "FF=%FORMAVATAR_FFMPEG%"
+if not defined FF ( where ffmpeg >nul 2>nul && set "FF=ffmpeg" )
+if defined FF ( echo   ok     ffmpeg for video export ) else ( echo   warn   ffmpeg, video export uses an FFmpeg already on this computer or FORMAVATAR_FFMPEG; frames, stills, .clm and web pages need none )
 if not exist backend\venv\Scripts\python.exe ( echo   warn   pyinstaller, freezing the engine needs formavatar.bat install-desktop ) else ( "backend\venv\Scripts\python.exe" -m PyInstaller --version >nul 2>nul && ( echo   ok     pyinstaller in the engine venv ) || ( echo   warn   pyinstaller, freezing the engine needs formavatar.bat install-desktop ) )
 if exist src-tauri\icons\icon.ico ( echo   ok     desktop icons ) else ( echo   warn   desktop icons, src-tauri\icons has no icon.ico )
 for %%p in (6320 6321 %FORMAVATAR_PORT%) do (

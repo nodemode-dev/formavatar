@@ -1,10 +1,10 @@
 ---
 name: formavatar-driving
-description: "Use when asked to rig a FormAvatar character from a FormVis document (or a PSD), pose one by its standard controls, make an expression from a pose, open or edit one, undo an edit, animate it, give it a voice, list its params, controls or expressions, save it or open and save a .fav project, list or tidy recent projects, read preferences, add or tidy notes, run a FormAvatar command, register the formavatar MCP server with an agent program, or work from a tab of FormAvatar's agent dock. Operates a running FormAvatar through its MCP server (./formavatar mcp, or the engine's /mcp route from a dock tab) to open, read, pose, animate, check and save 2.5D characters (.clm files, demos), to manage notes, undo and redo, and run any command of the catalogue by name. Covers the first call (formavatar_status), the six fixed tools and the cmd_ tool made for each command, the person's approval of changes, results and refusals. Not for changing FormAvatar's source code, installing or building it (formavatar-harness)."
+description: "Use when asked to rig a FormAvatar character from a FormVis document (or a PSD), pose one by its standard controls, make an expression from a pose, open or edit one, undo an edit, animate it, give it a voice, send it to FormVFX or FormCut or export it, list its params, controls or expressions, save it or open and save a .fav project, tidy recent projects, read preferences, add notes, run a FormAvatar command, register the formavatar MCP server with an agent program, or work from a tab of FormAvatar's agent dock. Operates a running FormAvatar through its MCP server (./formavatar mcp, or the engine's /mcp route from a dock tab) to open, read, pose, animate, check and save 2.5D characters (.clm files, demos), to manage notes, undo and redo, and run any command of the catalogue by name. Covers the first call (formavatar_status), the six fixed tools, the cmd_ tool of each command, the person's approval and refusals. Not for changing FormAvatar's source code, installing or building it (formavatar-harness)."
 license: Apache-2.0
 metadata:
   product: FormAvatar
-  pack-version: "0.8.0"
+  pack-version: "0.9.0"
   audience: operating agent
 ---
 
@@ -27,6 +27,7 @@ FormAvatar keeps one document, a list of notes, in its engine. The window, the c
 | Clips, keys, ease, timing and loop, keying the pose, recording a take, sampling a clip | `sub-skills/animating/SUB-SKILL.md` |
 | A part's opacity and blend, a node's order, locks, the moving parts' period and damping | `sub-skills/layers-and-motion/SUB-SKILL.md` |
 | Voice takes (FormMorpheus first), Speak, placing and trimming takes, baking lip sync, standard visemes | `sub-skills/voice/SUB-SKILL.md` |
+| Sending a clip to FormVFX or FormCut (first), exporting video, PNG frames, a still, a .clm copy or a web page, following an export job, a part's mesh | `sub-skills/exporting/SUB-SKILL.md` |
 
 ## Core loop
 
@@ -51,6 +52,7 @@ FormAvatar keeps one document, a list of notes, in its engine. The window, the c
 | `cmd_project_*` | open, save and status for `.fav` projects; `sub-skills/projects/SUB-SKILL.md`. |
 | `cmd_clip_*` | list, get, new, duplicate, rename, remove, set_timing, set_key, key_pose, remove_key, remove_lane, set_ease, sample, record. `sub-skills/animating/SUB-SKILL.md`. Also set_opacity, blend_modes, set_blend, move_node, lock_node, locks, motion and set_motion among the `cmd_character_*` tools: `sub-skills/layers-and-motion/SUB-SKILL.md`. |
 | `cmd_take_*`, `cmd_voice_*` | take list, import, rename, remove, place, trim, peaks, bake; voice voices and speak. Also `cmd_character_add_standard_visemes`, `cmd_clip_curve` and `cmd_prefs_voice`. `sub-skills/voice/SUB-SKILL.md`. |
+| `cmd_export_*` | family and send (FormVFX and FormCut first), video, frames, still, clm, web, formats, status, jobs, show and cancel. Also `cmd_character_mesh`. `sub-skills/exporting/SUB-SKILL.md`. |
 | `cmd_rig_*` | preview_formvis and formvis (the default), psd and folder (after it), again and open_in_formvis. `sub-skills/rigging/SUB-SKILL.md`. |
 | `cmd_library_*`, `cmd_prefs_*` | recent, pin, remove, restore and empty_trash; read and rendering. `sub-skills/home-and-preferences/SUB-SKILL.md`. |
 

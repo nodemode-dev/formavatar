@@ -3,7 +3,9 @@ mod clips;
 mod edit;
 mod error;
 mod humanoid;
+mod mesh;
 mod parts;
+mod render;
 mod rig;
 mod voice;
 
@@ -15,7 +17,7 @@ use catchlight_extension_humanoid::Humanoid;
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 
-const METHODS: [&str; 43] = [
+const METHODS: [&str; 44] = [
     "summary",
     "tree",
     "params",
@@ -59,6 +61,7 @@ const METHODS: [&str; 43] = [
     "move_node",
     "add_standard_visemes",
     "sample_lane",
+    "mesh",
 ];
 
 #[pyfunction]
@@ -74,6 +77,8 @@ fn capabilities(py: Python<'_>) -> PyResult<Bound<'_, PyDict>> {
         "lip_sync_visemes",
         catchlight_extension_expressions::LIP_SYNC_VISEMES.to_vec(),
     )?;
+    out.set_item("renders", ["png", "rgba"].to_vec())?;
+    out.set_item("render_max_side", render::MAX_SIDE)?;
     out.set_item(
         "clip_lanes",
         ["param", "control", "expression", "viseme"].to_vec(),
@@ -103,5 +108,7 @@ fn favatar_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(rig::rig_layers, m)?)?;
     m.add_function(wrap_pyfunction!(rig::rig_psd, m)?)?;
     m.add_function(wrap_pyfunction!(voice::listen_py, m)?)?;
+    m.add_class::<render::Render>()?;
+    m.add_function(wrap_pyfunction!(render::gpu, m)?)?;
     Ok(())
 }

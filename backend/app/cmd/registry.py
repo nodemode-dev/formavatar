@@ -74,13 +74,14 @@ class Command:
             raise CommandError("%s takes no parameter %s." % (self.name, ", ".join(extra)))
         out = {}
         for p in self.params:
-            if p.name not in given:
+            if p.name not in given or (given[p.name] is None and not p.required):
                 if p.required:
                     raise CommandError("%s needs %s (%s)." % (self.name, p.name, p.type))
                 continue
             value = given[p.name]
             if isinstance(value, bool) and p.type != "boolean" or not isinstance(value, TYPES[p.type]):
-                raise CommandError("%s of %s is a %s." % (p.name, self.name, p.type))
+                article = "an" if p.type[0] in "aeiou" else "a"
+                raise CommandError("%s of %s is %s %s." % (p.name, self.name, article, p.type))
             if p.type == "string" and p.max_length and len(value) > p.max_length:
                 raise CommandError("%s of %s is at most %d characters." % (p.name, self.name, p.max_length))
             out[p.name] = value

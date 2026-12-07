@@ -37,7 +37,7 @@ jobs:
 
   backend:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: backend
@@ -60,6 +60,10 @@ jobs:
         run: venv/bin/python -m compileall -q app formavatar_engine.py
       - name: Self check
         run: venv/bin/python formavatar_engine.py --selfcheck
+      - name: Render a frame headless on Mesa's lavapipe
+        run: |
+          sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers
+          venv/bin/python -c "import favatar_core as c; g = c.gpu(); assert g['ok'], g; m = c.Character(open('app/data/characters/lan.clm', 'rb').read()); r = c.Render(m, 'idle', 128, 192); png = r.next_png(); assert png.startswith(b'\x89PNG') and r.frames > 1; print(g['name'], r.frames, len(png))"
       - name: Boot the engine and probe it
         run: |
           venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8320 &

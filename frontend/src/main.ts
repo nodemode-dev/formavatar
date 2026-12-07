@@ -20,7 +20,9 @@ import './ui/tl-graph';
 import './ui/preferences';
 import './ui/home';
 import './ui/rig-dialog';
+import './ui/export-dialog';
 import './ui/status';
+import './ui/export-progress';
 import './dock-adapter';
 
 startApp();

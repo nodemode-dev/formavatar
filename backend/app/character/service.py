@@ -145,6 +145,22 @@ def snapshot() -> tuple[bytes, dict]:
         return native_call(character.save), dict(_open["manifest"] or {})
 
 
+def renderer(clip: str | None, width: int, height: int, background: tuple | None):
+    native = _native()
+    if not hasattr(native, "Render"):
+        raise CommandError("The character module was built before rendering was added. Run ./formavatar install-native, then restart FormAvatar.")
+    with _lock:
+        character = current()
+        return native_call(native.Render, character, clip, width, height, background), Path(_open["name"] or "character").stem
+
+
+def gpu() -> dict:
+    native = _native()
+    if not hasattr(native, "gpu"):
+        return {"ok": False, "why": "The character module was built before rendering was added; run ./formavatar install-native."}
+    return native.gpu()
+
+
 def saved_as_project(path: str, manifest: dict, size: int) -> None:
     with _lock:
         character = current()

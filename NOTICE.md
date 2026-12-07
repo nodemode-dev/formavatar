@@ -34,11 +34,14 @@ FormAvatar's character runtime is catchlight (https://github.com/hyperlogue/catc
 | serde_json 1.0.156 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: clips passed to the engine as JSON (already in the tree through catchlight-core) |
 | catchlight-editor-core 0.8.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: the edit history behind undo and redo |
 | catchlight-auto-rig 0.8.0, default features off (no `gpt`, so no network client) | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: rigging a character from named part layers (a FormVis document, a layered PSD or a layer folder) |
+| catchlight-wgpu 0.8.0, default features off (no GPU profiler) | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: drawing frames headless for export |
+| wgpu 30.0.2 (with naga, wgpu-core, wgpu-hal and their crates) | MIT OR Apache-2.0 | `native/favatar-core/Cargo.toml`: the GPU behind export, on Vulkan, Metal or DX12 |
+| pollster 1.0.3, glam 0.33.12, png 0.18.1 | Apache-2.0 OR MIT, MIT OR Apache-2.0, MIT OR Apache-2.0 | `native/favatar-core/Cargo.toml`: waiting on the GPU, world points, writing PNG frames (all already in the tree through catchlight) |
 | spade 2.15.1 (through catchlight-editor-core) | MIT OR Apache-2.0 | linked into the native module |
 | inochi2d, nijilive, inox2d (through catchlight) | BSD-2-Clause | texts in `LICENSES/catchlight-THIRD-PARTY-NOTICES.txt` |
 | inmath (through catchlight) | MIT | text in `LICENSES/catchlight-THIRD-PARTY-NOTICES.txt` |
 | pyo3 0.29.3 | MIT OR Apache-2.0 | `native/favatar-core/Cargo.toml`: the Python binding |
-| The crates these pull in (glam, ciborium, serde, png, fdeflate, smallvec, bytemuck and others, exact versions in `native/favatar-core/Cargo.lock`) | permissive only, 84 crates (from 0.3.0 also allocator-api2, equivalent, foldhash, hashbrown and robust): MIT OR Apache-2.0 for most, the others MIT, Apache-2.0, Zlib, Unicode-3.0, Apache-2.0 WITH LLVM-exception, or a choice that includes MIT or Apache-2.0; none GPL, MPL or unlicensed (read from `cargo metadata` at this version) | linked into the native module |
+| The crates these pull in (glam, ciborium, serde, png, fdeflate, smallvec, bytemuck and others, exact versions in `native/favatar-core/Cargo.lock`) | permissive only, 84 crates (from 0.3.0 also allocator-api2, equivalent, foldhash, hashbrown and robust; from 0.9.0, 182 with wgpu's, adding ISC, BSD-3-Clause OR Apache-2.0 and Unlicense OR MIT): MIT OR Apache-2.0 for most, the others MIT, Apache-2.0, Zlib, Unicode-3.0, Apache-2.0 WITH LLVM-exception, ISC, or a choice that includes MIT or Apache-2.0; none GPL, MPL or unlicensed (read from `cargo metadata` at this version) | linked into the native module |
 
 ### Characters
 
@@ -79,6 +82,10 @@ The demo characters FormAvatar carries. Each is dedicated to the public domain b
 | tauri-build 2 | MIT OR Apache-2.0; build tool only, run by `src-tauri/build.rs` | `src-tauri/Cargo.toml` (`build-dependencies`), exact version in `src-tauri/Cargo.lock` |
 | windows-sys 0.61.2 (Windows) | MIT OR Apache-2.0 | `src-tauri/Cargo.toml` |
 | objc2, objc2-app-kit (macOS) | MIT OR Apache-2.0 OR Zlib | `src-tauri/Cargo.toml` |
+
+### FFmpeg and the web player in exports
+
+Video export runs an FFmpeg the person already has, as a separate program fed frames on a pipe; FormAvatar never links, downloads or bundles one, so its licence (LGPL or GPL, as its distributor built it) stays with that copy. A web page export copies `@catchlight/player` 0.8.0 (MIT OR Apache-2.0) into the exported folder with its `LICENSE-APACHE`, `LICENSE-MIT` and `THIRD-PARTY-NOTICES.md`, so the page carries its own notices.
 
 ### Voice servers (not bundled)
 

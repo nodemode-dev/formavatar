@@ -13,6 +13,7 @@ const RAIL: RailTool[] = [
   { id: 'blink', glyph: 'blink', title: 'Blinking', keys: 'B', kind: 'toggle' },
   { id: 'motion', glyph: 'wind', title: 'Moving parts: hair and cloth sway', keys: 'M', kind: 'toggle' },
   { id: 'zones', glyph: 'layers', title: 'Show the hit zones', keys: 'Z', kind: 'toggle' },
+  { id: 'mesh', glyph: 'mesh', title: 'Show the selected part\'s mesh', keys: 'W', kind: 'toggle' },
 ];
 
 for (const t of RAIL) {

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { cpSync, existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
@@ -39,7 +39,21 @@ const tokenMeta = (): Plugin => ({
   },
 });
 
-type ProxyRequest = { setHeader: (name: string, value: string) => void };
+const PLAYER = join('node_modules', '@catchlight', 'player');
+
+const embedPlayer = (): Plugin => ({
+  name: 'formavatar-embed-player',
+  apply: 'build',
+  closeBundle: () => {
+    const out = join('dist', 'embed-player');
+    for (const part of ['dist', 'LICENSE-APACHE', 'LICENSE-MIT', 'THIRD-PARTY-NOTICES.md', 'package.json']) {
+      const from = join(PLAYER, part);
+      if (existsSync(from)) cpSync(from, join(out, part), { recursive: true });
+    }
+  },
+});
+
+type ProxyRequest ={ setHeader: (name: string, value: string) => void };
 
 const proxy = {
   '/api': {
@@ -60,7 +74,7 @@ const proxy = {
 export default defineConfig({
   root: '.',
   publicDir: 'public',
-  plugins: [tokenMeta()],
+  plugins: [tokenMeta(), embedPlayer()],
   server: {
     port: FRONTEND_PORT,
     host: false,

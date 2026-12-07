@@ -15,9 +15,16 @@ def _keys(points: list) -> list:
 def _write(clip: dict, kind: str, target: str, points: list, first: int, last: int) -> int:
     lane = clips._lane(clip, kind, target, True)
     lane["interpolation"] = "Linear"
+    length = clip["length"]
     kept = [k for k in lane["keyframes"] if k["frame"] < first or k["frame"] > last]
     new = _keys(points)
-    lane["keyframes"] = sorted(kept + new, key=lambda k: k["frame"])
+    taken = {k["frame"] for k in kept}
+    closed = []
+    if first > 0 and first - 1 not in taken:
+        closed.append({"frame": first - 1, "value": 0.0})
+    if last < length and last + 1 not in taken:
+        closed.append({"frame": last + 1, "value": 0.0})
+    lane["keyframes"] = sorted(kept + new + closed, key=lambda k: k["frame"])
     return len(new)
 
 

@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## doctor names the GPU and FFmpeg; CI renders a frame · 0.9.0 (doctor, doctor.bat, ../.github/workflows/ci.yml)
+
+Export needs a GPU adapter (any wgpu PRIMARY backend; lavapipe on a Linux box without one) and, for video only, an FFmpeg already installed. doctor asks the character module's `gpu()` and looks for FFmpeg as the engine does, and both are warnings, never FAIL, because the rest of the app runs without them. CI's engine job installs `mesa-vulkan-drivers` and renders one frame of Lan's idle clip through the module, so a change that breaks rendering fails in CI rather than on a person's computer; its time limit rose to 25 minutes for wgpu's build.
+
 ## CI's engine job builds the character module before it checks the engine · 0.2.0 (../.github/workflows/ci.yml)
 
 The engine's self-check now fails without `favatar_core`, so the backend job installs Rust (the same `dtolnay/rust-toolchain` commit formcompiler's release workflow pins), installs the engine with `setup/install_backend` rather than a bare `pip install`, and builds the module with `setup/build_native --dev`; a debug build is enough to prove it links and is several times faster. Compiling, the self-check and the boot then use the venv's Python, where the module is. No Rust cache action is added: none is pinned anywhere in the family to a full commit, and clause 3.8 asks for that. The job's timeout of 15 minutes holds a cold debug build of the crate (about a minute here).
