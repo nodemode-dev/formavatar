@@ -1,12 +1,13 @@
 import { onShellMounted } from '../app';
 import { characterStore, type CharacterNode, type CharacterView } from '../io/character';
 import { el, patchList, q, setAttr, setClass, setDisabled, setHidden, setText, setTitle, store, stored } from './dom';
+import { openExport } from './export-dialog';
 import { icon } from './icons';
 import { runCommand } from './run';
 import { Stage } from './stage';
 
 const VIEW = `<div class="ui-char-head"><h1 class="ui-char-title">No character</h1><span class="ui-char-where"></span>
-<div class="ui-char-tools"><button class="ui-btn ui-btn-ghost ui-char-formvis" type="button" title="Open the FormVis document this character was rigged from, to change its parts" hidden>${icon('layers')}<span>Open in FormVis</span></button><button class="ui-btn ui-btn-ghost ui-char-again" type="button" title="Rig again from the source, after changing it; edits made here since are not kept" hidden><span>Rig Again</span></button><button class="ui-icon-btn ui-char-undo" type="button" title="Undo the last character edit" aria-label="Undo the last character edit" disabled>${icon('undo')}</button><button class="ui-icon-btn ui-char-redo" type="button" title="Redo the character edit" aria-label="Redo the character edit" disabled>${icon('redo')}</button></div></div>
+<div class="ui-char-tools"><button class="ui-btn ui-btn-ghost ui-char-formvis" type="button" title="Open the FormVis document this character was rigged from, to change its parts" hidden>${icon('layers')}<span>Open in FormVis</span></button><button class="ui-btn ui-btn-ghost ui-char-again" type="button" title="Rig again from the source, after changing it; edits made here since are not kept" hidden><span>Rig Again</span></button><button class="ui-btn ui-btn-ghost ui-char-export" type="button" title="Send to FormVFX or FormCut, or export a video, frames, a still, a .clm file or a web page" hidden>${icon('export')}<span>Export</span></button><button class="ui-icon-btn ui-char-undo" type="button" title="Undo the last character edit" aria-label="Undo the last character edit" disabled>${icon('undo')}</button><button class="ui-icon-btn ui-char-redo" type="button" title="Redo the character edit" aria-label="Redo the character edit" disabled>${icon('redo')}</button></div></div>
 <div class="ui-char-work"><div class="ui-char-stage-col"><div class="ui-char-stage-host"></div><div class="ui-tl-split" role="separator" aria-orientation="horizontal" aria-label="Resize the timeline" tabindex="0"></div><section class="ui-timeline" aria-label="Timeline" tabindex="-1"></section></div><div class="ui-side" aria-label="Character panels">
 <section class="ui-group ui-group-pose"><div class="ui-group-head"><div class="ui-group-tabs" role="tablist" aria-label="Pose and faces"><button class="ui-group-tab is-active" type="button" role="tab" aria-selected="true" data-tab="pose">Pose</button><button class="ui-group-tab" type="button" role="tab" aria-selected="false" data-tab="faces">Faces</button><button class="ui-group-tab" type="button" role="tab" aria-selected="false" data-tab="motion">Motion</button><button class="ui-group-tab" type="button" role="tab" aria-selected="false" data-tab="voice">Voice</button></div></div><div class="ui-group-body" data-body="pose"></div><div class="ui-group-body" data-body="faces" hidden></div><div class="ui-group-body" data-body="motion" hidden></div><div class="ui-group-body" data-body="voice" hidden></div></section>
 <div class="ui-split" role="separator" aria-orientation="horizontal" aria-label="Resize Pose and Layers" tabindex="0"></div>
@@ -63,6 +64,8 @@ onShellMounted(({ hosts }) => {
   const again = q<HTMLButtonElement>(main, '.ui-char-again');
   formvis.addEventListener('click', () => { void runCommand('rig.open_in_formvis'); });
   again.addEventListener('click', () => { void runCommand('rig.again'); });
+  const exporting = q<HTMLButtonElement>(main, '.ui-char-export');
+  exporting.addEventListener('click', openExport);
   const scroll = q(main, '.ui-char-scroll');
   const tree = q<HTMLOListElement>(main, '.ui-char-tree');
   let editing: string | null = null;
@@ -79,6 +82,7 @@ onShellMounted(({ hosts }) => {
     setDisabled(redo, !s.open || !s.redo);
     setHidden(formvis, !(s.open && s.source && /\.(fvd|fmv|formvis)$/i.test(s.source)));
     setHidden(again, !(s.open && s.source));
+    setHidden(exporting, !s.open);
     setHidden(scroll, !s.open);
     const depth = depths(v.nodes);
     patchList<CharacterNode>(tree, v.nodes, {
