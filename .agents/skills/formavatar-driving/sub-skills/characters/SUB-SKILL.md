@@ -21,17 +21,24 @@ A character is a 2.5D figure in a `.clm` file: layered parts on triangle meshes,
    - `cmd_character_expressions`: expression names (faces) and viseme names (mouth shapes).
    - `cmd_character_clips`: animation clips with their length in frames and seconds.
 4. Pose: `cmd_character_pose` with `{param, value}` sets one param. A value outside the range is moved to its nearest end, and the answer says the value actually set: read it. `cmd_character_reset` returns every param to its default. A pose is never written to the file.
-5. Check: `cmd_character_check` lists what the model check finds; `count: 0` means nothing.
-6. Save: `cmd_character_save` with `{path}` writes the character to a full `.clm` path. It may replace the open character's own file; any other existing file is refused, so choose a new name. A demo character has no path of its own and must be saved somewhere new.
-7. `cmd_character_close` closes without saving.
+5. Edit, each one taken back by `cmd_character_undo` and put back by `cmd_character_redo`:
+   - `cmd_character_rename_node` with `{node, name}` and `cmd_character_rename_param` with `{param, name}` change a display name; ids never change, so keep using the id you read.
+   - `cmd_character_show_node` with `{node, shown}` hides or shows a part and what it holds.
+   - `cmd_character_set_depth` with `{node, depth}` sets drawing depth; among siblings a lower depth draws behind.
+   - `cmd_character_set_default` with `{param, value}` sets the rest value, held to the range like a pose.
+   - `cmd_character_node` with `{node}` reads one node back; `cmd_character_history` says how far undo and redo reach and whether there are unsaved edits. An edit to the value a thing already has records nothing.
+6. Check: `cmd_character_check` lists what the model check finds; `count: 0` means nothing.
+7. Save as a project with `cmd_project_save` (see `sub-skills/projects/SUB-SKILL.md`), or as a bare character file: `cmd_character_save` with `{path}` writes the character to a full `.clm` path. It may replace the open character's own file; any other existing file is refused, so choose a new name. A demo character has no path of its own and must be saved somewhere new.
+8. `cmd_character_close` closes without saving.
 
 ## Approval
 
-Reading never asks. `open`, `open_sample`, `pose`, `reset`, `save` and `close` change what the person sees or writes a file, so from outside the window each waits for the person to allow it. Say what you are about to do before a save. A declined change is not retried.
+Reading never asks. `open`, `open_sample`, `pose`, `reset`, every edit, `undo`, `redo`, `save` and `close` change what the person sees or writes a file, so from outside the window each waits for the person to allow it. Say what you are about to do before a save. A declined change is not retried.
 
 ## Traps
 
 - Params are posed one call each; to move the head, set each of its params in turn and read the answers.
-- There is no undo for poses or saves yet; `formavatar_undo` takes back notes only. Reset the pose with `cmd_character_reset`; a saved file stays saved.
+- Undo covers edits only. A pose is not an edit: reset it with `cmd_character_reset`. A saved file stays saved. `formavatar_undo` takes back notes, not the character; use `cmd_character_undo`.
+- The person sees every edit at once in the window's parts list and can undo it there with Mod+Z.
 - Opening another character replaces the open one without saving it.
 - Every change also goes out as a `character` event that the window listens for.
