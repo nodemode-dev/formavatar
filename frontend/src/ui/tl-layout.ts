@@ -62,6 +62,33 @@ onTimeline(({ head, root }) => {
     }, { once: true });
   });
 
+  const body = root.querySelector<HTMLElement>('.ui-tl-body');
+  const track = root.querySelector<HTMLElement>('.ui-tl-track');
+  let zoom = 1;
+  const setZoom = (z: number, anchor?: number): void => {
+    if (!body || !track) return;
+    const before = track.offsetWidth;
+    const at = anchor ?? body.clientWidth / 2;
+    const left = body.scrollLeft;
+    zoom = Math.min(16, Math.max(1, z));
+    track.style.width = `${zoom * 100}%`;
+    const ratio = track.offsetWidth / Math.max(1, before);
+    body.scrollLeft = (left + at) * ratio - at;
+    track.dispatchEvent(new Event('tl-zoom'));
+  };
+  const zoomBox = el(`<span class="ui-tl-zoom"><button class="ui-icon-btn" type="button" data-z="-1" title="Show more of the clip" aria-label="Zoom the timeline out">${icon('zoomOut')}</button><button class="ui-icon-btn" type="button" data-z="1" title="Show the clip in more detail" aria-label="Zoom the timeline in">${icon('zoomIn')}</button></span>`);
+  timing.before(zoomBox);
+  zoomBox.addEventListener('click', (e) => {
+    const z = (e.target as HTMLElement).closest<HTMLElement>('[data-z]')?.dataset.z;
+    if (z) setZoom(zoom * (z === '1' ? 1.5 : 1 / 1.5));
+  });
+  track?.addEventListener('wheel', (e) => {
+    if (!(e.ctrlKey || e.metaKey) || !body) return;
+    e.preventDefault();
+    setZoom(zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX - body.getBoundingClientRect().left);
+  }, { passive: false });
+  clipStore.onChange((s) => { if (!s.current) setZoom(1); });
+
   clipStore.onChange(paint);
   paint();
   paintFold();
