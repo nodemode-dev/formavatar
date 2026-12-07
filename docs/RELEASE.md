@@ -32,5 +32,20 @@ This repository holds no signing key, certificate or release token, and its work
 
 ## Before the first release
 
-- The desktop bundle needs the app's icons in `src-tauri/icons`; there are none yet.
+- `src-tauri/icons` holds the template's plain stand-in (the splash's F mark) so a bundle can be built; the owner's icon replaces it, as `src-tauri/HASHOUT_LOG.md` says how.
 - The app installs and starts on macOS, Windows and Linux from the installers of the family's candidate build.
+
+## Building the desktop app here
+
+On Linux, as run for 0.10.0:
+
+```
+sudo apt install libwebkit2gtk-4.1-dev libdbus-1-dev patchelf librsvg2-dev
+./formavatar install --lite
+./formavatar install-desktop
+./build_app --no-install
+```
+
+`./build_app` builds the window, freezes the engine with the character module (and its GPU renderer) into `src-tauri/engine`, and bundles a `.deb`, an `.rpm` and an AppImage under `src-tauri/target/release/bundle`. Check the frozen engine with `src-tauri/engine/formavatar-engine --selfcheck` (exit 0, `window` and `packs` ok, `web_player` ok). Export renders through Vulkan: on a machine without a GPU, Mesa's `mesa-vulkan-drivers` answer.
+
+On macOS (`./build_app`, which copies the app to Applications) and Windows (`build_app.bat`) the same steps apply with Xcode's command line tools or Visual Studio's C++ build tools. Neither has been run for this version; formcompiler's runners are the first.
