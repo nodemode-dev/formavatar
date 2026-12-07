@@ -1,4 +1,3 @@
-import hashlib
 import os
 import re
 
@@ -27,10 +26,6 @@ def _current_bytes() -> bytes:
 async def clm() -> Response:
     data = await run_in_threadpool(_current_bytes)
     return Response(content=data, media_type="application/octet-stream", headers={"Cache-Control": "no-store"})
-
-
-def thumb_key(path: str) -> str:
-    return hashlib.sha256(path.encode("utf-8")).hexdigest()[:32]
 
 
 def _thumb_file(key: str):
