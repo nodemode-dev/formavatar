@@ -2,6 +2,30 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## Unreleased
+
+Export: FormAvatar now sends a character to FormVFX and FormCut, and exports it as video, frames, a still, a .clm file or a web page.
+
+For the person using it:
+
+- Export (Mod+E, or the Export button in the character's head) leads with the Form apps. FormVFX gets an alpha PNG sequence with its voice, imported into the open composition as one sequence. FormCut gets a ProRes 4444 movie with alpha and sound, imported into its media library. Each app asks you to allow FormAvatar first. When it is not running, the files wait in the exports folder and the message says how to bring them in. The cards show which app is running.
+- Files, after the family: MP4 (H.264, on a background colour), WebM (VP9 with alpha), MOV (ProRes 4444 with alpha), an animated GIF, a folder of PNG frames with alpha and voice.wav, a PNG still of the pose, a copy of the character as .clm, and a web page that plays the character with catchlight's player.
+- Choose the clip, the whole clip or its loop range, a size (portrait, square, landscape or your own), a transparent or coloured background, and whether the voice placed on the clip comes along; the choices are kept.
+- A running export shows in the status bar with its frame count, a bar and a stop button; when it finishes, a button shows it in its folder.
+- The Stage has a still button that saves the pose as a PNG with alpha, and a Mesh toggle on the rail (W) that draws the selected part's triangles over the drawing.
+- Preferences, Export: the GPU that renders, the FFmpeg that encodes, and the exports folder.
+- Frames are drawn by the GPU on your computer and framed once for the whole clip, so the character stays in frame. Video uses an FFmpeg you already have; FormAvatar never downloads one.
+- Not yet: editing one part in FormVis, the mouth sheet, a managed voice install and one GPU device for the whole page; they move to 0.10.0.
+
+For developers:
+
+- `native/favatar-core`: `src/render.rs` (`Render` over catchlight-wgpu's headless `RenderContext`, following catchlight's command-line frame loop; `gpu()`) and `src/mesh.rs` (`mesh(node)`); 44 methods; capabilities name `renders`. catchlight-wgpu 0.8.0 without its profiler and wgpu 30.0.2 join the tree, all permissive.
+- `backend/app/export/`: `jobs.py` (one export at a time, `export` events, cancel), `ffmpeg.py` (found, never bundled), `render.py` (formats, framing options, `.part` files moved into place), `audio.py` (the placed takes mixed to the picture's length), `files.py` (`.clm`, web page, reveal) and `handoff.py` (FormVFX's `file.import` and FormCut's `media.import`, loopback only, no proxy, no redirects). Commands `export.formats`, `family`, `send`, `video`, `frames`, `still`, `clm`, `web`, `status` (with `wait`), `jobs`, `show`, `cancel` and `character.mesh`; 99 commands, 105 MCP tools.
+- Commands take null for an optional parameter as left out, and say "an integer".
+- The window: `ui/export-dialog.ts`, `ui/export-progress.ts`, the overlay and still button in `ui/stage.ts`, `styles/export.css`; the build copies `@catchlight/player` into `dist/embed-player`.
+- doctor names the GPU and FFmpeg; CI renders a frame on Mesa's lavapipe.
+- The skill packs reach 0.9.0 with the driving pack's `exporting` and the harness pack's `export-and-handoff` sub-skills.
+
 ## 0.8.0
 
 Voice and lip sync: FormAvatar now gives a character a voice, lip syncs it live on the Stage and bakes the lip sync into keys.
