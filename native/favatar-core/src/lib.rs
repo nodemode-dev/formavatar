@@ -1,7 +1,9 @@
 mod character;
+mod clips;
 mod edit;
 mod error;
 mod humanoid;
+mod parts;
 mod rig;
 
 use catchlight_core::extension::register_official;
@@ -12,7 +14,7 @@ use catchlight_extension_humanoid::Humanoid;
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 
-const METHODS: [&str; 30] = [
+const METHODS: [&str; 40] = [
     "summary",
     "tree",
     "params",
@@ -43,6 +45,16 @@ const METHODS: [&str; 30] = [
     "add_expression",
     "remove_expression",
     "zones",
+    "clip",
+    "set_clip",
+    "remove_clip",
+    "sample_clip",
+    "set_opacity",
+    "set_blend",
+    "blend_modes",
+    "motion",
+    "set_motion",
+    "move_node",
 ];
 
 #[pyfunction]

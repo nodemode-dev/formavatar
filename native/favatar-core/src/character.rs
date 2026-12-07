@@ -8,6 +8,7 @@ use pyo3::types::{PyBytes, PyDict};
 use crate::edit::{Edits, carry_pose, name, node_id};
 use crate::error::refused;
 use crate::humanoid;
+use crate::{clips, parts};
 
 #[pyclass(module = "favatar_core")]
 pub struct Character {
@@ -356,6 +357,72 @@ impl Character {
             .collect()
     }
 
+    fn clip(&self, name: &str) -> PyResult<String> {
+        clips::to_json(&clips::read(&self.model, name)?)
+    }
+
+    fn set_clip(&mut self, json: &str) -> PyResult<String> {
+        let mut next = self.model.clone();
+        let name = clips::write(&mut next, json)?;
+        self.commit(next)?;
+        Ok(name)
+    }
+
+    fn remove_clip(&mut self, name: &str) -> PyResult<()> {
+        let mut next = self.model.clone();
+        clips::remove(&mut next, name)?;
+        self.commit(next)
+    }
+
+    fn sample_clip(&self, name: &str, frame: f64) -> PyResult<Vec<(String, String, f32)>> {
+        clips::sample(&self.model, name, frame)
+    }
+
+    fn set_opacity(&mut self, node: &str, opacity: f64) -> PyResult<f32> {
+        let id = node_id(&self.model, node)?;
+        let mut next = self.model.clone();
+        let set = parts::set_opacity(&mut next, &id, opacity)?;
+        if parts::look(&self.model, &id).map(|l| l.0) != Some(set) {
+            self.commit(next)?;
+        }
+        Ok(set)
+    }
+
+    fn set_blend(&mut self, node: &str, blend: &str) -> PyResult<&'static str> {
+        let id = node_id(&self.model, node)?;
+        let mut next = self.model.clone();
+        let set = parts::set_blend(&mut next, &id, blend)?;
+        if parts::look(&self.model, &id).map(|l| l.1) != Some(set) {
+            self.commit(next)?;
+        }
+        Ok(set)
+    }
+
+    #[staticmethod]
+    fn blend_modes() -> Vec<&'static str> {
+        parts::blend_modes()
+    }
+
+    fn motion(&self) -> Vec<(String, String, f32, f32, Option<String>)> {
+        parts::motion(&self.model)
+    }
+
+    fn set_motion(&mut self, node: &str, period: f64, damping: f64) -> PyResult<(f32, f32)> {
+        let id = node_id(&self.model, node)?;
+        let mut next = self.model.clone();
+        let set = parts::set_motion(&mut next, &id, period, damping)?;
+        self.commit(next)?;
+        Ok(set)
+    }
+
+    fn move_node(&mut self, node: &str, index: usize) -> PyResult<usize> {
+        let id = node_id(&self.model, node)?;
+        let mut next = self.model.clone();
+        let at = parts::reorder(&mut next, &id, index)?;
+        self.commit(next)?;
+        Ok(at)
+    }
+
     fn clips<'py>(&self, py: Python<'py>) -> PyResult<Vec<Bound<'py, PyDict>>> {
         let Ok(animations) = self.model.extension::<Animations>() else {
             return Ok(Vec::new());
@@ -393,6 +460,10 @@ impl Character {
             row.set_item("parent", n.parent().map(|p| p.as_str()))?;
             row.set_item("enabled", n.properties.enabled)?;
             row.set_item("z", n.properties.z_order)?;
+            if let Some((opacity, blend)) = parts::look(&self.model, id) {
+                row.set_item("opacity", opacity)?;
+                row.set_item("blend", blend)?;
+            }
         }
         Ok(row)
     }
