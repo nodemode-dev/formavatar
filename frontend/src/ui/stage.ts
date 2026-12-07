@@ -1,4 +1,4 @@
-import { Player, fitCamera, startLipSync, type HitTester, type LipSync, type VoiceSource } from '@catchlight/player';
+import { Player, fitCamera, startLipSync, type HitTester, type LipSync, type ShapeReader, type VoiceSource } from '@catchlight/player';
 import { api, binary } from '../io/api';
 import { live } from '../io/live';
 import { playerRuntime } from '../io/runtime';
@@ -228,7 +228,10 @@ export class Stage {
   async listen(source?: VoiceSource): Promise<LipSync | null> {
     const player = this.player;
     if (!player) return null;
-    return startLipSync(player, source, { delaySound: source instanceof HTMLMediaElement });
+    const prefs = (await api.run('prefs.read').catch(() => null)) as { result?: { lip_sync?: string } } | null;
+    const reader: ShapeReader = prefs?.result?.lip_sync === 'formants' ? 'formants' : 'fitted';
+    if (player !== this.player) return null;
+    return startLipSync(player, source, { delaySound: source instanceof HTMLMediaElement, reader });
   }
 
   playClip(name: string): boolean {
