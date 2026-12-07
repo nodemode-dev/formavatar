@@ -46,6 +46,7 @@ class ExportDialog extends Dialog {
   private range: 'whole' | 'loop' = 'whole';
   private bg: 'transparent' | 'colour' = 'transparent';
   private poll = 0;
+  private asking = false;
   private readonly cards: HTMLElement;
   private readonly list: HTMLElement;
   private readonly clip: HTMLSelectElement;
@@ -234,14 +235,18 @@ class ExportDialog extends Dialog {
   }
 
   async show(): Promise<void> {
+    if (this.isOpen || this.asking) return;
     const view = clipStore.view();
     this.clip.replaceChildren(...view.names.map((n) => new Option(n, n)));
     if (view.current) this.clip.value = view.current.name;
+    this.asking = true;
     try {
       this.info = ((await api.run('export.formats')) as { result?: Formats }).result ?? null;
     } catch (err) {
       noticeError(err);
       return;
+    } finally {
+      this.asking = false;
     }
     if (!this.info) return;
     this.build(this.info);
