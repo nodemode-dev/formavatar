@@ -2,7 +2,7 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
-## Unreleased
+## 0.9.0
 
 Export: FormAvatar now sends a character to FormVFX and FormCut, and exports it as video, frames, a still, a .clm file or a web page.
 
