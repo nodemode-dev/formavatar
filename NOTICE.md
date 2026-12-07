@@ -31,6 +31,7 @@ The demo characters FormAvatar carries. Each is dedicated to the public domain b
 | Work | Licence | Where |
 | --- | --- | --- |
 | Lan, catchlight's sample character (hyperlogue/catchlight, `tests/models/lan.clm` at commit c6bb2f4, 11,513,086 bytes) | CC0-1.0 | `backend/app/data/characters/lan.clm` |
+| han-chuan, a catchlight sample character (hyperlogue/catchlight, `assets/characters/han-chuan.clm` at commit c6bb2f4, 7,459,710 bytes) | CC0-1.0 | `backend/app/data/characters/han-chuan.clm` |
 
 ### Window (frontend)
 
