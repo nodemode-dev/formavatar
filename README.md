@@ -49,11 +49,11 @@ Everything runs on your computer. The window, the command line and an agent in t
 ```sh
 git clone https://github.com/nodemode-dev/formavatar.git
 cd formavatar
-./formavatar_oc_install    # the engine's venv and the window's packages
+./formavatar_oc_install    # the engine's venv, the character module and the window's packages
 ./formavatar               # the window at http://localhost:6320
 ```
 
-On Windows use `formavatar_oc_install.bat` and `formavatar.bat`. `./formavatar doctor` checks the toolchain, the installs and the ports.
+On Windows use `formavatar_oc_install.bat` and `formavatar.bat`. `./formavatar doctor` checks the toolchain, the installs, the character module and the ports; `./formavatar install-native` rebuilds the character module alone.
 
 | Service | Address | Notes |
 | --- | --- | --- |
