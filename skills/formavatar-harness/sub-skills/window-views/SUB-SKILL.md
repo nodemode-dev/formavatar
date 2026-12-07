@@ -7,7 +7,14 @@ description: "Changing FormAvatar's window layout: the home and character views,
 
 ## Two views
 
-The app root carries `data-view`, `home` or `character` (`frontend/src/ui/views.ts`). Home (`ui/home.ts`) covers the panel and main area of the grid; the character view keeps its place hidden, so its rows survive a trip to Home. The view follows the engine's state: opening a character shows it, closing returns Home. To go Home with a character still open, call `showView('home')`; the topbar's Home button and Mod+Shift+H do that.
+The app root carries `data-view`, `home` or `character` (`frontend/src/ui/views.ts`). Home (`ui/home.ts`) covers the panel and main area of the grid; the character view keeps its place hidden, so its rows survive a trip to Home. The view follows the engine's state: opening a character shows it, closing returns Home. To go Home with a character still open, call `showView('home')`; the brand button and Mod+Shift+H do that. Back is `view.stage` (Alt+Left, in File), enabled on Home while a character is open; Home's Back to the character row, above every page and never removed, does the same and shows the reason when it is disabled.
+
+## The title bar (FormDeck's)
+
+- The brand (`button.ui-brand`, `data-cmd="view.home"`) opens Home and carries `aria-current` there. Then the menu bar, then the title tools.
+- The menu bar is `MENUS` in `ui/menu.ts`: File, Edit, View, Character, Window, Commands. An entry is `w:[id]` for a window command, `e:[name]` for an engine command, `-` for a separator. Add an item there, never a new top button or a separate menu; its keycap and disabled reason come from the command's own registration. One `.ui-menu` popup is moved under the open `.ui-menubar-item`; hover and Left/Right move between menus.
+- The title tools are `.ui-topbar-tools`: undo, redo and a separator (put there by `character-view.ts`), the palette, Export (`.ui-topbar-export`, last of the document's tools), the dock, Preferences (`.ui-topbar-prefs`). The theme is in View, not a button.
+- Under 900 px the brand shows only its mark, the menu names tighten and Export shows its icon only. Check at 1280, 1024 and 720 px that nothing overlaps.
 
 ## The first paint
 
