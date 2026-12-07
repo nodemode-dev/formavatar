@@ -1,5 +1,6 @@
 import json
 import threading
+import time
 from pathlib import Path
 
 from app.character import service as character
@@ -30,13 +31,15 @@ def _rig(kind: str, name: str, source: dict, build) -> dict:
         raise CommandError("A character is already being rigged. Wait for it to finish, then try again.")
     try:
         events.publish({"type": "rig", "change": "started", "kind": kind, "name": name})
+        began = time.monotonic()
         try:
             built = character.native_call(build)
         except CommandError as exc:
             events.publish({"type": "rig", "change": "failed", "kind": kind, "name": name, "why": str(exc)})
             raise
-        events.publish({"type": "rig", "change": "finished", "kind": kind, "name": name})
-        return character.open_rigged(built, name, source)
+        seconds = round(time.monotonic() - began, 1)
+        events.publish({"type": "rig", "change": "finished", "kind": kind, "name": name, "seconds": seconds})
+        return {**character.open_rigged(built, name, source), "seconds": seconds}
     finally:
         _busy.release()
 
