@@ -111,6 +111,7 @@ export class Stage {
       if (!box) {
         box = el('<div class="ui-stage-zone"><span class="ui-stage-zone-name"></span></div>');
         setText(q(box, '.ui-stage-zone-name'), name.replace(/_/g, ' '));
+        box.dataset.zone = name;
         this.zoneBoxes.set(name, box);
         this.zones.append(box);
       }
