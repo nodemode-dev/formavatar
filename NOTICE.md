@@ -32,6 +32,7 @@ FormAvatar's character runtime is catchlight (https://github.com/hyperlogue/catc
 | catchlight-extension-expressions 0.8.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: expressions and visemes |
 | catchlight-extension-animations 0.8.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: animation clips |
 | catchlight-editor-core 0.8.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: the edit history behind undo and redo |
+| catchlight-auto-rig 0.8.0, default features off (no `gpt`, so no network client) | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: rigging a character from named part layers (a FormVis document, a layered PSD or a layer folder) |
 | spade 2.15.1 (through catchlight-editor-core) | MIT OR Apache-2.0 | linked into the native module |
 | inochi2d, nijilive, inox2d (through catchlight) | BSD-2-Clause | texts in `LICENSES/catchlight-THIRD-PARTY-NOTICES.txt` |
 | inmath (through catchlight) | MIT | text in `LICENSES/catchlight-THIRD-PARTY-NOTICES.txt` |

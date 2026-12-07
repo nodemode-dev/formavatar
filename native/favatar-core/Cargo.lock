@@ -72,6 +72,25 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8f1fe948ff07f4bd06c30984e69f5b4899c516a3ef74f34df92a2df2ab535495"
 
 [[package]]
+name = "catchlight-auto-rig"
+version = "0.8.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4ac3a1f1e874225456cd9dd43314dbcc75d511896ab8fb21d8855c37760233d0"
+dependencies = [
+ "catchlight-core",
+ "catchlight-extension-expressions",
+ "flate2",
+ "glam",
+ "image",
+ "rayon",
+ "serde",
+ "serde_json",
+ "spade",
+ "thiserror",
+ "tracing",
+]
+
+[[package]]
 name = "catchlight-core"
 version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -262,6 +281,7 @@ checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
 name = "favatar-core"
 version = "0.1.0"
 dependencies = [
+ "catchlight-auto-rig",
  "catchlight-core",
  "catchlight-editor-core",
  "catchlight-extension-animations",
