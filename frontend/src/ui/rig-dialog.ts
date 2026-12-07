@@ -1,0 +1,100 @@
+import { api } from '../io/api';
+import { commands } from './commands';
+import { Dialog } from './dialogs';
+import { el, escapeHtml, q, setDisabled, setHidden, setText } from './dom';
+import { icon } from './icons';
+import { noticeError } from './notice';
+
+interface Row { layer?: string; name?: string; why?: string }
+interface Preview { name: string; width: number; height: number; parts: Row[]; skipped: Row[]; problems: Row[]; notes: Row[] }
+
+const BODY = `<section class="ui-rig-way is-primary"><h3 class="ui-rig-head">${icon('layers')}<span>From FormVis</span></h3>
+<p class="ui-note">The default way in: a FormVis document (.fvd) with one layer for each part that moves, named as the rigger reads them (face, front hair, eyewhite-l and so on).</p>
+<div class="ui-rig-row"><input class="ui-input ui-rig-fvd" type="text" placeholder="/Users/you/art/character.fvd" aria-label="FormVis document path" spellcheck="false"><button class="ui-btn" type="button" data-rig="preview">Preview</button><button class="ui-btn ui-btn-primary" type="button" data-rig="formvis">Rig</button></div>
+<div class="ui-rig-report" hidden></div></section>
+<details class="ui-rig-other"><summary>Other ways in</summary>
+<div class="ui-rig-way"><h3 class="ui-rig-head">A layered PSD</h3><div class="ui-rig-row"><input class="ui-input ui-rig-psd" type="text" placeholder="/Users/you/art/character.psd" aria-label="PSD path" spellcheck="false"><button class="ui-btn" type="button" data-rig="psd">Rig</button></div></div>
+<div class="ui-rig-way"><h3 class="ui-rig-head">A layer folder</h3><p class="ui-note">A folder of part pictures with an info.json, as some layer-separation tools write.</p><div class="ui-rig-row"><input class="ui-input ui-rig-folder" type="text" placeholder="/Users/you/art/character-layers" aria-label="Layer folder path" spellcheck="false"><button class="ui-btn" type="button" data-rig="folder">Rig</button></div></div>
+</details>
+<p class="ui-note ui-rig-status" role="status"></p>`;
+
+function list(title: string, rows: Row[]): string {
+  if (!rows.length) return '';
+  return `<p class="ui-rig-list-title">${escapeHtml(title)}</p><ul class="ui-rig-list">${rows.map((r) => `<li><b>${escapeHtml(r.layer ?? r.name ?? '')}</b>${r.why ? `: ${escapeHtml(r.why)}` : ''}</li>`).join('')}</ul>`;
+}
+
+class RigDialog extends Dialog {
+  private readonly status: HTMLElement;
+  private readonly report: HTMLElement;
+  private busy = false;
+
+  constructor() {
+    super('Rig a character', 'rig');
+    this.body.append(...Array.from(el(`<div>${BODY}</div>`).children));
+    this.status = q(this.body, '.ui-rig-status');
+    this.report = q(this.body, '.ui-rig-report');
+    this.body.addEventListener('click', (e) => {
+      const act = (e.target as HTMLElement).closest<HTMLElement>('[data-rig]')?.dataset.rig;
+      if (act) void this.act(act);
+    });
+    q(this.body, '.ui-rig-fvd').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); void this.act('preview'); } });
+  }
+
+  private field(cls: string): string {
+    return q<HTMLInputElement>(this.body, cls).value.trim();
+  }
+
+  private lock(on: boolean): void {
+    this.busy = on;
+    for (const b of Array.from(this.body.querySelectorAll<HTMLButtonElement>('[data-rig]'))) setDisabled(b, on);
+  }
+
+  private async act(act: string): Promise<void> {
+    if (this.busy) return;
+    const path = this.field(act === 'psd' ? '.ui-rig-psd' : act === 'folder' ? '.ui-rig-folder' : '.ui-rig-fvd');
+    if (!path) { setText(this.status, 'Give the full path first.'); return; }
+    this.lock(true);
+    setText(this.status, act === 'preview' ? 'Reading the document...' : 'Rigging; this takes a few seconds...');
+    try {
+      if (act === 'preview') {
+        const reply = (await api.run('rig.preview_formvis', { path })) as { result?: Preview };
+        const p = reply.result;
+        if (p) {
+          this.report.innerHTML = `<p class="ui-rig-list-title">${p.parts.length} part layer(s) on a ${p.width} by ${p.height} canvas</p>${list('Problems to fix in FormVis first', p.problems)}${list('Left out', p.skipped)}${list('Not used', p.notes)}`;
+          setHidden(this.report, false);
+          setText(this.status, p.problems.length ? 'Fix the problems in FormVis, save, and preview again.' : 'Ready to rig.');
+        }
+      } else {
+        await api.run(act === 'formvis' ? 'rig.formvis' : act === 'psd' ? 'rig.psd' : 'rig.folder', { path });
+        setText(this.status, '');
+        this.close();
+      }
+    } catch (err) {
+      setText(this.status, '');
+      noticeError(err);
+    } finally {
+      this.lock(false);
+    }
+  }
+
+  show(): void {
+    setText(this.status, '');
+    this.open(q(this.body, '.ui-rig-fvd'));
+  }
+}
+
+let dialog: RigDialog | null = null;
+
+export function openRig(): void {
+  dialog ??= new RigDialog();
+  dialog.show();
+}
+
+commands.add({
+  id: 'rig.open',
+  title: 'Rig a Character...',
+  summary: 'Rig a character from a FormVis document (the default), or from a layered PSD or a layer folder.',
+  icon: 'layers',
+  group: 'Window',
+  run: openRig,
+});
