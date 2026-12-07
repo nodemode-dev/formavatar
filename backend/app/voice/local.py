@@ -30,6 +30,11 @@ FILES = {
     "voices-v1.0.bin": ("https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/voices-v1.0.bin", "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d", 60_000_000),
 }
 LANGUAGES = ("en-us", "en-gb", "es", "fr-fr", "it", "pt-br", "ja", "cmn", "hi")
+SPOKEN = {"a": "en-us", "b": "en-gb", "e": "es", "f": "fr-fr", "i": "it", "p": "pt-br", "j": "ja", "z": "cmn", "h": "hi"}
+
+
+def language_of(voice: str) -> str:
+    return SPOKEN.get(voice[:1].lower(), "en-us")
 WORKER = """
 import json,sys,wave
 import numpy as np
@@ -127,7 +132,8 @@ def _worker_env() -> dict:
     return env
 
 
-def synthesise(text: str, voice: str, speed: float, language: str = "en-us") -> bytes:
+def synthesise(text: str, voice: str, speed: float, language: str | None = None) -> bytes:
+    language = language or language_of(voice)
     if not model_ready():
         raise CommandError("The local voice is not installed. Install it in Preferences, Voice (it downloads Kokoro once, about 350 MB), or run ./formavatar install.")
     where = interpreter()
