@@ -18,6 +18,18 @@ export const ICONS: Record<string, string> = {
   shown: s('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>'),
   hidden: s('<path d="M4 4l16 16"/><path d="M9.9 5.8A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3 3.8M6.4 7.4A17 17 0 0 0 2.5 12S6 18.5 12 18.5a9.4 9.4 0 0 0 4.3-1"/><path d="M10 10.2a3 3 0 0 0 4 4"/>'),
   character: s('<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>'),
+  home: s('<path d="M3.5 11L12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5.5h4V20"/>'),
+  recent: s('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+  trash: s('<path d="M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7"/>'),
+  agent: s('<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3.5V7M9 12.5v1.5M15 12.5v1.5"/>'),
+  settings: s('<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>'),
+  folder: s('<path d="M3.5 6.5h6l2 2.5h9v9.5h-17z"/>'),
+  offline: s('<path d="M4 4l16 16"/><path d="M7.5 18.5H17a3.5 3.5 0 0 0 1.3-6.75M15.6 7.4A5.5 5.5 0 0 0 7 9.5 4.5 4.5 0 0 0 5.2 17.6"/>'),
+  layers: s('<path d="M12 4l8.5 4.5L12 13 3.5 8.5z"/><path d="M3.5 12.5L12 17l8.5-4.5"/><path d="M3.5 16.5L12 21l8.5-4.5"/>'),
+  pin: s('<path d="M9 3.5h6l-1 5 3.5 3.5h-11L10 8.5z"/><path d="M12 12v8.5"/>'),
+  chevronLeft: s('<path d="M14.5 6l-6 6 6 6"/>'),
+  chevronRight: s('<path d="M9.5 6l6 6-6 6"/>'),
+  more: s('<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>'),
 };
 
 export function icon(name: string): string {
