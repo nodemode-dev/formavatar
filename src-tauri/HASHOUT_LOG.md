@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## Opening .fav projects from the system; menus and packages · 0.10.0 (src/open_files.rs, src/main.rs, tauri.conf.json)
+
+`fileAssociations` names `.fav` (role Editor, `application/x-formavatar`). A project reaches the shell three ways: as a launch argument, in the arguments of a second launch (the single-instance callback, with its working folder for a relative path), and on a Mac as `RunEvent::Opened`. All three go through `open_files::hand`, which queues the paths and, when the main window exists, evaluates a line that pushes them onto `window.__formavatarOpen` and calls `window.formavatarOpenProjects`; the window opens the last one with `project.open`. The queue is flushed again when the page finishes loading, so a project given before the window exists is not lost, and the window drains a queue it finds on start. Only existing files ending in `.fav` are taken. The category is GraphicsAndDesign, as FormMorpheus's is. The `.deb` depends on `libvulkan1` and the `.rpm` on `vulkan-loader`, the loader the export renderer opens; Mesa's drivers answer through it where there is no GPU. Built and run on Linux under Xvfb with no network (`unshare -rn`): the engine started, Home drew its thumbnails, Lan opened and a still was rendered. macOS and Windows not run.
+
 ## A stand-in icon until the owner's arrives · 0.10.0 (icons/, ../frontend/public/favicon.png)
 
 The bundle cannot be built without icons, and the owner draws the family's icons: no app may invent or borrow one. So `icons/` holds the template's plain stand-in, the same mark the splash shows (a rounded dark square with the letter F in Inter 600, `#222127` on `#34333a`, `#f7f7f7` letter), drawn at 1024 pixels and cut into the sizes `tauri.conf.json` names by `npx tauri icon`; the window's favicon is its 64 pixel size. When the owner's icon exists, `npx tauri icon owner-icon.png -o /tmp/icons` and copying `32x32.png`, `128x128.png`, `128x128@2x.png`, `icon.icns`, `icon.ico` and `icon.png` over these replaces it, with the splash's mark and the favicon in the same commit.
