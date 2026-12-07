@@ -1,0 +1,82 @@
+import { Player } from '@catchlight/player';
+import { api, binary } from '../io/api';
+import { live } from '../io/live';
+import { playerRuntime } from '../io/runtime';
+import { el, q, setClass, setHidden, setText } from './dom';
+
+const RELOAD = new Set(['opened', 'shown', 'hidden', 'moved', 'undone', 'redone', 'param_default', 'reset']);
+
+const VIEW = `<div class="ui-stage" aria-label="Stage"><div class="ui-stage-canvases"><canvas class="ui-stage-canvas"></canvas><canvas class="ui-stage-canvas" hidden></canvas></div>
+<div class="ui-stage-tools"><button class="ui-btn ui-btn-ghost" type="button" data-zone="">Whole</button><button class="ui-btn ui-btn-ghost" type="button" data-zone="head">Head</button></div>
+<p class="ui-stage-note" role="status" hidden></p></div>`;
+
+interface ParamRow { id: string; default: number; value: number }
+
+export class Stage {
+  readonly root: HTMLElement;
+  private readonly canvases: HTMLCanvasElement[];
+  private readonly note: HTMLElement;
+  private player: Player | null = null;
+  private front = 0;
+  private zone = '';
+  private ticket = 0;
+
+  constructor() {
+    this.root = el(VIEW);
+    this.canvases = Array.from(this.root.querySelectorAll<HTMLCanvasElement>('canvas'));
+    this.note = q(this.root, '.ui-stage-note');
+    this.root.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-zone]');
+      if (!b) return;
+      this.zone = b.dataset.zone ?? '';
+      this.player?.frame(this.zone || undefined);
+      for (const t of Array.from(this.root.querySelectorAll<HTMLElement>('[data-zone]'))) setClass(t, 'is-active', t === b);
+    });
+    setClass(q(this.root, '[data-zone=""]'), 'is-active', true);
+    new ResizeObserver(() => { this.player?.frame(this.zone || undefined); }).observe(this.root);
+    live.on('character', (msg) => this.receive(msg));
+  }
+
+  private say(text: string): void {
+    setText(this.note, text);
+    setHidden(this.note, !text);
+  }
+
+  private receive(msg: Record<string, unknown>): void {
+    const change = typeof msg.change === 'string' ? msg.change : '';
+    if (change === 'closed') { this.drop(); return; }
+    if (change === 'posed' && typeof msg.param === 'string' && typeof msg.value === 'number') { this.player?.setParam(msg.param, msg.value); return; }
+    if (RELOAD.has(change)) void this.load();
+  }
+
+  private drop(): void {
+    this.ticket++;
+    this.player?.dispose();
+    this.player = null;
+  }
+
+  async load(): Promise<void> {
+    const ticket = ++this.ticket;
+    try {
+      const [wasm, bytes] = await Promise.all([playerRuntime(), binary('GET', '/api/character/clm')]);
+      if (ticket !== this.ticket || !bytes) return;
+      const back = this.canvases[1 - this.front];
+      const player = await Player.create(wasm, back, bytes, { background: 'transparent' });
+      if (ticket !== this.ticket) { player.dispose(); return; }
+      const reply = (await api.run('character.params')) as { result?: { params?: ParamRow[] } };
+      for (const p of reply.result?.params ?? []) if (p.value !== p.default) player.setParam(p.id, p.value);
+      back.hidden = false;
+      player.frame(this.zone || undefined);
+      requestAnimationFrame(() => {
+        if (ticket !== this.ticket) return;
+        this.canvases[this.front].hidden = true;
+        this.player?.dispose();
+        this.player = player;
+        this.front = 1 - this.front;
+      });
+      this.say(player.loadWarnings.length ? `Drawn with ${player.loadWarnings.length} warning(s): ${player.loadWarnings[0]}` : '');
+    } catch (err) {
+      if (ticket === this.ticket) this.say(`The Stage could not draw this character: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+}
