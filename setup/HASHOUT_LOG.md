@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## The freeze carries the character module whole · 0.2.0 (freeze_backend, freeze_backend.bat)
+
+PyInstaller finds `favatar_core` through the engine's import, but `--collect-all favatar_core`, as FormVFX freezes `fvx_core`, also takes the package's metadata and the compiled library under whatever name maturin gave it on that platform. The freeze refuses before it starts when the module is not in the venv, rather than producing an engine whose self-check fails at the end. The engine's self-check reports the module (see `backend/HASHOUT_LOG.md`), so the freeze's last step proves it was packed. maturin is a build tool and is not collected.
+
 ## The doctor fails when the engine's venv lacks the character module · 0.2.0 (doctor, doctor.bat)
 
 Once the venv exists, the doctor imports `favatar_core` with the venv's Python and prints its version and file format, or a FAIL line: the engine's first command needs the module, so a venv without it is broken, not merely incomplete. Before the venv exists it says nothing about the module; the venv's own warning comes first. The `.bat` twin prints the same line without the version (one `-c` there keeps its quoting simple). Not run on Windows.
