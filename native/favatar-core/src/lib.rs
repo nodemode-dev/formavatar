@@ -1,11 +1,35 @@
 mod character;
 mod error;
 
+use catchlight_core::formats::clm::{FORMAT_VERSION, MAGIC};
 use pyo3::prelude::*;
+use pyo3::types::PyDict;
+
+const METHODS: [&str; 11] = [
+    "summary", "tree", "params", "pose", "reset", "tick", "save", "check", "controls", "expressions", "clips",
+];
+
+#[pyfunction]
+fn capabilities(py: Python<'_>) -> PyResult<Bound<'_, PyDict>> {
+    let out = PyDict::new(py);
+    out.set_item("module", env!("CARGO_PKG_VERSION"))?;
+    out.set_item("file_format", FORMAT_VERSION)?;
+    out.set_item("file_reads_previous", true)?;
+    out.set_item("sniff", MAGIC.to_vec())?;
+    out.set_item("methods", METHODS.to_vec())?;
+    Ok(out)
+}
+
+#[pyfunction]
+fn is_character(data: &[u8]) -> bool {
+    data.starts_with(&MAGIC)
+}
 
 #[pymodule]
 fn favatar_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("__version__", env!("CARGO_PKG_VERSION"))?;
     m.add_class::<character::Character>()?;
+    m.add_function(wrap_pyfunction!(capabilities, m)?)?;
+    m.add_function(wrap_pyfunction!(is_character, m)?)?;
     Ok(())
 }

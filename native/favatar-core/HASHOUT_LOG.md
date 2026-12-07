@@ -2,6 +2,10 @@
 
 Why the native character module is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## The module says what it can do, and sniffs a file before reading it · 0.2.0 (src/lib.rs)
+
+`capabilities()` gives the module's version, the character file format it writes (6, and that it reads the one before), the file's first eight bytes and the list of `Character` methods. The engine's self-check and doctor print it, so a frozen engine that carries an old module shows it. `METHODS` is kept by hand beside the methods; add a name there in the same commit as the method. `is_character(data)` only compares the first eight bytes, so the engine can tell a character file from anything else before it hands over a large file for a full read.
+
 ## Clips are listed with their length in frames and in seconds · 0.2.0 (Cargo.toml, src/character.rs)
 
 catchlight's animations extension keeps named clips of keyframes, timed in frames at a fixed seconds-per-frame step. `clips()` gives each clip's name, its length in frames, its step and its length in seconds, so neither the engine nor an agent has to know which unit a clip counts in. Playing a clip comes with the timeline in 0.7.0.
