@@ -47,3 +47,23 @@ def rig_psd(_doc, path: str) -> dict:
 )
 def rig_folder(_doc, path: str) -> dict:
     return service.rig_folder(path)
+
+
+@command(
+    "rig.again",
+    "Rig Again from the Source",
+    "Rig the open character again from the FormVis document (or the PSD or layer folder) it was rigged from, after the person changed it there. Edits made here since are not kept.",
+    own_state=True,
+)
+def rig_again(_doc) -> dict:
+    return service.rig_again()
+
+
+@command(
+    "rig.open_in_formvis",
+    "Open in FormVis",
+    "Open the FormVis document the open character was rigged from, in FormVis (the program this computer opens .fvd files with), to change its parts; then rig again.",
+    own_state=True,
+)
+def open_in_formvis(_doc) -> dict:
+    return service.open_in_formvis()

@@ -78,6 +78,41 @@ def rig_folder(path: str) -> dict:
     return _rig("folder", folder.name, {"formvis": None, "folder": str(folder)}, lambda: native.rig_layers(info, images))
 
 
+def rig_again() -> dict:
+    src = character.source()
+    if src.get("formvis"):
+        return rig_formvis(src["formvis"])
+    if src.get("psd"):
+        return rig_psd(src["psd"])
+    if src.get("folder"):
+        return rig_folder(src["folder"])
+    raise CommandError("The open character was not rigged here, so there is no source to rig again. Rig it from a FormVis document first.")
+
+
+def open_in_formvis() -> dict:
+    src = character.source().get("formvis")
+    if not src:
+        raise CommandError("The open character was not rigged from a FormVis document, so there is nothing to open in FormVis.")
+    file = Path(src)
+    if not file.is_file():
+        raise CommandError("The FormVis document %s is not there any more." % file)
+    import os
+    import subprocess
+    import sys
+
+    try:
+        if os.name == "nt":
+            os.startfile(str(file))
+        else:
+            opener = "open" if sys.platform == "darwin" else "xdg-open"
+            done = subprocess.run([opener, str(file)], capture_output=True, timeout=15, check=False)
+            if done.returncode != 0:
+                raise CommandError("This computer has no program set to open %s files, so FormVis did not open. Open %s in FormVis yourself." % (file.suffix, file))
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise CommandError("This computer could not open %s: %s. Open it in FormVis yourself." % (file.name, getattr(exc, "strerror", None) or exc)) from exc
+    return {"opened": str(file)}
+
+
 def preview_formvis(path: str) -> dict:
     return _public(formvis.read(path))
 

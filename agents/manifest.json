@@ -47,8 +47,10 @@
       "cmd_project_open",
       "cmd_project_save",
       "cmd_project_status",
+      "cmd_rig_again",
       "cmd_rig_folder",
       "cmd_rig_formvis",
+      "cmd_rig_open_in_formvis",
       "cmd_rig_preview_formvis",
       "cmd_rig_psd"
     ],
@@ -99,8 +101,10 @@
       "cmd_prefs_rendering",
       "cmd_project_open",
       "cmd_project_save",
+      "cmd_rig_again",
       "cmd_rig_folder",
       "cmd_rig_formvis",
+      "cmd_rig_open_in_formvis",
       "cmd_rig_psd"
     ],
     "transports": [

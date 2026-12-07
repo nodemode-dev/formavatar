@@ -76,6 +76,14 @@ def open_bytes(data: bytes, name: str, path: str | None, project: str | None = N
     return state()
 
 
+def source() -> dict:
+    with _lock:
+        current()
+        manifest = _open["manifest"] or {}
+        found = manifest.get("source")
+        return dict(found) if isinstance(found, dict) else {}
+
+
 def open_rigged(character, name: str, source: dict) -> dict:
     size = len(native_call(character.save))
     with _lock:
