@@ -12,6 +12,7 @@ FormAvatar looks like FormVis, FormDeck and the other Form apps. The language is
 - Colour from a token, never a literal. The Studio Dark layer is in `frontend/src/styles/tokens.css`: `--surface-0/1/2`, `--surface-raised`, `--surface-field`, `--group-head`, `--line-0..3`, `--cta-bg/text`, `--glass-*`, and the accent tints `--accent-soft/line/glow/ink/wash`, scaled by `--accent-intensity`. The accent never floods: an active chip is `--accent-soft` with an `--accent-line` border and `--accent-ink` text; the primary button is white (`.ui-btn-primary`).
 - Depth from surfaces and hairlines; shadows only for what floats (`--menu-shadow`, `--dialog-shadow`, `--glass-shadow`).
 - Every z-index is a `var(--z-*)` band. No scrollbar is drawn (`scrollbars.css` loads last).
+- No control is left to the engine's own drawing, which differs between Chromium and the desktop's WebKit: selects and number fields are restyled in `controls.css`, and a `details` takes `.ui-disclosure`, which draws its triangle from `currentColor`.
 - Appearances live in `frontend/src/ui/profiles.ts` (the fourteen, from FormVis) and the boot in `frontend/index.html` (`script#theme-boot`); keep the two tables the same. Light appearances set `data-theme="light"` on the root. Change the appearance only through `setProfile`, `setAccent` and `setIntensity` in `themes.ts`.
 
 ## The recipes
