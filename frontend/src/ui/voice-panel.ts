@@ -4,6 +4,7 @@ import { catalogue } from '../io/catalogue';
 import { clipStore } from '../io/clips';
 import { takeStore, type Take } from '../io/takes';
 import { bakeTake } from './bake';
+import { commands } from './commands';
 import { onCharacterView } from './character-view';
 import { el, patchList, q, setAttr, setClass, setHidden, setText } from './dom';
 import { icon } from './icons';
@@ -131,6 +132,21 @@ onCharacterView(({ voice, stage }) => {
     if (sync && !playing) { stopPreview(); return; }
     stopPreview();
     void stage.listen().then((s) => { sync = s; setClass(mic, 'is-on', Boolean(s)); }).catch(() => notice('The microphone could not be opened.', 'error'));
+  });
+
+  stage.root.addEventListener('stage-loaded', stopPreview);
+
+  commands.add({
+    id: 'voice.line',
+    title: 'Say a Line',
+    summary: 'Open Voice and put the cursor in the script box, to type a line and Speak it.',
+    icon: 'voice',
+    group: 'Voice',
+    keys: 'S',
+    run: () => {
+      voice.closest('.ui-group')?.querySelector<HTMLElement>('[data-tab="voice"]')?.click();
+      text.focus();
+    },
   });
 
   takeStore.onChange((t) => { void api.run('character.status').then((r) => { open = Boolean((r as { result?: { open?: boolean } }).result?.open); paint(t); }); });
