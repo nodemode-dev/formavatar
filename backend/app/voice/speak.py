@@ -34,7 +34,8 @@ def voices() -> dict:
     server, model, voice = _server()
     if prefs.read()["voice_engine"] == "local":
         found = local.voices()
-        return {"engine": "local", "model": "kokoro-v1.0", "voice": voice, "voices": found or [voice], "listed": bool(found), **{"local": local.status()}}
+        named = found or [voice]
+        return {"engine": "local", "model": "kokoro-v1.0", "voice": voice, "voices": named, "languages": {v: local.language_of(v) for v in named}, "listed": bool(found), **{"local": local.status()}}
     try:
         raw = json.loads(_call(server + "/audio/voices"))
     except (CommandError, ValueError):
