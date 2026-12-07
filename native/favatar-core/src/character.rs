@@ -87,6 +87,17 @@ impl Character {
         let data = self.model.to_clm_bytes().map_err(|why| refused("unwritable", why))?;
         Ok(PyBytes::new(py, &data))
     }
+
+    fn check<'py>(&self, py: Python<'py>) -> PyResult<Vec<Bound<'py, PyDict>>> {
+        let mut out = Vec::new();
+        for warning in self.model.check() {
+            let row = PyDict::new(py);
+            row.set_item("node", warning.node.as_ref().map(|n| n.as_str()))?;
+            row.set_item("message", warning.message)?;
+            out.push(row);
+        }
+        Ok(out)
+    }
 }
 
 impl Character {
