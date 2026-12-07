@@ -76,6 +76,14 @@ def open_bytes(data: bytes, name: str, path: str | None, project: str | None = N
     return state()
 
 
+def open_rigged(character, name: str, source: dict) -> dict:
+    size = len(native_call(character.save))
+    with _lock:
+        _open.update(character=character, path=None, name=name, bytes=size, saved=-1, project=None, manifest={"name": name, "source": source})
+    changed("opened")
+    return state()
+
+
 def open_path(path: str) -> dict:
     file = Path(path).expanduser()
     if not file.is_absolute():
