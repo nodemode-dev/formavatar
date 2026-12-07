@@ -38,7 +38,7 @@ Reading never asks. `open`, `open_sample`, `pose`, `reset`, every edit, `undo`, 
 ## Traps
 
 - Params are posed one call each; to move the head, set each of its params in turn and read the answers.
-- Undo covers edits only. A pose is not an edit: reset it with `cmd_character_reset`. A saved file stays saved. `formavatar_undo` takes back notes, not the character; use `cmd_character_undo`.
+- Undo covers edits only. A pose is not an edit: reset it with `cmd_character_reset`. A saved file stays saved. `formavatar_undo` and `cmd_character_undo` both take back the character's edits; the fixed tool takes a `steps` count.
 - The person sees every edit at once in the window's parts list and can undo it there with Mod+Z.
-- Opening another character replaces the open one without saving it.
+- Up to eight characters are open at once, one per tab in the window. Opening another adds a tab and makes it the open one (or returns to the tab that already holds that project, file or demo); nothing is closed or lost. Every command acts on the open one only: read `cmd_character_tabs` (each tab's `id`, `name`, `active`, `unsaved`) and `cmd_character_switch` with `{tab}` before working on another, and say so, because the person's window switches with you. `cmd_character_close` closes the open one, or `{tab}`, without saving; check `unsaved` first.
 - Every change also goes out as a `character` event that the window listens for.

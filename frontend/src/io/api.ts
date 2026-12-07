@@ -1,5 +1,3 @@
-export interface Note { id: string; text: string }
-export interface NotesDoc { notes: Note[]; revision: number }
 export interface Health { ok: boolean; version?: string; started?: number; restart?: boolean }
 
 export class ApiError extends Error {
@@ -105,8 +103,5 @@ export async function binary(method: 'GET' | 'PUT', path: string, body?: Blob): 
 export const api = {
   health: (): Promise<Health> => call('GET', '/api/health'),
   commands: (): Promise<unknown> => call('GET', '/api/commands'),
-  doc: (): Promise<NotesDoc> => call('GET', '/api/doc'),
   run: (name: string, params: Record<string, unknown> = {}): Promise<unknown> => call('POST', '/api/commands/run', { name, params }),
-  undo: (): Promise<unknown> => call('POST', '/api/undo'),
-  redo: (): Promise<unknown> => call('POST', '/api/redo'),
 };

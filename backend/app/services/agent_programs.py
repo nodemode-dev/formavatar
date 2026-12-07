@@ -26,7 +26,7 @@ SKILL = "formavatar-driving"
 SKIP_FILES = {".DS_Store"}
 TITLES = {"claude": "Claude Code", "codex": "Codex", "cursor": "Cursor", "antigravity": "Antigravity"}
 NOTE = ("You are running in a tab of the agent dock inside FormAvatar, the app open on this computer. "
-        "The formavatar_tab MCP server is that window's engine: its formavatar_* tools act on the notes shown there, and the person sees every change. "
+        "The formavatar_tab MCP server is that window's engine: its formavatar_* tools act on the character open there, and the person sees every change. "
         "Use the formavatar-driving skill when it is available.")
 _cache: dict = {"at": 0.0, "value": None}
 _open_lock = threading.Lock()

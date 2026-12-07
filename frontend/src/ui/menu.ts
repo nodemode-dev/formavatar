@@ -1,6 +1,6 @@
 import { onShellMounted } from '../app';
 import { catalogue, type CatalogueCommand } from '../io/catalogue';
-import { commands, keyLabel, type WindowCommand } from './commands';
+import { commands, keyCaps, keyLabel, type WindowCommand } from './commands';
 import { el, patchList, q, setAttr, setHidden, setHtml, setText, setTitle } from './dom';
 import { icon } from './icons';
 import { barFloor, menuCap, MORE_PILL, moreHint } from './menu-fit';
@@ -13,7 +13,7 @@ const ITEM = '<button class="ui-menu-item" type="button" role="menuitem"><span c
 function fill(node: HTMLElement, item: Item): void {
   setHtml(q(node, '.ui-menu-icon'), icon(item.icon), item.icon);
   setText(q(node, '.ui-menu-label'), item.label);
-  setText(q(node, '.ui-menu-meta'), item.meta);
+  setHtml(q(node, '.ui-menu-meta'), keyCaps(item.meta), item.meta);
   setTitle(node, item.why);
   (node as HTMLButtonElement).disabled = !item.enabled;
 }

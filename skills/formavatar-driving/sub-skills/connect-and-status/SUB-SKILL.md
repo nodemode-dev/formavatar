@@ -13,9 +13,9 @@ The server is the launcher's `mcp` command: `[checkout]/formavatar mcp` on stdio
 
 ## The first calls
 
-1. `formavatar_status`: `app`, `version`, `revision`, `notes` (the count), `commands`, `data_folder`, `engine` (`running` when the window's engine answers, `headless` when this server works alone), and `outside_agents`, the person's standing choice: `ask`, `allowed` or `blocked`.
+1. `formavatar_status`: `app`, `version`, `revision`, `character` (the open character's name, or null), `commands`, `data_folder`, `engine` (`running` when the window's engine answers, `headless` when this server works alone), and `outside_agents`, the person's standing choice: `ask`, `allowed` or `blocked`.
 2. `formavatar_list_commands`: every command with its name, title, summary, parameters, read-only flag and its `cmd_` tool. This is the catalogue the window's palette shows.
-3. `formavatar_get_doc`: `{notes: [{id, text}], revision}`. The revision rises by one with every change, undo and redo included, whoever made it.
+3. `formavatar_get_doc`: the open character's state (`open`, `revision`, `name`, `path`, `project`, `unsaved`, `undo`, `redo`), its `summary` (nodes, params, textures, roots) and its `clips`; with none open, `{open: false, revision}`. The revision rises by one with every change, undo and redo included, whoever made it.
 
 ## When a change waits
 
@@ -33,5 +33,5 @@ A refusal says which of these it was. When the person declines, do not send the 
 ## Results and errors
 
 - A command's result is `{ok, command, result, revision}`; undo and redo answer `{revision, labels, label}` with the titles of the steps taken back or put back.
-- A bad call is refused with one plain sentence: a missing or mistyped parameter, a note id that does not exist, empty or too long text, an unknown tool. Fix the call; do not repeat it unchanged.
+- A bad call is refused with one plain sentence: a missing or mistyped parameter, a node, clip or take that does not exist, empty or too long text, an unknown tool. Fix the call; do not repeat it unchanged.
 - A tool the server does not list does not exist. Use `formavatar_execute` with a name from `formavatar_list_commands`, never a guessed tool name.

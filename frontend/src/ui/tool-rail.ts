@@ -1,6 +1,6 @@
 import { onShellMounted } from '../app';
-import { commands } from './commands';
-import { el, setAttr, setClass } from './dom';
+import { commands, keyCaps, keyLabel } from './commands';
+import { el, q, setAttr, setClass, setHidden, setHtml, setText } from './dom';
 import { icon } from './icons';
 import { flip, onTools, tools, useTool, type Tool, type Toggle } from './stage-tools';
 
@@ -28,6 +28,29 @@ for (const t of RAIL) {
   });
 }
 
+const TIP_DELAY_MS = 350;
+let tip: HTMLElement | null = null;
+let tipTimer = 0;
+
+/** The family's rail flyout: the tool's name and its key as a cap, beside the rail, in place of the system tooltip. */
+function showTip(b: HTMLElement, label: string, keys: string, delay = TIP_DELAY_MS): void {
+  window.clearTimeout(tipTimer);
+  tipTimer = window.setTimeout(() => {
+    tip ??= (document.getElementById('overlay-root') ?? document.body).appendChild(el('<div class="ui-rail-tip" role="tooltip" hidden><span class="ui-rail-tip-label"></span><span class="ui-rail-tip-keys"></span></div>'));
+    setText(q(tip, '.ui-rail-tip-label'), label);
+    setHtml(q(tip, '.ui-rail-tip-keys'), keyCaps(keyLabel(keys)), keys);
+    const r = b.getBoundingClientRect();
+    tip.style.left = `${Math.round(r.right + 8)}px`;
+    tip.style.top = `${Math.round(r.top + r.height / 2)}px`;
+    setHidden(tip, false);
+  }, delay);
+}
+
+function hideTip(): void {
+  window.clearTimeout(tipTimer);
+  if (tip) setHidden(tip, true);
+}
+
 onShellMounted(({ hosts }) => {
   const rail = hosts.panel;
   rail.setAttribute('aria-label', 'Stage tools');
@@ -37,9 +60,13 @@ onShellMounted(({ hosts }) => {
   RAIL.forEach((t, i) => {
     if (i > 0 && RAIL[i - 1].kind !== t.kind) rail.append(el('<span class="ui-rail-dash" aria-hidden="true"></span>'));
     const b = el<HTMLButtonElement>(`<button class="ui-rail-tool" type="button">${icon(t.glyph)}</button>`);
-    b.title = `${t.title} (${t.keys})`;
     setAttr(b, 'aria-label', t.title);
-    b.addEventListener('click', () => commands.get(`stage.${t.id}`)?.run());
+    setAttr(b, 'aria-keyshortcuts', t.keys);
+    b.addEventListener('click', () => { hideTip(); commands.get(`stage.${t.id}`)?.run(); });
+    b.addEventListener('pointerenter', () => showTip(b, t.title, t.keys));
+    b.addEventListener('focus', () => showTip(b, t.title, t.keys, 0));
+    b.addEventListener('pointerleave', hideTip);
+    b.addEventListener('blur', hideTip);
     buttons.set(t.id, b);
     rail.append(b);
   });

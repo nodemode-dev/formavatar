@@ -2,6 +2,27 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.11.0
+
+The Form family's last controls and panels, several characters open at once, and the template's example notes gone.
+
+For the person using it:
+
+- Open several characters at once, one per tab in the character's head, each with its own undo. Opening a character adds a tab, or goes back to the tab that already has it. A dot marks unsaved edits, and closing such a tab asks first. Next and Previous Character are Mod+Alt+Right and Left; Home lists the other open characters beside Back.
+- Every list is the family's dropdown: a button and a rounded list with a tick on the chosen item, the same in the desktop app as in a browser. Typing letters jumps to the option.
+- Notices show as toasts over the Stage instead of in the status bar.
+- Menus show shortcuts as key caps, and the Stage tools show their name and key beside the rail.
+- The side column folds to a strip of icons to give the Stage room; an icon opens its panel. Its panels move: drag a group's grip to put Layers above Pose, or a tab along its row. Preferences, Appearance, Put the panels back undoes it.
+- Preferences, Voice, Lip sync: read voices with catchlight's fitted shapes (the default) or by rule from the vowels' formants, for Bake and the Stage.
+
+For developers:
+
+- The template's notes document and the `note.*` commands are removed. `formavatar_get_doc` returns the open character's state, summary and clips; `formavatar_undo` and `formavatar_redo` step the character's edits; `formavatar_status` names the open character; the CLI's `doc`, `undo` and `redo` follow.
+- `character.tabs` and `character.switch`; `character.close` takes a `tab`. The service rebinds `_open` and `_steps` to the active tab; exports and Speak hold the character they were asked for.
+- `prefs.lip_sync`; the native `listen` takes `reader`.
+- `mcp_smoke.py` opens Lan, renames and undoes, then opens a second character and switches back.
+- The design inventory reads 31 of 32: the dialog recipe is in place through `--scrim-filter`, which the probe does not follow.
+
 ## 0.10.0
 
 Desktop readiness: the Linux desktop app is built and run with the network off, projects open from the file manager, the window is checked in the desktop's WebKit, and a character can get its mouths and blink from your own drawings.

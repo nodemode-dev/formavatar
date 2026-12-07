@@ -1,6 +1,6 @@
 use catchlight_core::Model;
 use catchlight_extension_expressions::authoring::{self as faces, OnExisting};
-use catchlight_extension_expressions::{LIP_SYNC_VISEMES, LipSync};
+use catchlight_extension_expressions::{LIP_SYNC_VISEMES, LipSync, ShapeReader};
 use pyo3::PyResult;
 
 use crate::error::refused;
@@ -14,7 +14,23 @@ pub struct Heard {
     pub latency: f32,
 }
 
-pub fn listen(samples: &[f32], sample_rate: u32, frame_seconds: f64) -> PyResult<Heard> {
+pub fn reader(name: &str) -> PyResult<ShapeReader> {
+    match name {
+        "fitted" => Ok(ShapeReader::Fitted),
+        "formants" => Ok(ShapeReader::Formants),
+        _ => Err(refused(
+            "bad_reader",
+            format!("the lip-sync reader is fitted or formants, not {name}"),
+        )),
+    }
+}
+
+pub fn listen(
+    samples: &[f32],
+    sample_rate: u32,
+    frame_seconds: f64,
+    shapes: ShapeReader,
+) -> PyResult<Heard> {
     if !(8_000..=192_000).contains(&sample_rate) {
         return Err(refused(
             "bad_rate",
@@ -26,7 +42,7 @@ pub fn listen(samples: &[f32], sample_rate: u32, frame_seconds: f64) -> PyResult
     }
     let step = ((frame_seconds * f64::from(sample_rate)).round() as usize).max(1);
     let latency = LipSync::latency(sample_rate);
-    let mut sync = LipSync::new(sample_rate);
+    let mut sync = LipSync::with_reader(sample_rate, shapes);
     let mut rows = Vec::with_capacity(samples.len() / step + 1);
     for (i, chunk) in samples.chunks(step).enumerate() {
         sync.push(chunk);
@@ -46,16 +62,19 @@ pub fn listen(samples: &[f32], sample_rate: u32, frame_seconds: f64) -> PyResult
 
 /// Reads a voice the way the player's lip sync does, one row per frame:
 /// the time the mouth should show it (already moved earlier by the latency),
-/// the weight of each lip-sync viseme, and the level.
+/// the weight of each lip-sync viseme, and the level. `reader` is `fitted`
+/// (catchlight's default, its fitted shapes) or `formants` (rules only).
 #[pyo3::pyfunction]
-#[pyo3(name = "listen")]
+#[pyo3(name = "listen", signature = (samples, sample_rate, frame_seconds, reader = "fitted"))]
 pub fn listen_py(
     py: pyo3::Python<'_>,
     samples: Vec<f32>,
     sample_rate: u32,
     frame_seconds: f64,
+    reader: &str,
 ) -> PyResult<Listened> {
-    let heard = py.detach(|| listen(&samples, sample_rate, frame_seconds))?;
+    let shapes = self::reader(reader)?;
+    let heard = py.detach(|| listen(&samples, sample_rate, frame_seconds, shapes))?;
     Ok((heard.visemes, heard.rows, heard.latency))
 }
 

@@ -92,7 +92,7 @@ function errorKind(err: unknown): DockErrorKind | null {
 
 export function formavatarDock(): DockAdapter<Extra> {
   return {
-    words: { app: WORDS.app, noun: WORDS.noun, lead: LEAD, example: 'add a note that says hello', start: WORDS.start },
+    words: { app: WORDS.app, noun: WORDS.noun, lead: LEAD, example: 'open Lan and make her wave for two seconds', start: WORDS.start },
     placement: {
       mode: 'own',
       storage: { key: 'formavatar.agentDock' },

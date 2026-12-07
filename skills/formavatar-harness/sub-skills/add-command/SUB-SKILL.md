@@ -10,28 +10,35 @@ Load `sub-skills/laws-and-logs/SUB-SKILL.md` first. A command is the only way an
 ## Where commands live
 
 - `backend/app/cmd/registry.py`: the `@command` decorator, `Param`, `CommandError`, and the catalogue every surface reads. Do not edit it to add a command.
-- `backend/app/cmd/commands/`: one module per area. `registry.load_modules()` imports every module in this package, so a new module needs no list edited anywhere. `notes.py` holds `note.add`, `note.remove` and `note.clear`.
-- `backend/app/cmd/runner.py`: runs a command by name. A command that changes something runs inside `doc.change(title, ...)`, which takes the undo snapshot, bumps the revision, saves and tells the window; if the command raises, the notes are put back. A read-only command runs under the document's lock and changes nothing.
+- `backend/app/cmd/commands/`: one module per area. `registry.load_modules()` imports every module in this package, so a new module needs no list edited anywhere. `character.py` holds the character commands, `clip.py`, `take.py`, `rig.py`, `export.py`, `project.py`, `library.py` and `prefs.py` the rest.
+- `backend/app/cmd/runner.py`: runs a command by name and answers `{ok, command, result, revision}`, the revision from the character service. There is no shared document: each area's service keeps its own state, and the open character keeps its own undo (catchlight's `ModelHistory` in the native module, plus committed poses), which `runner.undo` and `runner.redo` step.
 
 ## Steps
 
-1. Pick an id in the form `area.verb` (`note.add`), a title in title case (`Add Note`) and one sentence that says what it does. Every command needs all three (clause 5.2 of the Form App Contract).
+1. Pick an id in the form `area.verb` (`clip.rename`), a title in title case (`Rename Clip`) and one sentence that says what it does. Every command needs all three (clause 5.2 of the Form App Contract).
 2. Write the function in the area's module, or a new module under `backend/app/cmd/commands/`:
 
    ```python
    @command(
-       "note.rename",
-       "Rename Note",
-       "Give the note with the given id new text.",
-       params=(Param("id", "string", "The id of the note.", True, 40), Param("text", "string", "The new text.", True, TEXT_MAX)),
+       "character.rename_node",
+       "Rename Node",
+       "Give one node of the open character a new name; its id stays the same. Undo takes it back.",
+       params=(
+           Param("node", "string", "The node's id, as character.tree lists it.", True, 200),
+           Param("name", "string", "The new name, with at least one letter.", True, 200),
+       ),
+       own_state=True,
    )
-   def rename(doc, id: str, text: str) -> dict:
-       ...
-       return {"note": note}
+   def rename_node(_doc, node: str, name: str) -> dict:
+       service.unlocked(node)
+       named = service.edit("renamed", "rename_node", node, name, node=node)
+       return {"node": node, "name": named}
    ```
 
-   The function takes the document and the parameters by name and returns a small dict. It refuses bad input with `CommandError("A plain sentence.")`, which every surface shows as it is. Parameter types are `string`, `integer`, `number` and `boolean`; give strings a maximum length. Pass `read_only=True` for a command that only reads; the window's palette shows what it returns. Pass `window_only=True` for a command only the person may start from the window (one that fetches from the network or asks for a file, say): the command line and every agent are refused it at once, before any question is asked, with a sentence that says to ask the person to run it there.
-3. Change only `doc.notes` (or the state your app adds to the document) inside the function; never write files, start processes or keep state of your own there. Anything the window must show comes from the document, never from the command's return value alone. The one exception is a command declared with `own_state=True`, such as every `character.*` command: it runs with no document (its first argument is `None`), works through its own service (`backend/app/character/service.py`), which keeps the open character, writes a file only through a checked path and publishes a `character` event for the window, and leaves the notes' undo history alone.
+   (`character.rename_node` as it is in `character.py`; `rename_node` is the native module's method.)
+
+   The function takes an unused first argument (kept so every command has one signature) and the parameters by name and returns a small dict. It refuses bad input with `CommandError("A plain sentence.")`, which every surface shows as it is. Parameter types are `string`, `integer`, `number` and `boolean`; give strings a maximum length. Pass `read_only=True` for a command that only reads; the window's palette shows what it returns. Pass `window_only=True` for a command only the person may start from the window (one that fetches from the network or asks for a file, say): the command line and every agent are refused it at once, before any question is asked, with a sentence that says to ask the person to run it there.
+3. Work through the area's service, never in the command: a character edit goes through `service.edit(change, method, ...)` (`backend/app/character/service.py`), which records the undo step, raises the revision and publishes a `character` event for the window; files are written only through a checked path. Anything the window must show comes from such an event, never from the command's return value alone. Declare every command `own_state=True`, as all of them are.
 4. Run `./formavatar agents sync`. It rewrites `agents/manifest.json` and the generated tool reference in the formavatar-driving pack, and mirrors the skills. The MCP server gains one tool for the command; read its name from `tools/list`, never guess it.
 5. Verify: the selfcheck (its `commands` count goes up by one), `./formavatar cli commands [id]` to see the entry, `./formavatar cli run [id] key=value --settings-dir ''` once on a throwaway folder, `./formavatar agents sync --check`, then `scripts/mcp_smoke.py`. Log the decision in `backend/HASHOUT_LOG.md` in the same commit.
 

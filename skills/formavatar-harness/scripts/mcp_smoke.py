@@ -4,7 +4,8 @@
 usage: mcp_smoke.py [--root DIR] [--timeout SECONDS]
 Starts "./formavatar mcp --headless" with a throwaway data folder in which the person has allowed this one client (as the
 window's "always allow" would), runs initialize, tools/list, formavatar_status,
-formavatar_get_doc, the note.add tool, formavatar_get_doc, formavatar_undo and formavatar_get_doc, then closes stdin.
+the demo character Lan opened, formavatar_get_doc, a rename of one of her nodes, formavatar_get_doc, formavatar_undo and
+formavatar_get_doc, then Han Chuan opened in a second tab and a switch back to Lan, then closes stdin.
 exit 0 every step passed, 1 a step failed, 2 the server could not be started.
 """
 import argparse
@@ -20,7 +21,10 @@ import threading
 
 DEFAULT_TIMEOUT = 60.0
 FIXED_TOOLS = ("formavatar_status", "formavatar_list_commands", "formavatar_execute", "formavatar_undo", "formavatar_redo", "formavatar_get_doc")
-NOTE_TEXT = "mcp smoke note"
+SAMPLE = "lan"
+SECOND = "han-chuan"
+NODE = "mg-body"
+NEW_NAME = "mcp smoke"
 CLIENT = "mcp_smoke"
 
 
@@ -83,11 +87,16 @@ def allow_in(folder, client):
         f.write(json.dumps(body, indent=2) + "\n")
 
 
-def note_count(doc):
-    for holder in (doc, doc.get("doc") if isinstance(doc, dict) else None):
-        if isinstance(holder, dict) and isinstance(holder.get("notes"), list):
-            return len(holder["notes"])
-    raise RuntimeError("the document has no notes list: %s" % json.dumps(doc)[:300])
+def undo_depth(doc):
+    if isinstance(doc, dict) and doc.get("open") is True and isinstance(doc.get("undo"), int):
+        return doc["undo"]
+    raise RuntimeError("the document is not an open character: %s" % json.dumps(doc)[:300])
+
+
+def node_name(session):
+    reply = session.call("cmd_character_node", {"node": NODE})
+    found = reply.get("result", reply) if isinstance(reply, dict) else {}
+    return found.get("name") if isinstance(found, dict) else None
 
 
 def main():
@@ -115,18 +124,30 @@ def main():
         names = [t["name"] for t in session.rpc("tools/list")["result"]["tools"]]
         missing = [n for n in FIXED_TOOLS if n not in names]
         steps.append(("tools/list", not missing, "%d tools%s" % (len(names), "; missing " + ", ".join(missing) if missing else "")))
-        add = next((n for n in names if n.endswith("note_add")), None)
-        if add is None:
-            raise RuntimeError("no tool for note.add in %s" % ", ".join(names))
+        for tool in ("cmd_character_open_sample", "cmd_character_rename_node", "cmd_character_node", "cmd_character_switch"):
+            if tool not in names:
+                raise RuntimeError("no tool %s in %s" % (tool, ", ".join(names)))
         session.call("formavatar_status")
         steps.append(("formavatar_status", True, "answered"))
-        before = note_count(session.call("formavatar_get_doc"))
-        session.call(add, {"text": NOTE_TEXT})
-        after = note_count(session.call("formavatar_get_doc"))
-        steps.append((add, after == before + 1, "%d notes, then %d" % (before, after)))
+        session.call("cmd_character_open_sample", {"name": SAMPLE})
+        before = undo_depth(session.call("formavatar_get_doc"))
+        steps.append(("cmd_character_open_sample", True, "%s open, %d to undo" % (SAMPLE, before)))
+        session.call("cmd_character_rename_node", {"node": NODE, "name": NEW_NAME})
+        after = undo_depth(session.call("formavatar_get_doc"))
+        named = node_name(session)
+        steps.append(("cmd_character_rename_node", after == before + 1 and named == NEW_NAME, "%d to undo, then %d; named %r" % (before, after, named)))
         session.call("formavatar_undo")
-        back = note_count(session.call("formavatar_get_doc"))
-        steps.append(("formavatar_undo", back == before, "back to %d" % back))
+        back = undo_depth(session.call("formavatar_get_doc"))
+        named = node_name(session)
+        steps.append(("formavatar_undo", back == before and named != NEW_NAME, "back to %d; named %r" % (back, named)))
+        session.call("cmd_character_open_sample", {"name": SECOND})
+        doc = session.call("formavatar_get_doc")
+        tabs = doc.get("tabs") or []
+        steps.append(("a second character", len(tabs) == 2 and doc.get("name") == SECOND + ".clm", "%d tabs, %s open" % (len(tabs), doc.get("name"))))
+        first = next((t["id"] for t in tabs if t.get("name") == SAMPLE + ".clm"), "")
+        session.call("cmd_character_switch", {"tab": first})
+        doc = session.call("formavatar_get_doc")
+        steps.append(("cmd_character_switch", doc.get("name") == SAMPLE + ".clm" and doc.get("undo") == back, "%s open, %s to undo" % (doc.get("name"), doc.get("undo"))))
     except (RuntimeError, KeyError, ValueError, OSError, StopIteration) as err:
         steps.append(("step failed", False, str(err)))
         tail = session.proc.stderr.read(2000) if session.proc.poll() is not None else ""

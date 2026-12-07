@@ -2,6 +2,27 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Rail flyouts, Home's other open characters, putting the panels back, the lip-sync choice · 0.11.0 (ui/tool-rail.ts, ui/home.ts, ui/preferences.ts, ui/stage.ts, styles/rail.css, styles/home.css)
+
+- The Stage tools' system tooltips (the `title` attribute, drawn by the system after a long pause, unstyled) became the family's flyout: the tool's name and its key as a cap, glass, beside the rail, after 350 ms on hover and at once on keyboard focus. The button keeps its `aria-label` and gains `aria-keyshortcuts`. One flyout element, made on first use.
+- Home's Back to the character button is followed by the other open characters, so a person on Home can go to any of them; the row patches by tab id, and its Also open label hides itself when it is the only child.
+- Preferences, Appearance, Panels: one button puts the side column back as it first was. It sends a window event both owners of that state listen for (`character-view.ts` for folding and the split, `side-dock.ts` for the order), so neither imports the other.
+- The Stage's live lip sync asks for the `lip_sync` preference each time it starts, so a change in Preferences applies to the next line without a reload; the dropdown list became solid `--surface-2`, as FormVis's is, after the light appearance showed lanes through it where the blur is not drawn.
+
+## The family's last seven recipes · 0.11.0 (ui/dropdown.ts, ui/toast.ts, ui/side-dock.ts, ui/doc-tabs.ts, ui/commands.ts, ui/menu.ts, ui/character-view.ts, styles/controls.css, styles/menu.css, styles/status.css, styles/groups.css, styles/character.css)
+
+`parity_inventory.py` listed seven of FormVis's recipes missing. Each is FormVis's, written again here in `ui-` names and tokens:
+
+- **Dropdown.** Native selects are drawn by the system (WebKitGTK's on Linux, AppKit's on macOS) and cannot be glass. `enhanceAllSelects` puts a button after every select and keeps one shared list in `#overlay-root` (FormVis keeps one per select; a timeline with many lanes would have made dozens). The select stays underneath and stays the truth: `value`, `selectedIndex` and `disabled` set in code repaint the button, and a choice fires the select's own `input` and `change`, so no owner changed. Enhancing happens in a MutationObserver callback, a microtask, so no native select is painted first. Letters typed while the list is open jump to the option that starts with them. `data-native` keeps a select as it is.
+- **Key caps.** A menu item's shortcut is one `kbd.ui-key` per key; arrows read as words.
+- **Toasts.** Notices went to the status bar's message, beside the engine link. They now show as glass toasts at the bottom centre of the Stage (of the window where there is no Stage), four at most, the same text refreshed rather than stacked; errors stay six seconds. The status bar keeps what is status: the link, rigging in progress and the restart warning.
+- **Folding to icons.** The side column folds to a 44 px strip of the panels' icons; an icon unfolds it on that panel. In the narrow layout the strip is a row along the bottom. The choice is kept and applied before the reveal.
+- **Moving panels.** A grip on each group's head moves Layers above or below Pose; a tab moves along its row. The groups trade places with CSS `order`, so no node moves and the splitter keeps sizing whichever group is on top. A ghost follows the pointer and a `Move here` marker (its label from `data-label`) shows where a release lands. Moving tabs into the other group is not offered: Layers is one panel, not a tab row.
+- **Document tabs.** See the engine's entry for the tabs themselves; the strip in the character's head is patched by id, so a switch moves one class. A tab with unsaved edits shows a dot and asks before it closes. Next and Previous Character are Mod+Alt+Right and Left.
+- **Dialogs.** Already the recipe (blurred scrim, radius 14, the white primary button); the inventory looks for the literal `blur(14px)` and FormAvatar reads it from `--scrim-filter`, so the probe still lists it. Kept as tokens.
+
+Verified under throttling (Chromium, CPU 4x, 150 ms latency, 200 kB/s): the clip list opened and closed twice, the side column folded and unfolded on Faces, a toast and the palette: layout shift 0, no node removed from the head, the side column or the timeline head. Switching to another open character moves the rows the way opening one does (0.019 over the faces, layers and timeline lanes, as the other character's rows arrive); that is the new document, not a re-render. Checked in WebKit at 1280, 1024 and 900 px.
+
 ## The timeline head under 720 px, and disclosures · 0.10.0 (ui/timeline.ts, ui/tl-layout.ts, styles/timeline.css, styles/controls.css, ui/mouth-chart.ts, ui/rig-dialog.ts)
 
 Between the 980 px break (where the side column still sits beside the Stage) and about 1110 px, the timeline head is near 650 px wide, and in WebKit its contents measured 774: the fold button was clipped off the end. Under a 720 px head the four clip buttons fold into one Clip button (`more`) that opens a point menu with the same four actions, which click the hidden buttons so there is one code path; the separator and the `s` and `fps` units go too (the fields keep their titles and labels). Measured after: 652 of 652. The menu lists only New clip when no clip is chosen, as the buttons are disabled then.

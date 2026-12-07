@@ -8,10 +8,12 @@ import { noticeError } from './notice';
 import { runCommand } from './run';
 import { THEMES, currentChoice, onTheme, setAccent, setIntensity, setProfile } from './themes';
 
-interface Prefs { rendering: string; data_folder: string; data_folder_source: string; network: string }
+interface Prefs { rendering: string; lip_sync: string; data_folder: string; data_folder_source: string; network: string }
 interface Section { name: string; glyph: string; body: string }
 
 const RENDERING: Record<string, string> = { auto: 'Automatic (WebGPU, else WebGL2)', webgpu: 'WebGPU', webgl2: 'WebGL2' };
+export const PANELS_RESET = 'formavatar-panels-reset';
+const LIP_SYNC: Record<string, string> = { fitted: 'Fitted (the default)', formants: 'Formants (by rule)' };
 const SOURCE: Record<string, string> = { default: 'The usual place for app data on this computer.', portable: 'Beside the app, as a portable install keeps it.', override: 'Chosen by the FORMAVATAR_DATA_DIR setting.' };
 const RAIL_KEY = 'formavatar.prefsRailCollapsed';
 const ACCENTS: [string, string][] = [['#f97316', 'Form orange'], ['#f59e0b', 'Amber'], ['#22c55e', 'Green'], ['#14b8a6', 'Teal'], ['#3b82f6', 'Blue'], ['#8b5cf6', 'Violet'], ['#ec4899', 'Pink'], ['#ef4444', 'Red']];
@@ -19,9 +21,9 @@ const ACCENTS: [string, string][] = [['#f97316', 'Form orange'], ['#f59e0b', 'Am
 const group = (label: string, inner: string): string => `<section class="ui-prefs-group"><h3 class="ui-prefs-label">${label}</h3>${inner}</section>`;
 
 const SECTIONS: Section[] = [
-  { name: 'Appearance', glyph: 'sun', body: group('Appearance', '<div class="ui-prefs-swatches" role="radiogroup" aria-label="Appearance"></div><p class="ui-note">The Form family\'s appearances, the same in every Form app. Kept on this computer for the next start.</p>') + group('Accent', '<div class="ui-prefs-accents" role="radiogroup" aria-label="Accent colour"></div><label class="ui-prefs-row"><span>Accent strength</span><input class="ui-range ui-prefs-intensity" type="range" min="0" max="150" step="5" aria-label="Accent strength"></label>') },
+  { name: 'Appearance', glyph: 'sun', body: group('Appearance', '<div class="ui-prefs-swatches" role="radiogroup" aria-label="Appearance"></div><p class="ui-note">The Form family\'s appearances, the same in every Form app. Kept on this computer for the next start.</p>') + group('Accent', '<div class="ui-prefs-accents" role="radiogroup" aria-label="Accent colour"></div><label class="ui-prefs-row"><span>Accent strength</span><input class="ui-range ui-prefs-intensity" type="range" min="0" max="150" step="5" aria-label="Accent strength"></label>') + group('Panels', '<div class="ui-prefs-row"><span>The side column\'s order, folding and sizes</span><button class="ui-btn ui-prefs-panels" type="button">Put the panels back</button></div><p class="ui-note">Pose above Layers, the tabs in their first order, the column unfolded and split as it first was.</p>') },
   { name: 'Rendering', glyph: 'layers', body: group('Renderer', '<label class="ui-prefs-row"><span>Draw the character with</span><select class="ui-input ui-prefs-rendering" aria-label="Renderer"></select></label><p class="ui-note">The Stage chooses for itself today: WebGPU where this computer has it, else WebGL2. Your choice is kept and will apply once the character runtime lets FormAvatar choose.</p>') },
-  { name: 'Voice', glyph: 'voice', body: group('Voice server', '<label class="ui-prefs-row"><span>Server on this computer</span><input class="ui-input ui-prefs-voice" data-voice="server" type="text" spellcheck="false" aria-label="Voice server address"></label><label class="ui-prefs-row"><span>Model</span><input class="ui-input ui-prefs-voice" data-voice="model" type="text" spellcheck="false" aria-label="Voice model"></label><label class="ui-prefs-row"><span>Voice</span><input class="ui-input ui-prefs-voice" data-voice="voice" type="text" spellcheck="false" aria-label="Voice name"></label><div class="ui-prefs-row"><button class="ui-btn ui-btn-ghost ui-prefs-voice-test" type="button">Test the server</button><span class="ui-note ui-prefs-voice-said" aria-live="polite"></span></div><p class="ui-note">Speak asks an OpenAI-compatible speech server on this computer, such as FormMorpheus\'s voice or Kokoro-FastAPI, for each line. Kokoro runs as its own program, outside FormAvatar. Takes from FormMorpheus or any recorder come in as WAV under Voice, Import.</p>') },
+  { name: 'Voice', glyph: 'voice', body: group('Voice server', '<label class="ui-prefs-row"><span>Server on this computer</span><input class="ui-input ui-prefs-voice" data-voice="server" type="text" spellcheck="false" aria-label="Voice server address"></label><label class="ui-prefs-row"><span>Model</span><input class="ui-input ui-prefs-voice" data-voice="model" type="text" spellcheck="false" aria-label="Voice model"></label><label class="ui-prefs-row"><span>Voice</span><input class="ui-input ui-prefs-voice" data-voice="voice" type="text" spellcheck="false" aria-label="Voice name"></label><div class="ui-prefs-row"><button class="ui-btn ui-btn-ghost ui-prefs-voice-test" type="button">Test the server</button><span class="ui-note ui-prefs-voice-said" aria-live="polite"></span></div><p class="ui-note">Speak asks an OpenAI-compatible speech server on this computer, such as FormMorpheus\'s voice or Kokoro-FastAPI, for each line. Kokoro runs as its own program, outside FormAvatar. Takes from FormMorpheus or any recorder come in as WAV under Voice, Import.</p>') + group('Lip sync', '<label class="ui-prefs-row"><span>Read the voice with</span><select class="ui-input ui-prefs-lipsync" aria-label="Lip-sync reader"></select></label><p class="ui-note">How a voice becomes mouth shapes, in Bake and on the Stage. Fitted is catchlight\'s default, a small network fitted to synthesized speech. Formants reads the vowels by rule, with no fitted data. Bake again after changing it.</p>') },
   { name: 'Export', glyph: 'export', body: group('Export', '<div class="ui-prefs-row"><span>Renders on</span><span class="ui-note ui-prefs-gpu">Asking...</span></div><div class="ui-prefs-row"><span>Encodes video with</span><span class="ui-note ui-prefs-ffmpeg">Asking...</span></div><div class="ui-prefs-row"><span>Exports folder</span><button class="ui-btn ui-btn-ghost ui-prefs-exports" type="button">Show</button></div><p class="ui-note">Frames are drawn by the GPU on this computer. Video uses an FFmpeg already installed (or FORMAVATAR_FFMPEG); FormAvatar never downloads one. FormVFX and FormCut come first in Export.</p>') },
   { name: 'Agents', glyph: 'agent', body: group('Outside agents', '<p class="ui-note">Whether agents outside this window, such as Claude Code, Codex, Cursor or Antigravity in a terminal, may change your character without asking.</p><button class="ui-btn ui-prefs-agents" type="button">Outside agents...</button>') },
   { name: 'Data folder', glyph: 'folder', body: group('Where FormAvatar keeps its data', '<p class="ui-prefs-path"></p><p class="ui-note ui-prefs-source"></p>') },
@@ -37,6 +39,7 @@ class Preferences extends Dialog {
   private readonly line: SVGPathElement;
   private readonly sections = new Map<string, HTMLElement>();
   private readonly rendering: HTMLSelectElement;
+  private readonly lipSync: HTMLSelectElement;
   private readonly swatches: HTMLButtonElement[] = [];
   private readonly accents: HTMLButtonElement[] = [];
   private readonly intensity: HTMLInputElement;
@@ -72,6 +75,12 @@ class Preferences extends Dialog {
     for (const [value, label] of Object.entries(RENDERING)) this.rendering.append(new Option(label, value));
     this.rendering.addEventListener('change', () => {
       api.run('prefs.rendering', { choice: this.rendering.value }).catch((err: unknown) => { noticeError(err); void this.load(); });
+    });
+    q(this.pages, '.ui-prefs-panels').addEventListener('click', () => { window.dispatchEvent(new CustomEvent(PANELS_RESET)); });
+    this.lipSync = q<HTMLSelectElement>(this.pages, '.ui-prefs-lipsync');
+    for (const [value, label] of Object.entries(LIP_SYNC)) this.lipSync.append(new Option(label, value));
+    this.lipSync.addEventListener('change', () => {
+      api.run('prefs.lip_sync', { reader: this.lipSync.value }).catch((err: unknown) => { noticeError(err); void this.load(); });
     });
     const swatches = q(this.pages, '.ui-prefs-swatches');
     for (const [id, profile] of Object.entries(THEMES)) {
@@ -231,6 +240,7 @@ class Preferences extends Dialog {
     const p = reply.result;
     if (!p) return;
     this.rendering.value = p.rendering;
+    this.lipSync.value = p.lip_sync;
     setText(q(this.pages, '.ui-prefs-path'), p.data_folder);
     setText(q(this.pages, '.ui-prefs-source'), SOURCE[p.data_folder_source] ?? '');
     setText(q(this.pages, '.ui-prefs-network'), p.network);

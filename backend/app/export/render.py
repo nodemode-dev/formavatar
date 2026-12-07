@@ -181,7 +181,7 @@ def clip_export(fmt: str, clip: str, path: str | None = None, first: int | None 
     if fmt not in FORMATS:
         raise CommandError("An export format is %s." % ", ".join(FORMATS))
     spec = FORMATS[fmt]
-    character.current()
+    who = character.held()
     a, b, step, whole = span(clip, first, last)
     w, h = size(width, height, preset, fmt == "mp4")
     bg = colour(background, spec["alpha"])
@@ -197,7 +197,7 @@ def clip_export(fmt: str, clip: str, path: str | None = None, first: int | None 
 
     def work(progress: jobs.Progress) -> dict:
         progress.phase("Opening the GPU")
-        render, _name = character.renderer(clip, w, h, bg)
+        render, _name = character.renderer(clip, w, h, bg, who)
         render.skip(a)
         count = b - a
         progress.total(count, adapter=render.adapter, path=str(out))

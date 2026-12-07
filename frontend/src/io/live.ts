@@ -1,7 +1,5 @@
 import { socketUrl } from './api';
 
-export interface DocEvent { type: 'doc'; revision: number }
-export type LiveEvent = DocEvent;
 export type LinkState = 'idle' | 'connecting' | 'open' | 'closed';
 
 const BACKOFF_MIN = 500;
@@ -13,7 +11,6 @@ export class LiveChannel {
   private delay = BACKOFF_MIN;
   private wanted = false;
   private link: LinkState = 'idle';
-  private readonly docListeners = new Set<(e: DocEvent) => void>();
   private readonly watchers = new Set<(s: LinkState) => void>();
 
   get state(): LinkState { return this.link; }
@@ -32,11 +29,6 @@ export class LiveChannel {
     this.socket = null;
     s?.close();
     this.setState('idle');
-  }
-
-  onDoc(fn: (e: DocEvent) => void): () => void {
-    this.docListeners.add(fn);
-    return () => { this.docListeners.delete(fn); };
   }
 
   private readonly typed = new Map<string, Set<(msg: Record<string, unknown>) => void>>();
@@ -92,12 +84,8 @@ export class LiveChannel {
     let msg: unknown;
     try { msg = JSON.parse(data); } catch { return; }
     if (!msg || typeof msg !== 'object') return;
-    const m = msg as { type?: unknown; revision?: unknown };
-    if (typeof m.type === 'string' && m.type !== 'doc') for (const fn of this.typed.get(m.type) ?? []) fn(msg as Record<string, unknown>);
-    if (m.type === 'doc' && typeof m.revision === 'number') {
-      const e: DocEvent = { type: 'doc', revision: m.revision };
-      for (const fn of this.docListeners) fn(e);
-    }
+    const m = msg as { type?: unknown };
+    if (typeof m.type === 'string') for (const fn of this.typed.get(m.type) ?? []) fn(msg as Record<string, unknown>);
   }
 }
 

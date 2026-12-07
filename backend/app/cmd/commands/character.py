@@ -29,11 +29,35 @@ def status(_doc) -> dict:
 @command(
     "character.close",
     "Close Character",
-    "Close the open character without saving it.",
+    "Close the open character, or the one in the given tab, without saving it. Another open character, if any, becomes the open one.",
+    params=(Param("tab", "string", "The tab's id, as character.tabs lists it; the open character when omitted.", False, 16),),
     own_state=True,
 )
-def close(_doc) -> dict:
-    return service.close()
+def close(_doc, tab: str | None = None) -> dict:
+    return service.close(tab)
+
+
+@command(
+    "character.tabs",
+    "Open Characters",
+    "List the characters open at once, one per tab: each tab's id, name, project, whether it is the one commands act on, and whether it has unsaved edits.",
+    read_only=True,
+    own_state=True,
+)
+def tabs(_doc) -> dict:
+    found = service.tabs()
+    return {"tabs": found, "count": len(found)}
+
+
+@command(
+    "character.switch",
+    "Switch Character",
+    "Make the character in the given tab the open one, the one every command acts on. Each keeps its own undo history.",
+    params=(Param("tab", "string", "The tab's id, as character.tabs lists it.", True, 16),),
+    own_state=True,
+)
+def switch(_doc, tab: str) -> dict:
+    return service.switch(tab)
 
 
 @command(

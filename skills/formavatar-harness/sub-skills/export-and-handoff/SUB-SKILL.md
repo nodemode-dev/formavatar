@@ -23,6 +23,7 @@ Read the 0.9.0 entries of the native, engine, window and setup HASHOUT logs firs
 - FFmpeg is found, never bundled or downloaded; video formats refuse in a sentence when it or an encoder is missing. Frames, stills, `.clm` and web pages work without it.
 - Exports write into `.part` names and move into place whole; an existing path is never replaced.
 - One export at a time; progress events at most four a second; the status chip has its own grid column so the bar never moves.
+- Several characters may be open in tabs: an export takes `character.held()` when its command runs and its job makes the renderer from that, so switching tabs mid-export never changes what is drawn.
 
 ## Prove it
 

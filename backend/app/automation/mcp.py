@@ -5,7 +5,7 @@ from app import __version__
 from app.automation import forms
 from app.cmd import registry, runner
 from app.core import config
-from app.doc.document import document
+from app.character import service
 from app.services import consent
 
 MODERN = "2026-07-28"
@@ -17,10 +17,11 @@ META_INFO = "io.modelcontextprotocol/serverInfo"
 MAX_TEXT = 60000
 SERVER_INFO = {"name": "formavatar", "title": "FormAvatar", "version": __version__}
 INSTRUCTIONS = (
-    "FormAvatar keeps one document: a list of notes, each with an id and a text, and a revision number that rises with every change. "
-    "Start with formavatar_status, then read the notes with formavatar_get_doc. formavatar_list_commands lists every command with its "
-    "parameters; each also has its own cmd_* tool, and formavatar_execute runs any of them by name. Every change is one undo step: "
-    "formavatar_undo and formavatar_redo take them back and put them back. A change you make from outside the FormAvatar window waits "
+    "FormAvatar works on one open character at a time: a 2.5D character rigged from layered art, with its parts, controls, expressions, "
+    "clips and voice takes, saved as a .fav project. A revision number rises with every change. Start with formavatar_status, then read "
+    "the open character with formavatar_get_doc (or open one with cmd_character_open_sample or cmd_project_open). formavatar_list_commands "
+    "lists every command with its parameters; each also has its own cmd_* tool, and formavatar_execute runs any of them by name. An edit "
+    "of the character is one undo step: formavatar_undo and formavatar_redo take edits back and put them back. A change you make from outside the FormAvatar window waits "
     "until the person allows it there; if they decline, say what you wanted to do instead of trying again."
 )
 
@@ -60,12 +61,12 @@ STEPS = {"steps": {"type": "integer", "minimum": 1, "maximum": 200, "description
 
 
 def t_status(server, a):
-    doc = document()
+    state = service.state()
     return _result({
         "app": config.APP_ID,
         "version": __version__,
-        "revision": doc.revision,
-        "notes": len(doc.notes),
+        "revision": state["revision"],
+        "character": state.get("name") if state["open"] else None,
         "commands": len(registry.commands()),
         "data_folder": str(config.data_dir()),
         "engine": "headless" if server.who == HEADLESS else "running",
@@ -81,8 +82,15 @@ def t_list_commands(server, a):
     return _result({"total": len(items), "commands": [i | {"tool": forms.tool_name(i["name"])} for i in items]})
 
 
+def character_doc() -> dict:
+    state = service.state()
+    if not state["open"]:
+        return state
+    return {**state, "summary": dict(service.current().summary()), "clips": runner.run("character.clips")["result"]["clips"]}
+
+
 def t_get_doc(server, a):
-    return _result(document().snapshot())
+    return _result(character_doc())
 
 
 def t_execute(server, a):
@@ -102,14 +110,14 @@ def t_redo(server, a):
 
 
 FIXED = [
-    ("formavatar_status", "Read what this FormAvatar is: its version, the document's revision and note count, how many commands there are, its data folder, whether the window's engine is running, and the person's standing choice for outside agents (ask, allowed or blocked). Call it first.", _obj({}), forms.annotations(True), t_status),
+    ("formavatar_status", "Read what this FormAvatar is: its version, the revision, the open character's name (null when none is open), how many commands there are, its data folder, whether the window's engine is running, and the person's standing choice for outside agents (ask, allowed or blocked). Call it first.", _obj({}), forms.annotations(True), t_status),
     ("formavatar_list_commands", "List the command catalogue: each command's name, title, one-sentence summary, typed parameters, whether it only reads, and the cmd_* tool that runs it. An optional filter keeps the commands whose name, title or summary contains the word.", _obj({"filter": {"type": "string", "maxLength": 80}}), forms.annotations(True), t_list_commands),
-    ("formavatar_get_doc", "Read the document: {notes: [{id, text}], revision}. The revision rises by one with every change, undo and redo included.", _obj({}), forms.annotations(True), t_get_doc),
+    ("formavatar_get_doc", "Read the open character: {open, revision, name, path, project, source, unsaved, undo, redo, summary: {nodes, params, textures, roots}, clips}. With none open it answers {open: false, revision}. The revision rises by one with every change, undo and redo included.", _obj({}), forms.annotations(True), t_get_doc),
     ("formavatar_execute",
-     "Run any command by name with a JSON object of its parameters, for example {command: 'note.add', params: {text: 'Buy milk'}}. formavatar_list_commands gives the names and parameters. Returns {ok, command, result, revision}.",
+     "Run any command by name with a JSON object of its parameters, for example {command: 'character.open_sample', params: {name: 'lan'}}. formavatar_list_commands gives the names and parameters. Returns {ok, command, result, revision}.",
      _obj({"command": {"type": "string", "maxLength": 120}, "params": {"type": "object"}}, ["command"]), forms.annotations(False, destructive=True), t_execute),
-    ("formavatar_undo", "Undo the last changes, one step per command. Returns {revision, labels, label}: the new revision and the titles of the commands taken back, newest first. Nothing to undo answers an empty labels list.", _obj(STEPS), forms.annotations(False, destructive=True), t_undo),
-    ("formavatar_redo", "Redo changes that formavatar_undo took back, one step each. A new change after an undo empties what can be redone. Returns {revision, labels, label}.", _obj(STEPS), forms.annotations(False), t_redo),
+    ("formavatar_undo", "Undo the open character's last edits or committed poses, one step each. Returns {steps, revision} and the character's state: steps is how many were taken back, 0 when there was nothing to undo.", _obj(STEPS), forms.annotations(False, destructive=True), t_undo),
+    ("formavatar_redo", "Redo edits that formavatar_undo took back, one step each. A new edit after an undo empties what can be redone. Returns {steps, revision} and the character's state.", _obj(STEPS), forms.annotations(False), t_redo),
 ]
 
 _tools_cache: list | None = None

@@ -10,7 +10,7 @@ A take is a WAV the character keeps (in its project). It plays with a clip when 
 ## Getting a take
 
 - From FormMorpheus first: it saves takes as WAV. `cmd_take_import` with `{path, name?}`. Any other WAV works the same way.
-- Spoken here: `cmd_voice_voices` (read) lists the voices of the voice server in preferences; `cmd_voice_speak` with `{text, voice?, speed?, clip?, start?}` says the line and keeps it as a take, placed on `clip` at `start` when given. The server is an OpenAI-compatible speech server on this computer (FormMorpheus's voice, or Kokoro-FastAPI); `cmd_prefs_voice` sets its address, model and voice and refuses anything not on this computer. If Speak says no server answered, tell the person to start one; do not look for one elsewhere.
+- Spoken here: `cmd_voice_voices` (read) lists the voices of the voice server in preferences; `cmd_voice_speak` with `{text, voice?, speed?, clip?, start?}` says the line and keeps it as a take, placed on `clip` at `start` when given. The server is an OpenAI-compatible speech server on this computer (FormMorpheus's voice, or Kokoro-FastAPI); `cmd_prefs_voice` sets its address, model and voice and refuses anything not on this computer. If Speak says no server answered, tell the person to start one; do not look for one elsewhere. Speak refuses the line if another tab became the open character while the voice was being made; switch back and speak again. Bake reads takes with the lip-sync reader in preferences (`cmd_prefs_lip_sync`).
 
 ## Placing and baking
 

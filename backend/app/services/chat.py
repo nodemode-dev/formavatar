@@ -11,8 +11,8 @@ MODES = {"ask": "manual", "auto-edits": "acceptEdits", "plan": "plan"}
 PERMISSION_WAIT = 600
 LOG_KEEP = 3000
 NOTE = ("You are answering in the Chat tab of the agent dock inside FormAvatar, the app open on this computer. "
-        "Read and change the notes with the formavatar_tab MCP server's tools: formavatar_get_doc to read them, the cmd_* tools to change them. "
-        "The person sees every change in the window and each one can be undone.")
+        "Read and change the open character with the formavatar_tab MCP server's tools: formavatar_get_doc to read it, the cmd_* tools to pose, "
+        "edit, animate, voice and export it. The person sees every change in the window, and each edit can be undone.")
 
 
 class Conversation:
