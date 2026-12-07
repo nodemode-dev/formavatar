@@ -30,6 +30,9 @@
 .ui-home-sub { margin: var(--space-1) 0 0; color: var(--text-muted); font-size: var(--fs-13); }
 .ui-home-actions { display: flex; gap: var(--space-2); flex: none; }
 .ui-home-back[hidden], .ui-home-none[hidden] { display: none; }
+.ui-home-back { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.ui-home-open { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); margin-left: var(--space-2); }
+.ui-home-open-label:only-child { display: none; }
 .ui-home-hero { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-3) var(--space-4); align-items: start; padding: var(--space-5) var(--space-6); border: var(--line-w) dashed var(--line-2); border-radius: var(--radius-lg); background: var(--bg-secondary); }
 .ui-home-hero-icon { color: var(--accent-color); }
 .ui-home-hero-title { color: var(--text-primary); font-size: var(--fs-13); font-weight: var(--fw-bold); }

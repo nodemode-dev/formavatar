@@ -1,6 +1,6 @@
 import { holdReveal, onShellMounted } from '../app';
 import { openOutsideAgents } from '../dock-outside';
-import { characterStore, type CharacterSample } from '../io/character';
+import { characterStore, type CharacterSample, type CharacterTab } from '../io/character';
 import { libraryStore, type Library, type LibraryEntry } from '../io/library';
 import { live } from '../io/live';
 import { fetchKept, keepFrom, onThumbnail, thumbnailUrl } from '../io/thumbnails';
@@ -38,7 +38,7 @@ ${NAV_ITEM('trash', 'trash', 'Trash', 'trash')}
 <button class="ui-icon-btn ui-home-nav-show" type="button" title="Show the side panel" aria-label="Show the side panel">${icon('chevronRight')}</button>
 <div class="ui-home-main">
 <div class="ui-home-page" data-page="start">
-<div class="ui-home-back" hidden><button class="ui-btn" type="button" data-home-act="back">${icon('chevronLeft')}<span class="ui-home-back-label">Back to the character</span></button></div>
+<div class="ui-home-back" hidden><button class="ui-btn" type="button" data-home-act="back">${icon('chevronLeft')}<span class="ui-home-back-label">Back to the character</span></button><span class="ui-home-open" aria-label="Also open"><span class="ui-note ui-home-open-label">Also open</span></span></div>
 <div class="ui-home-head"><div><h1 class="ui-home-title">FormAvatar</h1><p class="ui-home-sub">2.5D characters made layer by layer in FormVis, rigged, animated and given a voice here.</p></div>
 <div class="ui-home-actions"><button class="ui-btn" type="button" data-home-act="open">${icon('folder')}<span>Open project...</span></button></div></div>
 <div class="ui-home-hero"><span class="ui-home-hero-icon">${icon('layers')}</span>
@@ -195,6 +195,8 @@ export function mountHome(app: HTMLElement): HTMLElement {
       else void runCommand('project.open', { path: key });
       return;
     }
+    const tab = t.closest<HTMLElement>('[data-home-tab]')?.dataset.homeTab;
+    if (tab) { void runCommand('character.switch', { tab }).then(() => showView('character')); return; }
     const act = t.closest<HTMLElement>('[data-home-act]')?.dataset.homeAct;
     if (act === 'agents') openOutsideAgents();
     if (act === 'prefs') openPreferences();
@@ -232,6 +234,11 @@ export function mountHome(app: HTMLElement): HTMLElement {
   characterStore.onChange(({ state }) => {
     setHidden(q(home, '.ui-home-back'), !state.open);
     if (state.open) setText(q(home, '.ui-home-back-label'), `Back to ${state.name ?? 'the character'}`);
+    patchList<CharacterTab>(q(home, '.ui-home-open'), (state.tabs ?? []).filter((t) => !t.active), {
+      key: (t) => t.id,
+      create: () => el('<button class="ui-btn ui-btn-ghost" type="button" data-home-tab=""></button>'),
+      update: (node, t) => { setText(node, t.name); setAttr(node, 'data-home-tab', t.id); setTitle(node, `Switch to ${t.name}${t.unsaved ? ', with unsaved edits' : ''}`); },
+    });
     if (state.open !== wasOpen) showView(state.open ? 'character' : 'home');
     wasOpen = state.open;
     const title = state.open ? `${state.name ?? 'Character'}${state.unsaved ? ' (unsaved)' : ''} · FormAvatar` : 'FormAvatar';
