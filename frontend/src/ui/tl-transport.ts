@@ -149,7 +149,7 @@ onTimeline(({ head, body, stage }) => {
   };
 
   track.addEventListener('pointerdown', (e) => {
-    if ((e.target as HTMLElement).closest('.ui-tl-key') || e.button !== 0 || !clip()) return;
+    if ((e.target as HTMLElement).closest('.ui-tl-key, .ui-tl-run, .ui-tl-lane-list') || e.button !== 0 || !clip()) return;
     pause();
     track.closest<HTMLElement>('.ui-timeline')?.focus({ preventScroll: true });
     track.setPointerCapture(e.pointerId);
@@ -160,6 +160,13 @@ onTimeline(({ head, body, stage }) => {
     const up = (): void => { track.removeEventListener('pointermove', move); };
     track.addEventListener('pointermove', move);
     track.addEventListener('pointerup', up, { once: true });
+  });
+
+  track.addEventListener('tl-seek', (e) => {
+    const t = (e as CustomEvent<number>).detail;
+    pause();
+    setTime(t);
+    sampleAt(t);
   });
 
   box.addEventListener('click', (e) => {
