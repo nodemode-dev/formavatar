@@ -74,6 +74,7 @@ export class Stage {
     });
     setClass(q(this.root, '[data-zone=""]'), 'is-active', true);
     this.host.addEventListener('click', (e) => { if (this.dragged) { this.dragged = false; return; } if (tools().tool === 'pick') void this.pick(e); });
+    this.host.addEventListener('dblclick', () => { if (tools().tool === 'pan') this.fitView(); });
     this.host.addEventListener('pointerdown', (e) => {
       if (!(tools().tool === 'pan' || this.space || e.button === 1)) return;
       e.preventDefault();
