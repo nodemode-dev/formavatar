@@ -42,7 +42,8 @@ export function keyLabel(keys: string | undefined): string {
   if (!keys) return '';
   const parts = keys.split('+');
   const held = new Set(parts.slice(0, -1));
-  return [...HELD_WORDS.filter(([part]) => held.has(part)).map(([, word]) => word), parts[parts.length - 1]].join('+');
+  const last = parts[parts.length - 1].replace(/^Arrow(Left|Right|Up|Down)$/, '$1');
+  return [...HELD_WORDS.filter(([part]) => held.has(part)).map(([, word]) => word), last].join('+');
 }
 
 export function keyCaps(label: string): string {

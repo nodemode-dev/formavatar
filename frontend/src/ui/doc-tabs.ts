@@ -1,9 +1,23 @@
 import { characterStore, type CharacterTab } from '../io/character';
 import { onCharacterView } from './character-view';
+import { commands } from './commands';
 import { Dialog } from './dialogs';
 import { el, patchList, q, setAttr, setClass, setText, setTitle } from './dom';
 import { icon } from './icons';
 import { runCommand } from './run';
+
+const step = (by: number): void => {
+  const tabs = characterStore.view().state.tabs ?? [];
+  const at = tabs.findIndex((t) => t.active);
+  if (tabs.length < 2 || at < 0) return;
+  void runCommand('character.switch', { tab: tabs[(at + by + tabs.length) % tabs.length].id });
+};
+const many = (): boolean => (characterStore.view().state.tabs ?? []).length > 1;
+
+commands.add(
+  { id: 'tabs.next', title: 'Next Character', summary: 'Switch to the open character in the next tab.', icon: 'chevronRight', group: 'Window', keys: 'Mod+Alt+ArrowRight', enabled: many, run: () => step(1) },
+  { id: 'tabs.previous', title: 'Previous Character', summary: 'Switch to the open character in the previous tab.', icon: 'chevronLeft', group: 'Window', keys: 'Mod+Alt+ArrowLeft', enabled: many, run: () => step(-1) },
+);
 
 /** The open characters as document tabs in the character's head, after FormVis's: rounded top corners, the active tab
  *  raised. A tab switches which character every command acts on; its cross closes that character (unsaved edits are
