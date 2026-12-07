@@ -17,7 +17,8 @@ Read the 0.8.0 entries of the three HASHOUT logs first.
 
 ## Rules
 
-- Lip sync is catchlight's, both ways: the Stage's live preview is the player's `startLipSync`; Bake is the same reader in the native module. Never write a second analyser.
+- Lip sync is catchlight's, both ways: the Stage's live preview is the player's `startLipSync`; Bake is the same reader in the native module. Never write a second analyser. The reader (`fitted`, catchlight's default, or `formants`) is the `lip_sync` preference; both paths read it (`listen(..., reader)` in the native module, the player's `reader` option on the Stage).
+- Speak holds the open character before its request and refuses the line if another tab became the open one meanwhile.
 - Nothing leaves the computer. Speak talks only to a loopback server, without a proxy. Do not add a cloud voice without the owner's word and a change to the network sentence in preferences and the README.
 - Kokoro stays outside FormAvatar: its loader pulls in eSpeak NG (GPL), so it runs as its own program (Kokoro-FastAPI, or FormMorpheus's voice). Never vendor or install it into the engine's venv.
 - WAV only, read with the standard library; FormMorpheus saves WAV. A new format needs a permissively licensed decoder and a NOTICE row.
