@@ -44,7 +44,7 @@ def _rig(kind: str, name: str, source: dict, build) -> dict:
         _busy.release()
 
 
-def rig_psd(path: str) -> dict:
+def rig_psd(path: str, mouth_sheet: str | None = None, closed_eyes: str | None = None) -> dict:
     file = Path(path).expanduser()
     if not file.is_absolute():
         raise CommandError("Give the PSD's full path, such as /Users/you/art/lan.psd.")
@@ -55,11 +55,12 @@ def rig_psd(path: str) -> dict:
     if file.stat().st_size > MAX_PSD:
         raise CommandError("%s is larger than the 1 GB a PSD may be here." % file.name)
     data = file.read_bytes()
+    mouths, eyes, kept = _art(mouth_sheet, closed_eyes)
     native = character._native()
-    return _rig("psd", file.stem, {"formvis": None, "psd": str(file)}, lambda: native.rig_psd(data))
+    return _rig("psd", file.stem, {"formvis": None, "psd": str(file), **kept}, lambda: native.rig_psd(data, None, mouths, eyes))
 
 
-def rig_folder(path: str) -> dict:
+def rig_folder(path: str, mouth_sheet: str | None = None, closed_eyes: str | None = None) -> dict:
     folder = Path(path).expanduser()
     if not folder.is_absolute():
         raise CommandError("Give the layer folder's full path.")
@@ -77,18 +78,20 @@ def rig_folder(path: str) -> dict:
         if "/" in name or "\\" in name or not png.is_file():
             raise CommandError("The layer folder is missing %s.png, named in its info.json." % name)
         images[name] = png.read_bytes()
+    mouths, eyes, kept = _art(mouth_sheet, closed_eyes)
     native = character._native()
-    return _rig("folder", folder.name, {"formvis": None, "folder": str(folder)}, lambda: native.rig_layers(info, images))
+    return _rig("folder", folder.name, {"formvis": None, "folder": str(folder), **kept}, lambda: native.rig_layers(info, images, None, mouths, eyes))
 
 
 def rig_again() -> dict:
     src = character.source()
+    art = {"mouth_sheet": src.get("mouth_sheet"), "closed_eyes": src.get("closed_eyes")}
     if src.get("formvis"):
-        return rig_formvis(src["formvis"], src.get("drawing"))
+        return rig_formvis(src["formvis"], src.get("drawing"), **art)
     if src.get("psd"):
-        return rig_psd(src["psd"])
+        return rig_psd(src["psd"], **art)
     if src.get("folder"):
-        return rig_folder(src["folder"])
+        return rig_folder(src["folder"], **art)
     raise CommandError("The open character was not rigged here, so there is no source to rig again. Rig it from a FormVis document first.")
 
 
@@ -120,24 +123,36 @@ def preview_formvis(path: str) -> dict:
     return _public(formvis.read(path))
 
 
-def _drawing(path: str | None) -> bytes | None:
+def _png(path: str | None, what: str) -> bytes | None:
     if not path:
         return None
     file = Path(path).expanduser()
     if not file.is_absolute() or file.suffix.lower() != ".png" or not file.is_file():
-        raise CommandError("The drawing is a .png file given by its full path; %s is not one." % path)
+        raise CommandError("The %s is a .png file given by its full path; %s is not one." % (what, path))
     data = file.read_bytes()
     if not data.startswith(b"\x89PNG\r\n\x1a\n") or len(data) > 64 * 1024 * 1024:
         raise CommandError("%s is not a PNG of at most 64 MB." % file.name)
     return data
 
 
-def rig_formvis(path: str, drawing: str | None = None) -> dict:
+def _drawing(path: str | None) -> bytes | None:
+    return _png(path, "drawing")
+
+
+def _art(mouth_sheet: str | None, closed_eyes: str | None) -> tuple:
+    mouths = _png(mouth_sheet, "mouth sheet")
+    eyes = _png(closed_eyes, "closed-eyes drawing")
+    kept = {k: str(Path(v).expanduser()) for k, v in (("mouth_sheet", mouth_sheet), ("closed_eyes", closed_eyes)) if v}
+    return mouths, eyes, kept
+
+
+def rig_formvis(path: str, drawing: str | None = None, mouth_sheet: str | None = None, closed_eyes: str | None = None) -> dict:
     read = formvis.read(path)
     _refuse_problems(read)
     if not read["parts"]:
         raise CommandError("%s has no visible layers with pixels to rig." % Path(read["path"]).name)
     picture = _drawing(drawing)
+    mouths, eyes, kept = _art(mouth_sheet, closed_eyes)
     native = character._native()
-    source = {"formvis": read["path"], **({"drawing": str(Path(drawing).expanduser())} if drawing else {})}
-    return {**_rig("formvis", read["name"], source, lambda: native.rig_layers(read["info"], read["images"], picture)), "skipped": read["skipped"], "notes": read["notes"]}
+    source = {"formvis": read["path"], **({"drawing": str(Path(drawing).expanduser())} if drawing else {}), **kept}
+    return {**_rig("formvis", read["name"], source, lambda: native.rig_layers(read["info"], read["images"], picture, mouths, eyes)), "skipped": read["skipped"], "notes": read["notes"]}
