@@ -25,3 +25,25 @@ def preview_formvis(_doc, path: str) -> dict:
 )
 def rig_formvis(_doc, path: str) -> dict:
     return service.rig_formvis(path)
+
+
+@command(
+    "rig.psd",
+    "Rig a Layered PSD",
+    "Rig a character from a layered PSD, a way in after FormVis: one layer per moving part, named as the rigger reads them. The new character opens unsaved, in place of the open one.",
+    params=(Param("path", "string", "The full path of the .psd file.", True, PATH_MAX),),
+    own_state=True,
+)
+def rig_psd(_doc, path: str) -> dict:
+    return service.rig_psd(path)
+
+
+@command(
+    "rig.folder",
+    "Rig a Layer Folder",
+    "Rig a character from a folder of part pictures with an info.json (the layer folder some layer-separation tools write), a way in after FormVis. The new character opens unsaved, in place of the open one.",
+    params=(Param("path", "string", "The full path of the folder.", True, PATH_MAX),),
+    own_state=True,
+)
+def rig_folder(_doc, path: str) -> dict:
+    return service.rig_folder(path)

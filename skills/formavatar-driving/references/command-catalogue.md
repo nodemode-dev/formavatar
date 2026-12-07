@@ -4,8 +4,8 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 
 ## Contents
 
-- MCP tools: the 45 tools an agent sees, each with whether it only reads.
-- Commands: the 39 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 47 tools an agent sees, each with whether it only reads.
+- Commands: the 41 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -54,8 +54,10 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `cmd_project_open` | no | Open a FormAvatar project (.fav) from its full path, in place of the character that is open. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_project_save` | no | Save the open character as a FormAvatar project (.fav) at a full path. It may replace the open project's own file, never another existing file. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_project_status` | yes | Say which project is open, if any, and whether the open character has unsaved edits. Only reads. |
+| `cmd_rig_folder` | no | Rig a character from a folder of part pictures with an info.json (the layer folder some layer-separation tools write), a way in after FormVis. The new character opens unsaved, in place of the open one. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_rig_formvis` | no | Rig a character from a FormVis document (.fvd), the default way in: one layer per moving part, named as the rigger reads them. The new character opens unsaved, in place of the open one. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_rig_preview_formvis` | yes | Read a FormVis document (.fvd) without rigging it: the part layers the rigger will use, with their places, the layers it leaves out and why, the problems that would stop a rig, and what it does not use (masks, opacity, blend modes, styles). Only reads. |
+| `cmd_rig_psd` | no | Rig a character from a layered PSD, a way in after FormVis: one layer per moving part, named as the rigger reads them. The new character opens unsaved, in place of the open one. Changes the notes; one undo step. An outside agent waits for the person to allow it in the window. |
 
 ## Commands
 
@@ -98,5 +100,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `project.open` | Open Project | no | `path` (string) | Open a FormAvatar project (.fav) from its full path, in place of the character that is open. |
 | `project.save` | Save Project | no | `path` (string) | Save the open character as a FormAvatar project (.fav) at a full path. It may replace the open project's own file, never another existing file. |
 | `project.status` | Project Status | yes | none | Say which project is open, if any, and whether the open character has unsaved edits. |
+| `rig.folder` | Rig a Layer Folder | no | `path` (string) | Rig a character from a folder of part pictures with an info.json (the layer folder some layer-separation tools write), a way in after FormVis. The new character opens unsaved, in place of the open one. |
 | `rig.formvis` | Rig a FormVis Document | no | `path` (string) | Rig a character from a FormVis document (.fvd), the default way in: one layer per moving part, named as the rigger reads them. The new character opens unsaved, in place of the open one. |
 | `rig.preview_formvis` | Preview a FormVis Document | yes | `path` (string) | Read a FormVis document (.fvd) without rigging it: the part layers the rigger will use, with their places, the layers it leaves out and why, the problems that would stop a rig, and what it does not use (masks, opacity, blend modes, styles). |
+| `rig.psd` | Rig a Layered PSD | no | `path` (string) | Rig a character from a layered PSD, a way in after FormVis: one layer per moving part, named as the rigger reads them. The new character opens unsaved, in place of the open one. |
