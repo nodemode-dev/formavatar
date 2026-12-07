@@ -37,4 +37,14 @@
 .ui-tl-end { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line-3); pointer-events: none; }
 .ui-tl-playhead { position: absolute; top: 0; bottom: 0; left: 0; width: 1px; background: var(--accent-color); pointer-events: none; will-change: transform; }
 .ui-tl-playhead::before { content: ""; position: absolute; top: 0; left: -5px; width: 11px; height: 10px; clip-path: polygon(0 0, 100% 0, 50% 100%); background: var(--accent-color); }
+.ui-tl-audio-names, .ui-tl-audio-lanes { margin: 0; padding: 0; list-style: none; }
+.ui-tl-audio-name .ui-tl-name-kind { color: var(--accent-ink); }
+.ui-tl-audio { height: 36px; }
+.ui-tl-take { position: absolute; top: 3px; bottom: 3px; min-width: 4px; border: var(--line-w) solid var(--accent-line); border-radius: var(--radius); background: var(--accent-wash); color: var(--accent-ink); cursor: grab; touch-action: none; }
+.ui-tl-take:active { cursor: grabbing; }
+.ui-tl-wave { display: block; width: 100%; height: 100%; pointer-events: none; }
+.ui-tl-trim { position: absolute; top: 0; bottom: 0; width: 6px; cursor: ew-resize; }
+.ui-tl-trim[data-edge="in"] { left: -3px; }
+.ui-tl-trim[data-edge="out"] { right: -3px; }
+.ui-tl-trim:hover { background: var(--accent-line); }
 .ui-timeline .ui-group-empty .ui-btn { margin-top: var(--space-2); }
