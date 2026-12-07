@@ -2,6 +2,10 @@
 
 Why the native character module is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## A Character holds the model and its own puppet · 0.2.0 (src/character.rs, src/lib.rs)
+
+`Character(data)` reads `.clm` bytes with catchlight's reader, which checks every section's bounds and its load budget before it allocates, and a file it cannot read is refused as `unreadable` with the reader's own sentence. The model is the character as authored and is never changed by posing; the puppet beside it holds every posed value and the springs' state, as catchlight keeps them apart. The engine passes bytes, never a path, so this crate reads no file and the engine stays the one place that decides what may be opened.
+
 ## Every refusal is a ValueError that starts with a code · 0.2.0 (src/error.rs)
 
 The engine turns a refusal into a sentence for the person and a code for an agent. A Rust error crossing into Python as one exception type, `ValueError`, whose text begins with a short code and a colon (`unreadable: ...`, `unknown_param: ...`), lets the engine's character service split the two without a class per error, and keeps catchlight's own error types inside this crate.
