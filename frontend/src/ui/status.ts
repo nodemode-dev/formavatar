@@ -14,7 +14,7 @@ const RESTART = 'The engine is running older code than is on disk: restart the a
 
 onShellMounted(({ hosts }) => {
   const bar = hosts.status;
-  bar.innerHTML = '<span class="ui-status-link" data-state="idle"><span class="ui-status-dot"></span><span class="ui-status-link-text"></span></span><span class="ui-status-message" role="status" aria-live="polite"></span><span class="ui-status-rev"></span><span class="ui-status-version"></span>';
+  bar.innerHTML = '<span class="ui-status-link" data-state="idle"><span class="ui-status-dot"></span><span class="ui-status-link-text"></span></span><span class="ui-status-message" role="status" aria-live="polite"></span><span class="ui-status-export" hidden></span><span class="ui-status-rev"></span><span class="ui-status-version"></span>';
   const link = q(bar, '.ui-status-link');
   const linkText = q(bar, '.ui-status-link-text');
   const message = q(bar, '.ui-status-message');
