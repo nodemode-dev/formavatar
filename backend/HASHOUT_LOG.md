@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Character commands live in one module and keep their own state · 0.2.0 (app/cmd/commands/character.py)
+
+Every character command is declared in `app/cmd/commands/character.py` with `own_state=True`, so it runs against the character service and never against the notes. The commands are named `character.*`, the MCP tools `cmd_character_*`, in FormAvatar's own words (CLAUDE.md law 10). `character.open` changes what is open, so it is not read-only: an outside agent's call waits for the person in the window, as every change does. It takes a path, not bytes, because an agent names a file the person can see, and the engine is the one place that reads it.
+
 ## The character service holds one open character and imports the native module only when it opens one · 0.2.0 (app/character/service.py)
 
 FormAvatar 0.2.0 has one open character at a time, held in memory by `app/character/service.py` behind a lock; the editing host of 0.3.0 replaces it with sessions. `favatar_core` is imported inside `_native()`, on the first open, not at module load: the catalogue, `agents sync` and the `agents` CI job load every command module, and none of them needs Rust. When the module is missing, opening a character says how to build it. A file is opened only from an absolute path ending in `.clm`, no larger than 256 MB (catchlight's reader caps one section at 512 MB, and the largest character we have is 13 MB), and whose first eight bytes are the character file's, checked before the whole file goes to the reader. The native module's coded refusals (`unreadable: ...`) reach the person as the sentence after the code. The engine reads the file and hands bytes over; the module never touches the disk.

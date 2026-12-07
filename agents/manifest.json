@@ -10,6 +10,7 @@
       "formavatar_redo",
       "formavatar_status",
       "formavatar_undo",
+      "cmd_character_open",
       "cmd_note_add",
       "cmd_note_clear",
       "cmd_note_remove"
@@ -23,6 +24,7 @@
       "formavatar_execute",
       "formavatar_redo",
       "formavatar_undo",
+      "cmd_character_open",
       "cmd_note_add",
       "cmd_note_clear",
       "cmd_note_remove"
