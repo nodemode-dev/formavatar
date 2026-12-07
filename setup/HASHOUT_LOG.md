@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## The local voice in install, install-voice and the freeze · 0.12.0 (setup_local_voice, install_all, freeze_backend, doctor, their .bat twins, ../formavatar, ../formavatar.bat)
+
+`--lite` now means something: `install` installs the local voice after the engine and the window, and `--lite` leaves it out, so formcompiler's unattended install downloads nothing and a person who wants no voice gets none. A failed voice install warns and the install still succeeds, because the app works without it. `setup_local_voice` (`./formavatar install-voice`) runs the engine's own `local.install(background=False)`, so the terminal and the window install the same way, into the same data folder, with the same pins. `freeze_backend` excludes `kokoro_onnx`, `phonemizer` and `espeakng_loader`, as FormCut's `freeze.py` does, so a checkout that has them in its venv still never ships the GPL-3.0 eSpeak inside the app. `doctor` prints the local voice's state as ok or warn, never fail.
+
 ## The commit identity is the makers', set in the checkout · 0.10.0 (../CLAUDE.md, ../AGENTS.md)
 
 kit fix rules-summary-and-author: CLAUDE.md already opens with FormAvatar's own summary, and its author is its makers, `nodemode-ai <mackin@nodemode.ai>` (the owner's word at 0.1.0), not the template's owner. The fix's advice to take whatever identity git has on a computer is not followed, because the owner chose one identity for every machine that commits here; the rules now say to set it in the checkout with `git config user.name` and `git config user.email` (or `-c`), never globally and never from another repository. `src-tauri/Cargo.toml` has no authors line.
