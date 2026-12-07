@@ -75,6 +75,8 @@ fn capabilities(py: Python<'_>) -> PyResult<Bound<'_, PyDict>> {
         "lip_sync_visemes",
         catchlight_extension_expressions::LIP_SYNC_VISEMES.to_vec(),
     )?;
+    out.set_item("renders", ["png", "rgba"].to_vec())?;
+    out.set_item("render_max_side", render::MAX_SIDE)?;
     out.set_item(
         "clip_lanes",
         ["param", "control", "expression", "viseme"].to_vec(),
