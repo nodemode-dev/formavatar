@@ -40,7 +40,7 @@ class ShortcutEditor extends Dialog {
       const node = (e.target as HTMLElement).closest<HTMLElement>('.ui-keys-row');
       const row = node?.dataset.id ? this.rows.get(node.dataset.id) : undefined;
       if (!row) return;
-      if ((e.target as HTMLElement).closest('.ui-keys-reset')) { resetKeys(row.id); this.say(`${row.title}: back to the usual key.`); return; }
+      if ((e.target as HTMLElement).closest('.ui-keys-reset')) { row.cap.focus(); resetKeys(row.id); this.say(`${row.title}: back to the usual key.`); return; }
       if ((e.target as HTMLElement).closest('.ui-keys-cap')) this.listen(row);
     });
     this.list.addEventListener('keydown', (e) => this.take(e), true);
