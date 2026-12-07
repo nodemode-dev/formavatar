@@ -3,7 +3,9 @@ import { openOutsideAgents } from '../dock-outside';
 import { characterStore, type CharacterSample } from '../io/character';
 import { libraryStore, type Library, type LibraryEntry } from '../io/library';
 import { live } from '../io/live';
+import { catalogue } from '../io/catalogue';
 import { openPreferences } from './preferences';
+import { invoke, runCommand } from './run';
 import { el, patchList, q, setAttr, setClass, setHidden, setText, setTitle } from './dom';
 import { icon } from './icons';
 
@@ -87,9 +89,17 @@ export function mountHome(app: HTMLElement): HTMLElement {
     const t = e.target as HTMLElement;
     const to = t.closest<HTMLElement>('[data-page-to]')?.dataset.pageTo as Page | undefined;
     if (to) { show(to); return; }
+    const open = t.closest<HTMLElement>('.ui-card-open');
+    const key = open?.closest<HTMLElement>('.ui-card')?.dataset.key;
+    if (key) {
+      if (key.startsWith('sample:')) void runCommand('character.open_sample', { name: key.slice(7) });
+      else void runCommand('project.open', { path: key });
+      return;
+    }
     const act = t.closest<HTMLElement>('[data-home-act]')?.dataset.homeAct;
     if (act === 'agents') openOutsideAgents();
     if (act === 'prefs') openPreferences();
+    if (act === 'open') { const cmd = catalogue.find('project.open'); if (cmd) invoke(cmd); }
   });
   const grid = (name: string): HTMLElement => q(home, `[data-grid="${name}"]`);
   const none = (name: string): HTMLElement => q(home, `[data-none="${name}"]`);
