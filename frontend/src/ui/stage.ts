@@ -75,9 +75,15 @@ export class Stage {
     this.host.addEventListener('pointercancel', end);
     window.addEventListener('keydown', (e) => { if (e.code === 'Space' && !e.repeat && !(e.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName))) { this.space = true; setClass(this.root, 'is-pan-ready', true); } });
     window.addEventListener('keyup', (e) => { if (e.code === 'Space') { this.space = false; setClass(this.root, 'is-pan-ready', false); } });
-    const paintTool = (): void => setClass(this.root, 'is-pan-tool', tools().tool === 'pan');
+    const paintTool = (): void => { setClass(this.root, 'is-pan-tool', tools().tool === 'pan'); this.live(this.player); };
     onTools(paintTool);
     paintTool();
+    this.host.addEventListener('pointermove', (e) => {
+      if (!tools().look || this.drag || !this.player || !this.canvas) return;
+      const box = this.canvas.getBoundingClientRect();
+      this.player.lookAt(e.clientX - box.left, e.clientY - box.top);
+    });
+    this.host.addEventListener('pointerleave', () => { if (tools().look) this.player?.lookAt(); });
     new ResizeObserver(() => this.fit(this.player)).observe(this.root);
     live.on('character', (msg) => this.receive(msg));
   }
@@ -85,6 +91,14 @@ export class Stage {
   private fit(player: Player | null): void {
     player?.frame(this.zone || undefined, { zoom: this.zoom, offset: this.offset });
     setText(this.zoomText, `${Math.round(this.zoom * 100)}%`);
+  }
+
+  private live(player: Player | null): void {
+    if (!player) return;
+    const s = tools();
+    player.setBlinking(s.blink);
+    player.setMotionPaused(!s.motion);
+    if (!s.look) player.lookAt();
   }
 
   private async pick(e: MouseEvent): Promise<void> {
@@ -139,6 +153,7 @@ export class Stage {
       const reply = (await api.run('character.params')) as { result?: { params?: ParamRow[] } };
       for (const p of reply.result?.params ?? []) if (p.value !== p.default) player.setParam(p.id, p.value);
       this.fit(player);
+      this.live(player);
       requestAnimationFrame(() => {
         if (ticket !== this.ticket) { player.dispose(); back.remove(); return; }
         setClass(back, 'is-back', false);
