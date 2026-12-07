@@ -1,5 +1,6 @@
 import { openOutsideAgents } from '../dock-outside';
 import { api } from '../io/api';
+import { live } from '../io/live';
 import { commands } from './commands';
 import { Dialog } from './dialogs';
 import { el, q, setAttr, setClass, setHidden, setText, setTitle, store, stored } from './dom';
@@ -23,7 +24,7 @@ const group = (label: string, inner: string): string => `<section class="ui-pref
 const SECTIONS: Section[] = [
   { name: 'Appearance', glyph: 'sun', body: group('Appearance', '<div class="ui-prefs-swatches" role="radiogroup" aria-label="Appearance"></div><p class="ui-note">The Form family\'s appearances, the same in every Form app. Kept on this computer for the next start.</p>') + group('Accent', '<div class="ui-prefs-accents" role="radiogroup" aria-label="Accent colour"></div><label class="ui-prefs-row"><span>Accent strength</span><input class="ui-range ui-prefs-intensity" type="range" min="0" max="150" step="5" aria-label="Accent strength"></label>') + group('Panels', '<div class="ui-prefs-row"><span>The side column\'s order, folding and sizes</span><button class="ui-btn ui-prefs-panels" type="button">Put the panels back</button></div><p class="ui-note">Pose above Layers, the tabs in their first order, the column unfolded and split as it first was.</p>') },
   { name: 'Rendering', glyph: 'layers', body: group('Renderer', '<label class="ui-prefs-row"><span>Draw the character with</span><select class="ui-input ui-prefs-rendering" aria-label="Renderer"></select></label><p class="ui-note">The Stage chooses for itself today: WebGPU where this computer has it, else WebGL2. Your choice is kept and will apply once the character runtime lets FormAvatar choose.</p>') },
-  { name: 'Voice', glyph: 'voice', body: group('Voice server', '<label class="ui-prefs-row"><span>Server on this computer</span><input class="ui-input ui-prefs-voice" data-voice="server" type="text" spellcheck="false" aria-label="Voice server address"></label><label class="ui-prefs-row"><span>Model</span><input class="ui-input ui-prefs-voice" data-voice="model" type="text" spellcheck="false" aria-label="Voice model"></label><label class="ui-prefs-row"><span>Voice</span><input class="ui-input ui-prefs-voice" data-voice="voice" type="text" spellcheck="false" aria-label="Voice name"></label><div class="ui-prefs-row"><button class="ui-btn ui-btn-ghost ui-prefs-voice-test" type="button">Test the server</button><span class="ui-note ui-prefs-voice-said" aria-live="polite"></span></div><p class="ui-note">Speak asks an OpenAI-compatible speech server on this computer, such as FormMorpheus\'s voice or Kokoro-FastAPI, for each line. Kokoro runs as its own program, outside FormAvatar. Takes from FormMorpheus or any recorder come in as WAV under Voice, Import.</p>') + group('Lip sync', '<label class="ui-prefs-row"><span>Read the voice with</span><select class="ui-input ui-prefs-lipsync" aria-label="Lip-sync reader"></select></label><p class="ui-note">How a voice becomes mouth shapes, in Bake and on the Stage. Fitted is catchlight\'s default, a small network fitted to synthesized speech. Formants reads the vowels by rule, with no fitted data. Bake again after changing it.</p>') },
+  { name: 'Voice', glyph: 'voice', body: group('Speak with', '<label class="ui-prefs-row"><span>Voice</span><select class="ui-input ui-prefs-voice-engine" aria-label="Speak with"><option value="local">The local voice (Kokoro on this computer)</option><option value="server">A voice server on this computer</option></select></label>') + group('Local voice', '<div class="ui-prefs-row"><span class="ui-prefs-local-state">Asking...</span><button class="ui-btn ui-prefs-local-install" type="button" hidden>Install</button></div><div class="ui-prefs-local-bar" hidden><span class="ui-prefs-local-fill"></span></div><p class="ui-note">Kokoro-82M, the same voice FormCut uses, runs on this computer with no server and no account. Installing downloads its two model files once (about 350 MB from GitHub, each checked against its pinned checksum) and kokoro-onnx into a voice runtime beside your data. Its phonemizer, eSpeak NG, is GPL-3.0, so it stays in that runtime and is never part of the app.</p>') + group('Voice server', '<label class="ui-prefs-row"><span>Server on this computer</span><input class="ui-input ui-prefs-voice" data-voice="server" type="text" spellcheck="false" aria-label="Voice server address"></label><label class="ui-prefs-row"><span>Model</span><input class="ui-input ui-prefs-voice" data-voice="model" type="text" spellcheck="false" aria-label="Voice model"></label><label class="ui-prefs-row"><span>Voice</span><input class="ui-input ui-prefs-voice" data-voice="voice" type="text" spellcheck="false" aria-label="Voice name"></label><div class="ui-prefs-row"><button class="ui-btn ui-btn-ghost ui-prefs-voice-test" type="button">Test the server</button><span class="ui-note ui-prefs-voice-said" aria-live="polite"></span></div><p class="ui-note">With A voice server chosen above, Speak asks an OpenAI-compatible speech server on this computer, such as FormMorpheus\'s voice or Kokoro-FastAPI, for each line. Takes from FormMorpheus or any recorder come in as WAV under Voice, Import.</p>') + group('Lip sync', '<label class="ui-prefs-row"><span>Read the voice with</span><select class="ui-input ui-prefs-lipsync" aria-label="Lip-sync reader"></select></label><p class="ui-note">How a voice becomes mouth shapes, in Bake and on the Stage. Fitted is catchlight\'s default, a small network fitted to synthesized speech. Formants reads the vowels by rule, with no fitted data. Bake again after changing it.</p>') },
   { name: 'Export', glyph: 'export', body: group('Export', '<div class="ui-prefs-row"><span>Renders on</span><span class="ui-note ui-prefs-gpu">Asking...</span></div><div class="ui-prefs-row"><span>Encodes video with</span><span class="ui-note ui-prefs-ffmpeg">Asking...</span></div><div class="ui-prefs-row"><span>Exports folder</span><button class="ui-btn ui-btn-ghost ui-prefs-exports" type="button">Show</button></div><p class="ui-note">Frames are drawn by the GPU on this computer. Video uses an FFmpeg already installed (or FORMAVATAR_FFMPEG); FormAvatar never downloads one. FormVFX and FormCut come first in Export.</p>') },
   { name: 'Agents', glyph: 'agent', body: group('Outside agents', '<p class="ui-note">Whether agents outside this window, such as Claude Code, Codex, Cursor or Antigravity in a terminal, may change your character without asking.</p><button class="ui-btn ui-prefs-agents" type="button">Outside agents...</button>') },
   { name: 'Data folder', glyph: 'folder', body: group('Where FormAvatar keeps its data', '<p class="ui-prefs-path"></p><p class="ui-note ui-prefs-source"></p>') },
@@ -267,6 +268,16 @@ class Preferences extends Dialog {
       exportsButton.dataset.bound = '1';
       exportsButton.addEventListener('click', () => { void runCommand('export.show'); });
     }
+    const engine = q<HTMLSelectElement>(this.pages, '.ui-prefs-voice-engine');
+    engine.value = (p as unknown as { voice_engine?: string }).voice_engine === 'server' ? 'server' : 'local';
+    const install = q<HTMLButtonElement>(this.pages, '.ui-prefs-local-install');
+    if (!install.dataset.bound) {
+      install.dataset.bound = '1';
+      engine.addEventListener('change', () => { api.run('prefs.voice', { engine: engine.value }).catch((err: unknown) => { noticeError(err); void this.load(); }); });
+      install.addEventListener('click', () => { install.disabled = true; void runCommand('voice.install_local'); });
+      live.on('voice_install', (m) => paintLocalVoice(this.pages, m as LocalVoice));
+    }
+    api.run('voice.local').then((r) => paintLocalVoice(this.pages, (r as { result?: LocalVoice }).result ?? null), () => undefined);
     const test = q<HTMLButtonElement>(this.pages, '.ui-prefs-voice-test');
     if (!test.dataset.bound) {
       test.dataset.bound = '1';
@@ -276,8 +287,9 @@ class Preferences extends Dialog {
         setText(said, 'Asking...');
         api.run('voice.voices')
           .then((r) => {
-            const v = (r as { result?: { voices: string[]; server: string; listed: boolean } }).result;
-            setText(said, v?.listed ? `Answered with ${v.voices.length} voices.` : `No answer from ${v?.server ?? 'the server'}.`);
+            const v = (r as { result?: { voices: string[]; server?: string; listed: boolean; engine?: string } }).result;
+            if (v?.engine === 'local') setText(said, 'Speak uses the local voice; choose A voice server above to test one.');
+            else setText(said, v?.listed ? `Answered with ${v.voices.length} voices.` : `No answer from ${v?.server ?? 'the server'}.`);
           })
           .catch(() => setText(said, 'The server could not be asked.'))
           .finally(() => { test.disabled = false; });
@@ -291,6 +303,27 @@ class Preferences extends Dialog {
     this.open(this.nav.querySelector<HTMLElement>('.ui-prefs-railtab.is-active') ?? undefined);
     this.queueWire();
   }
+}
+
+interface LocalVoice { ready?: boolean; model?: boolean; runtime?: boolean; runs_in?: string | null; running?: boolean; phase?: string; done?: number; error?: string | null; installing?: { running: boolean; phase: string; done: number; error: string | null } }
+
+function paintLocalVoice(pages: HTMLElement, v: LocalVoice | null): void {
+  if (!v) return;
+  const job = v.installing ?? { running: v.running === true, phase: v.phase ?? '', done: v.done ?? 0, error: v.error ?? null };
+  const state = q(pages, '.ui-prefs-local-state');
+  const install = q<HTMLButtonElement>(pages, '.ui-prefs-local-install');
+  const bar = q(pages, '.ui-prefs-local-bar');
+  const ready = v.ready ?? (job.phase === 'Ready' && !job.error);
+  let text = ready ? 'Ready: Kokoro runs on this computer.' : 'Not installed.';
+  if (job.running) text = `${job.phase || 'Installing'}...`;
+  else if (job.error) text = job.error;
+  setText(state, text);
+  setClass(state, 'is-error', !job.running && !!job.error);
+  setHidden(install, ready || job.running);
+  install.disabled = job.running;
+  setText(install, job.error ? 'Try again' : 'Install');
+  setHidden(bar, !job.running);
+  bar.style.setProperty('--done', String(Math.max(0, Math.min(1, job.done))));
 }
 
 let dialog: Preferences | null = null;
