@@ -4,7 +4,7 @@ import { characterStore } from '../io/character';
 import { live, type LinkState } from '../io/live';
 import { VERSION } from '../version';
 import { q, setAttr, setText } from './dom';
-import { onNotice, type Tone } from './notice';
+import { type Tone } from './notice';
 
 const LINK: Record<LinkState, string> = { idle: 'Starting', connecting: 'Connecting to the engine', open: 'Engine connected', closed: 'Engine not reachable' };
 const CLEAR_AFTER_MS = 6000;
@@ -44,7 +44,6 @@ onShellMounted(({ hosts }) => {
     setText(message, text);
     if (tone !== 'error') timer = window.setTimeout(rest, CLEAR_AFTER_MS);
   };
-  onNotice(({ text, tone }) => say(text, tone));
   live.on('rig', (m) => {
     const name = typeof m.name === 'string' ? m.name : 'the character';
     if (m.change === 'started') { window.clearTimeout(timer); setAttr(message, 'data-tone', 'info'); setText(message, `Rigging ${name}...`); }

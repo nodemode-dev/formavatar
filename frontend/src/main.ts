@@ -22,6 +22,7 @@ import './ui/home';
 import './ui/rig-dialog';
 import './ui/export-dialog';
 import './ui/status';
+import './ui/toast';
 import './ui/export-progress';
 import './ui/open-files';
 import './dock-adapter';
