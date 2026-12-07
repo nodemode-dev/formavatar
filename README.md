@@ -92,14 +92,16 @@ A checkout already names the server for Claude Code ([`.mcp.json`](.mcp.json)), 
 
 ## What FormAvatar sends over the network
 
-Nothing. It has no account, no telemetry and no update check, and the engine listens on 127.0.0.1 only. When an agent program is missing, the dock shows the line that installs it and never runs it.
+Nothing on its own. It has no account, no telemetry and no update check, and the engine listens on 127.0.0.1 only. When an agent program is missing, the dock shows the line that installs it and never runs it.
+
+The one download is the local voice, and only when you ask for it: `./formavatar install` (not `--lite`), `./formavatar install-voice`, or Install in Preferences, Voice. It fetches Kokoro-82M's two model files (about 350 MB, Apache-2.0) from the kokoro-onnx releases on GitHub, keeping each only if it matches its pinned SHA-256, and installs kokoro-onnx (MIT) from PyPI into a voice runtime in the data folder. After that, Speak runs on this computer with no network.
 
 ## Under the hood
 
 - **Window:** vanilla TypeScript and Vite, no framework; the Form family's look (FormVis's Studio Dark, its fourteen appearances and an accent you set), colours, spacing and layers from one tokens file, the appearance on the page before its first frame.
 - **Posing:** standard controls mapped onto each character's params; a slider moves the Stage live and the engine keeps one undo step per pose beside the edits.
 - **Animation:** clips are catchlight's, kept in the `.clm`; the engine's `backend/app/clip/` edits them whole and samples them with catchlight's own sampler, which the player also plays with, so a scrubbed frame and a played one agree.
-- **Voice:** takes are WAV files kept in the data folder and in the project, read by `backend/app/voice/`. Lip sync is catchlight's reader both live (the player's) and in Bake (the native module's), so what you hear on the Stage is what gets keyed. Speak calls an OpenAI-compatible voice server only on 127.0.0.1; Kokoro and its eSpeak NG (GPL) stay a separate program and are never bundled.
+- **Voice:** takes are WAV files kept in the data folder and in the project, read by `backend/app/voice/`. Lip sync is catchlight's reader both live (the player's) and in Bake (the native module's), so what you hear on the Stage is what gets keyed. Speak runs the local voice, Kokoro-82M, as FormCut does (`backend/app/voice/local.py`), or calls an OpenAI-compatible voice server only on 127.0.0.1. kokoro-onnx and the eSpeak NG (GPL-3.0) it loads stay in a separate voice runtime and are never bundled; the frozen engine excludes them.
 - **Export:** frames drawn headless by catchlight's wgpu renderer in the native module (Vulkan, Metal or DX12; Mesa's lavapipe on Linux without a GPU), framed once for the whole clip; `backend/app/export/` runs one export at a time, feeds video to an FFmpeg already on the computer (never bundled), mixes the placed takes in, and hands off to FormVFX and FormCut through their own import doors on 127.0.0.1, after their person allows it.
 - **Engine:** Python and FastAPI, bound to 127.0.0.1; every route that changes something needs the window's key.
 - **Desktop:** a Tauri 2 shell that starts the frozen engine beside the window.
