@@ -79,6 +79,7 @@ const FROM_DECK: Record<string, string> = {
   edit: 'pen', reset: 'refresh', globe: 'language', open: 'folderOpen', save: 'save', duplicate: 'duplicate', maximize: 'maximize',
 };
 for (const [ours, deck] of Object.entries(FROM_DECK)) if (DECK[deck]) ICONS[ours] = DECK[deck];
+for (const [name, svg] of Object.entries(DECK)) if (!(name in ICONS)) ICONS[name] = svg;
 
 export function icon(name: string): string {
   const svg = ICONS[name] ?? ICONS.info;
