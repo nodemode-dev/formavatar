@@ -69,8 +69,9 @@ def rig_again(_doc) -> dict:
 @command(
     "rig.open_in_formvis",
     "Open in FormVis",
-    "Open the FormVis document the open character was rigged from, in FormVis (the program this computer opens .fvd files with), to change its parts; then rig again.",
+    "Open the FormVis document the open character was rigged from, in FormVis (the program this computer opens .fvd files with), to change its parts; then rig again. With a part, it also names the layer to change.",
+    params=(Param("node", "string", "Optional: the part to change, as character.tree lists it.", False, 200),),
     own_state=True,
 )
-def open_in_formvis(_doc) -> dict:
-    return service.open_in_formvis()
+def open_in_formvis(_doc, node: str | None = None) -> dict:
+    return service.open_in_formvis(node)

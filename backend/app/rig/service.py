@@ -95,10 +95,19 @@ def rig_again() -> dict:
     raise CommandError("The open character was not rigged here, so there is no source to rig again. Rig it from a FormVis document first.")
 
 
-def open_in_formvis() -> dict:
+def open_in_formvis(node: str | None = None) -> dict:
     src = character.source().get("formvis")
     if not src:
         raise CommandError("The open character was not rigged from a FormVis document, so there is nothing to open in FormVis.")
+    layer = None
+    if node:
+        part = dict(character.native_call(character.current().node, node))
+        if part.get("kind") != "part":
+            raise CommandError("%s is not a drawn part, so it has no layer in FormVis to edit." % (part.get("name") or node))
+        layer = part.get("name")
+        drawn = {p["name"] for p in formvis.read(src)["parts"]}
+        if layer not in drawn:
+            raise CommandError("%s was made by the rigger from the layers around it, not drawn as a layer; change the layer it comes from in FormVis (Open in FormVis with no part), then Rig Again." % layer)
     file = Path(src)
     if not file.is_file():
         raise CommandError("The FormVis document %s is not there any more." % file)
@@ -116,6 +125,8 @@ def open_in_formvis() -> dict:
                 raise CommandError("This computer has no program set to open %s files, so FormVis did not open. Open %s in FormVis yourself." % (file.suffix, file))
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise CommandError("This computer could not open %s: %s. Open it in FormVis yourself." % (file.name, getattr(exc, "strerror", None) or exc)) from exc
+    if layer:
+        return {"opened": str(file), "layer": layer, "next": "In FormVis, change the layer %s, save, then Rig Again here." % layer}
     return {"opened": str(file)}
 
 
