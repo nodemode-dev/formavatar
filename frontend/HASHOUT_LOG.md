@@ -2,6 +2,13 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Rail flyouts, Home's other open characters, putting the panels back, the lip-sync choice · 0.11.0 (ui/tool-rail.ts, ui/home.ts, ui/preferences.ts, ui/stage.ts, styles/rail.css, styles/home.css)
+
+- The Stage tools' system tooltips (the `title` attribute, drawn by the system after a long pause, unstyled) became the family's flyout: the tool's name and its key as a cap, glass, beside the rail, after 350 ms on hover and at once on keyboard focus. The button keeps its `aria-label` and gains `aria-keyshortcuts`. One flyout element, made on first use.
+- Home's Back to the character button is followed by the other open characters, so a person on Home can go to any of them; the row patches by tab id, and its Also open label hides itself when it is the only child.
+- Preferences, Appearance, Panels: one button puts the side column back as it first was. It sends a window event both owners of that state listen for (`character-view.ts` for folding and the split, `side-dock.ts` for the order), so neither imports the other.
+- The Stage's live lip sync asks for the `lip_sync` preference each time it starts, so a change in Preferences applies to the next line without a reload; the dropdown list became solid `--surface-2`, as FormVis's is, after the light appearance showed lanes through it where the blur is not drawn.
+
 ## The family's last seven recipes · 0.11.0 (ui/dropdown.ts, ui/toast.ts, ui/side-dock.ts, ui/doc-tabs.ts, ui/commands.ts, ui/menu.ts, ui/character-view.ts, styles/controls.css, styles/menu.css, styles/status.css, styles/groups.css, styles/character.css)
 
 `parity_inventory.py` listed seven of FormVis's recipes missing. Each is FormVis's, written again here in `ui-` names and tokens:
