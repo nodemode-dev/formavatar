@@ -42,6 +42,7 @@ FormAvatar 0.1.0 carries no character code yet. From 0.2.0 it carries catchlight
 | ptyprocess 0.7.0 | ISC; pure Python, the agent dock's pseudo-terminals on macOS and Linux | `backend/requirements.txt` (macOS and Linux only) |
 | pywinpty 3.0.5 | MIT; the agent dock's pseudo-terminals on Windows | `backend/requirements.txt` (Windows only) |
 | PyInstaller 6.22.3 | GPL-2.0-or-later with the bootloader exception | build tool only; the exception covers the bootloader inside the frozen engine |
+| maturin 1.15.0 | MIT OR Apache-2.0 | build tool only: builds `native/favatar-core` into the engine's venv; not frozen into the engine |
 
 ### Desktop shell
 

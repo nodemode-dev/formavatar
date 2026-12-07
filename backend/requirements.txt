@@ -2,3 +2,4 @@ fastapi==0.141.1   # the engine's HTTP framework; MIT
 uvicorn[standard]==0.53.0   # the server and its websocket support; BSD-3-Clause
 ptyprocess==0.7.0; sys_platform != "win32"   # the agent dock's pseudo-terminals on macOS and Linux; ISC, pure Python
 pywinpty==3.0.5; sys_platform == "win32"   # the agent dock's pseudo-terminals on Windows (ConPTY); MIT
+maturin==1.15.0   # builds native/favatar-core into this venv; build tool only, never frozen into the engine; MIT OR Apache-2.0
