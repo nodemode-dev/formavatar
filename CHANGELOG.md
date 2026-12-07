@@ -2,6 +2,28 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## Unreleased
+
+Home and Preferences: FormAvatar opens on Home, keeps your recent projects, and its menus and Preferences take the Form family's shape.
+
+For the person using it:
+
+- Home, with a side panel: Start, Recent avatars, Characters, Trash, the agents and Preferences, and Local only to say your work stays on this computer. Start offers Open project, the way in from FormVis (rigging arrives in 0.5.0, from FormVis first and from a layered PSD or a folder of layers too), your recent projects and the demo characters. The side panel can be resized or hidden, and stays that way.
+- Recent avatars lists the projects you opened or saved, pinned ones first, and says when a file is no longer where it was. A card's menu, from its corner button or a right-click, opens it, pins it or removes it from Recent.
+- Trash holds what you removed from Recent; restore it, or empty Trash to forget it. No file is ever deleted.
+- Opening a character shows it; Home (in the top bar, or Mod+Shift+H) goes back with the character still open, and Home offers a way back to it. The window opens on the right one from the start, without a flash, and the page title names the open character.
+- Preferences (Mod+, or Home's side panel), in the Form family's shape: a rail of sections beside the panel, joined to it by a wire. Sections: Appearance, Rendering, Voice (from 0.8.0), Agents, Data folder and Network.
+- Menus stay under the top bar, take at most three quarters of the window, scroll the rest and show a small hint while more is below. Home and End reach the first and last rows.
+- FormAvatar's texts now say what it does: the Form apps (FormVis, FormMorpheus, FormVFX, FormCut) are the default way in and out, and other formats are welcome after them.
+
+For developers:
+
+- `backend/app/library/` keeps Recent and Trash in `library.json`, with `library.recent`, `remove`, `restore`, `empty_trash` and `pin`; opening or saving a project puts it on Recent. `backend/app/prefs/` keeps `preferences.json`, with `prefs.read` and `prefs.rendering`. 37 commands and 43 MCP tools in all.
+- `frontend/src/ui/home.ts`, `views.ts`, `point-menu.ts`, `menu-fit.ts` and the rebuilt `preferences.ts`; `holdReveal` lets a view hold the first paint until its data is in.
+- FORM-MENU-OVERLAP-FIX 1.2.0 ported from FormDeck 0.49.0 and Preferences from FormVis 2.10.0, both Apache-2.0, with NOTICE rows and PROVENANCE B10 and B11. Fixed: the menu covered the top bar by two pixels.
+- `CLAUDE.md`, `AGENTS.md` and the skill packs say the Form family is the default and other formats are secondary, replacing 0.2.1's rule that only a FormVis document may come in.
+- The skill packs reach 0.4.0: the driving pack gains home-and-preferences, the harness pack window-views.
+
 ## 0.3.0
 
 Editing and the project file: the window lists the open character's parts, you rename them and show or hide them in place, every edit undoes, and a character is kept as a FormAvatar project, a `.fav` file.
