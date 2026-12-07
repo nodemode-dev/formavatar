@@ -8,7 +8,7 @@ use pyo3::types::{PyBytes, PyDict};
 use crate::edit::{Edits, carry_pose, name, node_id};
 use crate::error::refused;
 use crate::humanoid;
-use crate::{clips, parts};
+use crate::{clips, parts, voice};
 
 #[pyclass(module = "favatar_core")]
 pub struct Character {
@@ -355,6 +355,25 @@ impl Character {
                 )
             })
             .collect()
+    }
+
+    fn add_standard_visemes(&mut self) -> PyResult<Vec<String>> {
+        let mut next = self.model.clone();
+        let added = voice::add_standard_visemes(&mut next)?;
+        if !added.is_empty() {
+            self.commit(next)?;
+        }
+        Ok(added)
+    }
+
+    fn sample_lane(
+        &self,
+        name: &str,
+        kind: &str,
+        target: &str,
+        frames: Vec<f64>,
+    ) -> PyResult<Vec<f32>> {
+        clips::sample_lane(&self.model, name, kind, target, &frames)
     }
 
     fn clip(&self, name: &str) -> PyResult<String> {
