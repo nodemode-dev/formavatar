@@ -2,6 +2,12 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The timeline head under 720 px, and disclosures · 0.10.0 (ui/timeline.ts, ui/tl-layout.ts, styles/timeline.css, styles/controls.css, ui/mouth-chart.ts, ui/rig-dialog.ts)
+
+Between the 980 px break (where the side column still sits beside the Stage) and about 1110 px, the timeline head is near 650 px wide, and in WebKit its contents measured 774: the fold button was clipped off the end. Under a 720 px head the four clip buttons fold into one Clip button (`more`) that opens a point menu with the same four actions, which click the hidden buttons so there is one code path; the separator and the `s` and `fps` units go too (the fields keep their titles and labels). Measured after: 652 of 652. The menu lists only New clip when no clip is chosen, as the buttons are disabled then.
+
+`details` drew the engine's own marker: a text triangle in Chromium and WebKit's marker in the desktop window. `.ui-disclosure` hides both (`list-style: none` and `::-webkit-details-marker`) and draws one triangle from `currentColor` borders that turns a quarter when open; the mouth chart and the rig dialog's two sections carry it.
+
 ## The desktop's WebKit, drawn expressions, a part in FormVis, projects from the system · 0.10.0 (styles/controls.css, styles/timeline.css, styles/export.css, ui/tl-layout.ts, ui/rig-dialog.ts, ui/layer-tools.ts, ui/open-files.ts, ui/mouth-chart.ts)
 
 The Linux bundle draws with WebKitGTK, which paints native GTK selects and number spinners. Selects now draw the family's field with a chevron made of two token-coloured gradients (no image, no literal), and number fields hide their spinners, so Chrome and WebKit match; checked in Playwright's WebKit. The desktop window opens at 80 percent of the screen, so the timeline's head can be 780 pixels wide: its children no longer shrink, and a container query drops the timing words first (each field keeps its title and label) and then the zoom buttons (Ctrl and the wheel still zoom), keeping the fold button in reach. The Export dialog puts the formats in one column of single-line rows beside the options, so it fits a 720 pixel window. The Rig dialog has Drawn expressions (a mouth sheet and closed eyes), the mouth chart says how to draw the sheet, Layers' bar has Edit in FormVis for a part of a FormVis character, and `ui/open-files.ts` opens projects the shell hands over. A voice row keeps its take's name as written.
