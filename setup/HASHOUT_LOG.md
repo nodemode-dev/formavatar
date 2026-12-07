@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## The doctor fails when the engine's venv lacks the character module · 0.2.0 (doctor, doctor.bat)
+
+Once the venv exists, the doctor imports `favatar_core` with the venv's Python and prints its version and file format, or a FAIL line: the engine's first command needs the module, so a venv without it is broken, not merely incomplete. Before the venv exists it says nothing about the module; the venv's own warning comes first. The `.bat` twin prints the same line without the version (one `-c` there keeps its quoting simple). Not run on Windows.
+
 ## Install builds the character module between the engine and the window · 0.2.0 (install_all, install_all.bat)
 
 The engine cannot start without `favatar_core`, so `install` (and `install --lite`, what formcompiler runs) builds it right after the engine's venv exists and before the window's packages, and stops with a sentence naming the doctor when it fails. formcompiler's registry entry already asks for Rust (`"rust": true`), so a release machine has cargo. A person installing from source now needs Rust too; the README says so.

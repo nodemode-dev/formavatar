@@ -10,6 +10,7 @@ if exist backend\venv\Scripts\activate.bat ( echo   ok     engine venv ) else ( 
 if exist frontend\node_modules ( echo   ok     frontend node_modules ) else ( echo   warn   frontend deps, run formavatar.bat install )
 where cargo >nul 2>nul && ( echo   ok     rust for desktop builds ) || ( echo   warn   rust, desktop builds need https://rustup.rs )
 if exist frontend\node_modules\.bin\tauri.cmd ( echo   ok     tauri command line ) else ( echo   warn   tauri command line, desktop builds need formavatar.bat install-desktop )
+if exist backend\venv\Scripts\python.exe ( "backend\venv\Scripts\python.exe" -c "import favatar_core" >nul 2>nul && ( echo   ok     character module ) || ( echo   FAIL   character module, the engine cannot start without it: run formavatar.bat install-native, which needs Rust from https://rustup.rs & set "FAIL=1" ) )
 if not exist backend\venv\Scripts\python.exe ( echo   warn   pyinstaller, freezing the engine needs formavatar.bat install-desktop ) else ( "backend\venv\Scripts\python.exe" -m PyInstaller --version >nul 2>nul && ( echo   ok     pyinstaller in the engine venv ) || ( echo   warn   pyinstaller, freezing the engine needs formavatar.bat install-desktop ) )
 if exist src-tauri\icons\icon.ico ( echo   ok     desktop icons ) else ( echo   warn   desktop icons, src-tauri\icons has no icon.ico )
 for %%p in (6320 6321 %FORMAVATAR_PORT%) do (
