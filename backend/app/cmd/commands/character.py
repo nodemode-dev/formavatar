@@ -233,3 +233,31 @@ def node(_doc, node: str) -> dict:
 def rename_node(_doc, node: str, name: str) -> dict:
     named = service.edit("renamed", "rename_node", node, name, node=node)
     return {"node": node, "name": named}
+
+
+@command(
+    "character.show_node",
+    "Show or Hide Node",
+    "Show or hide one node of the open character, with what it holds. Undo takes it back.",
+    params=(
+        Param("node", "string", "The node's id, as character.tree lists it.", True, 200),
+        Param("shown", "boolean", "true to show the node, false to hide it.", True),
+    ),
+    own_state=True,
+)
+def show_node(_doc, node: str, shown: bool) -> dict:
+    return {"node": node, "shown": service.edit("shown" if shown else "hidden", "show_node", node, shown, node=node)}
+
+
+@command(
+    "character.set_depth",
+    "Set Node Depth",
+    "Set one node's drawing depth; among siblings a lower depth draws behind. Undo takes it back.",
+    params=(
+        Param("node", "string", "The node's id, as character.tree lists it.", True, 200),
+        Param("depth", "number", "The depth, any finite number.", True),
+    ),
+    own_state=True,
+)
+def set_depth(_doc, node: str, depth) -> dict:
+    return {"node": node, "depth": service.edit("moved", "set_depth", node, float(depth), node=node)}
