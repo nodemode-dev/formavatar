@@ -10,7 +10,9 @@ usage() {
 usage: ./formavatar [command] [options]
 
   (none) | boot | dev   boot the engine (8320) and the window (6320) together
-  install [--lite]      install the engine venv and the window's packages (--lite is accepted and installs the same)
+  install [--lite]      install the engine venv, the character module, the window's packages and the local voice
+                        (--lite leaves the local voice out: no download)
+  install-voice         install the local voice only: Kokoro's pinned model files and the kokoro-onnx runtime
   install-desktop       install PyInstaller and check the Rust and Tauri toolchain
   install-native [--dev]
                         rebuild the character module (native/favatar-core) into the engine's venv
@@ -41,6 +43,7 @@ case "$cmd" in
   install) exec setup/install_all "$@" ;;
   install-desktop) exec setup/install_desktop "$@" ;;
   install-native) exec setup/build_native "$@" ;;
+  install-voice) exec setup/setup_local_voice "$@" ;;
   backend) exec setup/boot_backend "$@" ;;
   frontend) exec setup/boot_frontend "$@" ;;
   build) exec setup/build_frontend "$@" ;;

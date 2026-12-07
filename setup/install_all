@@ -1,11 +1,16 @@
 #!/usr/bin/env bash
 set -e
 source "$(dirname "$0")/lib.sh"
-for arg in "$@"; do [ "$arg" = "--lite" ] || app_die "the only option of install is --lite, not $arg"; done
+lite=0
+for arg in "$@"; do [ "$arg" = "--lite" ] && lite=1 || app_die "the only option of install is --lite, not $arg"; done
 app_say "installing engine"
 "$FORMAVATAR_ROOT/setup/install_backend"
 app_say "building the character module"
 "$FORMAVATAR_ROOT/setup/build_native" || app_die "the character module did not build; run ./formavatar doctor"
 app_say "installing frontend"
 "$FORMAVATAR_ROOT/setup/install_frontend"
+if [ "$lite" = 0 ]; then
+  app_say "installing the local voice (Kokoro, about 350 MB, once)"
+  "$FORMAVATAR_ROOT/setup/setup_local_voice" || app_say "the local voice was not installed; everything else works. Install it later in Preferences, Voice, or with setup/setup_local_voice"
+fi
 app_say "done. Boot with ./formavatar"
