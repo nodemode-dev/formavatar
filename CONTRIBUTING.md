@@ -35,7 +35,7 @@ Run what CI runs:
 ./formavatar agents check
 ```
 
-CI also boots the engine and probes `/api/health`, runs `bash -n` over the shell scripts, and fails on a long dash in tracked markdown or a pictograph in tracked text.
+CI also builds the character module, draws a frame on Mesa's lavapipe, runs `cargo fmt --check` and `cargo clippy -D warnings` over the character module and the desktop shell, boots the engine and probes `/api/health`, runs `bash -n` over the shell scripts, and fails on a long dash in tracked markdown or a pictograph in tracked text.
 
 - Keep each pull request to one change.
 - Write commit subjects the way the history does: `type(scope): lowercase sentence describing the effect (x.y.z)`. Leave the version alone; a maintainer bumps every version site together when releasing.
