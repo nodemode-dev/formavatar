@@ -9,6 +9,7 @@ const NUMERIC = new Set(['number', 'integer', 'int', 'float']);
 function value(p: CommandParam, raw: string): unknown {
   if (NUMERIC.has(p.type)) return raw.trim() === '' ? undefined : Number(raw);
   if (p.type === 'boolean' || p.type === 'bool') return /^(1|true|yes|on)$/i.test(raw.trim());
+  if (p.type === 'object') { try { return JSON.parse(raw) as unknown; } catch { return raw; } }
   return raw;
 }
 

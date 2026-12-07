@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.5.0" src="https://img.shields.io/badge/version-0.5.0-eef0f4?style=flat-square">
+  <img alt="version 0.6.0" src="https://img.shields.io/badge/version-0.6.0-eef0f4?style=flat-square">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square">
   <img alt="Python" src="https://img.shields.io/badge/Python-FastAPI-3776AB?style=flat-square">
   <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-2f7bf5?style=flat-square">
@@ -56,7 +56,7 @@ None of these connections or imports exist yet; each arrives with the version th
 
 ### Where it is now
 
-0.1.0 laid the app's foundation: the launcher, the engine, the window, the desktop shell, the MCP server, the skill packs and the agent dock. 0.2.0 adds the character core: a native module that opens `.clm` character files, reads their parts, params, standard controls, expressions, visemes and clips, poses them, checks them and saves them back byte for byte. It ships with three demo characters. 0.3.0 makes it editable and gives it a home: the window lists a character's parts in drawing order, where you rename them and show or hide them, every edit undoes with Mod+Z, and a character is kept as a FormAvatar project, a `.fav` file. An agent reaches all of it through twenty-four `cmd_character_*` tools and three `cmd_project_*` tools. The window does not draw the character itself yet; the Stage arrives with rigging. 0.4.0 opens on Home: your recent projects with pins and a Trash that never deletes a file, the demo characters, the agents and Preferences, with menus that keep under the top bar and show when more is below. 0.5.0 rigs and draws: give it a FormVis document (or, after that, a layered PSD or a folder of layers) and it rigs a posable character in seconds, shown on the Stage beside its layers; click a part on the Stage to find it in Layers, open the document in FormVis to change a part and rig again, and Home's cards show each character. The rest arrives version by version: controls and expressions in 0.6.0, the timeline in 0.7.0, voice and lip sync with FormMorpheus in 0.8.0, export for FormVFX and FormCut in 0.9.0, and the desktop release in 0.10.0.
+0.1.0 laid the app's foundation: the launcher, the engine, the window, the desktop shell, the MCP server, the skill packs and the agent dock. 0.2.0 adds the character core: a native module that opens `.clm` character files, reads their parts, params, standard controls, expressions, visemes and clips, poses them, checks them and saves them back byte for byte. It ships with three demo characters. 0.3.0 makes it editable and gives it a home: the window lists a character's parts in drawing order, where you rename them and show or hide them, every edit undoes with Mod+Z, and a character is kept as a FormAvatar project, a `.fav` file. An agent reaches all of it through twenty-four `cmd_character_*` tools and three `cmd_project_*` tools. The window does not draw the character itself yet; the Stage arrives with rigging. 0.4.0 opens on Home: your recent projects with pins and a Trash that never deletes a file, the demo characters, the agents and Preferences, with menus that keep under the top bar and show when more is below. 0.5.0 rigs and draws: give it a FormVis document (or, after that, a layered PSD or a folder of layers) and it rigs a posable character in seconds, shown on the Stage beside its layers; click a part on the Stage to find it in Layers, open the document in FormVis to change a part and rig again, and Home's cards show each character. 0.6.0 poses it and gives it the Form family's look: a rigged character arrives with its standard controls mapped, the Pose panel moves the head, eyes, brows, mouth and body on the Stage as you drag and keeps one undoable step when you let go, Faces shows each expression with a cross-fade and keeps a pose as a new one, the rail turns on eyes that follow the pointer, blinking, swaying hair and the hit zones, and the window wears FormVis's Studio Dark with the family's fourteen appearances and accent in Preferences. The rest arrives version by version: the timeline in 0.7.0, voice and lip sync with FormMorpheus in 0.8.0, export for FormVFX and FormCut in 0.9.0, and the desktop release in 0.10.0.
 
 ## Quick start
 
@@ -96,7 +96,8 @@ Nothing. It has no account, no telemetry and no update check, and the engine lis
 
 ## Under the hood
 
-- **Window:** vanilla TypeScript and Vite, no framework; colours, spacing and layers from one tokens file, dark by default.
+- **Window:** vanilla TypeScript and Vite, no framework; the Form family's look (FormVis's Studio Dark, its fourteen appearances and an accent you set), colours, spacing and layers from one tokens file, the appearance on the page before its first frame.
+- **Posing:** standard controls mapped onto each character's params; a slider moves the Stage live and the engine keeps one undo step per pose beside the edits.
 - **Engine:** Python and FastAPI, bound to 127.0.0.1; every route that changes something needs the window's key.
 - **Desktop:** a Tauri 2 shell that starts the frozen engine beside the window.
 - **Commands:** a registry in `backend/app/cmd/`; a command is a module that registers itself.
@@ -120,7 +121,7 @@ Read [CLAUDE.md](CLAUDE.md) before changing anything; its laws bind people and a
 
 ## Status
 
-0.5.0, pre-release: characters rigged from FormVis (or a PSD or layer folder), drawn on the Stage, edited with undo and kept as `.fav` projects, with Home, recent projects and Preferences (see Where it is now). It is made to run from source on macOS, Linux and Windows; desktop builds come from formcompiler once the app has its icons. Releases are made by the family's compiler from [`apps/formavatar.json`](apps/formavatar.json), never by this repository.
+0.6.0, pre-release: characters rigged from FormVis (or a PSD or layer folder), drawn on the Stage, posed by their standard controls, given expressions, edited with undo and kept as `.fav` projects, in the Form family's look, with Home, recent projects and Preferences (see Where it is now). It is made to run from source on macOS, Linux and Windows; desktop builds come from formcompiler once the app has its icons. Releases are made by the family's compiler from [`apps/formavatar.json`](apps/formavatar.json), never by this repository.
 
 ## Licensing
 

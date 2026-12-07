@@ -7,6 +7,7 @@ use pyo3::types::{PyBytes, PyDict};
 
 use crate::edit::{Edits, carry_pose, name, node_id};
 use crate::error::refused;
+use crate::humanoid;
 
 #[pyclass(module = "favatar_core")]
 pub struct Character {
@@ -283,6 +284,76 @@ impl Character {
         out.set_item("expressions", faces)?;
         out.set_item("visemes", visemes)?;
         Ok(out)
+    }
+
+    fn map_standard<'py>(&mut self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
+        let mut next = self.model.clone();
+        let done = humanoid::map_standard(&mut next)?;
+        if !done.controls.is_empty() || !done.zones.is_empty() {
+            self.commit(next)?;
+        }
+        let out = PyDict::new(py);
+        out.set_item("controls", done.controls)?;
+        out.set_item("zones", done.zones)?;
+        Ok(out)
+    }
+
+    fn map_control(&mut self, control: &str, param: &str) -> PyResult<Vec<f32>> {
+        let mut next = self.model.clone();
+        let stops = humanoid::map_one(&mut next, control, param)?;
+        self.commit(next)?;
+        Ok(stops.to_vec())
+    }
+
+    fn unmap_control(&mut self, control: &str) -> PyResult<String> {
+        let mut next = self.model.clone();
+        let param = humanoid::unmap_one(&mut next, control)?;
+        self.commit(next)?;
+        Ok(param)
+    }
+
+    fn pose_control(&mut self, control: &str, value: f64) -> PyResult<(String, f32)> {
+        humanoid::pose_control(&self.model, &mut self.puppet, control, value)
+    }
+
+    fn control_values(&self) -> Vec<(String, f32)> {
+        let Ok(h) = self.model.extension::<Humanoid>() else {
+            return Vec::new();
+        };
+        h.mappings()
+            .map(|(c, m)| {
+                let default = self.model.param(&m.param).map_or(0.0, |p| p.default);
+                let v = self.puppet.param_value(&m.param).unwrap_or(default);
+                (c.to_string(), humanoid::control_value(m.stops, v))
+            })
+            .collect()
+    }
+
+    fn add_expression(&mut self, name: &str) -> PyResult<usize> {
+        let mut next = self.model.clone();
+        let count = humanoid::expression_from_pose(&mut next, &self.puppet, name)?;
+        self.commit(next)?;
+        Ok(count)
+    }
+
+    fn remove_expression(&mut self, name: &str) -> PyResult<()> {
+        let mut next = self.model.clone();
+        humanoid::remove_expression(&mut next, name)?;
+        self.commit(next)
+    }
+
+    fn zones(&self) -> Vec<(String, Vec<String>)> {
+        let Ok(h) = self.model.extension::<Humanoid>() else {
+            return Vec::new();
+        };
+        h.zones()
+            .map(|(z, nodes)| {
+                (
+                    z.to_string(),
+                    nodes.iter().map(|n| n.as_str().to_string()).collect(),
+                )
+            })
+            .collect()
     }
 
     fn clips<'py>(&self, py: Python<'py>) -> PyResult<Vec<Bound<'py, PyDict>>> {

@@ -26,4 +26,4 @@ Previewing never asks. Rigging, rigging again and opening in FormVis change what
 
 - One rig at a time; a second is refused while one runs. Rigging takes seconds.
 - A rotated or flipped layer, an adjustment, shape or fill layer, two layers with one name, or a picture whose size does not match its layer stops the rig; the sentence names the layer.
-- A rigged character has no standard controls mapped yet (`cmd_character_controls` is empty); posing by param works.
+- A rigged character comes with its standard controls mapped (about two dozen, such as head_yaw and eye_left_open) and its head and full_body zones marked; pose it by control (`sub-skills/posing/SUB-SKILL.md`).

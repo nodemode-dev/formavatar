@@ -8,6 +8,7 @@ Read `CLAUDE.md` first; its laws apply to every agent, whichever program it runs
 - The engine in `backend/` owns all state and commands; the window in `frontend/` renders and dispatches.
 - Characters are made layer by layer in FormVis, and the FormVis document (`.fvd`) is the default input; the Form apps come first in every import and export, and other formats (a layered PSD, video and the like) are secondary choices after them. `CLAUDE.md`'s layout notes say more.
 - Rigging starts from a FormVis document (`rig.formvis`); a PSD or a layer folder only after it. The Stage in the window is catchlight's player; see the harness pack's `stage-and-rig` sub-skill before changing either.
+- Pose a character by its standard controls (`character.pose_controls`), one undoable step per call; the driving pack's `posing` sub-skill. The window keeps the Form family's look: tokens only, never a colour literal; the harness pack's `family-look` sub-skill.
 - A FormAvatar project is a `.fav` file, read and written only by `backend/app/project/service.py`; an edit to a character goes through the native history so undo takes it back.
 - Character files are read and written only by the Rust module in `native/favatar-core/`, through `backend/app/character/service.py`; after changing the crate, `./formavatar install-native` rebuilds it.
 - A new command goes into the engine's registry once; then run `./formavatar agents sync` and commit what it writes. `./formavatar agents check` must pass.

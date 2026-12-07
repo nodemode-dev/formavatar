@@ -11,6 +11,7 @@ SAMPLES = Path(__file__).resolve().parents[1] / "data" / "characters"
 
 _lock = threading.RLock()
 _open: dict = {"character": None, "path": None, "name": None, "bytes": 0, "saved": 0, "project": None, "manifest": None}
+_steps: dict = {"undo": [], "redo": []}
 
 
 def _native():
@@ -43,6 +44,7 @@ def state() -> dict:
         if _open["character"] is None:
             return {"open": False}
         history = _open["character"].history()
+        poses = {side: sum(1 for s in _steps[side] if s["kind"] == "pose") for side in ("undo", "redo")}
         return {
             "open": True,
             "path": _open["path"],
@@ -51,8 +53,8 @@ def state() -> dict:
             "project": _open["project"],
             "source": ((_open["manifest"] or {}).get("source") or {}),
             "unsaved": history["entry"] != _open["saved"],
-            "undo": history["undo"],
-            "redo": history["redo"],
+            "undo": history["undo"] + poses["undo"],
+            "redo": history["redo"] + poses["redo"],
         }
 
 
@@ -73,6 +75,7 @@ def open_bytes(data: bytes, name: str, path: str | None, project: str | None = N
         raise CommandError("%s could not be read: %s" % (name, _sentence(exc))) from exc
     with _lock:
         _open.update(character=character, path=path, name=name, bytes=len(data), saved=0, project=project, manifest=manifest)
+        _forget_steps()
     changed("opened")
     return state()
 
@@ -89,6 +92,7 @@ def open_rigged(character, name: str, source: dict) -> dict:
     size = len(native_call(character.save))
     with _lock:
         _open.update(character=character, path=None, name=name, bytes=size, saved=-1, project=None, manifest={"name": name, "source": source})
+        _forget_steps()
     changed("opened")
     return state()
 
@@ -148,22 +152,55 @@ def saved_as_project(path: str, manifest: dict, size: int) -> None:
     changed("saved")
 
 
+def _forget_steps() -> None:
+    _steps["undo"].clear()
+    _steps["redo"].clear()
+
+
 def edit(what: str, method: str, *args, **detail):
     with _lock:
         character = current()
         before = character.history()["revision"]
         result = native_call(getattr(character, method), *args)
         moved = character.history()["revision"] != before
+        if moved:
+            _steps["undo"].append({"kind": "edit"})
+            _steps["redo"].clear()
     if moved:
         changed(what, **detail)
     return result
 
 
-def step(back: bool) -> dict:
+def pose_commit(values: dict) -> dict:
     with _lock:
         character = current()
-        moved = native_call(character.undo if back else character.redo)
-    if moved:
+        before = {param: native_call(character.value, param) for param in values}
+        after = dict(zip(values, native_call(character.pose_many, [(p, float(v)) for p, v in values.items()])))
+        moved = {p: v for p, v in after.items() if abs(v - before[p]) > 1e-6}
+        if moved:
+            _steps["undo"].append({"kind": "pose", "before": {p: before[p] for p in moved}, "after": moved})
+            _steps["redo"].clear()
+    changed("posed_many", values=after)
+    return after
+
+
+def step(back: bool) -> dict:
+    side, other = ("undo", "redo") if back else ("redo", "undo")
+    with _lock:
+        character = current()
+        entry = _steps[side].pop() if _steps[side] else {"kind": "edit"}
+        if entry["kind"] == "pose":
+            values = entry["before"] if back else entry["after"]
+            native_call(character.pose_many, list(values.items()))
+            _steps[other].append(entry)
+            moved = True
+        else:
+            moved = native_call(character.undo if back else character.redo)
+            if moved:
+                _steps[other].append(entry)
+    if entry["kind"] == "pose":
+        changed("posed_many", values=values)
+    elif moved:
         changed("undone" if back else "redone")
     return {"changed": moved, **state()}
 
@@ -186,6 +223,7 @@ def close() -> dict:
     with _lock:
         was = _open["name"]
         _open.update(character=None, path=None, name=None, bytes=0, saved=0, project=None, manifest=None)
+        _forget_steps()
     if was is not None:
         changed("closed")
     return {"closed": was}

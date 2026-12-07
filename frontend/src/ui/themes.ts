@@ -1,13 +1,17 @@
 import { commands } from './commands';
-import { store } from './dom';
+import { THEMES, applyTheme, clampIntensity, readChoice, saveChoice, type ThemeChoice } from './profiles';
 
 export type Theme = 'dark' | 'light';
+export { THEMES };
 
-const KEY = 'formavatar.theme';
 const listeners = new Set<(theme: Theme) => void>();
 
 export function currentTheme(): Theme {
   return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+}
+
+export function currentChoice(): ThemeChoice {
+  return readChoice();
 }
 
 export function onTheme(fn: (theme: Theme) => void): () => void {
@@ -15,18 +19,36 @@ export function onTheme(fn: (theme: Theme) => void): () => void {
   return () => { listeners.delete(fn); };
 }
 
-export function setTheme(theme: Theme): void {
-  store(KEY, theme);
-  const root = document.documentElement;
-  if (root.dataset.theme === theme) return;
-  root.dataset.theme = theme;
+function choose(change: Partial<ThemeChoice>): void {
+  const choice = { ...readChoice(), ...change };
+  saveChoice(choice);
+  applyTheme(choice);
+  const theme = currentTheme();
   for (const fn of listeners) fn(theme);
 }
+
+export function setProfile(profile: string): void {
+  if (THEMES[profile]) choose({ theme: profile });
+}
+
+export function setAccent(accentColor: string): void {
+  if (/^#[0-9a-f]{6}$/i.test(accentColor)) choose({ accentColor });
+}
+
+export function setIntensity(intensity: number): void {
+  choose({ intensity: clampIntensity(intensity) });
+}
+
+export function setTheme(theme: Theme): void {
+  if (currentTheme() !== theme) setProfile(theme === 'light' ? 'light' : 'studio');
+}
+
+applyTheme();
 
 commands.add({
   id: 'theme.toggle',
   title: 'Switch Theme',
-  summary: 'Switch the window between the dark and the light theme. The choice is kept for the next start.',
+  summary: 'Switch the window between Studio Dark and Light. Preferences offers the other appearances. The choice is kept for the next start.',
   icon: 'sun',
   group: 'Window',
   run: () => setTheme(currentTheme() === 'dark' ? 'light' : 'dark'),

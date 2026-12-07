@@ -1,0 +1,27 @@
+.ui-pose-list { display: flex; flex-direction: column; gap: 2px; }
+.ui-pose-list[hidden] { display: none; }
+.ui-pose-row { display: grid; grid-template-columns: minmax(0, 1fr) 64px; grid-template-areas: "name num" "range range"; align-items: center; column-gap: var(--space-2); row-gap: 2px; padding: 6px 8px 8px; border: var(--line-w) solid transparent; border-radius: var(--radius-md); }
+.ui-pose-row:hover { border-color: var(--line-1); background: var(--surface-2); }
+.ui-pose-name { grid-area: name; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary); font-size: var(--fs-12); text-transform: capitalize; }
+.ui-pose-row .ui-range { grid-area: range; }
+.ui-pose-row .ui-num { grid-area: num; width: 100%; height: var(--ctl-sm); }
+.ui-group-empty .ui-btn { margin-top: var(--space-2); }
+.ui-group-empty[hidden] { display: none; }
+.ui-group-empty p { margin: 0; }
+
+.ui-faces-fade-label, .ui-faces-unit { color: var(--text-muted); font-size: var(--fs-12); }
+.ui-faces-fade { width: 56px; height: var(--ctl-sm); }
+.ui-faces-list { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.ui-faces-list[hidden] { display: none; }
+.ui-faces-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; height: 36px; padding: 0 4px 0 0; border: var(--line-w) solid var(--line-1); border-radius: var(--radius-md); background: var(--surface-2); }
+.ui-faces-row:hover { border-color: var(--line-2); }
+.ui-faces-row.is-active { border-color: var(--accent-glow); background: linear-gradient(90deg, var(--surface-raised), color-mix(in srgb, var(--accent-glow) 55%, var(--surface-raised))); }
+.ui-faces-play { display: flex; align-items: center; gap: var(--space-2); min-width: 0; height: 100%; padding: 0 10px; border: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: var(--fs-13); text-align: left; cursor: pointer; }
+.ui-faces-play .ui-icon { color: var(--text-muted); }
+.ui-faces-row.is-active .ui-faces-play .ui-icon { color: var(--accent-ink); }
+.ui-faces-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-faces-remove { opacity: 0.55; }
+.ui-faces-row:hover .ui-faces-remove, .ui-faces-remove:focus-visible { opacity: 1; }
+.ui-faces-new { display: flex; gap: var(--space-1); margin-top: var(--space-3); }
+.ui-faces-new[hidden] { display: none; }
+.ui-faces-new .ui-input { flex: 1 1 auto; }

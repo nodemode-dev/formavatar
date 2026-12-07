@@ -133,6 +133,133 @@ def expressions(_doc) -> dict:
 
 
 @command(
+    "character.control_values",
+    "Control Values",
+    "Read the value of every standard control the open character maps, -1 to 1 (0 to 1 for a one-sided control such as mouth_open), worked out from the pose.",
+    read_only=True,
+    own_state=True,
+)
+def control_values(_doc) -> dict:
+    return {"values": dict(service.current().control_values())}
+
+
+@command(
+    "character.pose_controls",
+    "Pose by Controls",
+    "Set standard controls of the open character, such as head_yaw 0.5 and mouth_open 1, in one step that Undo takes back. Values are -1 to 1 (0 to 1 for a one-sided control); the character file is not changed.",
+    params=(Param("values", "object", "The controls and their values, such as {\"head_yaw\": 0.5}.", True),),
+    own_state=True,
+)
+def pose_controls(_doc, values) -> dict:
+    if not isinstance(values, dict) or not values:
+        raise CommandError("Give at least one control and its value, such as {\"head_yaw\": 0.5}.")
+    mapped = {row["control"]: row for row in service.current().controls()}
+    params = {}
+    for name, value in values.items():
+        if not isinstance(value, (int, float)) or isinstance(value, bool):
+            raise CommandError("The value of %s must be a number." % name)
+        row = mapped.get(name)
+        if row is None:
+            raise CommandError("The open character does not map the control %s. character.controls lists the ones it maps." % name)
+        params[row["param"]] = control_to_param(row["stops"], float(value))
+    return {"params": service.pose_commit(params)}
+
+
+def control_to_param(stops, value: float) -> float:
+    low, mid, high = stops
+    t = max(0.0 if low == mid else -1.0, min(1.0, value))
+    return mid + (low - mid) * -t if t < 0 else mid + (high - mid) * t
+
+
+@command(
+    "character.pose_params",
+    "Pose by Params",
+    "Set params of the open character in one step that Undo takes back, each kept inside its range; the character file is not changed.",
+    params=(Param("values", "object", "The params and their values, such as {\"head_yaw\": 12}.", True),),
+    own_state=True,
+)
+def pose_params(_doc, values) -> dict:
+    if not isinstance(values, dict) or not values:
+        raise CommandError("Give at least one param and its value.")
+    for name, value in values.items():
+        if not isinstance(value, (int, float)) or isinstance(value, bool):
+            raise CommandError("The value of %s must be a number." % name)
+    return {"params": service.pose_commit({str(k): float(v) for k, v in values.items()})}
+
+
+@command(
+    "character.map_standard",
+    "Map Standard Controls",
+    "Map every standard control the open character has a param for (by the control's own name or its usual alias) and mark its head and body zones, leaving mappings it already has. Undo takes it back.",
+    own_state=True,
+)
+def map_standard(_doc) -> dict:
+    done = service.edit("mapped", "map_standard")
+    return {"controls": [list(c) for c in done["controls"]], "zones": [list(z) for z in done["zones"]]}
+
+
+@command(
+    "character.map_control",
+    "Map Control",
+    "Map one standard control, such as head_yaw, onto one param of the open character; its -1, 0 and 1 become the param's minimum, rest value and maximum. Undo takes it back.",
+    params=(
+        Param("control", "string", "The standard control's name, such as head_yaw.", True, 64),
+        Param("param", "string", "The param's id, as character.params lists it.", True, 200),
+    ),
+    own_state=True,
+)
+def map_control(_doc, control: str, param: str) -> dict:
+    return {"control": control, "param": param, "stops": service.edit("mapped", "map_control", control, param)}
+
+
+@command(
+    "character.unmap_control",
+    "Unmap Control",
+    "Take one standard control's mapping off the open character. Undo puts it back.",
+    params=(Param("control", "string", "The standard control's name.", True, 64),),
+    own_state=True,
+)
+def unmap_control(_doc, control: str) -> dict:
+    return {"control": control, "param": service.edit("unmapped", "unmap_control", control)}
+
+
+@command(
+    "character.add_expression",
+    "Make Expression from Pose",
+    "Keep the open character's current pose as a named expression, such as happy: its controls where they are mapped, its params elsewhere. A name already used is replaced. Undo takes it back.",
+    params=(Param("name", "string", "The expression's name.", True, 64),),
+    own_state=True,
+)
+def add_expression(_doc, name: str) -> dict:
+    if not name.strip():
+        raise CommandError("An expression needs a name.")
+    return {"name": name.strip(), "settings": service.edit("expression_set", "add_expression", name.strip(), expression=name.strip())}
+
+
+@command(
+    "character.remove_expression",
+    "Remove Expression",
+    "Remove one expression of the open character by name. Undo puts it back.",
+    params=(Param("name", "string", "The expression's name, as character.expressions lists it.", True, 64),),
+    own_state=True,
+)
+def remove_expression(_doc, name: str) -> dict:
+    service.edit("expression_removed", "remove_expression", name, expression=name)
+    return {"removed": name}
+
+
+@command(
+    "character.zones",
+    "Character Zones",
+    "List the zones the open character marks, such as head and full_body, with the nodes each covers.",
+    read_only=True,
+    own_state=True,
+)
+def zones(_doc) -> dict:
+    return {"zones": {z: nodes for z, nodes in service.current().zones()}}
+
+
+@command(
     "character.clips",
     "Character Clips",
     "List the open character's animation clips, each with its name and its length in frames and in seconds.",

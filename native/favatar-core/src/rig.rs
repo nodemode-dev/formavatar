@@ -8,13 +8,17 @@ use pyo3::prelude::*;
 
 use crate::character::Character;
 use crate::error::refused;
+use crate::humanoid;
 
 fn run(source: SeeThrough) -> PyResult<Model> {
     let built = catch_unwind(AssertUnwindSafe(|| {
         build_model(&source, &ExpressionArt::default(), Options::default())
     }));
     match built {
-        Ok(Ok(model)) => Ok(model),
+        Ok(Ok(mut model)) => {
+            humanoid::map_standard(&mut model)?;
+            Ok(model)
+        }
         Ok(Err(why)) => Err(refused("rig_failed", why)),
         Err(_) => Err(refused(
             "rig_failed",
