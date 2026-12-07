@@ -11,6 +11,7 @@
       "formavatar_status",
       "formavatar_undo",
       "cmd_character_open",
+      "cmd_character_status",
       "cmd_note_add",
       "cmd_note_clear",
       "cmd_note_remove"
@@ -18,7 +19,8 @@
     "read_only": [
       "formavatar_get_doc",
       "formavatar_list_commands",
-      "formavatar_status"
+      "formavatar_status",
+      "cmd_character_status"
     ],
     "approval_gated": [
       "formavatar_execute",

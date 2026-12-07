@@ -13,3 +13,14 @@ PATH_MAX = 4096
 )
 def open_character(_doc, path: str) -> dict:
     return service.open_path(path)
+
+
+@command(
+    "character.status",
+    "Character Status",
+    "Say whether a character is open, and if so its file name, path and size in bytes.",
+    read_only=True,
+    own_state=True,
+)
+def status(_doc) -> dict:
+    return service.state()
