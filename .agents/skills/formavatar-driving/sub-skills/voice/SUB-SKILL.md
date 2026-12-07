@@ -26,4 +26,4 @@ A take is a WAV the character keeps (in its project). It plays with a clip when 
 - Take edits (import, place, trim, remove) are kept in the project and are not undo steps; save the project to keep them.
 - A character rigged without a mouth has neither visemes that do anything nor mouth_open; Bake says so.
 - Speak never reaches the internet; a remote voice service is not offered. The local voice's one download happens only when the person installs it.
-- A take spoken by the local voice records `local:<voice>` as its source.
+- A take spoken by the local voice records `local:[voice]` as its source, for example `local:af_heart`.
