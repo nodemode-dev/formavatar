@@ -1,4 +1,4 @@
-import { Player, startLipSync, type HitTester, type LipSync, type VoiceSource } from '@catchlight/player';
+import { Player, fitCamera, startLipSync, type HitTester, type LipSync, type VoiceSource } from '@catchlight/player';
 import { api, binary } from '../io/api';
 import { live } from '../io/live';
 import { playerRuntime } from '../io/runtime';
@@ -8,11 +8,16 @@ import { onTools, tools } from './stage-tools';
 
 const RELOAD = new Set(['opened', 'shown', 'hidden', 'moved', 'undone', 'redone', 'param_default', 'reset', 'mapped', 'unmapped', 'expression_set', 'expression_removed', 'look', 'reordered', 'motion', 'clip_set', 'clip_removed']);
 
-const VIEW = `<div class="ui-stage" aria-label="Stage"><div class="ui-stage-canvases"></div><div class="ui-stage-zones" aria-hidden="true" hidden></div>
+const VIEW = `<div class="ui-stage" aria-label="Stage"><div class="ui-stage-canvases"></div><div class="ui-stage-zones" aria-hidden="true" hidden></div><svg class="ui-stage-mesh" aria-hidden="true" hidden><path class="ui-stage-mesh-edges"/><path class="ui-stage-mesh-points"/></svg>
 <div class="ui-stage-tools" role="toolbar" aria-label="Stage"><div class="ui-segmented" role="group" aria-label="Framing"><button type="button" data-zone="">Whole</button><button type="button" data-zone="head">Head</button></div><span class="ui-stage-gap"></span><button class="ui-icon-btn" type="button" data-zoom="-1" title="Zoom out" aria-label="Zoom out">${icon('zoomOut')}</button><span class="ui-stage-zoom">100%</span><button class="ui-icon-btn" type="button" data-zoom="1" title="Zoom in" aria-label="Zoom in">${icon('zoomIn')}</button><button class="ui-icon-btn" type="button" data-fit title="Fit the framing again" aria-label="Fit">${icon('fit')}</button></div>
 <p class="ui-stage-note" role="status" hidden></p></div>`;
 
 interface ParamRow { id: string; default: number; value: number }
+interface Camera { center: [number, number]; height: number }
+interface Wire { points: [number, number][]; triangles: [number, number, number][] }
+
+const FIT_PADDING = 0.35;
+const MESH_CHANGES = new Set(['posed', 'posed_many', ...RELOAD]);
 
 export class Stage {
   readonly root: HTMLElement;
@@ -33,6 +38,12 @@ export class Stage {
   private dragged = false;
   private space = false;
   private ticket = 0;
+  private camera: Camera | null = null;
+  private readonly mesh: SVGSVGElement;
+  private meshNode: string | null = null;
+  private wire: Wire | null = null;
+  private wireTicket = 0;
+  private clipPlaying = false;
 
   constructor() {
     this.root = el(VIEW);
@@ -40,6 +51,7 @@ export class Stage {
     this.note = q(this.root, '.ui-stage-note');
     this.zoomText = q(this.root, '.ui-stage-zoom');
     this.zones = q(this.root, '.ui-stage-zones');
+    this.mesh = q<SVGSVGElement>(this.root, '.ui-stage-mesh');
     this.root.addEventListener('click', (e) => {
       const z = (e.target as HTMLElement).closest<HTMLElement>('[data-zoom]');
       if (z) { this.zoom = Math.max(0.5, Math.min(4, this.zoom * (z.dataset.zoom === '1' ? 1.25 : 0.8))); this.fit(this.player); return; }
@@ -79,7 +91,12 @@ export class Stage {
     this.host.addEventListener('pointercancel', end);
     window.addEventListener('keydown', (e) => { if (e.code === 'Space' && !e.repeat && !(e.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName))) { this.space = true; setClass(this.root, 'is-pan-ready', true); } });
     window.addEventListener('keyup', (e) => { if (e.code === 'Space') { this.space = false; setClass(this.root, 'is-pan-ready', false); } });
-    const paintTool = (): void => { setClass(this.root, 'is-pan-tool', tools().tool === 'pan'); this.live(this.player); };
+    const paintTool = (): void => {
+      setClass(this.root, 'is-pan-tool', tools().tool === 'pan');
+      this.live(this.player);
+      if (tools().mesh && !this.wire) void this.loadWire();
+      else this.paintMesh();
+    };
     onTools(paintTool);
     paintTool();
     this.host.addEventListener('pointermove', (e) => {
@@ -94,7 +111,69 @@ export class Stage {
 
   private fit(player: Player | null): void {
     player?.frame(this.zone || undefined, { zoom: this.zoom, offset: this.offset });
+    this.camera = player ? this.framing(player) : null;
     setText(this.zoomText, `${Math.round(this.zoom * 100)}%`);
+    this.paintMesh();
+  }
+
+  private framing(player: Player): Camera | null {
+    const canvas = this.canvas ?? this.host.querySelector<HTMLCanvasElement>('canvas');
+    const box = this.zone ? player.zoneBounds(this.zone) : player.bounds();
+    const w = canvas?.clientWidth ?? 0;
+    const h = canvas?.clientHeight ?? 0;
+    const fitted = fitCamera(box, { width: w, height: h }, FIT_PADDING);
+    if (!fitted || h <= 0) return null;
+    const height = fitted.height / this.zoom;
+    const perPixel = height / h;
+    return { center: [fitted.center[0] - this.offset[0] * perPixel, fitted.center[1] + this.offset[1] * perPixel], height };
+  }
+
+  showMesh(node: string | null): void {
+    this.meshNode = node;
+    this.wire = null;
+    void this.loadWire();
+  }
+
+  private async loadWire(): Promise<void> {
+    const ticket = ++this.wireTicket;
+    const node = this.meshNode;
+    if (!node || !tools().mesh) { this.paintMesh(); return; }
+    try {
+      const reply = (await api.run('character.mesh', { node })) as { result?: Wire };
+      if (ticket !== this.wireTicket) return;
+      this.wire = reply.result ?? null;
+    } catch {
+      if (ticket === this.wireTicket) this.wire = null;
+    }
+    this.paintMesh();
+  }
+
+  private paintMesh(): void {
+    const canvas = this.canvas;
+    const cam = this.camera;
+    const wire = this.wire;
+    const show = Boolean(tools().mesh && wire && cam && canvas && !this.clipPlaying);
+    if (this.mesh.hasAttribute('hidden') === show) this.mesh.toggleAttribute('hidden', !show);
+    if (!show || !wire || !cam || !canvas) return;
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    const scale = h / cam.height;
+    const at = ([x, y]: [number, number]): string => `${(w / 2 + (x - cam.center[0]) * scale).toFixed(1)} ${(h / 2 - (y - cam.center[1]) * scale).toFixed(1)}`;
+    const seen = new Set<string>();
+    let edges = '';
+    for (const [a, b, c] of wire.triangles) {
+      for (const [p, r] of [[a, b], [b, c], [c, a]]) {
+        const key = p < r ? `${p}-${r}` : `${r}-${p}`;
+        if (seen.has(key) || !wire.points[p] || !wire.points[r]) continue;
+        seen.add(key);
+        edges += `M${at(wire.points[p])}L${at(wire.points[r])}`;
+      }
+    }
+    let points = '';
+    for (const pt of wire.points) points += `M${at(pt)}h0`;
+    this.mesh.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    q(this.mesh, '.ui-stage-mesh-edges').setAttribute('d', edges);
+    q(this.mesh, '.ui-stage-mesh-points').setAttribute('d', points);
   }
 
   private zonesFrame(): void {
@@ -137,11 +216,15 @@ export class Stage {
   }
 
   playClip(name: string): boolean {
-    return this.player?.play(name) ?? false;
+    this.clipPlaying = this.player?.play(name) ?? false;
+    this.paintMesh();
+    return this.clipPlaying;
   }
 
   stopClip(): void {
     this.player?.stop();
+    this.clipPlaying = false;
+    this.paintMesh();
   }
 
   clipTime(): number | undefined {
@@ -206,7 +289,8 @@ export class Stage {
 
   private receive(msg: Record<string, unknown>): void {
     const change = typeof msg.change === 'string' ? msg.change : '';
-    if (change === 'closed') { this.drop(); return; }
+    if (change === 'closed') { this.drop(); this.showMesh(null); return; }
+    if (MESH_CHANGES.has(change) && tools().mesh && this.meshNode) void this.loadWire();
     if (change === 'posed' && typeof msg.param === 'string' && typeof msg.value === 'number') { this.player?.setParam(msg.param, msg.value); return; }
     if (change === 'posed_many' && msg.values && typeof msg.values === 'object') {
       for (const [param, value] of Object.entries(msg.values as Record<string, unknown>)) if (typeof value === 'number') this.player?.setParam(param, value);
@@ -252,6 +336,8 @@ export class Stage {
         old?.remove();
         this.player = player;
         this.canvas = back;
+        this.camera = this.framing(player);
+        this.paintMesh();
         this.root.dispatchEvent(new CustomEvent('stage-loaded'));
       });
       this.say(player.loadWarnings.length ? `Drawn with ${player.loadWarnings.length} warning(s): ${player.loadWarnings[0]}` : '');

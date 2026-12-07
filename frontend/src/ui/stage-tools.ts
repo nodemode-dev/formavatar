@@ -1,15 +1,15 @@
 import { store, stored } from './dom';
 
 export type Tool = 'pick' | 'pan';
-export type Toggle = 'look' | 'blink' | 'motion' | 'zones';
+export type Toggle = 'look' | 'blink' | 'motion' | 'zones' | 'mesh';
 
-interface ToolState { tool: Tool; look: boolean; blink: boolean; motion: boolean; zones: boolean }
+interface ToolState { tool: Tool; look: boolean; blink: boolean; motion: boolean; zones: boolean; mesh: boolean }
 
 const KEY = 'formavatar.stageTools';
 const listeners = new Set<(s: ToolState) => void>();
 
 function read(): ToolState {
-  const base: ToolState = { tool: 'pick', look: false, blink: true, motion: true, zones: false };
+  const base: ToolState = { tool: 'pick', look: false, blink: true, motion: true, zones: false, mesh: false };
   try {
     const saved = JSON.parse(stored(KEY) ?? '{}') as Partial<ToolState>;
     return { ...base, ...saved, tool: saved.tool === 'pan' ? 'pan' : 'pick' };

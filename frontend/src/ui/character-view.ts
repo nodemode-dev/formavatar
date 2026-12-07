@@ -196,6 +196,7 @@ onShellMounted(({ hosts }) => {
     setClass(row, 'is-selected', true);
     if (row && reveal) row.scrollIntoView({ block: 'nearest' });
     tree.dispatchEvent(new CustomEvent('layer-select', { detail: id }));
+    stage.showMesh(id);
   };
   stage.root.addEventListener('stage-pick', (e) => select((e as CustomEvent<string | null>).detail, true));
   tree.addEventListener('click', (e) => {
