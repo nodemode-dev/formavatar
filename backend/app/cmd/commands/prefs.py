@@ -26,17 +26,18 @@ def rendering(_doc, choice: str) -> dict:
 
 @command(
     "prefs.voice",
-    "Set Voice Server",
-    "Keep where Speak finds its voice: an OpenAI-compatible speech server on this computer (such as Kokoro-FastAPI at http://127.0.0.1:8880/v1), its model and the voice to use. A server elsewhere is refused.",
+    "Set Voice",
+    "Keep how Speak finds its voice: the local voice (Kokoro on this computer, the default) or an OpenAI-compatible speech server on this computer (such as FormMorpheus's voice, or Kokoro-FastAPI at http://127.0.0.1:8880/v1), that server's model, and the voice to use. A server elsewhere is refused.",
     params=(
+        Param("engine", "string", "local (Kokoro on this computer) or server.", False, 16),
         Param("server", "string", "The server's base URL on this computer.", False, 200),
         Param("model", "string", "The model name the server expects, such as kokoro.", False, 120),
         Param("voice", "string", "The voice's name, such as af_heart.", False, 120),
     ),
     own_state=True,
 )
-def voice(_doc, server: str | None = None, model: str | None = None, voice: str | None = None) -> dict:
-    return service.set_voice(server, model, voice)
+def voice(_doc, engine: str | None = None, server: str | None = None, model: str | None = None, voice: str | None = None) -> dict:
+    return service.set_voice(server, model, voice, engine)
 
 
 @command(

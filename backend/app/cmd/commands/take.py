@@ -1,7 +1,7 @@
 from app.character import service as character
 from app.clip import service as clips
 from app.cmd.registry import CommandError, Param, command
-from app.voice import bake, speak, takes
+from app.voice import bake, local, speak, takes
 
 TAKE = Param("take", "string", "The take's id, as take.list lists it.", True, 32)
 
@@ -81,9 +81,31 @@ def take_bake(_doc, take: str, mode: str = "visemes") -> dict:
     return bake.bake(take, mode)
 
 
-@command("voice.voices", "Voices", "List the voices of the voice server Speak uses, with the server and model in preferences.", read_only=True, own_state=True)
+@command("voice.voices", "Voices", "List the voices Speak can use: the local voice's (Kokoro on this computer), or the voice server's when preferences choose a server.", read_only=True, own_state=True)
 def voice_voices(_doc) -> dict:
     return speak.voices()
+
+
+@command(
+    "voice.local",
+    "Local Voice",
+    "Say whether the local voice (Kokoro on this computer) is ready: its model files, its runtime and where it runs, and an install in progress.",
+    read_only=True,
+    own_state=True,
+)
+def voice_local(_doc) -> dict:
+    return local.status()
+
+
+@command(
+    "voice.install_local",
+    "Install the Local Voice",
+    "Download Kokoro's two model files (about 350 MB from GitHub, each checked against its pinned checksum) and install kokoro-onnx into the voice runtime, so Speak works on this computer with no server. Runs in the background; voice.local follows it. Only the person can start it, from the window.",
+    window_only=True,
+    own_state=True,
+)
+def voice_install_local(_doc) -> dict:
+    return local.install()
 
 
 @command(
