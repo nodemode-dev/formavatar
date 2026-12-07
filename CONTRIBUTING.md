@@ -1,6 +1,6 @@
 # Contributing to FormAvatar
 
-Thank you for helping. FormAvatar is a Form family desktop app that keeps a list of notes, on your own computer with no account, and open to agents over MCP. It is also the starting point for new Form apps, so a change here should keep it small, working and easy to rename.
+Thank you for helping. FormAvatar is a Form family desktop app that rigs, animates and gives a voice to 2.5D characters drawn layer by layer in FormVis, on your own computer with no account, and open to agents over MCP. A change here should keep it working without the network and in the family's look.
 
 ## Where to start
 
@@ -14,7 +14,8 @@ Clone the repository and run `./formavatar_oc_install`, then `./formavatar` (on 
 
 | Folder | What is there |
 | --- | --- |
-| `backend/app` | the engine (Python, FastAPI): the document, the command registry and its commands, the routes, the MCP server |
+| `backend/app` | the engine (Python, FastAPI): the character, rigging, clips, voice, export and projects, the command registry and its commands, the routes, the MCP server |
+| `native/favatar-core` | the character module (Rust, built with maturin over catchlight), built from source on install |
 | `frontend/src` | the window (TypeScript, Vite): it renders engine state and dispatches commands |
 | `frontend/src/dock` | the family's agent dock, copied unchanged |
 | `src-tauri` | the desktop shell (Rust, Tauri 2) |
@@ -22,7 +23,7 @@ Clone the repository and run `./formavatar_oc_install`, then `./formavatar` (on 
 | `skills` | the agent skill packs, mirrored into `.claude/skills` and `.agents/skills` |
 | `agents` | `manifest.json`, written by `./formavatar agents sync` |
 | `apps` | the proposed registry entry and portal row |
-| `docs` | how the app is made and released |
+| `docs` | how the app is made and released, and the owners' review sheet |
 
 ## Before you open a pull request
 
