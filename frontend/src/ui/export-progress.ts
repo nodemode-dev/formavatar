@@ -8,7 +8,8 @@ import { runCommand } from './run';
 
 interface Job { id: string; title: string; state: string; phase: string; frame: number; frames: number; path: string | null; message: string | null; sent?: boolean; app_message?: string; took?: number }
 
-const CHIP = `<span class="ui-status-export-text"></span><span class="ui-status-export-bar"><span class="ui-status-export-fill"></span></span><button class="ui-icon-btn ui-status-export-stop" type="button" title="Stop the export" aria-label="Stop the export">${icon('stop')}</button>`;
+const CHIP = `<span class="ui-status-export-text"></span><span class="ui-status-export-bar"><span class="ui-status-export-fill"></span></span><button class="ui-icon-btn ui-status-export-stop" type="button" title="Stop the export" aria-label="Stop the export">${icon('stop')}</button><button class="ui-icon-btn ui-status-export-show" type="button" title="Show it in its folder" aria-label="Show the export in its folder" hidden>${icon('folder')}</button>`;
+const SHOW_FOR_MS = 12000;
 
 onShellMounted(({ hosts }) => {
   const chip = q(hosts.status, '.ui-status-export');
@@ -16,14 +17,30 @@ onShellMounted(({ hosts }) => {
   const text = q(chip, '.ui-status-export-text');
   const fill = q(chip, '.ui-status-export-fill');
   let current: string | null = null;
+  let finished: string | null = null;
+  let timer = 0;
+  const bar = q(chip, '.ui-status-export-bar');
+  const stop = q(chip, '.ui-status-export-stop');
+  const show = q(chip, '.ui-status-export-show');
 
-  q(chip, '.ui-status-export-stop').addEventListener('click', () => {
+  stop.addEventListener('click', () => {
     if (current) void runCommand('export.cancel', { job: current });
   });
+  show.addEventListener('click', () => {
+    if (finished) void runCommand('export.show', { job: finished });
+  });
+
+  const running = (on: boolean): void => {
+    setHidden(bar, !on);
+    setHidden(stop, !on);
+    setHidden(show, on);
+  };
 
   const paint = (job: Job): void => {
     if (job.state === 'running') {
+      window.clearTimeout(timer);
       current = job.id;
+      running(true);
       setHidden(chip, false);
       const count = job.frames ? ` ${job.frame} of ${job.frames}` : '';
       setText(text, `${job.phase}: ${job.title}${count}`);
@@ -34,6 +51,14 @@ onShellMounted(({ hosts }) => {
     if (current !== job.id) return;
     current = null;
     setHidden(chip, true);
+    if (job.state === 'done' && job.path) {
+      finished = job.id;
+      running(false);
+      setText(text, `Exported: ${job.path.replace(/^.*[\\/]/, '')}`);
+      setTitle(chip, job.path);
+      setHidden(chip, false);
+      timer = window.setTimeout(() => setHidden(chip, true), SHOW_FOR_MS);
+    }
     if (job.state === 'done') {
       const where = job.app_message ?? `Exported to ${job.path ?? 'the exports folder'}`;
       notice(`${job.title} done${typeof job.took === 'number' ? ` in ${job.took} s` : ''}. ${where}`, job.sent === false ? 'info' : 'ok');
