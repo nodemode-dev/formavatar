@@ -3,6 +3,7 @@ import { openOutsideAgents } from '../dock-outside';
 import { characterStore, type CharacterSample } from '../io/character';
 import { libraryStore, type Library, type LibraryEntry } from '../io/library';
 import { live } from '../io/live';
+import { fetchKept, keepFrom, onThumbnail, thumbnailUrl } from '../io/thumbnails';
 import { catalogue } from '../io/catalogue';
 import { MENU_PAD } from './menu-fit';
 import { PointMenu } from './point-menu';
@@ -52,12 +53,23 @@ ${NAV_ITEM('trash', 'trash', 'Trash', 'trash')}
 </div>
 </section>`;
 
-const CARD = `<div class="ui-card"><button class="ui-card-open" type="button"><span class="ui-card-mark" aria-hidden="true"></span><span class="ui-card-body"><span class="ui-card-name"></span><span class="ui-card-meta"></span></span></button><button class="ui-icon-btn ui-card-more" type="button" aria-haspopup="menu">${icon('more')}</button></div>`;
+const CARD = `<div class="ui-card"><button class="ui-card-open" type="button"><span class="ui-card-mark" aria-hidden="true"><span class="ui-card-letter"></span><img class="ui-card-thumb" alt="" draggable="false" hidden></span><span class="ui-card-body"><span class="ui-card-name"></span><span class="ui-card-meta"></span></span></button><button class="ui-icon-btn ui-card-more" type="button" aria-haspopup="menu">${icon('more')}</button></div>`;
 
 const folderOf = (path: string): string => path.replace(/[\\/][^\\/]*$/, '') || path;
 
+function showThumb(card: HTMLElement, key: string): void {
+  card.dataset.thumb = key;
+  const url = thumbnailUrl(key);
+  const img = q<HTMLImageElement>(card, '.ui-card-thumb');
+  if (url && img.getAttribute('src') !== url) img.src = url;
+  setHidden(img, !url);
+  setHidden(q(card, '.ui-card-letter'), Boolean(url));
+}
+
 function fillProject(card: HTMLElement, e: LibraryEntry): void {
-  setText(q(card, '.ui-card-mark'), (e.name.trim()[0] ?? '?').toUpperCase());
+  setText(q(card, '.ui-card-letter'), (e.name.trim()[0] ?? '?').toUpperCase());
+  showThumb(card, e.thumb);
+  if (e.exists) void fetchKept(e.thumb).catch(() => undefined);
   setText(q(card, '.ui-card-name'), e.name);
   setText(q(card, '.ui-card-meta'), e.exists ? folderOf(e.path) : 'File not found where it was');
   setTitle(q(card, '.ui-card-open'), e.exists ? `Open ${e.path}` : `${e.path} is not there any more`);
@@ -69,7 +81,9 @@ function fillProject(card: HTMLElement, e: LibraryEntry): void {
 }
 
 function fillSample(card: HTMLElement, s: CharacterSample): void {
-  setText(q(card, '.ui-card-mark'), (s.name[0] ?? '?').toUpperCase());
+  setText(q(card, '.ui-card-letter'), (s.name[0] ?? '?').toUpperCase());
+  showThumb(card, `sample-${s.name}`);
+  void fetchKept(`sample-${s.name}`, `/api/character/sample/${encodeURIComponent(s.name)}`).catch(() => undefined);
   setText(q(card, '.ui-card-name'), s.name);
   setText(q(card, '.ui-card-meta'), `Demo character · ${(s.bytes / 1048576).toFixed(1)} MB`);
   setTitle(q(card, '.ui-card-open'), `Open the demo character ${s.name}`);
@@ -222,6 +236,18 @@ export function mountHome(app: HTMLElement): HTMLElement {
     wasOpen = state.open;
     const title = state.open ? `${state.name ?? 'Character'}${state.unsaved ? ' (unsaved)' : ''} · FormAvatar` : 'FormAvatar';
     if (document.title !== title) document.title = title;
+  });
+
+  onThumbnail((key) => {
+    for (const card of Array.from(home.querySelectorAll<HTMLElement>(`.ui-card[data-thumb="${key}"]`))) showThumb(card, key);
+  });
+  let pendingThumb: string | null = null;
+  live.on('character', (m) => { if (m.change === 'saved' && typeof m.project === 'string') pendingThumb = m.project; });
+  libraryStore.onChange((lib) => {
+    const entry = pendingThumb ? lib.recent.find((e) => e.path === pendingThumb) : undefined;
+    if (!entry) return;
+    pendingThumb = null;
+    void keepFrom(entry.thumb, '/api/character/clm').catch(() => undefined);
   });
 
   libraryStore.onChange(paintLibrary);
