@@ -145,7 +145,9 @@ impl Character {
     /// A new param driving a keyed deform of one meshed node: each key is (position 0 to 1 along the param's range,
     /// angle in degrees, scale x, scale y, move x, move y), applied to the rest mesh about the pivot. This is how arms
     /// get a raise and a swing, and how a look gets a head size, on characters rigged without them. One undo step.
+    /// With `reuse`, an existing param drives this node too, so one param can bind both eyes.
     #[allow(clippy::too_many_arguments)]
+    #[pyo3(signature = (param, node, min, max, pivot, keys, reuse = false))]
     fn add_motion_param(
         &mut self,
         param: &str,
@@ -154,9 +156,11 @@ impl Character {
         max: f64,
         pivot: (f64, f64),
         keys: Vec<(f64, f64, f64, f64, f64, f64)>,
+        reuse: bool,
     ) -> PyResult<usize> {
         let pid = ParamId::new(param).map_err(|why| refused("bad_param", why))?;
-        if self.model.param(&pid).is_some() {
+        let exists = self.model.param(&pid).is_some();
+        if exists && !reuse {
             return Err(refused(
                 "exists",
                 format!("the character already has a param {param}"),
@@ -177,11 +181,13 @@ impl Character {
         }
         let mut next = self.model.clone();
         let default = 0.0_f32.clamp(min as f32, max as f32);
-        next.add_param_with_id(
-            pid.clone(),
-            ModelParam::new(name(param)?, min as f32, max as f32, default),
-        )
-        .map_err(|why| refused("refused_edit", why))?;
+        if !exists {
+            next.add_param_with_id(
+                pid.clone(),
+                ModelParam::new(name(param)?, min as f32, max as f32, default),
+            )
+            .map_err(|why| refused("refused_edit", why))?;
+        }
         let key = BindingKey::new(pid, nid, BindingTarget::Deform);
         let positions: Vec<f32> = keys.iter().map(|k| k.0 as f32).collect();
         next.add_binding_with_positions(&key, vec![positions])
@@ -484,6 +490,36 @@ impl Character {
 
     fn sample_clip(&self, name: &str, frame: f64) -> PyResult<Vec<(String, String, f32)>> {
         clips::sample(&self.model, name, frame)
+    }
+
+    /// Multiply and screen tints laid on many parts in one undo step: how a look recolours hair, eyes, skin or clothes.
+    fn set_tints(
+        &mut self,
+        nodes: Vec<String>,
+        tint: (f64, f64, f64),
+        screen: (f64, f64, f64),
+    ) -> PyResult<usize> {
+        let mut next = self.model.clone();
+        let t = [tint.0 as f32, tint.1 as f32, tint.2 as f32];
+        let s = [screen.0 as f32, screen.1 as f32, screen.2 as f32];
+        let mut done = 0;
+        for node in &nodes {
+            let id = node_id(&self.model, node)?;
+            if parts::set_tint(&mut next, &id, t, s)? {
+                done += 1;
+            }
+        }
+        if done > 0 {
+            self.commit(next)?;
+        }
+        Ok(done)
+    }
+
+    /// A part's (multiply, screen) tints, or None for a node without them.
+    #[allow(clippy::type_complexity)]
+    fn tint(&self, node: &str) -> PyResult<Option<([f32; 3], [f32; 3])>> {
+        let id = node_id(&self.model, node)?;
+        Ok(parts::tint(&self.model, &id))
     }
 
     fn set_opacity(&mut self, node: &str, opacity: f64) -> PyResult<f32> {
