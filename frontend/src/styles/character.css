@@ -41,6 +41,20 @@
 .ui-char-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-3); padding: 0 var(--space-2) 0 var(--space-4); border-bottom: var(--line-w) solid var(--line-0); background: var(--surface-0); }
 .ui-char-title { margin: 0; font-size: var(--fs-13); font-weight: var(--fw-bold); color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ui-char-where { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); font-size: var(--fs-12); }
+.ui-char-head.has-tabs { grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto; padding-left: var(--space-2); }
+.ui-char-head.has-tabs .ui-char-title { display: none; }
+.ui-doc-tabs { display: flex; align-items: flex-end; gap: 2px; align-self: stretch; min-width: 0; overflow: hidden; }
+.ui-doc-tab { display: flex; align-items: center; flex: 0 1 auto; min-width: 72px; max-width: 220px; height: 32px; padding: 0 4px 0 12px; border: var(--line-w) solid transparent; border-bottom: 0; border-radius: 8px 8px 0 0; color: var(--text-secondary); }
+.ui-doc-tab:hover { background: var(--bg-hover); color: var(--text-primary); }
+.ui-doc-tab.is-active { border-color: var(--line-3); background: var(--surface-raised); color: var(--text-primary); box-shadow: inset 0 1px 0 var(--glass-highlight); }
+.ui-doc-tab-name { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-size: var(--fs-13); cursor: pointer; }
+.ui-doc-tab.is-active .ui-doc-tab-name { font-weight: var(--fw-medium); cursor: default; }
+.ui-doc-tab-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-doc-tab-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-color); visibility: hidden; }
+.ui-doc-tab.is-unsaved .ui-doc-tab-dot { visibility: visible; }
+.ui-doc-tab-close { display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; margin-left: 4px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--text-muted); cursor: pointer; }
+.ui-doc-tab-close .ui-icon { width: 12px; height: 12px; }
+.ui-doc-tab-close:hover { background: var(--bg-hover); color: var(--text-primary); }
 .ui-char-tools { display: flex; align-items: center; gap: var(--space-1); align-self: center; }
 .ui-char-tools .ui-btn[hidden] { display: none; }
 

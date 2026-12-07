@@ -11,7 +11,10 @@ export interface CharacterState {
   unsaved?: boolean;
   undo?: number;
   redo?: number;
+  tab?: string | null;
+  tabs?: CharacterTab[];
 }
+export interface CharacterTab { id: string; name: string; project: string | null; active: boolean; unsaved: boolean }
 export interface CharacterSample { name: string; bytes: number }
 export interface CharacterView { state: CharacterState; nodes: CharacterNode[]; changed: Set<string>; whole: boolean }
 
@@ -34,6 +37,8 @@ function pickState(msg: Record<string, unknown>): CharacterState {
     unsaved: msg.unsaved === true,
     undo: typeof msg.undo === 'number' ? msg.undo : 0,
     redo: typeof msg.redo === 'number' ? msg.redo : 0,
+    tab: typeof msg.tab === 'string' ? msg.tab : null,
+    tabs: Array.isArray(msg.tabs) ? (msg.tabs as CharacterTab[]).filter((t) => t && typeof t.id === 'string' && typeof t.name === 'string') : [],
   };
 }
 
