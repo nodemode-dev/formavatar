@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## CI's engine job builds the character module before it checks the engine · 0.2.0 (../.github/workflows/ci.yml)
+
+The engine's self-check now fails without `favatar_core`, so the backend job installs Rust (the same `dtolnay/rust-toolchain` commit formcompiler's release workflow pins), installs the engine with `setup/install_backend` rather than a bare `pip install`, and builds the module with `setup/build_native --dev`; a debug build is enough to prove it links and is several times faster. Compiling, the self-check and the boot then use the venv's Python, where the module is. No Rust cache action is added: none is pinned anywhere in the family to a full commit, and clause 3.8 asks for that. The job's timeout of 15 minutes holds a cold debug build of the crate (about a minute here).
+
 ## The freeze carries the character module whole · 0.2.0 (freeze_backend, freeze_backend.bat)
 
 PyInstaller finds `favatar_core` through the engine's import, but `--collect-all favatar_core`, as FormVFX freezes `fvx_core`, also takes the package's metadata and the compiled library under whatever name maturin gave it on that platform. The freeze refuses before it starts when the module is not in the venv, rather than producing an engine whose self-check fails at the end. The engine's self-check reports the module (see `backend/HASHOUT_LOG.md`), so the freeze's last step proves it was packed. maturin is a build tool and is not collected.
