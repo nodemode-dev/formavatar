@@ -4,7 +4,7 @@ description: "Use when asked to rig a FormAvatar character from a FormVis docume
 license: Apache-2.0
 metadata:
   product: FormAvatar
-  pack-version: "0.9.0"
+  pack-version: "0.10.0"
   audience: operating agent
 ---
 
