@@ -91,6 +91,7 @@
       "cmd_prefs_read",
       "cmd_prefs_rendering",
       "cmd_prefs_voice",
+      "cmd_prefs_wheel",
       "cmd_project_open",
       "cmd_project_save",
       "cmd_project_status",
@@ -110,6 +111,7 @@
       "cmd_take_trim",
       "cmd_voice_install_local",
       "cmd_voice_local",
+      "cmd_voice_remove_local",
       "cmd_voice_speak",
       "cmd_voice_voices"
     ],
@@ -209,6 +211,7 @@
       "cmd_prefs_lip_sync",
       "cmd_prefs_rendering",
       "cmd_prefs_voice",
+      "cmd_prefs_wheel",
       "cmd_project_open",
       "cmd_project_save",
       "cmd_rig_again",
@@ -223,6 +226,7 @@
       "cmd_take_rename",
       "cmd_take_trim",
       "cmd_voice_install_local",
+      "cmd_voice_remove_local",
       "cmd_voice_speak"
     ],
     "transports": [

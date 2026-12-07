@@ -22,6 +22,7 @@ None of these touch a file. Removing from Recent and emptying Trash only change 
 - `cmd_prefs_voice` with `{engine, server?, model?, voice?}` chooses what speaks: the local voice or a speech server on this computer (`sub-skills/voice/SUB-SKILL.md`).
 - `cmd_prefs_rendering` with `{choice}` sets the renderer the Stage asks for.
 - `cmd_prefs_lip_sync` with `{reader}` sets how a voice is read into mouth shapes for Bake and the Stage: `fitted` (the default, catchlight's fitted shapes) or `formants` (rules only). Takes already baked keep their keys; bake again to use the new reader.
+- `cmd_prefs_wheel` with `{wheel}` sets what the mouse wheel does on the Stage: `pan` (the default) or `zoom`. Only change it when the person asks.
 - The theme is the person's choice in the window (Preferences, or View, Theme); no tool sets it.
 - Home has Back to the character above every page (Alt+Left in the window); an agent does not need it, since tools act on the open character wherever the window is.
 
