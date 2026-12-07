@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## build_native builds the character module into the engine's venv · 0.2.0 (build_native)
+
+`setup/build_native` follows FormVFX's script of the same name (Apache-2.0, `setup/build_native` at FormVFX 0.62.1): activate the engine's venv, make sure cargo and maturin are there, `maturin develop` in `native/favatar-core` (release by default, `--dev` for a quick debug build), then import the module and print its capabilities, so a build that did not land in the venv fails here and not at the engine's first start. Two things differ. When rustup is on the machine it first runs `rustup toolchain install` in the crate's folder, which installs the Rust named by the crate's `rust-toolchain.toml` (1.100.1); rustup 1.28.0 stopped doing that by itself on first use, and without it a fresh machine fails with an unhelpful cargo error. An option other than `--dev` is refused with a sentence, as `install_all` refuses one other than `--lite`.
+
 ## The doctor says when the running engine is older than its code · 0.9.0 (doctor, doctor.bat)
 
 When something answers on the engine's port, the doctor asks its `/api/health` with the engine venv's Python and says `ok` when the engine runs the code on disk, or warns that it started before its code last changed and should be restarted (see `backend/HASHOUT_LOG.md`). It is a warning, not a failure: the app works, only with the old code. Nothing is said when no engine answers or the answer is another app's. Checked: `./formdemo doctor` in an app made by `new`, with its engine running on a lane port and one engine file touched, printed the warning and still ended "ready". The `.bat` twin does the same through `for /f`; not run, as no Windows is available here.
