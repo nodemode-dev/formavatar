@@ -6,6 +6,7 @@ Read `CLAUDE.md` first; its laws apply to every agent, whichever program it runs
 
 - Hand-made single-region edits only, after reading the file; no scripted or applied edits. New files are written whole.
 - The engine in `backend/` owns all state and commands; the window in `frontend/` renders and dispatches.
+- Characters are made layer by layer in FormVis; FormAvatar's input is a FormVis document (`.fvd`), never a PSD or another program's export. `CLAUDE.md`'s layout notes name the family apps it connects to.
 - Character files are read and written only by the Rust module in `native/favatar-core/`, through `backend/app/character/service.py`; after changing the crate, `./formavatar install-native` rebuilds it.
 - A new command goes into the engine's registry once; then run `./formavatar agents sync` and commit what it writes. `./formavatar agents check` must pass.
 - Write from functional specs only; never copy or name another vendor's product.
