@@ -13,6 +13,12 @@
 .ui-topbar-export { height: 28px; margin: 0 var(--space-1); }
 .ui-topbar-export[hidden] { display: none; }
 .ui-topbar-prefs { order: 10; }
+@media (max-width: 900px) {
+  .ui-brand { gap: 0; font-size: 0; }
+  .ui-menubar-item { padding: 0 7px; }
+  .ui-topbar-export > span:not(.ui-icon) { display: none; }
+  .ui-topbar-export { width: var(--ctl-md); padding: 0; }
+}
 .ui-menu-wrap { position: relative; display: flex; align-items: center; gap: 1px; min-width: 0; overflow: visible; }
 .ui-menu-btn[aria-expanded="true"] { background: var(--bg-tertiary); color: var(--text-primary); }
 .ui-topbar .ui-icon-btn { border-radius: 7px; }
