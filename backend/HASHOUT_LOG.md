@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The character service holds one open character and imports the native module only when it opens one · 0.2.0 (app/character/service.py)
+
+FormAvatar 0.2.0 has one open character at a time, held in memory by `app/character/service.py` behind a lock; the editing host of 0.3.0 replaces it with sessions. `favatar_core` is imported inside `_native()`, on the first open, not at module load: the catalogue, `agents sync` and the `agents` CI job load every command module, and none of them needs Rust. When the module is missing, opening a character says how to build it. A file is opened only from an absolute path ending in `.clm`, no larger than 256 MB (catchlight's reader caps one section at 512 MB, and the largest character we have is 13 MB), and whose first eight bytes are the character file's, checked before the whole file goes to the reader. The native module's coded refusals (`unreadable: ...`) reach the person as the sentence after the code. The engine reads the file and hands bytes over; the module never touches the disk.
+
 ## A command may keep its own state outside the notes document · 0.2.0 (app/cmd/registry.py, app/cmd/runner.py)
 
 The runner ran every changing command inside the notes document's `change()`, which snapshots the notes for undo and bumps their revision. A character command changes the open character, not the notes, so going through `change()` would put a useless step in the notes' undo history and tell the window the notes changed. A command declared `own_state=True` is run directly with no document (its first argument is `None`) and answers with the notes' unchanged revision. Read-only and window-only rules, parameter checks and the MCP approval gate are untouched: the gate asks for every command that is not read-only, whatever its state. The character gets its own undo when the editing host arrives in 0.3.0.

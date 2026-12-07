@@ -1,0 +1,72 @@
+import threading
+from pathlib import Path
+
+from app.cmd.registry import CommandError
+
+SUFFIX = ".clm"
+MAX_BYTES = 256 * 1024 * 1024
+
+_lock = threading.RLock()
+_open: dict = {"character": None, "path": None, "name": None, "bytes": 0}
+
+
+def _native():
+    try:
+        import favatar_core
+    except ImportError as exc:
+        raise CommandError("The character module is not built, so no character can be opened. Run ./formavatar install-native, then restart FormAvatar.") from exc
+    return favatar_core
+
+
+def _sentence(exc: ValueError) -> str:
+    text = str(exc)
+    _code, _colon, why = text.partition(": ")
+    return why or text
+
+
+def state() -> dict:
+    with _lock:
+        if _open["character"] is None:
+            return {"open": False}
+        return {"open": True, "path": _open["path"], "name": _open["name"], "bytes": _open["bytes"]}
+
+
+def current():
+    with _lock:
+        if _open["character"] is None:
+            raise CommandError("No character is open. Open one first with character.open.")
+        return _open["character"]
+
+
+def open_bytes(data: bytes, name: str, path: str | None) -> dict:
+    native = _native()
+    if not native.is_character(data):
+        raise CommandError("%s is not a FormAvatar character file: it does not start the way a .clm file does." % name)
+    try:
+        character = native.Character(data)
+    except ValueError as exc:
+        raise CommandError("%s could not be read: %s" % (name, _sentence(exc))) from exc
+    with _lock:
+        _open.update(character=character, path=path, name=name, bytes=len(data))
+    return state()
+
+
+def open_path(path: str) -> dict:
+    file = Path(path).expanduser()
+    if not file.is_absolute():
+        raise CommandError("Give the character file's full path, such as /Users/you/characters/lan.clm.")
+    if file.suffix.lower() != SUFFIX:
+        raise CommandError("%s is not a .clm file." % file.name)
+    if not file.is_file():
+        raise CommandError("There is no file at %s." % file)
+    size = file.stat().st_size
+    if size > MAX_BYTES:
+        raise CommandError("%s is %d MB, more than the %d MB a character file may be." % (file.name, size // (1024 * 1024), MAX_BYTES // (1024 * 1024)))
+    return open_bytes(file.read_bytes(), file.name, str(file))
+
+
+def close() -> dict:
+    with _lock:
+        was = _open["name"]
+        _open.update(character=None, path=None, name=None, bytes=0)
+    return {"closed": was}
