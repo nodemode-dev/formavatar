@@ -42,6 +42,10 @@ impl Edits {
         }
     }
 
+    pub fn entry(&self) -> u64 {
+        self.history.metadata().current
+    }
+
     pub fn depths(&self) -> (usize, usize) {
         self.history.depths()
     }

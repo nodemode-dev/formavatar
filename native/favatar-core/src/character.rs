@@ -129,6 +129,7 @@ impl Character {
         out.set_item("undo", undo)?;
         out.set_item("redo", redo)?;
         out.set_item("revision", self.edits.revision())?;
+        out.set_item("entry", self.edits.entry())?;
         Ok(out)
     }
 
