@@ -67,6 +67,10 @@ fn capabilities(py: Python<'_>) -> PyResult<Bound<'_, PyDict>> {
     out.set_item("sniff", MAGIC.to_vec())?;
     out.set_item("methods", METHODS.to_vec())?;
     out.set_item("rigs_from", ["layers", "psd"].to_vec())?;
+    out.set_item(
+        "clip_lanes",
+        ["param", "control", "expression", "viseme"].to_vec(),
+    )?;
     Ok(out)
 }
 
