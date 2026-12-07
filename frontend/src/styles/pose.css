@@ -28,6 +28,7 @@
 .ui-voice-row.is-active { border-color: var(--accent-glow); }
 .ui-voice-row.is-placed .ui-voice-meta { color: var(--accent-ink); }
 .ui-voice-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-voice-name[contenteditable="plaintext-only"] { outline: 1px solid var(--accent-line); border-radius: var(--radius-sm); background: var(--surface-field); padding: 0 var(--space-1); text-overflow: clip; cursor: text; }
 .ui-voice-meta { color: var(--text-muted); font-size: var(--fs-11); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ui-voice-bake { height: var(--ctl-sm); padding: 0 8px; font-size: var(--fs-12); }
 

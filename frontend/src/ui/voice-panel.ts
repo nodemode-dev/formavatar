@@ -96,8 +96,34 @@ onCharacterView(({ voice, stage }) => {
 
   text.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); speak.click(); } });
 
+  list.addEventListener('dblclick', (e) => {
+    const name = (e.target as HTMLElement).closest<HTMLElement>('.ui-voice-name');
+    const id = name?.closest<HTMLElement>('.ui-voice-row')?.dataset.key;
+    if (!name || !id) return;
+    stopPreview();
+    const was = name.textContent ?? '';
+    name.contentEditable = 'plaintext-only';
+    name.focus();
+    getSelection()?.selectAllChildren(name);
+    const done = (keep: boolean): void => {
+      name.contentEditable = 'false';
+      const next = (name.textContent ?? '').trim();
+      if (!keep || !next || next === was) { setText(name, was); return; }
+      void runCommand('take.rename', { take: id, name: next });
+    };
+    name.addEventListener('keydown', function key(k) {
+      if (k.key !== 'Enter' && k.key !== 'Escape') return;
+      k.preventDefault();
+      name.removeEventListener('keydown', key);
+      done(k.key === 'Enter');
+      name.blur();
+    });
+    name.addEventListener('blur', () => { if (name.isContentEditable) done(true); }, { once: true });
+  });
+
   voice.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
+    if (t.isContentEditable) return;
     if (t.closest('[data-act="import"]')) { const cmd = catalogue.find('take.import'); if (cmd) invoke(cmd); return; }
     const row = t.closest<HTMLElement>('.ui-voice-row');
     const id = row?.dataset.key;
