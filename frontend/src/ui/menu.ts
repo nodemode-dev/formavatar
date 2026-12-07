@@ -74,15 +74,17 @@ onShellMounted(({ hosts }) => {
   });
   menu.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); return; }
+    const rows = buttons();
+    if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); rows[e.key === 'Home' ? 0 : rows.length - 1]?.focus(); return; }
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
     e.preventDefault();
-    const list = buttons();
-    const at = list.indexOf(document.activeElement as HTMLButtonElement);
-    list[(at + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length]?.focus();
+    const at = rows.indexOf(document.activeElement as HTMLButtonElement);
+    rows[(at + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length]?.focus();
   });
   document.addEventListener('pointerdown', (e) => {
     if (!menu.hidden && !menu.contains(e.target as Node) && !menuButton.contains(e.target as Node)) close(false);
   });
   catalogue.onChange(() => { if (!menu.hidden) { paint(); moreHint(menu, list); } });
+  window.addEventListener('resize', () => close(false));
   paint();
 });
