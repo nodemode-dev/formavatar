@@ -9,7 +9,7 @@ let about: Dialog | null = null;
 
 function showAbout(): void {
   about ??= new Dialog('About FormAvatar', 'about');
-  about.body.replaceChildren(el(`<div class="ui-help-about"><p class="ui-help-name">FormAvatar ${VERSION}</p><p class="ui-note">A local character animator of the Form family: rig a layered character, pose it, give it looks, movement and a voice, and send it to FormCut or FormVFX. It runs on this computer; nothing leaves it unless you download a voice or a runtime.</p><p class="ui-note">Apache-2.0. Third-party notices are in NOTICE.md beside the app.</p></div>`));
+  about.body.replaceChildren(el(`<div class="ui-help-about"><img class="ui-help-icon" src="/brand/formavatar-icon.png" width="88" height="88" alt=""><p class="ui-help-name">FormAvatar ${VERSION}</p><p class="ui-note">A local character animator of the Form family: rig a layered character, pose it, give it looks, movement and a voice, and send it to FormCut or FormVFX. It runs on this computer; nothing leaves it unless you download a voice or a runtime.</p><p class="ui-note">Apache-2.0. Third-party notices are in NOTICE.md beside the app.</p></div>`));
   about.open();
 }
 
