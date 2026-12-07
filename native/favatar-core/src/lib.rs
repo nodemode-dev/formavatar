@@ -1,6 +1,7 @@
 mod character;
 mod edit;
 mod error;
+mod rig;
 
 use catchlight_core::extension::register_official;
 use catchlight_core::formats::clm::{FORMAT_VERSION, MAGIC};
@@ -43,6 +44,7 @@ fn capabilities(py: Python<'_>) -> PyResult<Bound<'_, PyDict>> {
     out.set_item("file_reads_previous", true)?;
     out.set_item("sniff", MAGIC.to_vec())?;
     out.set_item("methods", METHODS.to_vec())?;
+    out.set_item("rigs_from", ["layers", "psd"].to_vec())?;
     Ok(out)
 }
 
@@ -65,5 +67,7 @@ fn favatar_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<character::Character>()?;
     m.add_function(wrap_pyfunction!(capabilities, m)?)?;
     m.add_function(wrap_pyfunction!(is_character, m)?)?;
+    m.add_function(wrap_pyfunction!(rig::rig_layers, m)?)?;
+    m.add_function(wrap_pyfunction!(rig::rig_psd, m)?)?;
     Ok(())
 }
