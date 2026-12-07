@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The self-check fails without the character module · 0.2.0 (formavatar_engine.py)
+
+`--selfcheck` imports `favatar_core` and reports its version and file format as `character_module`, or `missing: ...`, which makes the exit non-zero like any other missing part. The command modules import the native module only when a character opens, so without this line a frozen engine that lacked the module would pass its self-check and fail at the person's first open; the freeze's last step is this self-check, and CI's engine job runs it too.
+
 ## Every character change goes out on the live stream as one character event · 0.2.0 (app/character/service.py, app/cmd/commands/character.py)
 
 Opening, saving, closing, posing and resetting each publish `{"type": "character", "change": ..., open, path, name, bytes}` through `app/doc/events.py`, the stream the window and the agent feed already follow; a pose adds the param and the value set. The window's live client hands a typed message only to listeners of that type, so the template's window ignores it until the Stage listens in a later version, and the notes' `doc` events are untouched. Closing when nothing is open publishes nothing.
