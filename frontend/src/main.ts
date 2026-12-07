@@ -2,6 +2,7 @@ import { startApp } from './app';
 import './ui/themes';
 import './ui/topbar';
 import './ui/menu';
+import './ui/native-menu';
 import './ui/tool-rail';
 import './ui/character-view';
 import './ui/doc-tabs';

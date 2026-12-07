@@ -2,6 +2,7 @@
 :root[data-shell="mac"] .ui-topbar { padding-left: var(--mac-buttons-w); }
 .ui-brand { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; height: var(--ctl-md); padding: 0 var(--space-2); overflow: hidden; border: 0; border-radius: 7px; background: transparent; text-overflow: ellipsis; white-space: nowrap; color: var(--text-primary); font: inherit; font-size: var(--fs-13); font-weight: var(--fw-bold); cursor: pointer; }
 .ui-brand:hover { background: var(--bg-hover); }
+:root.has-native-menus .ui-menubar-item, :root.has-native-menus .ui-menu-wrap > .ui-menu { display: none; }
 .ui-menubar-item { height: 28px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--fs-13); white-space: nowrap; cursor: default; }
 .ui-menubar-item:hover, .ui-menubar-item[aria-expanded="true"] { background: var(--bg-tertiary); color: var(--text-primary); }
 .ui-menubar-item:focus-visible { outline: 2px solid var(--accent-line); outline-offset: -2px; }
