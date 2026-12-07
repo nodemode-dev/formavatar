@@ -80,6 +80,7 @@ def save_path(path: str) -> dict:
         "name": manifest.get("name") or file.stem,
         "character": CHARACTER,
         "source": manifest.get("source") or {"formvis": None},
+        "locks": sorted(manifest.get("locks") or []),
         "created": manifest.get("created") or now,
         "saved": now,
     }
