@@ -1,7 +1,10 @@
 import { onShellMounted } from '../app';
 import { openOutsideAgents } from '../dock-outside';
+import { characterStore, type CharacterSample } from '../io/character';
+import { libraryStore, type Library, type LibraryEntry } from '../io/library';
+import { live } from '../io/live';
 import { openPreferences } from './preferences';
-import { el, q, setAttr, setClass, setHidden } from './dom';
+import { el, patchList, q, setAttr, setClass, setHidden, setText, setTitle } from './dom';
 import { icon } from './icons';
 
 type Page = 'start' | 'recent' | 'characters' | 'trash';
@@ -40,6 +43,30 @@ ${NAV_ITEM('trash', 'trash', 'Trash', 'trash')}
 </div>
 </section>`;
 
+const CARD = `<div class="ui-card"><button class="ui-card-open" type="button"><span class="ui-card-mark" aria-hidden="true"></span><span class="ui-card-body"><span class="ui-card-name"></span><span class="ui-card-meta"></span></span></button><button class="ui-icon-btn ui-card-more" type="button" aria-haspopup="menu">${icon('more')}</button></div>`;
+
+const folderOf = (path: string): string => path.replace(/[\\/][^\\/]*$/, '') || path;
+
+function fillProject(card: HTMLElement, e: LibraryEntry): void {
+  setText(q(card, '.ui-card-mark'), (e.name.trim()[0] ?? '?').toUpperCase());
+  setText(q(card, '.ui-card-name'), e.name);
+  setText(q(card, '.ui-card-meta'), e.exists ? folderOf(e.path) : 'File not found where it was');
+  setTitle(q(card, '.ui-card-open'), e.exists ? `Open ${e.path}` : `${e.path} is not there any more`);
+  setClass(card, 'is-missing', !e.exists);
+  setClass(card, 'is-pinned', e.pinned);
+  const more = q(card, '.ui-card-more');
+  setAttr(more, 'aria-label', `More for ${e.name}`);
+  setTitle(more, `More for ${e.name}`);
+}
+
+function fillSample(card: HTMLElement, s: CharacterSample): void {
+  setText(q(card, '.ui-card-mark'), (s.name[0] ?? '?').toUpperCase());
+  setText(q(card, '.ui-card-name'), s.name);
+  setText(q(card, '.ui-card-meta'), `Demo character · ${(s.bytes / 1048576).toFixed(1)} MB`);
+  setTitle(q(card, '.ui-card-open'), `Open the demo character ${s.name}`);
+  setHidden(q(card, '.ui-card-more'), true);
+}
+
 export function mountHome(app: HTMLElement): HTMLElement {
   const home = el(HOME);
   app.append(home);
@@ -64,6 +91,29 @@ export function mountHome(app: HTMLElement): HTMLElement {
     if (act === 'agents') openOutsideAgents();
     if (act === 'prefs') openPreferences();
   });
+  const grid = (name: string): HTMLElement => q(home, `[data-grid="${name}"]`);
+  const none = (name: string): HTMLElement => q(home, `[data-none="${name}"]`);
+  const count = (name: string, n: number): void => setText(q(home, `[data-count="${name}"]`), String(n));
+
+  const paintLibrary = (lib: Library): void => {
+    for (const [name, list] of [['recent', lib.recent], ['recent-start', lib.recent.slice(0, 8)]] as const) {
+      patchList<LibraryEntry>(grid(name), list, { key: (e) => e.path, create: () => el(CARD), update: fillProject });
+      setHidden(none(name), !lib.loaded || list.length > 0);
+    }
+    count('recent', lib.recent.length);
+    count('trash', lib.trash.length);
+  };
+
+  const paintSamples = (list: CharacterSample[]): void => {
+    for (const name of ['characters', 'characters-start']) patchList<CharacterSample>(grid(name), list, { key: (s) => `sample:${s.name}`, create: () => el(CARD), update: fillSample });
+    count('characters', list.length);
+  };
+
+  libraryStore.onChange(paintLibrary);
+  paintLibrary(libraryStore.value);
+  libraryStore.start();
+  live.onState((s) => { if (s === 'open') characterStore.samples().then(paintSamples).catch(() => undefined); });
+
   show('start');
   return home;
 }
