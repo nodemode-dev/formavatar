@@ -28,6 +28,7 @@ def selfcheck() -> int:
         info["character_module"] = "%s, file format %s" % (found["module"], found["file_format"])
         info["rigs_from"] = "formvis, " + ", ".join(found.get("rigs_from", []))
         info["clip_lanes"] = ", ".join(found.get("clip_lanes", [])) or "none"
+        info["lip_sync"] = ", ".join(found.get("lip_sync_visemes", [])) or "none"
     except Exception as exc:
         info["character_module"] = f"missing: {exc}"
     from app.project import service as project
