@@ -170,6 +170,21 @@ def set_locked(node: str, locked: bool) -> list:
     return sorted(held)
 
 
+def manifest_get(key: str, default=None):
+    with _lock:
+        current()
+        return (_open["manifest"] or {}).get(key, default)
+
+
+def manifest_set(key: str, value, change: str, **detail) -> None:
+    with _lock:
+        current()
+        manifest = dict(_open["manifest"] or {"name": _open["name"]})
+        manifest[key] = value
+        _open["manifest"] = manifest
+    changed(change, **detail)
+
+
 def unlocked(node: str) -> None:
     with _lock:
         if node in ((_open["manifest"] or {}).get("locks") or []):
