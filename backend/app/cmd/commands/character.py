@@ -24,3 +24,13 @@ def open_character(_doc, path: str) -> dict:
 )
 def status(_doc) -> dict:
     return service.state()
+
+
+@command(
+    "character.close",
+    "Close Character",
+    "Close the open character without saving it.",
+    own_state=True,
+)
+def close(_doc) -> dict:
+    return service.close()
