@@ -2,6 +2,10 @@
 
 Why the native character module is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## The tree is a flat list in pre-order, each row naming its parent · 0.2.0 (src/character.rs)
+
+`tree()` lists every node once, in the order catchlight's `.clm` writer and renderer walk them (roots first, children after their parent, siblings in order), with its id, name, kind, parent, enabled flag and z order. A flat list with parents is what the window's Layers panel patches row by row in a later version, and it crosses into Python as plain dicts without a recursive structure to rebuild.
+
 ## A Character holds the model and its own puppet · 0.2.0 (src/character.rs, src/lib.rs)
 
 `Character(data)` reads `.clm` bytes with catchlight's reader, which checks every section's bounds and its load budget before it allocates, and a file it cannot read is refused as `unreadable` with the reader's own sentence. The model is the character as authored and is never changed by posing; the puppet beside it holds every posed value and the springs' state, as catchlight keeps them apart. The engine passes bytes, never a path, so this crate reads no file and the engine stays the one place that decides what may be opened.

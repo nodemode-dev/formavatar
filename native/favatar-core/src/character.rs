@@ -28,4 +28,20 @@ impl Character {
         out.set_item("roots", roots)?;
         Ok(out)
     }
+
+    fn tree<'py>(&self, py: Python<'py>) -> PyResult<Vec<Bound<'py, PyDict>>> {
+        let mut out = Vec::with_capacity(self.model.node_count());
+        for id in self.model.nodes_in_order() {
+            let Some(node) = self.model.node(&id) else { continue };
+            let row = PyDict::new(py);
+            row.set_item("id", id.as_str())?;
+            row.set_item("name", node.properties.name.as_str())?;
+            row.set_item("kind", node.kind.name())?;
+            row.set_item("parent", node.parent().map(|p| p.as_str()))?;
+            row.set_item("enabled", node.properties.enabled)?;
+            row.set_item("z", node.properties.z_order)?;
+            out.push(row);
+        }
+        Ok(out)
+    }
 }
