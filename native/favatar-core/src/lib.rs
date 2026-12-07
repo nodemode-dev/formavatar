@@ -4,6 +4,7 @@ mod edit;
 mod error;
 mod humanoid;
 mod mesh;
+mod meshedit;
 mod parts;
 mod render;
 mod rig;

@@ -10,13 +10,14 @@ use pyo3::types::{PyBytes, PyDict};
 use crate::edit::{Edits, carry_pose, name, node_id};
 use crate::error::refused;
 use crate::humanoid;
-use crate::{clips, mesh, parts, voice};
+use crate::{clips, mesh, meshedit, parts, voice};
 
 #[pyclass(module = "favatar_core")]
 pub struct Character {
     pub(crate) model: Model,
     pub(crate) puppet: Puppet,
     edits: Edits,
+    mesh_edit: Option<meshedit::Edit>,
 }
 
 #[pymethods]
@@ -30,6 +31,7 @@ impl Character {
             model,
             puppet,
             edits,
+            mesh_edit: None,
         })
     }
 
@@ -125,6 +127,94 @@ impl Character {
             self.commit(next)?;
         }
         Ok(set)
+    }
+
+    /// Start editing a part's mesh: the draft is held here until Apply or Cancel, with its own undo.
+    fn mesh_begin(&mut self, node: &str) -> PyResult<meshedit::View> {
+        let id = node_id(&self.model, node)?;
+        let edit = meshedit::begin(&self.model, &id)?;
+        let view = meshedit::view(&edit)?;
+        self.mesh_edit = Some(edit);
+        Ok(view)
+    }
+
+    /// The draft as it is now, with which part, whether it changed, and whether it can undo and redo.
+    #[allow(clippy::type_complexity)]
+    fn mesh_state(&self) -> PyResult<Option<(String, meshedit::View, bool, bool, bool)>> {
+        let Some(edit) = &self.mesh_edit else {
+            return Ok(None);
+        };
+        Ok(Some((
+            edit.node.as_str().to_owned(),
+            meshedit::view(edit)?,
+            edit.draft.dirty(),
+            edit.draft.can_undo(),
+            edit.draft.can_redo(),
+        )))
+    }
+
+    /// One mesh edit: move (indices, dx, dy in world units), add (x, y), delete (indices), edge (a, b), contour
+    /// (spacing, margin in texels), grid (columns, rows), undo or redo.
+    #[pyo3(signature = (op, indices = Vec::new(), a = 0.0, b = 0.0))]
+    fn mesh_op(&mut self, op: &str, indices: Vec<u32>, a: f64, b: f64) -> PyResult<meshedit::View> {
+        let edit = self
+            .mesh_edit
+            .as_mut()
+            .ok_or_else(|| refused("no_mesh_edit", "no mesh is being edited; begin with a part"))?;
+        let bad = |why: catchlight_editor_core::MeshError| refused("mesh_refused", why);
+        match op {
+            "move" => {
+                let d = edit.map.back_delta([a as f32, b as f32]);
+                edit.draft.begin_gesture();
+                let done = edit.draft.translate_vertices(&indices, d);
+                edit.draft.end_gesture(done.is_ok());
+                done.map_err(bad)?;
+            }
+            "add" => {
+                let p = edit.map.back([a as f32, b as f32]);
+                edit.draft.add_vertex(p).map_err(bad)?;
+            }
+            "delete" => edit.draft.delete_vertices(&indices).map_err(bad)?,
+            "edge" => {
+                let (Some(&x), Some(&y)) = (indices.first(), indices.get(1)) else {
+                    return Err(refused("bad_edge", "an edge needs two vertices"));
+                };
+                edit.draft.toggle_edge(x, y).map_err(bad)?;
+            }
+            "contour" => edit
+                .draft
+                .generate_contour(a.max(1.0) as u32, b.max(0.0) as u32)
+                .map_err(bad)?,
+            "grid" => edit
+                .draft
+                .generate_grid(a.max(2.0) as u32, b.max(2.0) as u32)
+                .map_err(bad)?,
+            "undo" => edit.draft.undo(),
+            "redo" => edit.draft.redo(),
+            other => {
+                return Err(refused(
+                    "unknown_op",
+                    format!("there is no mesh edit {other}"),
+                ));
+            }
+        }
+        meshedit::view(edit)
+    }
+
+    /// Give the part its new mesh as one undo step, every deform refitted; the draft ends.
+    fn mesh_apply(&mut self) -> PyResult<String> {
+        let edit = self
+            .mesh_edit
+            .take()
+            .ok_or_else(|| refused("no_mesh_edit", "no mesh is being edited"))?;
+        let mut next = self.model.clone();
+        meshedit::apply(&mut next, &edit)?;
+        self.commit(next)?;
+        Ok(edit.node.as_str().to_owned())
+    }
+
+    fn mesh_cancel(&mut self) -> bool {
+        self.mesh_edit.take().is_some()
     }
 
     /// The node's rest mesh bounds as (min x, min y, max x, max y), in the space its keyed deforms are written in.
@@ -592,6 +682,7 @@ impl Character {
             model,
             puppet,
             edits,
+            mesh_edit: None,
         }
     }
 
