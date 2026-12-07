@@ -7,10 +7,13 @@ import { icon } from './icons';
 import { notice, noticeError } from './notice';
 import { onTools, tools } from './stage-tools';
 
+const ZOOM_MIN = 0.1;
+const ZOOM_MAX = 16;
+const ZOOM_STEP = 1.25;
 const RELOAD = new Set(['opened', 'shown', 'hidden', 'moved', 'undone', 'redone', 'param_default', 'reset', 'mapped', 'unmapped', 'expression_set', 'expression_removed', 'look', 'reordered', 'motion', 'clip_set', 'clip_removed']);
 
 const VIEW = `<div class="ui-stage" aria-label="Stage"><div class="ui-stage-canvases"></div><div class="ui-stage-zones" aria-hidden="true" hidden></div><svg class="ui-stage-mesh" aria-hidden="true" hidden><path class="ui-stage-mesh-edges"/><path class="ui-stage-mesh-points"/></svg>
-<div class="ui-stage-tools" role="toolbar" aria-label="Stage"><div class="ui-segmented" role="group" aria-label="Framing"><button type="button" data-zone="">Whole</button><button type="button" data-zone="head">Head</button></div><span class="ui-stage-gap"></span><button class="ui-icon-btn" type="button" data-zoom="-1" title="Zoom out" aria-label="Zoom out">${icon('zoomOut')}</button><span class="ui-stage-zoom">100%</span><button class="ui-icon-btn" type="button" data-zoom="1" title="Zoom in" aria-label="Zoom in">${icon('zoomIn')}</button><button class="ui-icon-btn" type="button" data-fit title="Fit the framing again" aria-label="Fit">${icon('fit')}</button><button class="ui-icon-btn" type="button" data-still title="Save a PNG still of the pose, with alpha, in the exports folder" aria-label="Save a still of the pose">${icon('image')}</button></div>
+<div class="ui-stage-tools" role="toolbar" aria-label="Stage"><div class="ui-segmented" role="group" aria-label="Framing"><button type="button" data-zone="">Whole</button><button type="button" data-zone="head">Head</button></div><span class="ui-stage-gap"></span><button class="ui-icon-btn" type="button" data-zoom="-1" title="Zoom out" aria-label="Zoom out">${icon('zoomOut')}</button><button class="ui-stage-zoom" type="button" data-zoom-readout title="Zoom to 100% (Mod+1); at 100%, fit again (Mod+0)">100%</button><button class="ui-icon-btn" type="button" data-zoom="1" title="Zoom in" aria-label="Zoom in">${icon('zoomIn')}</button><button class="ui-icon-btn" type="button" data-fit title="Fit the framing again" aria-label="Fit">${icon('fit')}</button><button class="ui-icon-btn" type="button" data-still title="Save a PNG still of the pose, with alpha, in the exports folder" aria-label="Save a still of the pose">${icon('image')}</button></div>
 <p class="ui-stage-note" role="status" hidden></p></div>`;
 
 interface ParamRow { id: string; default: number; value: number }
@@ -37,6 +40,7 @@ export class Stage {
   private offset: [number, number] = [0, 0];
   private drag: { id: number; x: number; y: number; from: [number, number] } | null = null;
   private dragged = false;
+  private scrub: { id: number; y: number; z0: number; x0: number; y0: number } | null = null;
   private space = false;
   private ticket = 0;
   private camera: Camera | null = null;
@@ -55,8 +59,9 @@ export class Stage {
     this.mesh = q<SVGSVGElement>(this.root, '.ui-stage-mesh');
     this.root.addEventListener('click', (e) => {
       const z = (e.target as HTMLElement).closest<HTMLElement>('[data-zoom]');
-      if (z) { this.zoom = Math.max(0.5, Math.min(4, this.zoom * (z.dataset.zoom === '1' ? 1.25 : 0.8))); this.fit(this.player); return; }
-      if ((e.target as HTMLElement).closest('[data-fit]')) { this.zoom = 1; this.offset = [0, 0]; this.fit(this.player); return; }
+      if (z) { this.zoomStep(z.dataset.zoom === '1'); return; }
+      if ((e.target as HTMLElement).closest('[data-zoom-readout]')) { if (this.zoom === 1) this.fitView(); else this.zoomAt(1); return; }
+      if ((e.target as HTMLElement).closest('[data-fit]')) { this.fitView(); return; }
       const still = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-still]');
       if (still) { void this.still(still); return; }
       const b = (e.target as HTMLElement).closest<HTMLElement>('[data-zone]');
@@ -69,6 +74,7 @@ export class Stage {
     });
     setClass(q(this.root, '[data-zone=""]'), 'is-active', true);
     this.host.addEventListener('click', (e) => { if (this.dragged) { this.dragged = false; return; } if (tools().tool === 'pick') void this.pick(e); });
+    this.host.addEventListener('dblclick', () => { if (tools().tool === 'pan') this.fitView(); });
     this.host.addEventListener('pointerdown', (e) => {
       if (!(tools().tool === 'pan' || this.space || e.button === 1)) return;
       e.preventDefault();
@@ -108,9 +114,106 @@ export class Stage {
       this.player.lookAt(e.clientX - box.left, e.clientY - box.top);
     });
     this.host.addEventListener('pointerleave', () => { if (tools().look) this.player?.lookAt(); });
+    this.bindNavigation();
     new ResizeObserver(() => this.fit(this.player)).observe(this.root);
     live.on('character', (msg) => this.receive(msg));
   }
+
+  /** Zoom to `next` keeping the point under (x, y) (client pixels) where it is, as FormVis's zoomTo does; with no point,
+   *  about the Stage's centre. The offset is in screen pixels from the fitted centre, so a point at p from that centre
+   *  sits at off + zoom * q, and keeping p fixed gives off' = p - (next / zoom) * (p - off). */
+  zoomAt(next: number, x?: number, y?: number): void {
+    const z = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, next));
+    if (!Number.isFinite(z) || z === this.zoom) return;
+    const box = this.host.getBoundingClientRect();
+    const px = x === undefined ? 0 : x - (box.left + box.width / 2);
+    const py = y === undefined ? 0 : y - (box.top + box.height / 2);
+    const k = z / this.zoom;
+    this.offset = [px - k * (px - this.offset[0]), py - k * (py - this.offset[1])];
+    this.zoom = z;
+    this.fit(this.player);
+  }
+
+  /** FormVis's navigation, on the Stage: the wheel and a two-finger scroll pan (Shift turns a vertical wheel sideways);
+   *  Ctrl or Cmd with the wheel, a trackpad pinch (Ctrl+wheel with fractional steps in Chromium, gesture events in
+   *  WebKit, the desktop app's engine) and Alt with the wheel zoom about the pointer; two fingers on a touch screen
+   *  zoom about their midpoint and pan with it; Ctrl or Cmd with Space, dragged up or down, zooms about where it began. */
+  private bindNavigation(): void {
+    const host = this.host;
+    let wheelZooms = false;
+    const readWheel = (): void => {
+      void api.run('prefs.read').then((r) => { wheelZooms = (r as { result?: { wheel?: string } }).result?.wheel === 'zoom'; }, () => undefined);
+    };
+    readWheel();
+    live.on('preferences', readWheel);
+    host.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? host.clientHeight : 1;
+      const pinched = e.ctrlKey && !Number.isInteger(e.deltaY);
+      if (e.ctrlKey || e.metaKey || e.altKey || (wheelZooms && !e.shiftKey && !pinched && !e.deltaX)) {
+        this.zoomAt(this.zoom * Math.exp(-(e.deltaY || e.deltaX) * unit * (pinched ? 0.01 : 0.0025)), e.clientX, e.clientY);
+        return;
+      }
+      const sideways = e.shiftKey && !e.deltaX && !wheelZooms;
+      this.panBy(-(sideways ? e.deltaY : e.deltaX) * unit, -(sideways ? 0 : e.deltaY) * unit);
+    }, { passive: false });
+    let pinch: { z0: number } | null = null;
+    type Gesture = Event & { scale: number; clientX: number; clientY: number };
+    host.addEventListener('gesturestart', (e) => { e.preventDefault(); pinch = { z0: this.zoom }; });
+    host.addEventListener('gesturechange', (e) => {
+      e.preventDefault();
+      const g = e as Gesture;
+      if (pinch && g.scale > 0) this.zoomAt(pinch.z0 * g.scale, g.clientX, g.clientY);
+    });
+    host.addEventListener('gestureend', (e) => { e.preventDefault(); pinch = null; });
+    const fingers = new Map<number, { x: number; y: number }>();
+    let spread: { d: number; z: number; mx: number; my: number } | null = null;
+    const measure = (): { d: number; mx: number; my: number } => {
+      const [a, b] = Array.from(fingers.values());
+      return { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
+    };
+    host.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch') {
+        fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (fingers.size === 2) { const m = measure(); spread = { d: Math.max(1, m.d), z: this.zoom, mx: m.mx, my: m.my }; this.drag = null; }
+        return;
+      }
+      if (this.space && (e.ctrlKey || e.metaKey) && e.button === 0) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        host.setPointerCapture(e.pointerId);
+        this.scrub = { id: e.pointerId, y: e.clientY, z0: this.zoom, x0: e.clientX, y0: e.clientY };
+      }
+    }, { capture: true });
+    host.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch' && fingers.has(e.pointerId)) {
+        fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (spread && fingers.size === 2) {
+          const m = measure();
+          this.panBy(m.mx - spread.mx, m.my - spread.my);
+          this.zoomAt(spread.z * (m.d / spread.d), m.mx, m.my);
+          spread.mx = m.mx;
+          spread.my = m.my;
+        }
+        return;
+      }
+      const s = this.scrub;
+      if (s && s.id === e.pointerId) { this.dragged = true; this.zoomAt(s.z0 * Math.exp((s.y - e.clientY) * 0.01), s.x0, s.y0); }
+    });
+    const lift = (e: PointerEvent): void => {
+      fingers.delete(e.pointerId);
+      if (fingers.size < 2) spread = null;
+      if (this.scrub?.id === e.pointerId) this.scrub = null;
+    };
+    host.addEventListener('pointerup', lift);
+    host.addEventListener('pointercancel', lift);
+  }
+
+  zoomStep(inward: boolean): void { this.zoomAt(this.zoom * (inward ? ZOOM_STEP : 1 / ZOOM_STEP)); }
+
+  fitView(): void { this.zoom = 1; this.offset = [0, 0]; this.fit(this.player); }
+
+  panBy(dx: number, dy: number): void { this.offset = [this.offset[0] + dx, this.offset[1] + dy]; this.fit(this.player); }
 
   private fit(player: Player | null): void {
     player?.frame(this.zone || undefined, { zoom: this.zoom, offset: this.offset });

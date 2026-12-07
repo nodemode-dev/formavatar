@@ -4,7 +4,7 @@ description: "Use when asked to rig a FormAvatar character from a FormVis docume
 license: Apache-2.0
 metadata:
   product: FormAvatar
-  pack-version: "0.11.0"
+  pack-version: "0.12.0"
   audience: operating agent
 ---
 
@@ -26,7 +26,7 @@ FormAvatar's engine keeps one open character: its parts, controls, expressions, 
 | Posing by standard controls or params, mapping controls, making and removing expressions, zones | `sub-skills/posing/SUB-SKILL.md` |
 | Clips, keys, ease, timing and loop, keying the pose, recording a take, sampling a clip | `sub-skills/animating/SUB-SKILL.md` |
 | A part's opacity and blend, a node's order, locks, the moving parts' period and damping | `sub-skills/layers-and-motion/SUB-SKILL.md` |
-| Voice takes (FormMorpheus first), Speak, placing and trimming takes, baking lip sync, standard visemes | `sub-skills/voice/SUB-SKILL.md` |
+| Voice takes (FormMorpheus first), Speak with the local voice or a server, placing and trimming takes, baking lip sync, standard visemes | `sub-skills/voice/SUB-SKILL.md` |
 | Sending a clip to FormVFX or FormCut (first), exporting video, PNG frames, a still, a .clm copy or a web page, following an export job, a part's mesh | `sub-skills/exporting/SUB-SKILL.md` |
 
 ## Core loop
@@ -50,7 +50,7 @@ FormAvatar's engine keeps one open character: its parts, controls, expressions, 
 | `cmd_character_*` | The character commands: status, samples, open, open_sample, tabs, switch, summary, tree, node, params, controls, expressions, clips, pose, reset, rename_node, show_node, set_depth, rename_param, set_default, undo, redo, history, check, save, close (`sub-skills/characters/SUB-SKILL.md`); and control_values, pose_controls, pose_params, map_standard, map_control, unmap_control, add_expression, remove_expression, zones (`sub-skills/posing/SUB-SKILL.md`). |
 | `cmd_project_*` | open, save and status for `.fav` projects; `sub-skills/projects/SUB-SKILL.md`. |
 | `cmd_clip_*` | list, get, new, duplicate, rename, remove, set_timing, set_key, key_pose, remove_key, remove_lane, set_ease, sample, record. `sub-skills/animating/SUB-SKILL.md`. Also set_opacity, blend_modes, set_blend, move_node, lock_node, locks, motion and set_motion among the `cmd_character_*` tools: `sub-skills/layers-and-motion/SUB-SKILL.md`. |
-| `cmd_take_*`, `cmd_voice_*` | take list, import, rename, remove, place, trim, peaks, bake; voice voices and speak. Also `cmd_character_add_standard_visemes`, `cmd_clip_curve` and `cmd_prefs_voice`. `sub-skills/voice/SUB-SKILL.md`. |
+| `cmd_take_*`, `cmd_voice_*` | take list, import, rename, remove, place, trim, peaks, bake; voice voices, speak and local (the install is the person's). Also `cmd_character_add_standard_visemes`, `cmd_clip_curve` and `cmd_prefs_voice`. `sub-skills/voice/SUB-SKILL.md`. |
 | `cmd_export_*` | family and send (FormVFX and FormCut first), video, frames, still, clm, web, formats, status, jobs, show and cancel. Also `cmd_character_mesh`. `sub-skills/exporting/SUB-SKILL.md`. |
 | `cmd_rig_*` | preview_formvis and formvis (the default), psd and folder (after it), again and open_in_formvis. `sub-skills/rigging/SUB-SKILL.md`. |
 | `cmd_library_*`, `cmd_prefs_*` | recent, pin, remove, restore and empty_trash; read and rendering. `sub-skills/home-and-preferences/SUB-SKILL.md`. |

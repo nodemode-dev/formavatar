@@ -15,7 +15,7 @@ import { time } from './tl-clock';
 
 const VIEW = `<div class="ui-voice-script"><textarea class="ui-input ui-voice-text" rows="3" maxlength="2000" placeholder="Type a line for the character to say" aria-label="Line to say"></textarea>
 <div class="ui-group-bar"><select class="ui-input ui-voice-pick" aria-label="Voice"></select><input class="ui-num ui-voice-speed" type="number" min="0.5" max="2" step="0.1" value="1" aria-label="Speed" title="Speed, 0.5 to 2"><span class="ui-grow"></span><button class="ui-btn ui-btn-primary ui-voice-speak" type="button">${icon('voice')}<span class="ui-voice-speak-label">Speak</span></button></div>
-<p class="ui-note ui-voice-where"></p></div>
+<p class="ui-note ui-voice-where"></p><button class="ui-btn ui-voice-install" type="button" hidden>${icon('voice')}<span>Install the local voice</span></button></div>
 <div class="ui-group-bar"><button class="ui-btn ui-btn-ghost" type="button" data-act="import">${icon('folder')}<span>Import a take...</span></button><span class="ui-grow"></span><button class="ui-icon-btn ui-voice-mic" type="button" title="Mouth follows the microphone" aria-label="Mouth follows the microphone">${icon('voice')}</button></div>
 <h4 class="ui-group-sub">Takes</h4>
 <ol class="ui-voice-list" aria-label="Voice takes"></ol>
@@ -27,6 +27,22 @@ const ROW = `<li class="ui-voice-row"><button class="ui-faces-play ui-voice-play
 <button class="ui-btn ui-btn-ghost ui-voice-bake" type="button" data-take="bake">Bake</button>
 <button class="ui-icon-btn" type="button" data-take="remove" title="Remove the take" aria-label="Remove the take">${icon('delete')}</button></li>`;
 
+const SPOKEN: Record<string, string> = { a: 'American English', b: 'British English', e: 'Spanish', f: 'French', i: 'Italian', p: 'Brazilian Portuguese', j: 'Japanese', z: 'Mandarin', h: 'Hindi' };
+
+/** The local voice's names start with their language's letter and then f or m (af_heart, jm_kumo), as Kokoro names
+ *  them, so the list is grouped by language in that order, with the rest last under Other. */
+function byLanguage(voices: string[]): HTMLOptGroupElement[] {
+  const groups = new Map<string, HTMLOptGroupElement>();
+  for (const v of voices) {
+    const label = SPOKEN[v[0]] ?? 'Other';
+    let g = groups.get(label);
+    if (!g) { g = document.createElement('optgroup'); g.label = label; groups.set(label, g); }
+    g.append(new Option(v, v));
+  }
+  const order = [...Object.values(SPOKEN), 'Other'];
+  return [...groups.values()].sort((x, y) => order.indexOf(x.label) - order.indexOf(y.label));
+}
+
 onCharacterView(({ voice, stage }) => {
   voice.innerHTML = VIEW;
   const text = q<HTMLTextAreaElement>(voice, '.ui-voice-text');
@@ -37,17 +53,38 @@ onCharacterView(({ voice, stage }) => {
   const none = q(voice, '[data-empty="none"]');
   const closed = q(voice, '[data-empty="closed"]');
   const mic = q<HTMLButtonElement>(voice, '.ui-voice-mic');
+  const installHere = q<HTMLButtonElement>(voice, '.ui-voice-install');
+  installHere.addEventListener('click', () => { installHere.disabled = true; void runCommand('voice.install_local'); });
+  live.on('voice_install', (m) => {
+    installHere.disabled = m.running === true;
+    if (m.running === true) holdSpeak('The local voice is being installed.');
+    if (m.running === true) setText(where, `${typeof m.phase === 'string' ? m.phase : 'Installing'}... ${Math.round(Number(m.done ?? 0) * 100)}%`);
+    else void loadVoices();
+  });
+  live.on('preferences', () => { void loadVoices(); });
   let open = false;
+  let held = '';
+  let speaking = false;
+  const holdSpeak = (why: string): void => {
+    held = why;
+    speak.disabled = speaking || Boolean(why);
+    setAttr(speak, 'title', why || 'Say the line and keep it as a take (Mod+Enter)');
+  };
   let sync: LipSync | null = null;
   let playing: { id: string; audio: HTMLAudioElement; url: string } | null = null;
 
   const loadVoices = async (): Promise<void> => {
     try {
-      const r = ((await api.run('voice.voices')) as { result?: { voices: string[]; voice: string; server: string; listed: boolean } }).result;
+      const r = ((await api.run('voice.voices')) as { result?: { voices: string[]; voice: string; server?: string; listed: boolean; engine?: string; local?: { ready: boolean } } }).result;
       if (!r) return;
-      pick.replaceChildren(...r.voices.map((v) => new Option(v, v)));
+      const local = r.engine === 'local';
+      const names = `${local ? 'local' : 'server'}:${r.voices.join('|')}`;
+      if (pick.dataset.names !== names) { pick.dataset.names = names; pick.replaceChildren(...(local ? byLanguage(r.voices) : r.voices.map((v) => new Option(v, v)))); }
       pick.value = r.voice;
-      setText(where, r.listed ? `Voice server: ${r.server}` : `No voice server answered at ${r.server}. Start one on this computer, or set it in Preferences, Voice.`);
+      setHidden(installHere, !local || r.local?.ready === true);
+      holdSpeak(local && r.local?.ready !== true ? 'Install the local voice first, or choose a voice server in Preferences, Voice.' : '');
+      if (local) setText(where, r.local?.ready ? 'The local voice, on this computer.' : 'The local voice is not installed yet. Install it once (about 350 MB), or choose a voice server in Preferences, Voice.');
+      else setText(where, r.listed ? `Voice server: ${r.server}` : `No voice server answered at ${r.server}. Start one on this computer, or set it in Preferences, Voice.`);
     } catch { setText(where, 'The voices could not be read.'); }
   };
 
@@ -80,7 +117,9 @@ onCharacterView(({ voice, stage }) => {
   speak.addEventListener('click', () => {
     const line = text.value.trim();
     if (!line) { text.focus(); return; }
+    if (held) return;
     const clip = clipStore.view().current;
+    speaking = true;
     speak.disabled = true;
     setText(q(speak, '.ui-voice-speak-label'), 'Speaking...');
     const speed = Math.min(2, Math.max(0.5, Number(q<HTMLInputElement>(voice, '.ui-voice-speed').value) || 1));
@@ -92,7 +131,7 @@ onCharacterView(({ voice, stage }) => {
         notice(clip ? `Spoken onto ${clip.name} at ${time().toFixed(2)} s:${said}` : `Spoken:${said} Place the take on a clip to bake its lip sync.`, 'ok');
       })
       .catch(noticeError)
-      .finally(() => { speak.disabled = false; setText(q(speak, '.ui-voice-speak-label'), 'Speak'); });
+      .finally(() => { speaking = false; holdSpeak(held); setText(q(speak, '.ui-voice-speak-label'), 'Speak'); });
   });
 
   text.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); speak.click(); } });

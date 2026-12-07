@@ -60,6 +60,12 @@
 .ui-prefs-accent { width: 28px; height: 28px; padding: 0; border: 2px solid var(--line-1); border-radius: var(--radius-pill); background: var(--sw-accent); cursor: pointer; }
 .ui-prefs-accent:hover { border-color: var(--line-3); }
 .ui-prefs-accent.is-active { border-color: var(--text-primary); box-shadow: 0 0 0 2px var(--surface-2) inset; }
+.ui-prefs-local-state { color: var(--text-primary); }
+.ui-prefs-local-state.is-error { color: var(--danger-text); }
+.ui-prefs-local-install { justify-self: end; }
+.ui-prefs-local-install[hidden], .ui-prefs-local-bar[hidden] { display: none; }
+.ui-prefs-local-bar { position: relative; height: 4px; overflow: hidden; border-radius: var(--radius-pill); background: var(--surface-raised); }
+.ui-prefs-local-fill { position: absolute; inset: 0; background: var(--accent-color); transform: scaleX(var(--done, 0)); transform-origin: left; }
 .ui-prefs-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, 46%); align-items: center; column-gap: 12px; color: var(--text-secondary); font-size: var(--fs-12); }
 .ui-prefs-row > .ui-btn-ghost { justify-self: start; border-color: var(--line-3); }
 .ui-prefs-rendering { height: 30px; }

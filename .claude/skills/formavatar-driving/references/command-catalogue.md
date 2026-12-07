@@ -4,8 +4,8 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 
 ## Contents
 
-- MCP tools: the 106 tools an agent sees, each with whether it only reads.
-- Commands: the 100 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 110 tools an agent sees, each with whether it only reads.
+- Commands: the 104 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -97,7 +97,8 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `cmd_prefs_lip_sync` | no | Choose how a voice is read into mouth shapes, for Bake and the Stage: fitted (catchlight's default, a small network fitted to synthesized speech, shipped as its shapes.bin) or formants (rules on the vowel's first two formants, with no fitted data). Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_prefs_read` | yes | Read FormAvatar's preferences: the renderer the Stage asks for, the data folder and where it came from, and what FormAvatar sends over the network. Only reads. |
 | `cmd_prefs_rendering` | no | Keep a renderer choice for the Stage: auto, webgpu or webgl2. Today the Stage always uses WebGPU where the computer has it, else WebGL2; the choice applies once the character runtime lets FormAvatar choose. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
-| `cmd_prefs_voice` | no | Keep where Speak finds its voice: an OpenAI-compatible speech server on this computer (such as Kokoro-FastAPI at http://127.0.0.1:8880/v1), its model and the voice to use. A server elsewhere is refused. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_prefs_voice` | no | Keep how Speak finds its voice: the local voice (Kokoro on this computer, the default) or an OpenAI-compatible speech server on this computer (such as FormMorpheus's voice, or Kokoro-FastAPI at http://127.0.0.1:8880/v1), that server's model, and the voice to use. A server elsewhere is refused. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_prefs_wheel` | no | Choose what the mouse wheel does on the Stage, as FormVis lets you: pan (the default; Ctrl, Cmd or Alt with the wheel zooms) or zoom (the wheel zooms at the pointer; Shift with the wheel pans). A trackpad pinch always zooms. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_project_open` | no | Open a FormAvatar project (.fav) from its full path, in place of the character that is open. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_project_save` | no | Save the open character as a FormAvatar project (.fav) at a full path. It may replace the open project's own file, never another existing file. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_project_status` | yes | Say which project is open, if any, and whether the open character has unsaved edits. Only reads. |
@@ -115,8 +116,11 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `cmd_take_remove` | no | Take a voice take off the open character. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_take_rename` | no | Give one take a new name. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_take_trim` | no | Leave out the start or the end of a take, in seconds. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
-| `cmd_voice_speak` | no | Have the voice server on this computer say a line and keep it as a take of the open character; optionally place it on a clip at a time. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
-| `cmd_voice_voices` | yes | List the voices of the voice server Speak uses, with the server and model in preferences. Only reads. |
+| `cmd_voice_install_local` | no | Download Kokoro's two model files (about 350 MB from GitHub, each checked against its pinned checksum) and install kokoro-onnx into the voice runtime, so Speak works on this computer with no server. Runs in the background; voice.local follows it. Only the person can start it, from the window. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_voice_local` | yes | Say whether the local voice (Kokoro on this computer) is ready: its model files, its runtime and where it runs, and an install in progress. Only reads. |
+| `cmd_voice_remove_local` | no | Delete Kokoro's model files and the voice runtime from the data folder to give the disk back; Speak then needs the local voice installed again, or a voice server. Takes already spoken are kept. Only the person can do it, from the window. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_voice_speak` | no | Have the local voice, or the voice server on this computer that preferences name, say a line and keep it as a take of the open character; optionally place it on a clip at a time. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_voice_voices` | yes | List the voices Speak can use: the local voice's (Kokoro on this computer), or the voice server's when preferences choose a server. Only reads. |
 
 ## Commands
 
@@ -202,7 +206,8 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `prefs.lip_sync` | Set Lip-Sync Reader | no | `reader` (string) | Choose how a voice is read into mouth shapes, for Bake and the Stage: fitted (catchlight's default, a small network fitted to synthesized speech, shipped as its shapes.bin) or formants (rules on the vowel's first two formants, with no fitted data). |
 | `prefs.read` | Read Preferences | yes | none | Read FormAvatar's preferences: the renderer the Stage asks for, the data folder and where it came from, and what FormAvatar sends over the network. |
 | `prefs.rendering` | Set Renderer | no | `choice` (string) | Keep a renderer choice for the Stage: auto, webgpu or webgl2. Today the Stage always uses WebGPU where the computer has it, else WebGL2; the choice applies once the character runtime lets FormAvatar choose. |
-| `prefs.voice` | Set Voice Server | no | `server` (string, optional), `model` (string, optional), `voice` (string, optional) | Keep where Speak finds its voice: an OpenAI-compatible speech server on this computer (such as Kokoro-FastAPI at http://127.0.0.1:8880/v1), its model and the voice to use. A server elsewhere is refused. |
+| `prefs.voice` | Set Voice | no | `engine` (string, optional), `server` (string, optional), `model` (string, optional), `voice` (string, optional) | Keep how Speak finds its voice: the local voice (Kokoro on this computer, the default) or an OpenAI-compatible speech server on this computer (such as FormMorpheus's voice, or Kokoro-FastAPI at http://127.0.0.1:8880/v1), that server's model, and the voice to use. A server elsewhere is refused. |
+| `prefs.wheel` | Set the Wheel | no | `wheel` (string) | Choose what the mouse wheel does on the Stage, as FormVis lets you: pan (the default; Ctrl, Cmd or Alt with the wheel zooms) or zoom (the wheel zooms at the pointer; Shift with the wheel pans). A trackpad pinch always zooms. |
 | `project.open` | Open Project | no | `path` (string) | Open a FormAvatar project (.fav) from its full path, in place of the character that is open. |
 | `project.save` | Save Project | no | `path` (string) | Save the open character as a FormAvatar project (.fav) at a full path. It may replace the open project's own file, never another existing file. |
 | `project.status` | Project Status | yes | none | Say which project is open, if any, and whether the open character has unsaved edits. |
@@ -220,5 +225,8 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `take.remove` | Remove Take | no | `take` (string) | Take a voice take off the open character. |
 | `take.rename` | Rename Take | no | `take` (string), `name` (string) | Give one take a new name. |
 | `take.trim` | Trim Take | no | `take` (string), `trim_in` (number, optional), `trim_out` (number, optional) | Leave out the start or the end of a take, in seconds. |
-| `voice.speak` | Speak a Line | no | `text` (string), `voice` (string, optional), `name` (string, optional), `clip` (string, optional), `start` (number, optional), `speed` (number, optional) | Have the voice server on this computer say a line and keep it as a take of the open character; optionally place it on a clip at a time. |
-| `voice.voices` | Voices | yes | none | List the voices of the voice server Speak uses, with the server and model in preferences. |
+| `voice.install_local` | Install the Local Voice | no | none | Download Kokoro's two model files (about 350 MB from GitHub, each checked against its pinned checksum) and install kokoro-onnx into the voice runtime, so Speak works on this computer with no server. Runs in the background; voice.local follows it. Only the person can start it, from the window. |
+| `voice.local` | Local Voice | yes | none | Say whether the local voice (Kokoro on this computer) is ready: its model files, its runtime and where it runs, and an install in progress. |
+| `voice.remove_local` | Remove the Local Voice | no | none | Delete Kokoro's model files and the voice runtime from the data folder to give the disk back; Speak then needs the local voice installed again, or a voice server. Takes already spoken are kept. Only the person can do it, from the window. |
+| `voice.speak` | Speak a Line | no | `text` (string), `voice` (string, optional), `language` (string, optional), `name` (string, optional), `clip` (string, optional), `start` (number, optional), `speed` (number, optional) | Have the local voice, or the voice server on this computer that preferences name, say a line and keep it as a take of the open character; optionally place it on a clip at a time. |
+| `voice.voices` | Voices | yes | none | List the voices Speak can use: the local voice's (Kokoro on this computer), or the voice server's when preferences choose a server. |

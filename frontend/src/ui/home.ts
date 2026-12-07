@@ -13,6 +13,7 @@ import { invoke, runCommand } from './run';
 import { showView } from './views';
 import { el, patchList, q, setAttr, setClass, setDisabled, setHidden, setText, setTitle, store, stored } from './dom';
 import { icon } from './icons';
+import { keyLabel } from './commands';
 
 type Page = 'start' | 'recent' | 'characters' | 'trash';
 
@@ -37,8 +38,8 @@ ${NAV_ITEM('trash', 'trash', 'Trash', 'trash')}
 <button class="ui-icon-btn ui-home-nav-hide" type="button" title="Hide the side panel" aria-label="Hide the side panel">${icon('chevronLeft')}</button>
 <button class="ui-icon-btn ui-home-nav-show" type="button" title="Show the side panel" aria-label="Show the side panel">${icon('chevronRight')}</button>
 <div class="ui-home-main">
+<div class="ui-home-back"><button class="ui-btn" type="button" data-home-act="back" disabled>${icon('chevronLeft')}<span class="ui-home-back-label">Back to the Stage</span></button><span class="ui-home-open" aria-label="Also open"><span class="ui-note ui-home-open-label">Also open</span></span></div>
 <div class="ui-home-page" data-page="start">
-<div class="ui-home-back" hidden><button class="ui-btn" type="button" data-home-act="back">${icon('chevronLeft')}<span class="ui-home-back-label">Back to the character</span></button><span class="ui-home-open" aria-label="Also open"><span class="ui-note ui-home-open-label">Also open</span></span></div>
 <div class="ui-home-head"><div><h1 class="ui-home-title">FormAvatar</h1><p class="ui-home-sub">2.5D characters made layer by layer in FormVis, rigged, animated and given a voice here.</p></div>
 <div class="ui-home-actions"><button class="ui-btn" type="button" data-home-act="open">${icon('folder')}<span>Open project...</span></button></div></div>
 <div class="ui-home-hero"><span class="ui-home-hero-icon">${icon('layers')}</span>
@@ -232,8 +233,10 @@ export function mountHome(app: HTMLElement): HTMLElement {
 
   let wasOpen = false;
   characterStore.onChange(({ state }) => {
-    setHidden(q(home, '.ui-home-back'), !state.open);
-    if (state.open) setText(q(home, '.ui-home-back-label'), `Back to ${state.name ?? 'the character'}`);
+    const back = q<HTMLButtonElement>(home, '[data-home-act="back"]');
+    back.disabled = !state.open;
+    setText(q(home, '.ui-home-back-label'), state.open ? `Back to ${state.name ?? 'the character'}` : 'Back to the Stage');
+    setTitle(back, state.open ? `Back to ${state.name ?? 'the character'} on the Stage (${keyLabel('Alt+ArrowLeft')})` : 'Nothing to go back to: open a project, a demo character or rig one first');
     patchList<CharacterTab>(q(home, '.ui-home-open'), (state.tabs ?? []).filter((t) => !t.active), {
       key: (t) => t.id,
       create: () => el('<button class="ui-btn ui-btn-ghost" type="button" data-home-tab=""></button>'),

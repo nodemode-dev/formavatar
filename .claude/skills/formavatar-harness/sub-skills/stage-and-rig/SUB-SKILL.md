@@ -12,6 +12,7 @@ description: "Changing FormAvatar's Stage (catchlight's player in the window), t
 - Every new player gets a fresh canvas: build it behind the current one with `is-back` (`visibility: hidden`, so it keeps its size), apply the pose, frame it, then on the next frame show it, dispose the old player and remove the old canvas. Never reuse a canvas whose player was disposed: on WebGL2 the runtime panics. Never hide the building canvas with `display: none`: it has no size and the player frames nothing.
 - The hit tester is made once per player and dropped with it.
 - Framing (`fit()`) carries the zone and the zoom; call it rather than `player.frame` directly.
+- Navigation is FormVis's and lives in `bindNavigation()`: the wheel pans; Ctrl, Cmd or Alt with the wheel (a trackpad pinch arrives as Ctrl with fractional steps) zooms at the pointer; WebKit's gesture events zoom too; two touch fingers zoom and pan; Ctrl or Cmd with Space dragged zooms. Every zoom goes through `zoomAt(next, x, y)`, which keeps the point under the pointer still and clamps to `ZOOM_MIN`..`ZOOM_MAX`; buttons and View commands use `zoomStep`, `fitView` and `panBy`. Never write the zoom or offset from an input handler directly, and never add a second wheel listener.
 - The desktop policy in `src-tauri/tauri.conf.json` keeps `'wasm-unsafe-eval'` in `script-src` and `blob:` in `img-src`; the Stage and thumbnails need both.
 
 ## Thumbnails (`frontend/src/io/thumbnails.ts`)

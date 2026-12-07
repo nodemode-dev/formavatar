@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -e
+source "$(dirname "$0")/lib.sh"
+cd "$FORMAVATAR_ROOT/backend"
+app_venv
+python -c "
+from app.voice import local
+s = local.install(background=False)
+print('[formavatar] local voice ready: Kokoro in %s, runtime %s' % (s['models_folder'], s['runs_in']))
+"

@@ -1,6 +1,7 @@
 import { onShellMounted } from '../app';
 import { characterStore, type CharacterNode, type CharacterView } from '../io/character';
 import { el, patchList, q, setAttr, setClass, setDisabled, setHidden, setText, setTitle, store, stored } from './dom';
+import { commands } from './commands';
 import { openExport } from './export-dialog';
 import { PANELS_RESET } from './preferences';
 import { icon } from './icons';
@@ -69,6 +70,13 @@ onShellMounted(({ hosts }) => {
   again.addEventListener('click', () => { void runCommand('rig.again'); });
   const exporting = q<HTMLButtonElement>(main, '.ui-char-export');
   exporting.addEventListener('click', openExport);
+  const titleTools = document.querySelector<HTMLElement>('.ui-topbar-tools');
+  if (titleTools) {
+    titleTools.prepend(undo, redo, el('<span class="ui-topbar-sep" aria-hidden="true"></span>'));
+    titleTools.append(exporting);
+    setClass(exporting, 'ui-btn-ghost', false);
+    setClass(exporting, 'ui-topbar-export', true);
+  }
   const scroll = q(main, '.ui-char-scroll');
   const tree = q<HTMLOListElement>(main, '.ui-char-tree');
   let editing: string | null = null;
@@ -167,6 +175,7 @@ onShellMounted(({ hosts }) => {
     store(FOLD_KEY, folded ? '1' : '0');
   };
   fold(stored(FOLD_KEY) === '1');
+  commands.add({ id: 'panels.fold', title: 'Fold the Side Panels', summary: 'Fold the side column to a strip of icons to give the Stage room, or unfold it.', icon: 'chevronRight', group: 'View', keys: 'Mod+\\', enabled: () => characterStore.view().state.open, run: () => fold(!side.classList.contains('is-collapsed')) });
   q(main, '.ui-side-fold').addEventListener('click', () => fold(true));
   q(side, '.ui-side-strip').addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-strip]');
@@ -208,6 +217,13 @@ onShellMounted(({ hosts }) => {
   });
 
   const stage = new Stage();
+  const onStage = (): boolean => characterStore.view().state.open && !work.closest('[hidden]') && work.offsetWidth > 0;
+  commands.add(
+    { id: 'view.zoom_in', title: 'Zoom In', summary: 'Zoom the Stage in, about its centre.', icon: 'zoomIn', group: 'View', keys: 'Mod+=', enabled: onStage, run: () => stage.zoomStep(true) },
+    { id: 'view.zoom_out', title: 'Zoom Out', summary: 'Zoom the Stage out, about its centre.', icon: 'zoomOut', group: 'View', keys: 'Mod+-', enabled: onStage, run: () => stage.zoomStep(false) },
+    { id: 'view.fit', title: 'Fit on Screen', summary: 'Frame the whole character, or the head in Head framing, again.', icon: 'fit', group: 'View', keys: 'Mod+0', enabled: onStage, run: () => stage.fitView() },
+    { id: 'view.actual', title: 'Zoom to 100%', summary: 'Zoom back to the framing\'s own size, keeping where the view is.', icon: 'fit', group: 'View', keys: 'Mod+1', enabled: onStage, run: () => stage.zoomAt(1) },
+  );
   q(main, '.ui-char-stage-host').append(stage.root);
   parts = { stage, pose: q(pose, '[data-body="pose"]'), faces: q(pose, '[data-body="faces"]'), motion: q(pose, '[data-body="motion"]'), voice: q(pose, '[data-body="voice"]'), layers: q(main, '.ui-group-layers'), tree, work: q(main, '.ui-char-work'), timeline: q(main, '.ui-timeline') };
   for (const fn of waiting.splice(0)) fn(parts);

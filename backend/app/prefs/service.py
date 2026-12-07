@@ -9,7 +9,9 @@ from app.doc import events
 STATE_FILE = "preferences.json"
 RENDERING = ("auto", "webgpu", "webgl2")
 LIP_SYNC = ("fitted", "formants")
-DEFAULTS = {"rendering": "auto", "voice_server": "http://127.0.0.1:8880/v1", "voice_model": "kokoro", "voice": "af_heart", "lip_sync": "fitted"}
+VOICE_ENGINES = ("local", "server")
+WHEEL = ("pan", "zoom")
+DEFAULTS = {"rendering": "auto", "voice_engine": "local", "voice_server": "http://127.0.0.1:8880/v1", "voice_model": "kokoro", "voice": "af_heart", "lip_sync": "fitted", "wheel": "pan"}
 LOOPBACK = ("127.0.0.1", "localhost", "::1", "[::1]")
 
 _lock = threading.RLock()
@@ -27,6 +29,10 @@ def _load() -> dict:
             _state["rendering"] = data["rendering"]
         if isinstance(data, dict) and data.get("lip_sync") in LIP_SYNC:
             _state["lip_sync"] = data["lip_sync"]
+        if isinstance(data, dict) and data.get("voice_engine") in VOICE_ENGINES:
+            _state["voice_engine"] = data["voice_engine"]
+        if isinstance(data, dict) and data.get("wheel") in WHEEL:
+            _state["wheel"] = data["wheel"]
         for key in ("voice_server", "voice_model", "voice"):
             if isinstance(data, dict) and isinstance(data.get(key), str) and data[key].strip():
                 _state[key] = data[key].strip()
@@ -51,17 +57,23 @@ def read() -> dict:
         **prefs,
         "rendering_choices": list(RENDERING),
         "lip_sync_choices": list(LIP_SYNC),
+        "voice_engine_choices": list(VOICE_ENGINES),
+        "wheel_choices": list(WHEEL),
         "data_folder": str(config.data_dir()),
         "data_folder_source": config.data_dir_source(),
-        "network": "FormAvatar sends nothing over the network: no account, no telemetry, no update check. The engine listens on this computer only, and Speak talks only to a voice server on this computer.",
+        "network": "FormAvatar sends nothing over the network on its own: no account, no telemetry, no update check. The engine listens on this computer only. The one download is the local voice (Kokoro, about 350 MB from GitHub, and kokoro-onnx from PyPI), made only when you press Install in Preferences, Voice, or run ./formavatar install; each model file is checked against its pinned checksum. Speak runs on this computer, or talks to a voice server on this computer.",
     }
 
 
-def set_voice(server: str | None, model: str | None, voice: str | None) -> dict:
+def set_voice(server: str | None, model: str | None, voice: str | None, engine: str | None = None) -> dict:
     from urllib.parse import urlparse
 
     with _lock:
         _load()
+        if engine is not None:
+            if engine not in VOICE_ENGINES:
+                raise CommandError("Speak uses the local voice (local) or a voice server on this computer (server), not %s." % engine)
+            _state["voice_engine"] = engine
         if server is not None:
             url = urlparse(server.strip().rstrip("/"))
             if url.scheme not in ("http", "https") or (url.hostname or "") not in LOOPBACK:
@@ -98,6 +110,20 @@ def set_lip_sync(reader: str) -> dict:
         _load()
         changed = _state["lip_sync"] != reader
         _state["lip_sync"] = reader
+        if changed:
+            _save()
+    if changed:
+        events.publish({"type": "preferences"})
+    return read()
+
+
+def set_wheel(wheel: str) -> dict:
+    if wheel not in WHEEL:
+        raise CommandError("The wheel pans or zooms the Stage: pan or zoom, not %s." % wheel)
+    with _lock:
+        _load()
+        changed = _state["wheel"] != wheel
+        _state["wheel"] = wheel
         if changed:
             _save()
     if changed:

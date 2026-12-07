@@ -1,7 +1,7 @@
 from app.character import service as character
 from app.clip import service as clips
 from app.cmd.registry import CommandError, Param, command
-from app.voice import bake, speak, takes
+from app.voice import bake, local, speak, takes
 
 TAKE = Param("take", "string", "The take's id, as take.list lists it.", True, 32)
 
@@ -81,18 +81,52 @@ def take_bake(_doc, take: str, mode: str = "visemes") -> dict:
     return bake.bake(take, mode)
 
 
-@command("voice.voices", "Voices", "List the voices of the voice server Speak uses, with the server and model in preferences.", read_only=True, own_state=True)
+@command("voice.voices", "Voices", "List the voices Speak can use: the local voice's (Kokoro on this computer), or the voice server's when preferences choose a server.", read_only=True, own_state=True)
 def voice_voices(_doc) -> dict:
     return speak.voices()
 
 
 @command(
+    "voice.local",
+    "Local Voice",
+    "Say whether the local voice (Kokoro on this computer) is ready: its model files, its runtime and where it runs, and an install in progress.",
+    read_only=True,
+    own_state=True,
+)
+def voice_local(_doc) -> dict:
+    return local.status()
+
+
+@command(
+    "voice.install_local",
+    "Install the Local Voice",
+    "Download Kokoro's two model files (about 350 MB from GitHub, each checked against its pinned checksum) and install kokoro-onnx into the voice runtime, so Speak works on this computer with no server. Runs in the background; voice.local follows it. Only the person can start it, from the window.",
+    window_only=True,
+    own_state=True,
+)
+def voice_install_local(_doc) -> dict:
+    return local.install()
+
+
+@command(
+    "voice.remove_local",
+    "Remove the Local Voice",
+    "Delete Kokoro's model files and the voice runtime from the data folder to give the disk back; Speak then needs the local voice installed again, or a voice server. Takes already spoken are kept. Only the person can do it, from the window.",
+    window_only=True,
+    own_state=True,
+)
+def voice_remove_local(_doc) -> dict:
+    return local.remove()
+
+
+@command(
     "voice.speak",
     "Speak a Line",
-    "Have the voice server on this computer say a line and keep it as a take of the open character; optionally place it on a clip at a time.",
+    "Have the local voice, or the voice server on this computer that preferences name, say a line and keep it as a take of the open character; optionally place it on a clip at a time.",
     params=(
         Param("text", "string", "The line to say.", True, 2000),
         Param("voice", "string", "A voice name; the one in preferences if not given.", False, 120),
+        Param("language", "string", "For the local voice: en-us, en-gb, es, fr-fr, it, pt-br, ja, cmn or hi; the voice's own if not given.", False, 8),
         Param("name", "string", "A name for the take.", False, 80),
         Param("clip", "string", "A clip to place it on.", False, 64),
         Param("start", "number", "Where on the clip, in seconds.", False),
@@ -100,9 +134,9 @@ def voice_voices(_doc) -> dict:
     ),
     own_state=True,
 )
-def voice_speak(_doc, text: str, voice: str | None = None, name: str | None = None, clip: str | None = None, start=0.0, speed=1.0) -> dict:
+def voice_speak(_doc, text: str, voice: str | None = None, language: str | None = None, name: str | None = None, clip: str | None = None, start=0.0, speed=1.0) -> dict:
     character.current()
-    take = speak.speak(text, voice, name, float(speed))
+    take = speak.speak(text, voice, name, float(speed), language)
     if clip:
         clips.get(clip)
         take = {**takes.update(take["id"], "take_changed", clip=clip, start=round(max(0.0, float(start)), 4)), "took": take.get("took")}

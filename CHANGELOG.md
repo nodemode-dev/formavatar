@@ -2,6 +2,26 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.12.0
+
+A voice built in, the family's title bar, Back to the Stage, and FormVis's navigation on the Stage.
+
+For the person using it:
+
+- Speak works with no voice server: the local voice (Kokoro-82M, the same voice FormCut uses, 54 voices in nine languages) runs on this computer. Install it once from Preferences, Voice, or the Voice panel (about 350 MB from GitHub, each file checked against its pinned checksum), or with `./formavatar install`. Remove gives the disk back. A voice server on this computer is still a choice in Preferences.
+- Each voice reads in its own language, and the Voice panel lists them by language. Speak says why it waits while the voice is missing or installing.
+- The title bar is the family's: the brand opens Home; File, Edit, View, Character, Window and Commands menus; undo, redo, the palette, Export, the agent dock and Preferences as title tools.
+- Back to the character stands above every Home page, and Alt+Left goes back to the Stage.
+- The Stage moves as FormVis's canvas does: the wheel and two fingers pan; Ctrl or Cmd with the wheel and a trackpad pinch zoom at the pointer; two fingers on a touch screen zoom and pan; Space or the middle button pans; Ctrl or Cmd with Space, dragged, zooms. Mod+= and Mod+- zoom, Mod+0 fits, Mod+1 is 100%, Mod+Backslash folds the side panels. The zoom readout is a button, and a double click with Pan fits.
+- Preferences, Navigation: the mouse wheel pans or zooms.
+
+For developers:
+
+- `backend/app/voice/local.py` (from FormCut, B18): pinned download, the voice runtime in the data folder, in-process speech in a checkout that has kokoro-onnx. eSpeak NG (GPL-3.0) never enters the engine or the frozen app; `freeze_backend` excludes its modules.
+- `voice.local`, `voice.install_local` and `voice.remove_local` (the last two from the window only); `voice.speak` takes `language`; `voice.voices` gives each local voice's language; `prefs.voice` takes `engine`; `prefs.wheel`.
+- `./formavatar install` installs the local voice unless `--lite`; `install-voice` installs it alone; doctor and the self-check report it.
+- `ui/menu.ts` is a menu bar built from `MENUS`; the Stage's `zoomAt`, `zoomStep`, `fitView` and `panBy` serve every input.
+
 ## 0.11.0
 
 The Form family's last controls and panels, several characters open at once, and the template's example notes gone.

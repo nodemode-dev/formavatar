@@ -6,7 +6,7 @@ import urllib.request
 from app.character import service as character
 from app.cmd.registry import CommandError
 from app.prefs import service as prefs
-from app.voice import takes
+from app.voice import local, takes
 
 TIMEOUT = 120
 MAX_TEXT = 2000
@@ -32,6 +32,10 @@ def _call(url: str, body: dict | None = None) -> bytes:
 
 def voices() -> dict:
     server, model, voice = _server()
+    if prefs.read()["voice_engine"] == "local":
+        found = local.voices()
+        named = found or [voice]
+        return {"engine": "local", "model": "kokoro-v1.0", "voice": voice, "voices": named, "languages": {v: local.language_of(v) for v in named}, "listed": bool(found), **{"local": local.status()}}
     try:
         raw = json.loads(_call(server + "/audio/voices"))
     except (CommandError, ValueError):
@@ -41,7 +45,7 @@ def voices() -> dict:
     return {"server": server, "model": model, "voice": voice, "voices": [n for n in names if n] or [voice], "listed": True}
 
 
-def speak(text: str, voice: str | None, name: str | None, speed: float = 1.0) -> dict:
+def speak(text: str, voice: str | None, name: str | None, speed: float = 1.0, language: str | None = None) -> dict:
     line = text.strip()
     if not line or len(line) > MAX_TEXT:
         raise CommandError("Speak takes a line of 1 to %d characters." % MAX_TEXT)
@@ -51,10 +55,15 @@ def speak(text: str, voice: str | None, name: str | None, speed: float = 1.0) ->
     use = (voice or chosen).strip()
     who, name_was = character.held()
     started = time.monotonic()
-    data = _call(server + "/audio/speech", {"model": model, "input": line, "voice": use, "response_format": "wav", "speed": speed})
+    if prefs.read()["voice_engine"] == "local":
+        data = local.synthesise(line, use, speed, language or None)
+        source = "local:" + use
+    else:
+        data = _call(server + "/audio/speech", {"model": model, "input": line, "voice": use, "response_format": "wav", "speed": speed})
+        source = "voice:" + use
     if not data.startswith(b"RIFF"):
-        raise CommandError("The voice server did not answer with a WAV; ask it for response_format wav.")
+        raise CommandError("The voice did not answer with a WAV; ask the server for response_format wav.")
     if character.held()[0] is not who:
         raise CommandError("Another character became the open one while the voice was being made, so the line was not added to it. Switch back to %s and Speak again." % name_was)
-    take = takes.add(data, (name or line[:40]).strip(), "voice:" + use, text=line)
+    take = takes.add(data, (name or line[:40]).strip(), source, text=line)
     return {**take, "took": round(time.monotonic() - started, 2)}

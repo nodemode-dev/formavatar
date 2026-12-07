@@ -37,7 +37,7 @@
   "artifacts": [],
   "extras": [],
   "assets": "",
-  "notes": "",
+  "notes": "install_args --lite keeps the build from downloading the local voice (Kokoro-82M, about 340 MB); the person installs it from Preferences or the Voice panel, and the frozen engine excludes kokoro_onnx, phonemizer and espeakng_loader.",
   "updater": {
     "tauri": false,
     "tag_json": false,
