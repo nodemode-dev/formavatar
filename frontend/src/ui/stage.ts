@@ -7,7 +7,7 @@ import { el, q, setClass, setHidden, setText } from './dom';
 const RELOAD = new Set(['opened', 'shown', 'hidden', 'moved', 'undone', 'redone', 'param_default', 'reset']);
 
 const VIEW = `<div class="ui-stage" aria-label="Stage"><div class="ui-stage-canvases"></div>
-<div class="ui-stage-tools"><button class="ui-btn ui-btn-ghost" type="button" data-zone="">Whole</button><button class="ui-btn ui-btn-ghost" type="button" data-zone="head">Head</button></div>
+<div class="ui-stage-tools"><button class="ui-btn ui-btn-ghost" type="button" data-zone="">Whole</button><button class="ui-btn ui-btn-ghost" type="button" data-zone="head">Head</button><span class="ui-stage-gap"></span><button class="ui-btn ui-btn-ghost" type="button" data-zoom="-1" title="Zoom out" aria-label="Zoom out">-</button><button class="ui-btn ui-btn-ghost" type="button" data-zoom="1" title="Zoom in" aria-label="Zoom in">+</button></div>
 <p class="ui-stage-note" role="status" hidden></p></div>`;
 
 interface ParamRow { id: string; default: number; value: number }
@@ -21,6 +21,7 @@ export class Stage {
   private tester: Promise<HitTester> | null = null;
   private testerOf: Player | null = null;
   private zone = '';
+  private zoom = 1;
   private ticket = 0;
 
   constructor() {
@@ -28,16 +29,23 @@ export class Stage {
     this.host = q(this.root, '.ui-stage-canvases');
     this.note = q(this.root, '.ui-stage-note');
     this.root.addEventListener('click', (e) => {
+      const z = (e.target as HTMLElement).closest<HTMLElement>('[data-zoom]');
+      if (z) { this.zoom = Math.max(0.5, Math.min(4, this.zoom * (z.dataset.zoom === '1' ? 1.25 : 0.8))); this.fit(this.player); return; }
       const b = (e.target as HTMLElement).closest<HTMLElement>('[data-zone]');
       if (!b) return;
       this.zone = b.dataset.zone ?? '';
-      this.player?.frame(this.zone || undefined);
+      this.zoom = 1;
+      this.fit(this.player);
       for (const t of Array.from(this.root.querySelectorAll<HTMLElement>('[data-zone]'))) setClass(t, 'is-active', t === b);
     });
     setClass(q(this.root, '[data-zone=""]'), 'is-active', true);
     q(this.root, '.ui-stage-canvases').addEventListener('click', (e) => { void this.pick(e); });
-    new ResizeObserver(() => { this.player?.frame(this.zone || undefined); }).observe(this.root);
+    new ResizeObserver(() => this.fit(this.player)).observe(this.root);
     live.on('character', (msg) => this.receive(msg));
+  }
+
+  private fit(player: Player | null): void {
+    player?.frame(this.zone || undefined, { zoom: this.zoom });
   }
 
   private async pick(e: MouseEvent): Promise<void> {
@@ -91,7 +99,7 @@ export class Stage {
       if (ticket !== this.ticket) { player.dispose(); back.remove(); return; }
       const reply = (await api.run('character.params')) as { result?: { params?: ParamRow[] } };
       for (const p of reply.result?.params ?? []) if (p.value !== p.default) player.setParam(p.id, p.value);
-      player.frame(this.zone || undefined);
+      this.fit(player);
       requestAnimationFrame(() => {
         if (ticket !== this.ticket) { player.dispose(); back.remove(); return; }
         setClass(back, 'is-back', false);

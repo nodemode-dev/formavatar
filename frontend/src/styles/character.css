@@ -7,6 +7,8 @@
 .ui-stage-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .ui-stage-canvas.is-back { visibility: hidden; }
 .ui-stage-tools { position: absolute; top: var(--space-2); left: var(--space-2); display: flex; gap: var(--space-1); }
+.ui-stage-gap { width: var(--space-2); }
+.ui-stage-tools [data-zoom] { min-width: var(--ctl); justify-content: center; font-variant-numeric: tabular-nums; }
 .ui-stage-tools .is-active { background: var(--accent-color-dim); color: var(--text-primary); }
 .ui-stage-note { position: absolute; left: var(--space-3); right: var(--space-3); bottom: var(--space-2); margin: 0; color: var(--text-muted); font-size: var(--fs-12); }
 .ui-stage-note[hidden] { display: none; }
