@@ -84,7 +84,7 @@ def rig_folder(path: str) -> dict:
 def rig_again() -> dict:
     src = character.source()
     if src.get("formvis"):
-        return rig_formvis(src["formvis"])
+        return rig_formvis(src["formvis"], src.get("drawing"))
     if src.get("psd"):
         return rig_psd(src["psd"])
     if src.get("folder"):
@@ -120,10 +120,24 @@ def preview_formvis(path: str) -> dict:
     return _public(formvis.read(path))
 
 
-def rig_formvis(path: str) -> dict:
+def _drawing(path: str | None) -> bytes | None:
+    if not path:
+        return None
+    file = Path(path).expanduser()
+    if not file.is_absolute() or file.suffix.lower() != ".png" or not file.is_file():
+        raise CommandError("The drawing is a .png file given by its full path; %s is not one." % path)
+    data = file.read_bytes()
+    if not data.startswith(b"\x89PNG\r\n\x1a\n") or len(data) > 64 * 1024 * 1024:
+        raise CommandError("%s is not a PNG of at most 64 MB." % file.name)
+    return data
+
+
+def rig_formvis(path: str, drawing: str | None = None) -> dict:
     read = formvis.read(path)
     _refuse_problems(read)
     if not read["parts"]:
         raise CommandError("%s has no visible layers with pixels to rig." % Path(read["path"]).name)
+    picture = _drawing(drawing)
     native = character._native()
-    return {**_rig("formvis", read["name"], {"formvis": read["path"]}, lambda: native.rig_layers(read["info"], read["images"])), "skipped": read["skipped"], "notes": read["notes"]}
+    source = {"formvis": read["path"], **({"drawing": str(Path(drawing).expanduser())} if drawing else {})}
+    return {**_rig("formvis", read["name"], source, lambda: native.rig_layers(read["info"], read["images"], picture)), "skipped": read["skipped"], "notes": read["notes"]}
