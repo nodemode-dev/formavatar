@@ -1,5 +1,5 @@
 from app.character import service
-from app.cmd.registry import Param, command
+from app.cmd.registry import CommandError, Param, command
 
 PATH_MAX = 4096
 
@@ -358,6 +358,7 @@ def node(_doc, node: str) -> dict:
     own_state=True,
 )
 def rename_node(_doc, node: str, name: str) -> dict:
+    service.unlocked(node)
     named = service.edit("renamed", "rename_node", node, name, node=node)
     return {"node": node, "name": named}
 
@@ -373,6 +374,7 @@ def rename_node(_doc, node: str, name: str) -> dict:
     own_state=True,
 )
 def show_node(_doc, node: str, shown: bool) -> dict:
+    service.unlocked(node)
     return {"node": node, "shown": service.edit("shown" if shown else "hidden", "show_node", node, shown, node=node)}
 
 
@@ -387,6 +389,7 @@ def show_node(_doc, node: str, shown: bool) -> dict:
     own_state=True,
 )
 def set_depth(_doc, node: str, depth) -> dict:
+    service.unlocked(node)
     return {"node": node, "depth": service.edit("moved", "set_depth", node, float(depth), node=node)}
 
 
@@ -416,3 +419,105 @@ def rename_param(_doc, param: str, name: str) -> dict:
 )
 def set_default(_doc, param: str, value) -> dict:
     return {"param": param, "default": service.edit("param_default", "set_default", param, float(value), param=param)}
+
+
+NODE = Param("node", "string", "The node's id, as character.tree lists it.", True, 200)
+
+
+@command(
+    "character.set_opacity",
+    "Set Part Opacity",
+    "Set how opaque one part of the open character draws, 0 to 1. Undo takes it back.",
+    params=(NODE, Param("opacity", "number", "0 (unseen) to 1 (solid).", True)),
+    own_state=True,
+)
+def set_opacity(_doc, node: str, opacity) -> dict:
+    service.unlocked(node)
+    return {"node": node, "opacity": service.edit("look", "set_opacity", node, float(opacity), node=node)}
+
+
+@command(
+    "character.blend_modes",
+    "Blend Modes",
+    "List the blend modes a part can draw with, such as Normal, Multiply and Screen.",
+    read_only=True,
+    own_state=True,
+)
+def blend_modes(_doc) -> dict:
+    return {"modes": list(service.current().blend_modes())}
+
+
+@command(
+    "character.set_blend",
+    "Set Part Blend Mode",
+    "Set the blend mode one part of the open character draws with, one that character.blend_modes lists. Undo takes it back.",
+    params=(NODE, Param("blend", "string", "The blend mode's name, such as Multiply.", True, 32)),
+    own_state=True,
+)
+def set_blend(_doc, node: str, blend: str) -> dict:
+    service.unlocked(node)
+    return {"node": node, "blend": service.edit("look", "set_blend", node, blend, node=node)}
+
+
+@command(
+    "character.move_node",
+    "Move Node",
+    "Move one node of the open character to another place among its siblings, 0 being the first. Undo takes it back.",
+    params=(NODE, Param("index", "integer", "The place among its siblings, from 0.", True)),
+    own_state=True,
+)
+def move_node(_doc, node: str, index: int) -> dict:
+    service.unlocked(node)
+    if index < 0:
+        raise CommandError("A place is 0 or more.")
+    return {"node": node, "index": service.edit("reordered", "move_node", node, index, node=node)}
+
+
+@command(
+    "character.lock_node",
+    "Lock or Unlock Node",
+    "Lock one node of the open character so that no command renames, hides, moves or restyles it, or unlock it. Locks are kept in the project.",
+    params=(NODE, Param("locked", "boolean", "true to lock, false to unlock.", True)),
+    own_state=True,
+)
+def lock_node(_doc, node: str, locked: bool) -> dict:
+    return {"node": node, "locked": locked, "locks": service.set_locked(node, locked)}
+
+
+@command(
+    "character.locks",
+    "Locked Nodes",
+    "List the open character's locked nodes.",
+    read_only=True,
+    own_state=True,
+)
+def locks(_doc) -> dict:
+    return {"locks": service.locks()}
+
+
+@command(
+    "character.motion",
+    "Moving Parts",
+    "List the open character's moving parts (hair strands, cloth): each with its id, name, period in seconds, damping and the param it drives.",
+    read_only=True,
+    own_state=True,
+)
+def motion(_doc) -> dict:
+    rows = service.current().motion()
+    return {"motion": [{"id": i, "name": n, "period": p, "damping": d, "param": o} for i, n, p, d, o in rows], "count": len(rows)}
+
+
+@command(
+    "character.set_motion",
+    "Set Moving Part",
+    "Set one moving part's period (seconds per sway, 0.02 to 10) and damping (0 keeps swinging, 1 settles without overshoot). Undo takes it back.",
+    params=(
+        Param("node", "string", "The moving part's id, as character.motion lists it.", True, 200),
+        Param("period", "number", "Seconds per sway.", True),
+        Param("damping", "number", "0 to 4; 0.7 is the usual.", True),
+    ),
+    own_state=True,
+)
+def set_motion(_doc, node: str, period, damping) -> dict:
+    p, d = service.edit("motion", "set_motion", node, float(period), float(damping), node=node)
+    return {"node": node, "period": p, "damping": d}
