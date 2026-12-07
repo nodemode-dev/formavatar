@@ -1,0 +1,10 @@
+.ui-pose-list { display: flex; flex-direction: column; gap: 2px; }
+.ui-pose-list[hidden] { display: none; }
+.ui-pose-row { display: grid; grid-template-columns: minmax(0, 1fr) 64px; grid-template-areas: "name num" "range range"; align-items: center; column-gap: var(--space-2); row-gap: 2px; padding: 6px 8px 8px; border: var(--line-w) solid transparent; border-radius: var(--radius-md); }
+.ui-pose-row:hover { border-color: var(--line-1); background: var(--surface-2); }
+.ui-pose-name { grid-area: name; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary); font-size: var(--fs-12); text-transform: capitalize; }
+.ui-pose-row .ui-range { grid-area: range; }
+.ui-pose-row .ui-num { grid-area: num; width: 100%; height: var(--ctl-sm); }
+.ui-group-empty .ui-btn { margin-top: var(--space-2); }
+.ui-group-empty[hidden] { display: none; }
+.ui-group-empty p { margin: 0; }
