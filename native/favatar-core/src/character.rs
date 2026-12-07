@@ -75,6 +75,12 @@ impl Character {
         Ok(set)
     }
 
+    fn value(&self, param: &str) -> PyResult<f32> {
+        let id = self.param_id(param)?;
+        let default = self.model.param(&id).map_or(0.0, |p| p.default);
+        Ok(self.puppet.param_value(&id).unwrap_or(default))
+    }
+
     fn reset(&mut self) {
         self.puppet = Puppet::new(&self.model);
     }

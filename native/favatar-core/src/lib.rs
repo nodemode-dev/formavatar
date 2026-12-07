@@ -5,8 +5,8 @@ use catchlight_core::formats::clm::{FORMAT_VERSION, MAGIC};
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 
-const METHODS: [&str; 11] = [
-    "summary", "tree", "params", "pose", "reset", "tick", "save", "check", "controls", "expressions", "clips",
+const METHODS: [&str; 12] = [
+    "summary", "tree", "params", "pose", "value", "reset", "tick", "save", "check", "controls", "expressions", "clips",
 ];
 
 #[pyfunction]
