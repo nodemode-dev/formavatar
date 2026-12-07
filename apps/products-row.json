@@ -1,0 +1,15 @@
+{
+  "id": "formavatar",
+  "name": "FormAvatar",
+  "group": "other",
+  "status": "in-development",
+  "kind": "avatar",
+  "summary": "2.5D character avatars from layered art: rig, animate and give them a voice, on your own computer.",
+  "identifier": "ai.nodemode.formavatar",
+  "repository": "https://github.com/nodemode-dev/formavatar",
+  "licence": "Apache-2.0",
+  "project_extensions": [],
+  "minimum_os": {
+    "macos": "macOS 14"
+  }
+}

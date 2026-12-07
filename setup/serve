@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -e
+source "$(dirname "$0")/lib.sh"
+app_port_free "$FORMAVATAR_PORT"
+[ -f "$FORMAVATAR_ROOT/frontend/dist/index.html" ] || "$FORMAVATAR_ROOT/setup/build_frontend"
+app_venv
+cd "$FORMAVATAR_ROOT/backend"
+export FORMAVATAR_DIST="$FORMAVATAR_ROOT/frontend/dist"
+app_say "serving http://127.0.0.1:$FORMAVATAR_PORT"
+exec python -m uvicorn app.main:app --host 127.0.0.1 --port "$FORMAVATAR_PORT"

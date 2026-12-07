@@ -1,0 +1,12 @@
+---
+description: FormAvatar's rules for any agent working in this repository or driving the running app
+alwaysApply: true
+---
+
+# FormAvatar
+
+Read `AGENTS.md` and `CLAUDE.md` at the root before the first change; their laws hold for every agent, whichever program it runs in.
+
+- Changing the code: the `formavatar-harness` skill in `.agents/skills/formavatar-harness/SKILL.md` says how the repository is built, booted and checked.
+- Using the running app: the `formavatar` MCP server in `.cursor/mcp.json` starts `./formavatar mcp`, which reaches the open window. The `formavatar-driving` skill in `.agents/skills/formavatar-driving/SKILL.md` says how to use its tools. The person answers in the window before any change is made.
+- `./formavatar agents check` must pass after any change to the skills, the MCP configuration files or the command catalogue.

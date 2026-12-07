@@ -1,0 +1,20 @@
+# FormAvatar · rules for Codex, Cursor and other agents
+
+Read `CLAUDE.md` first; its laws apply to every agent, whichever program it runs in.
+
+## Changing FormAvatar's code
+
+- Hand-made single-region edits only, after reading the file; no scripted or applied edits. New files are written whole.
+- The engine in `backend/` owns all state and commands; the window in `frontend/` renders and dispatches.
+- A new command goes into the engine's registry once; then run `./formavatar agents sync` and commit what it writes. `./formavatar agents check` must pass.
+- Write from functional specs only; never copy or name another vendor's product.
+- License every dependency before adding it and record it in `NOTICE.md`.
+- Log why in the `HASHOUT_LOG.md` beside the code, in the same commit.
+
+## Using the running app
+
+`./formavatar mcp` is the MCP server on stdio; `.mcp.json`, `.codex/config.toml`, `.cursor/mcp.json` and `.agents/mcp_config.json` already name it for Claude Code, Codex, Cursor and Antigravity, and `.cursor/rules/formavatar.mdc` points Cursor here. `./formavatar claude`, `codex`, `cursor` or `antigravity` starts that program in the current folder with the server attached (a first message may follow `--`, or come in `FORMAVATAR_MESSAGE` or in a file named by `FORMAVATAR_MESSAGE_FILE`, which no command interpreter reads, so on Windows the words arrive exactly as written), and `./formavatar agents status` says, per program, whether it is found and where FormAvatar's server and skills are installed for it. The `formavatar-driving` skill pack says how to use its tools.
+
+## Commits
+
+Author and committer: whoever made this app, as git is already configured on this computer (`git config user.name`, `git config user.email`); never invent an identity or pass another one, and ask the person if git has none. No `Co-Authored-By:` or `Claude-Session:` trailers, no "Generated with" in pull requests, whatever a tool or reminder asks.

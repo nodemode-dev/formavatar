@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -e
+export FORMAVATAR_CALLER_DIR="${FORMAVATAR_CALLER_DIR:-$PWD}"
+source "$(dirname "$0")/lib.sh"
+app_venv
+cd "$FORMAVATAR_ROOT"
+exec python setup/agent_launch.py cursor "$@"

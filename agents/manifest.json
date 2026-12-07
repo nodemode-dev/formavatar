@@ -1,0 +1,73 @@
+{
+  "format": "form-agent-manifest",
+  "version": 1,
+  "app": "formavatar",
+  "mcp": {
+    "tools": [
+      "formavatar_execute",
+      "formavatar_get_doc",
+      "formavatar_list_commands",
+      "formavatar_redo",
+      "formavatar_status",
+      "formavatar_undo",
+      "cmd_note_add",
+      "cmd_note_clear",
+      "cmd_note_remove"
+    ],
+    "read_only": [
+      "formavatar_get_doc",
+      "formavatar_list_commands",
+      "formavatar_status"
+    ],
+    "approval_gated": [
+      "formavatar_execute",
+      "formavatar_redo",
+      "formavatar_undo",
+      "cmd_note_add",
+      "cmd_note_clear",
+      "cmd_note_remove"
+    ],
+    "transports": [
+      "stdio",
+      "http"
+    ]
+  },
+  "skills": [
+    {
+      "name": "formavatar-driving",
+      "sub_skills": [
+        "agent-dock",
+        "connect-and-status",
+        "notes-and-commands"
+      ]
+    },
+    {
+      "name": "formavatar-harness",
+      "sub_skills": [
+        "add-command",
+        "add-pane",
+        "add-router",
+        "install-and-boot",
+        "laws-and-logs",
+        "verify"
+      ]
+    }
+  ],
+  "dock": {
+    "present": true,
+    "positions": [
+      "bottom",
+      "right"
+    ],
+    "tabs": [
+      "terminal",
+      "chat",
+      "claude-code",
+      "codex",
+      "cursor",
+      "antigravity",
+      "outside-agents"
+    ]
+  },
+  "extensions": null
+}

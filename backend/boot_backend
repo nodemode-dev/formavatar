@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -e
+cd "$(dirname "$0")"
+[ -f venv/bin/activate ] || { echo "[formavatar] backend venv missing, run ./formavatar install" >&2; exit 1; }
+source venv/bin/activate
+port="${FORMAVATAR_PORT:-8320}"
+case "$port" in
+  6320|6321) echo "[formavatar] error: FORMAVATAR_PORT is $port, a port the window takes (6320 for the window, 6321 for its preview). Unset FORMAVATAR_PORT to use 8320, or set it to another free port." >&2; exit 1 ;;
+esac
+if (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then
+  echo "[formavatar] error: port $port, the engine's, is taken by another program, perhaps FormAvatar started earlier. Stop that program, or set FORMAVATAR_PORT to a free port." >&2
+  exit 1
+fi
+watch=()
+if [ "${FORMAVATAR_RELOAD:-}" = 1 ] || [ "${1:-}" = --reload ]; then watch=(--reload --reload-dir app); fi
+exec uvicorn app.main:app "${watch[@]}" --host "${FORMAVATAR_HOST:-127.0.0.1}" --port "${FORMAVATAR_PORT:-8320}"

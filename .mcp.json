@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "formavatar": {
+      "type": "stdio",
+      "command": "${CLAUDE_PROJECT_DIR:-.}/formavatar",
+      "args": ["mcp"]
+    }
+  }
+}
