@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## Install builds the character module between the engine and the window · 0.2.0 (install_all, install_all.bat)
+
+The engine cannot start without `favatar_core`, so `install` (and `install --lite`, what formcompiler runs) builds it right after the engine's venv exists and before the window's packages, and stops with a sentence naming the doctor when it fails. formcompiler's registry entry already asks for Rust (`"rust": true`), so a release machine has cargo. A person installing from source now needs Rust too; the README says so.
+
 ## build_native.bat does the same under cmd · 0.2.0 (build_native.bat)
 
 The Windows twin takes the same steps in the same order with `cmd`'s words: the venv's `activate.bat`, `where cargo`, `maturin develop` with `PROFILE` set from the arguments, and the same refusal of an unknown option. Every step ends the script with its own exit code on failure, and `pushd` is undone before an early exit so the caller's folder is left as it was. Not run: there is no Windows here.
