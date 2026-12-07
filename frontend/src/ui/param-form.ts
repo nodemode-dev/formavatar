@@ -31,7 +31,7 @@ export class ParamForm extends Dialog {
     this.form.addEventListener('submit', (e) => { e.preventDefault(); void this.go(); });
   }
 
-  show(cmd: CatalogueCommand): void {
+  show(cmd: CatalogueCommand, preset: Record<string, string> = {}): void {
     this.current = cmd;
     this.setTitle(cmd.title);
     setText(this.summary, cmd.summary);
@@ -49,9 +49,10 @@ export class ParamForm extends Dialog {
       if (p.maxLength) r.input.maxLength = p.maxLength;
       else r.input.removeAttribute('maxlength');
       r.input.name = p.name;
-      r.input.value = '';
+      r.input.value = preset[p.name] ?? '';
     });
-    this.open(this.rows[0]?.input);
+    const first = this.rows.find((_r, i) => cmd.params[i] && !preset[cmd.params[i].name]);
+    this.open((first ?? this.rows[0])?.input);
   }
 
   private row(): Row {
