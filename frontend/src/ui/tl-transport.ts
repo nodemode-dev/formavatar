@@ -151,6 +151,7 @@ onTimeline(({ head, body, stage }) => {
   track.addEventListener('pointerdown', (e) => {
     if ((e.target as HTMLElement).closest('.ui-tl-key') || e.button !== 0 || !clip()) return;
     pause();
+    track.closest<HTMLElement>('.ui-timeline')?.focus({ preventScroll: true });
     track.setPointerCapture(e.pointerId);
     const t = toTime(e.clientX);
     setTime(t);
@@ -171,6 +172,17 @@ onTimeline(({ head, body, stage }) => {
     if (act === 'record') { arm(!isArmed()); }
     if (act === 'key' && c) void runCommand('clip.key_pose', { clip: c.name, time: time() });
     paintToggles();
+  });
+
+  body.closest<HTMLElement>('.ui-timeline')?.addEventListener('keydown', (e) => {
+    const c = clip();
+    if (!c || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || (e.target as HTMLElement).closest('input, select')) return;
+    e.preventDefault();
+    pause();
+    const step = (e.shiftKey ? 10 : 1) / c.rate;
+    const t = Math.min(c.seconds, Math.max(0, Math.round((time() + (e.key === 'ArrowRight' ? step : -step)) * c.rate) / c.rate));
+    setTime(t);
+    sampleAt(t);
   });
 
   const press = (act: string): void => box.querySelector<HTMLButtonElement>(`[data-tl="${act}"]`)?.click();
