@@ -24,8 +24,8 @@ import { onTheme } from './ui/themes';
 
 type Extra = 'antigravity';
 
-const WORDS = { app: 'FormAvatar', noun: 'notes', start: './formavatar' } as const;
-const LEAD = "Ask Claude Code about your notes. It works through FormAvatar's commands, and every change shows in the window.";
+const WORDS = { app: 'FormAvatar', noun: 'character', start: './formavatar' } as const;
+const LEAD = "Ask Claude Code about your character. It works through FormAvatar's commands, and every change shows in the window.";
 
 const CODES: Record<string, DockErrorKind> = { refused: 'refused', unreachable: 'unreachable', not_installed: 'notInstalled', old_engine: 'oldEngine', busy: 'busy' };
 const ALL: Array<DockKind | Extra> = ['chat', 'shell', 'claude', 'codex', 'cursor', 'antigravity'];
