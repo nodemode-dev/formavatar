@@ -278,9 +278,35 @@ onTimeline(({ head, body, stage }) => {
   });
 
   const press = (act: string): void => box.querySelector<HTMLButtonElement>(`[data-tl="${act}"]`)?.click();
+  const seek = (t: number): void => {
+    const c = clip();
+    if (!c) return;
+    pause();
+    const at = Math.min(c.seconds, Math.max(0, Math.round(t * c.rate) / c.rate));
+    setTime(at);
+    sampleAt(at);
+  };
+  const stepFrame = (n: number): void => { const c = clip(); if (c) seek(time() + n / c.rate); };
+  const stepKey = (dir: 1 | -1): void => {
+    const c = clip();
+    if (!c) return;
+    const here = Math.round(time() * c.rate);
+    const frames = [...new Set(c.lanes.flatMap((l) => l.keys.map(([f]) => Math.round(f))))].sort((a, b) => a - b);
+    const next = dir > 0 ? frames.find((f) => f > here) : [...frames].reverse().find((f) => f < here);
+    if (next !== undefined) seek(next / c.rate);
+  };
+  const hasClip = (): boolean => clip() !== null;
   commands.add(
-    { id: 'timeline.play', title: 'Play or Pause the Clip', summary: 'Play the timeline\'s clip on the Stage, or pause it where it is.', icon: 'play', group: 'Timeline', keys: 'P', run: () => press('play') },
-    { id: 'timeline.start', title: 'Back to the Clip\'s Start', summary: 'Stop and put the playhead at the clip\'s start.', icon: 'stop', group: 'Timeline', run: () => press('start') },
+    { id: 'timeline.play', title: 'Play or Pause the Clip', summary: 'Play the timeline\'s clip on the Stage from the playhead, or pause it where it is.', icon: 'play', group: 'Timeline', enabled: hasClip, run: () => press('play') },
+    { id: 'timeline.start', title: 'Back to the Clip\'s Start', summary: 'Stop and put the playhead at the clip\'s start.', icon: 'stop', group: 'Timeline', enabled: hasClip, run: () => press('start') },
+    { id: 'timeline.end', title: 'To the Clip\'s End', summary: 'Stop and put the playhead at the clip\'s last frame.', icon: 'chevronRight', group: 'Timeline', enabled: hasClip, run: () => { const c = clip(); if (c) seek(c.seconds); } },
+    { id: 'timeline.prev_frame', title: 'Previous Frame', summary: 'Pause and step the playhead back one frame.', icon: 'chevronLeft', group: 'Timeline', enabled: hasClip, run: () => stepFrame(-1) },
+    { id: 'timeline.next_frame', title: 'Next Frame', summary: 'Pause and step the playhead on one frame.', icon: 'chevronRight', group: 'Timeline', enabled: hasClip, run: () => stepFrame(1) },
+    { id: 'timeline.prev_key', title: 'Previous Key', summary: 'Pause and put the playhead on the nearest key before it, on any lane.', icon: 'chevronLeft', group: 'Timeline', enabled: hasClip, run: () => stepKey(-1) },
+    { id: 'timeline.next_key', title: 'Next Key', summary: 'Pause and put the playhead on the nearest key after it, on any lane.', icon: 'chevronRight', group: 'Timeline', enabled: hasClip, run: () => stepKey(1) },
+    { id: 'timeline.loop', title: 'Loop the Clip', summary: 'Turn looping over the clip\'s loop range on or off.', icon: 'loop', group: 'Timeline', run: () => press('loop') },
+    { id: 'timeline.slower', title: 'Play Slower', summary: 'Step the playback speed down: 2x, 1.5x, 1x, 0.5x, 0.25x.', icon: 'chevronDown', group: 'Timeline', run: () => setSpeed(SPEEDS[Math.max(0, SPEEDS.indexOf(speed) - 1)]) },
+    { id: 'timeline.faster', title: 'Play Faster', summary: 'Step the playback speed up: 0.25x, 0.5x, 1x, 1.5x, 2x.', icon: 'chevronUp', group: 'Timeline', run: () => setSpeed(SPEEDS[Math.min(SPEEDS.length - 1, SPEEDS.indexOf(speed) + 1)]) },
     { id: 'timeline.key', title: 'Key the Pose', summary: 'Key the current pose into the clip at the playhead.', icon: 'key', group: 'Timeline', keys: 'K', run: () => press('key') },
     { id: 'timeline.record', title: 'Arm Recording', summary: 'Arm or disarm recording a take: play, then drag the Pose sliders.', icon: 'record', group: 'Timeline', keys: 'R', run: () => press('record') },
   );
