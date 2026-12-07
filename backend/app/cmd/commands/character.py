@@ -104,3 +104,15 @@ def reset(_doc) -> dict:
 def check(_doc) -> dict:
     found = [dict(row) for row in service.current().check()]
     return {"warnings": found, "count": len(found)}
+
+
+@command(
+    "character.controls",
+    "Character Controls",
+    "List the standard controls the open character maps, such as its head turn, gaze and blink, each with the param it drives and that param's values at the control's -1, 0 and 1.",
+    read_only=True,
+    own_state=True,
+)
+def controls(_doc) -> dict:
+    found = [dict(row) for row in service.current().controls()]
+    return {"controls": found, "count": len(found)}
