@@ -25,6 +25,7 @@
 .ui-voice-list { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .ui-voice-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto auto; align-items: center; gap: 2px; height: 36px; padding-right: 4px; border: var(--line-w) solid var(--line-1); border-radius: var(--radius-md); background: var(--surface-2); }
 .ui-voice-row.is-active { border-color: var(--accent-glow); }
+.ui-voice-row.is-placed .ui-voice-meta { color: var(--accent-ink); }
 .ui-voice-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-voice-meta { color: var(--text-muted); font-size: var(--fs-11); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ui-voice-bake { height: var(--ctl-sm); padding: 0 8px; font-size: var(--fs-12); }

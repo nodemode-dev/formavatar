@@ -11,7 +11,7 @@ import { invoke, runCommand } from './run';
 import { time } from './tl-clock';
 
 const VIEW = `<div class="ui-voice-script"><textarea class="ui-input ui-voice-text" rows="3" maxlength="2000" placeholder="Type a line for the character to say" aria-label="Line to say"></textarea>
-<div class="ui-group-bar"><select class="ui-input ui-voice-pick" aria-label="Voice"></select><span class="ui-grow"></span><button class="ui-btn ui-btn-primary ui-voice-speak" type="button">${icon('voice')}<span>Speak</span></button></div>
+<div class="ui-group-bar"><select class="ui-input ui-voice-pick" aria-label="Voice"></select><span class="ui-grow"></span><button class="ui-btn ui-btn-primary ui-voice-speak" type="button">${icon('voice')}<span class="ui-voice-speak-label">Speak</span></button></div>
 <p class="ui-note ui-voice-where"></p></div>
 <div class="ui-group-bar"><button class="ui-btn ui-btn-ghost" type="button" data-act="import">${icon('folder')}<span>Import a take...</span></button><span class="ui-grow"></span><button class="ui-icon-btn ui-voice-mic" type="button" title="Mouth follows the microphone" aria-label="Mouth follows the microphone">${icon('voice')}</button></div>
 <h4 class="ui-group-sub">Takes</h4>
@@ -66,8 +66,9 @@ onCharacterView(({ voice, stage }) => {
       update: (row, t) => {
         setText(q(row, '.ui-voice-name'), t.name);
         const used = t.seconds - t.trim_in - t.trim_out;
-        setText(q(row, '.ui-voice-meta'), `${used.toFixed(1)} s${t.clip ? ` · ${t.clip} at ${t.start.toFixed(2)} s` : ''}`);
-        row.title = t.text ?? t.source;
+        setText(q(row, '.ui-voice-meta'), `${used.toFixed(1)} s`);
+        row.title = `${t.text ?? t.source}${t.clip ? `\nOn ${t.clip} at ${t.start.toFixed(2)} s` : '\nNot on a clip yet'}`;
+        setClass(row, 'is-placed', Boolean(t.clip));
         setAttr(q(row, '.ui-voice-bake'), 'title', t.clip ? `Bake its lip sync into ${t.clip}` : 'Place it on a clip first');
       },
     });
@@ -78,10 +79,10 @@ onCharacterView(({ voice, stage }) => {
     if (!line) { text.focus(); return; }
     const clip = clipStore.view().current;
     speak.disabled = true;
-    setText(q(speak, 'span'), 'Speaking...');
+    setText(q(speak, '.ui-voice-speak-label'), 'Speaking...');
     void runCommand('voice.speak', { text: line, voice: pick.value, ...(clip ? { clip: clip.name, start: time() } : {}) })
       .then((ok) => { if (ok) { text.value = ''; notice(clip ? `Spoken onto ${clip.name} at ${time().toFixed(2)} s.` : 'Spoken. Place the take on a clip to bake its lip sync.', 'ok'); } })
-      .finally(() => { speak.disabled = false; setText(q(speak, 'span'), 'Speak'); });
+      .finally(() => { speak.disabled = false; setText(q(speak, '.ui-voice-speak-label'), 'Speak'); });
   });
 
   voice.addEventListener('click', (e) => {
