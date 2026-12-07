@@ -54,5 +54,9 @@ export class Dialog {
     openCount = Math.max(0, openCount - 1);
     this.lastFocus?.focus();
     this.lastFocus = null;
+    this.onClose?.();
   }
+
+  /** Called after every close, by any route: the cross, Escape, the scrim or code. */
+  onClose: (() => void) | null = null;
 }
