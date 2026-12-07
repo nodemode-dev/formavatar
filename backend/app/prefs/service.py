@@ -8,7 +8,8 @@ from app.doc import events
 
 STATE_FILE = "preferences.json"
 RENDERING = ("auto", "webgpu", "webgl2")
-DEFAULTS = {"rendering": "auto"}
+DEFAULTS = {"rendering": "auto", "voice_server": "http://127.0.0.1:8880/v1", "voice_model": "kokoro", "voice": "af_heart"}
+LOOPBACK = ("127.0.0.1", "localhost", "::1", "[::1]")
 
 _lock = threading.RLock()
 _state: dict = {}
@@ -23,6 +24,9 @@ def _load() -> dict:
         _state.update(DEFAULTS)
         if isinstance(data, dict) and data.get("rendering") in RENDERING:
             _state["rendering"] = data["rendering"]
+        for key in ("voice_server", "voice_model", "voice"):
+            if isinstance(data, dict) and isinstance(data.get(key), str) and data[key].strip():
+                _state[key] = data[key].strip()
     return _state
 
 
@@ -45,8 +49,28 @@ def read() -> dict:
         "rendering_choices": list(RENDERING),
         "data_folder": str(config.data_dir()),
         "data_folder_source": config.data_dir_source(),
-        "network": "FormAvatar sends nothing over the network: no account, no telemetry, no update check. The engine listens on this computer only.",
+        "network": "FormAvatar sends nothing over the network: no account, no telemetry, no update check. The engine listens on this computer only, and Speak talks only to a voice server on this computer.",
     }
+
+
+def set_voice(server: str | None, model: str | None, voice: str | None) -> dict:
+    from urllib.parse import urlparse
+
+    with _lock:
+        _load()
+        if server is not None:
+            url = urlparse(server.strip().rstrip("/"))
+            if url.scheme not in ("http", "https") or (url.hostname or "") not in LOOPBACK:
+                raise CommandError("A voice server is on this computer (127.0.0.1 or localhost), such as http://127.0.0.1:8880/v1; FormAvatar sends nothing over the network.")
+            _state["voice_server"] = server.strip().rstrip("/")
+        for key, value in (("voice_model", model), ("voice", voice)):
+            if value is not None:
+                if not value.strip() or len(value) > 120:
+                    raise CommandError("A voice model and a voice are names of 1 to 120 characters.")
+                _state[key] = value.strip()
+        _save()
+    events.publish({"type": "preferences"})
+    return read()
 
 
 def set_rendering(choice: str) -> dict:
