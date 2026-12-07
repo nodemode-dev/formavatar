@@ -14,7 +14,7 @@ if exist "%ROOT%\backend\app\data" set EXTRA=%EXTRA% --add-data "%ROOT%\backend\
 if exist build\pyinstaller rmdir /s /q build\pyinstaller
 if exist dist-engine rmdir /s /q dist-engine
 set "PYTHONPATH=%ROOT%\backend;%PYTHONPATH%"
-pyinstaller --noconfirm --clean --onedir --name formavatar-engine --distpath dist-engine --workpath build\pyinstaller --specpath build\pyinstaller --add-data "%ROOT%\frontend\dist;frontend_dist" --add-data "%ROOT%\skills;skills" --paths "%ROOT%\backend" --collect-submodules app --collect-submodules uvicorn --collect-all favatar_core %EXTRA% "%ROOT%\backend\formavatar_engine.py" || exit /b 1
+pyinstaller --noconfirm --clean --onedir --name formavatar-engine --distpath dist-engine --workpath build\pyinstaller --specpath build\pyinstaller --add-data "%ROOT%\frontend\dist;frontend_dist" --add-data "%ROOT%\skills;skills" --paths "%ROOT%\backend" --collect-submodules app --collect-submodules uvicorn --collect-all favatar_core --exclude-module kokoro_onnx --exclude-module phonemizer --exclude-module espeakng_loader %EXTRA% "%ROOT%\backend\formavatar_engine.py" || exit /b 1
 if exist "%ROOT%\src-tauri\engine" rmdir /s /q "%ROOT%\src-tauri\engine"
 xcopy /e /i /y /q dist-engine\formavatar-engine "%ROOT%\src-tauri\engine" >nul || exit /b 1
 "%ROOT%\src-tauri\engine\formavatar-engine.exe" --selfcheck || exit /b 1
