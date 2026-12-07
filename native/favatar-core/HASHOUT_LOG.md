@@ -2,6 +2,10 @@
 
 Why the native character module is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## Controls come from the character's humanoid extension, and none is not an error · 0.2.0 (Cargo.toml, src/character.rs)
+
+catchlight's humanoid extension maps standard controls (head turn, gaze, blink and the rest) onto each character's own params, with three stops per control. `controls()` lists those mappings so an agent can pose any character by the same names. A character made by hand may carry no humanoid extension at all, or one this version cannot read; both give an empty list rather than a refusal, since nothing about the character is wrong. The extension is read straight off the model, which needs no registry.
+
 ## Save writes the model, never the pose · 0.2.0 (src/character.rs)
 
 `save()` gives the character's `.clm` bytes as catchlight's writer makes them: deterministic, and byte for byte the file that was opened when nothing was edited (checked on Lan, han-chuan and tang-yue). A pose is the puppet's and is not part of the character, so posing and saving leaves the file unchanged; the engine writes the bytes, so this crate never writes a file.

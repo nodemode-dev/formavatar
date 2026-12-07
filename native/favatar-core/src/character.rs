@@ -1,4 +1,5 @@
 use catchlight_core::{Model, ParamId, Puppet};
+use catchlight_extension_humanoid::Humanoid;
 use pyo3::prelude::*;
 use pyo3::types::{PyBytes, PyDict};
 
@@ -94,6 +95,21 @@ impl Character {
             let row = PyDict::new(py);
             row.set_item("node", warning.node.as_ref().map(|n| n.as_str()))?;
             row.set_item("message", warning.message)?;
+            out.push(row);
+        }
+        Ok(out)
+    }
+
+    fn controls<'py>(&self, py: Python<'py>) -> PyResult<Vec<Bound<'py, PyDict>>> {
+        let Ok(humanoid) = self.model.extension::<Humanoid>() else {
+            return Ok(Vec::new());
+        };
+        let mut out = Vec::with_capacity(humanoid.len());
+        for (control, mapping) in humanoid.mappings() {
+            let row = PyDict::new(py);
+            row.set_item("control", control)?;
+            row.set_item("param", mapping.param.as_str())?;
+            row.set_item("stops", mapping.stops.to_vec())?;
             out.push(row);
         }
         Ok(out)
