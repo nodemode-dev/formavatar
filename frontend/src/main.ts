@@ -12,6 +12,8 @@ import './ui/layer-tools';
 import './ui/motion-panel';
 import './ui/movement-panel';
 import './ui/looks-panel';
+import './ui/mesh-panel';
+import './ui/properties-panel';
 import './ui/voice-panel';
 import './ui/mouth-chart';
 import './ui/timeline';

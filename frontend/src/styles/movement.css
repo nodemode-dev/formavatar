@@ -18,3 +18,16 @@
 .ui-look-swatch { width: 28px; height: 22px; padding: 0; border: var(--line-w) solid var(--line-2); border-radius: var(--radius-sm); background: none; cursor: pointer; }
 .ui-look-save { display: flex; gap: var(--space-1); margin-top: var(--space-2); }
 .ui-look-save .ui-input { flex: 1; }
+.ui-mesh-part { margin: 0 0 var(--space-2); color: var(--text-primary); font-size: var(--fs-13); }
+.ui-mesh-draft { display: flex; flex-direction: column; gap: var(--space-2); }
+.ui-mesh-draft[hidden], .ui-mesh-begin[hidden] { display: none; }
+.ui-mesh-counts { margin: 0; color: var(--text-secondary); font-size: var(--fs-12); font-variant-numeric: tabular-nums; }
+.ui-mesh-auto { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: var(--space-2); }
+.ui-mesh-field { display: flex; flex-direction: column; gap: 2px; color: var(--text-muted); font-size: var(--fs-11); }
+.ui-mesh-field .ui-num { width: 100%; height: var(--ctl-sm); }
+.ui-mesh-tools { display: flex; gap: var(--space-1); }
+.ui-mesh-end { display: flex; gap: var(--space-2); margin-top: var(--space-2); }
+.ui-props-empty[hidden], .ui-props-list[hidden], .ui-props-shown[hidden], .ui-props-colour[hidden] { display: none; }
+.ui-props-list { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: var(--space-1) var(--space-2); margin: 0; font-size: var(--fs-12); }
+.ui-props-list dt { color: var(--text-muted); }
+.ui-props-list dd { margin: 0; overflow: hidden; color: var(--text-primary); text-overflow: ellipsis; white-space: nowrap; }
