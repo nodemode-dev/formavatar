@@ -27,6 +27,8 @@ FormAvatar looks like FormVis, FormDeck and the other Form apps. The language is
 | Pose, Faces and Motion panels | `ui/pose-panel.ts`, `ui/faces-panel.ts`, `ui/motion-panel.ts`, `styles/pose.css` |
 | Layers' bar, locks and drop line | `ui/layer-tools.ts`, `styles/character.css` |
 | Timeline (after FormVFX): head, lanes, keys, playhead | `ui/timeline.ts`, `ui/tl-*.ts`, `styles/timeline.css` |
+| Voice tab: script field, white Speak, take rows; the mouth chart | `ui/voice-panel.ts`, `ui/mouth-chart.ts`, `styles/pose.css` |
+| Voice rows (waveform in accent ink) and the graph editor over the lanes | `ui/tl-audio.ts`, `ui/tl-graph.ts`, `styles/timeline.css` |
 
 ## Posing without churn
 
