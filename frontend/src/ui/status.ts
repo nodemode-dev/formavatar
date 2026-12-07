@@ -1,5 +1,6 @@
 import { onShellMounted } from '../app';
 import { api } from '../io/api';
+import { characterStore } from '../io/character';
 import { live, type LinkState } from '../io/live';
 import { VERSION } from '../version';
 import { docStore } from './doc-store';
@@ -27,7 +28,10 @@ onShellMounted(({ hosts }) => {
   paintLink(live.state);
   live.onState(paintLink);
 
-  docStore.onChange(({ doc }) => setText(rev, `Revision ${doc.revision}`));
+  characterStore.onChange(({ state }) => {
+    const n = state.undo ?? 0;
+    setText(rev, state.open ? `${n === 1 ? '1 edit' : `${n} edits`} to undo` : '');
+  });
 
   let timer = 0;
   let stale = false;
