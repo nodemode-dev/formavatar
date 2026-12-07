@@ -24,7 +24,16 @@ ${NAV_ITEM('trash', 'trash', 'Trash', 'trash')}
 </div>
 </nav>
 <div class="ui-home-main">
-<div class="ui-home-page" data-page="start"></div>
+<div class="ui-home-page" data-page="start">
+<div class="ui-home-back" hidden><button class="ui-btn" type="button" data-home-act="back">${icon('chevronLeft')}<span class="ui-home-back-label">Back to the character</span></button></div>
+<div class="ui-home-head"><div><h1 class="ui-home-title">FormAvatar</h1><p class="ui-home-sub">2.5D characters made layer by layer in FormVis, rigged, animated and given a voice here.</p></div>
+<div class="ui-home-actions"><button class="ui-btn" type="button" data-home-act="open">${icon('folder')}<span>Open project...</span></button></div></div>
+<div class="ui-home-hero"><span class="ui-home-hero-icon">${icon('layers')}</span>
+<div class="ui-home-hero-text"><div class="ui-home-hero-title">Start from FormVis</div><div class="ui-home-hero-sub">Make your character in FormVis, one layer for each part that moves, then bring the FormVis document here to be rigged. Rigging from FormVis arrives in version 0.5.0; until then, open a demo character to try editing.</div></div>
+<div class="ui-home-hero-actions"><button class="ui-btn" type="button" aria-disabled="true" title="Arrives in version 0.5.0" data-home-act="formvis">${icon('layers')}<span>Rig a FormVis document</span></button><button class="ui-btn ui-btn-primary" type="button" data-page-to="characters">${icon('character')}<span>Demo characters</span></button></div></div>
+<section class="ui-home-section"><div class="ui-home-section-head"><h2 class="ui-home-section-title">Recent avatars</h2><button class="ui-btn ui-btn-ghost" type="button" data-page-to="recent">See all</button></div><div class="ui-card-grid" data-grid="recent-start"></div><p class="ui-note ui-home-none" data-none="recent-start">No projects yet. Save a character as a project (.fav) and it shows here.</p></section>
+<section class="ui-home-section"><div class="ui-home-section-head"><h2 class="ui-home-section-title">Characters</h2><span class="ui-note">Demo characters, free to use and change (CC0)</span></div><div class="ui-card-grid" data-grid="characters-start"></div></section>
+</div>
 <div class="ui-home-page" data-page="recent" hidden></div>
 <div class="ui-home-page" data-page="characters" hidden></div>
 <div class="ui-home-page" data-page="trash" hidden></div>

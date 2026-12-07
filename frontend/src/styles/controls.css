@@ -6,6 +6,8 @@
 .ui-btn:disabled { opacity: 0.45; cursor: default; }
 .ui-btn-primary { border-color: var(--accent-color); background: var(--accent-color); color: var(--text-on-accent); }
 .ui-btn-primary:hover { background: var(--accent-ink); }
+.ui-btn-ghost { border-color: transparent; background: transparent; }
+.ui-btn-ghost:hover { background: var(--bg-tertiary); }
 
 .ui-icon-btn { display: inline-grid; place-items: center; width: var(--ctl-md); height: var(--ctl-md); padding: 0; border: var(--line-w) solid transparent; border-radius: var(--radius); background: transparent; color: var(--text-secondary); cursor: pointer; }
 .ui-icon-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
