@@ -38,6 +38,27 @@
 .ui-input::placeholder { color: var(--text-muted); }
 select.ui-input { -webkit-appearance: none; appearance: none; padding-right: var(--space-6); background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%); background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%; background-size: 5px 5px; background-repeat: no-repeat; cursor: pointer; }
 select.ui-input:hover { border-color: var(--line-3); }
+
+.ui-dd-native { position: absolute !important; width: 1px !important; height: 1px !important; margin: 0 !important; padding: 0 !important; opacity: 0; pointer-events: none; }
+.ui-dd-btn { display: inline-flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-width: 0; height: var(--ctl-md); padding: 0 var(--space-2) 0 var(--space-3); border: var(--line-w) solid var(--line-2); border-radius: var(--radius-md); background: var(--surface-field); color: var(--text-primary); font: inherit; font-size: var(--fs-13); text-align: left; cursor: pointer; }
+.ui-dd-btn.ui-input { padding: 0 var(--space-2) 0 var(--space-2); }
+.ui-dd-btn:hover:not(:disabled) { border-color: var(--line-3); }
+.ui-dd-btn:disabled { color: var(--text-muted); cursor: default; }
+.ui-dd-btn:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 1px; }
+.ui-dd-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-dd-chev { display: inline-grid; flex: none; color: var(--text-muted); }
+.ui-dd-chev .ui-icon { width: 12px; height: 12px; }
+.ui-dd-btn[aria-expanded="true"] .ui-dd-chev { transform: rotate(180deg); }
+.ui-dd-pop { position: fixed; z-index: var(--z-context); max-height: 60vh; overflow-y: auto; padding: 6px; border: var(--line-w) solid var(--line-3); border-radius: 12px; background: var(--glass-bg); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); box-shadow: var(--menu-shadow); }
+.ui-dd-pop[hidden] { display: none; }
+.ui-dd-head { padding: 8px 10px 4px; color: var(--text-muted); font-size: var(--fs-11); font-weight: var(--fw-medium); letter-spacing: 0.06em; text-transform: uppercase; }
+.ui-dd-item { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; height: 30px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--fs-13); text-align: left; white-space: nowrap; cursor: pointer; outline: none; }
+.ui-dd-item:disabled { opacity: 0.45; cursor: default; }
+.ui-dd-tick { display: inline-grid; color: var(--accent-color); visibility: hidden; }
+.ui-dd-tick .ui-icon { width: 14px; height: 14px; }
+.ui-dd-item.is-chosen { color: var(--text-primary); }
+.ui-dd-item.is-chosen .ui-dd-tick { visibility: visible; }
+.ui-dd-item.is-picked, .ui-dd-item:hover:not(:disabled) { background: var(--accent-soft); color: var(--text-primary); }
 .ui-num { -moz-appearance: textfield; appearance: textfield; }
 .ui-num::-webkit-inner-spin-button, .ui-num::-webkit-outer-spin-button { -webkit-appearance: none; appearance: none; margin: 0; }
 

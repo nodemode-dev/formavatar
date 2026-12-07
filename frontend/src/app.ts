@@ -2,6 +2,7 @@ import { catalogue } from './io/catalogue';
 import { live } from './io/live';
 import { comboOf, commands } from './ui/commands';
 import { anyDialogOpen } from './ui/dialogs';
+import { enhanceAllSelects } from './ui/dropdown';
 import { q, revealApp } from './ui/dom';
 import { ICONS, icon } from './ui/icons';
 import { bindViews } from './ui/views';
@@ -99,6 +100,7 @@ export function startApp(): void {
   bindCommandButtons(hosts.root);
   bindShortcuts();
   for (const fn of mountHooks.splice(0)) fn(context);
+  enhanceAllSelects();
   void catalogue.refresh();
   live.onState((s) => { if (s === 'open') void catalogue.refresh(); });
   live.connect();

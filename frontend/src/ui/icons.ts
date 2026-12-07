@@ -36,6 +36,7 @@ export const ICONS: Record<string, string> = {
   chevronLeft: s('<path d="M14.5 6l-6 6 6 6"/>'),
   chevronRight: s('<path d="M9.5 6l6 6-6 6"/>'),
   chevronDown: s('<path d="M6 9.5l6 6 6-6"/>'),
+  check: s('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
   voice: s('<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>'),
   more: s('<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>'),
   brand: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2.5h12A3.5 3.5 0 0 1 21.5 6v12a3.5 3.5 0 0 1-3.5 3.5H6A3.5 3.5 0 0 1 2.5 18V6A3.5 3.5 0 0 1 6 2.5zm6 4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2zM5.5 19.5h13c-.6-3-3.3-4.8-6.5-4.8s-5.9 1.8-6.5 4.8z" fill-rule="evenodd"/></svg>',
