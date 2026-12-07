@@ -120,7 +120,7 @@ Read [CLAUDE.md](CLAUDE.md) before changing anything; its laws bind people and a
 
 ## Status
 
-0.4.0, pre-release: Home, recent projects and Preferences, and characters you can open, edit with undo and keep as `.fav` projects, with their parts listed in the window but not yet drawn (see Where it is now). It is made to run from source on macOS, Linux and Windows; desktop builds come from formcompiler once the app has its icons. Releases are made by the family's compiler from [`apps/formavatar.json`](apps/formavatar.json), never by this repository.
+0.5.0, pre-release: characters rigged from FormVis (or a PSD or layer folder), drawn on the Stage, edited with undo and kept as `.fav` projects, with Home, recent projects and Preferences (see Where it is now). It is made to run from source on macOS, Linux and Windows; desktop builds come from formcompiler once the app has its icons. Releases are made by the family's compiler from [`apps/formavatar.json`](apps/formavatar.json), never by this repository.
 
 ## Licensing
 
