@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A FormVis document becomes the rigger's part list in memory · 0.5.0 (app/rig/formvis.py)
+
+The `.fvd` (also the older `.fmv` and `.formvis`) is read with the standard library: the zip, `manifest.json` (format `com.nodemode.formvis`, version 1, refused otherwise), and each visible pixel layer's PNG, whose size is read from its header so no image library is needed. Bottom-to-top order becomes `depth_median` (the bottom layer deepest), the transform's origin and size become `xyxy`, and the canvas becomes `frame_size` as height then width, the shape catchlight's rigger reads. Folders are flattened (their layers keep their names); hidden layers and layers without pixels are skipped and listed; a rotated or flipped layer, an adjustment, shape or fill layer, a duplicate or empty name, or a picture whose size does not match is a problem that stops the rig, named by layer, because the rigger would misplace or reject it. Masks, opacity, blend modes and layer styles are noted as not used. Checked on Han Chuan's layers written as a FormVis document by a scratch script (not by FormVis itself): 32 parts, rigged in 2.7 s to 118 nodes, the same as from the PSD.
+
 ## Preferences the engine keeps are few; the theme stays in the window · 0.4.0 (app/prefs/service.py)
 
 `preferences.json` in the data folder holds what the engine or a later phase acts on: today only the renderer the Stage will ask for (auto, WebGPU or WebGL2; Phase 5 reads it). The theme stays in the window's storage, because the pre-paint boot reads it before any request can return, and moving it would bring back a flash on start. `read()` also reports the data folder, where it came from (default, portable or an override) and the one sentence on the network, so Preferences shows engine facts rather than the window's guesses. Voice settings join in Phase 8. An unknown value in the file is ignored for the default, never trusted.
