@@ -44,11 +44,12 @@ function fill(row: HTMLElement, n: CharacterNode, depth: number, editing: boolea
   const glyph = n.enabled ? 'shown' : 'hidden';
   if (eye.dataset.glyph !== glyph) { eye.dataset.glyph = glyph; eye.innerHTML = icon(glyph); }
   if (!editing) setText(q(row, '.ui-char-name'), n.name);
-  const look = [n.kind];
+  const look: string[] = [];
   if (typeof n.opacity === 'number' && n.opacity < 1) look.push(`${Math.round(n.opacity * 100)}%`);
   if (n.blend && n.blend !== 'Normal') look.push(n.blend.replace(/([a-z])([A-Z])/g, '$1 $2'));
   setText(q(row, '.ui-char-kind'), look.join(' · '));
-  setTitle(row, `${n.id} · depth ${n.z}`);
+  if (row.dataset.kind !== n.kind) row.dataset.kind = n.kind;
+  setTitle(row, `${n.name} · ${n.kind.replace(/_/g, ' ')} · depth ${n.z}`);
 }
 
 onShellMounted(({ hosts }) => {
