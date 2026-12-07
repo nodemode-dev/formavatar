@@ -175,6 +175,7 @@ onShellMounted(({ hosts }) => {
     store(FOLD_KEY, folded ? '1' : '0');
   };
   fold(stored(FOLD_KEY) === '1');
+  commands.add({ id: 'panels.fold', title: 'Fold the Side Panels', summary: 'Fold the side column to a strip of icons to give the Stage room, or unfold it.', icon: 'chevronRight', group: 'View', keys: 'Mod+\\', enabled: () => characterStore.view().state.open, run: () => fold(!side.classList.contains('is-collapsed')) });
   q(main, '.ui-side-fold').addEventListener('click', () => fold(true));
   q(side, '.ui-side-strip').addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-strip]');
