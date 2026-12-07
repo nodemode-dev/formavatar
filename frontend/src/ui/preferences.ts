@@ -9,8 +9,8 @@ import { currentTheme, onTheme, setTheme, type Theme } from './themes';
 
 interface Prefs { rendering: string; rendering_choices: string[]; data_folder: string; data_folder_source: string; network: string }
 
-const RENDERING: Record<string, string> = { auto: 'Automatic: WebGPU where this computer has it, else WebGL2', webgpu: 'WebGPU', webgl2: 'WebGL2' };
-const SOURCE: Record<string, string> = { default: 'the usual place for app data on this computer', portable: 'beside the app, as a portable install', override: 'set by FORMAVATAR_DATA_DIR' };
+const RENDERING: Record<string, string> = { auto: 'Automatic (WebGPU, else WebGL2)', webgpu: 'WebGPU', webgl2: 'WebGL2' };
+const SOURCE: Record<string, string> = { default: 'The usual place for app data on this computer.', portable: 'Beside the app, as a portable install keeps it.', override: 'Chosen by the FORMAVATAR_DATA_DIR setting.' };
 
 const BODY = `<section class="ui-prefs-section"><h3 class="ui-prefs-head">Appearance</h3>
 <div class="ui-prefs-choices" role="radiogroup" aria-label="Theme"><label class="ui-prefs-choice"><input type="radio" name="ui-prefs-theme" value="dark"><span>Dark</span></label><label class="ui-prefs-choice"><input type="radio" name="ui-prefs-theme" value="light"><span>Light</span></label></div></section>
@@ -50,7 +50,7 @@ class Preferences extends Dialog {
     if (!p) return;
     this.rendering.value = p.rendering;
     setText(q(this.body, '.ui-prefs-path'), p.data_folder);
-    setText(q(this.body, '.ui-prefs-source'), `Kept in ${SOURCE[p.data_folder_source] ?? p.data_folder_source}.`);
+    setText(q(this.body, '.ui-prefs-source'), SOURCE[p.data_folder_source] ?? '');
     setText(q(this.body, '.ui-prefs-network'), p.network);
   }
 
