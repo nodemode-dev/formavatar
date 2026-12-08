@@ -60,6 +60,7 @@ onTimeline(({ head, body, stage }) => {
   let raf = 0;
   let table: Table | null = null;
   let loading = false;
+  let waiting = false;
   let startT = 0;
   let startWall = 0;
   let lastFrame = -1;
@@ -172,7 +173,15 @@ onTimeline(({ head, body, stage }) => {
     loading = true;
     const tb = await fetchTable(c);
     loading = false;
-    if (!tb || clip()?.name !== c.name || !stage.showPlaying(true)) return;
+    if (!tb || clip()?.name !== c.name) return;
+    if (!stage.showPlaying(true)) {
+      if (!waiting) {
+        waiting = true;
+        notice('The character is still being drawn; the clip plays as soon as it is on the Stage.', 'info');
+        stage.root.addEventListener('stage-loaded', () => { waiting = false; if (clip()?.name === c.name) void play(); }, { once: true });
+      }
+      return;
+    }
     const [from, to] = span(c);
     let at = time();
     if (at < from - 1e-6 || at >= to - 0.5 / c.rate) at = from;
