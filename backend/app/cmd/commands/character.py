@@ -1,3 +1,5 @@
+import base64
+
 from app.character import service
 from app.cmd.registry import CommandError, Param, command
 
@@ -459,6 +461,21 @@ def set_default(_doc, param: str, value) -> dict:
 
 
 NODE = Param("node", "string", "The node's id, as character.tree lists it.", True, 200)
+
+
+@command(
+    "character.part_image",
+    "Part Picture",
+    "Read one part's own picture as a PNG data address no larger than size pixels on its longer side, with the picture's full width and height. Layers shows these as thumbnails.",
+    params=(NODE, Param("size", "integer", "The longer side at most, 16 to 1024 pixels; 64 when left out.", False)),
+    read_only=True,
+    own_state=True,
+)
+def part_image(_doc, node: str, size=64) -> dict:
+    side = max(16, min(1024, int(size or 64)))
+    with service._lock:
+        png, width, height = service.native_call(service.current().part_image, node, side)
+    return {"node": node, "image": "data:image/png;base64," + base64.b64encode(png).decode("ascii"), "width": width, "height": height}
 
 
 @command(
