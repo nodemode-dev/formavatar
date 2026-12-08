@@ -6,6 +6,8 @@ https://github.com/nodemode-dev/formavatar
 
 This product is licensed under the Apache License 2.0 (see `LICENSE`).
 
+The FormAvatar icon and marks (`docs/brand`, `frontend/public/brand`, `frontend/public/favicon.png` and `src-tauri/icons`) are the owners' own art for FormAvatar, from 0.14.0.
+
 ## Third-party works
 
 Every dependency, binary, font or asset gets a row here before it lands, with its licence and where it is used.
