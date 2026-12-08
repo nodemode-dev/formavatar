@@ -10,7 +10,7 @@ use pyo3::types::{PyBytes, PyDict};
 use crate::edit::{Edits, carry_pose, name, node_id};
 use crate::error::refused;
 use crate::humanoid;
-use crate::{clips, mesh, meshedit, parts, picture, voice};
+use crate::{clips, mesh, meshedit, parts, picture, swap, voice};
 
 #[pyclass(module = "favatar_core")]
 pub struct Character {
@@ -702,6 +702,25 @@ impl Character {
         let at = parts::reorder(&mut next, &id, index)?;
         self.commit(next)?;
         Ok(at)
+    }
+
+    fn swap_group(
+        &mut self,
+        other: PyRef<'_, Character>,
+        source: &str,
+        target: &str,
+    ) -> PyResult<(String, usize, usize, usize)> {
+        let from = node_id(&other.model, source)?;
+        let id = node_id(&self.model, target)?;
+        let mut next = self.model.clone();
+        let done = swap::swap_group(&mut next, &other.model, &from, &id)?;
+        self.commit(next)?;
+        Ok((
+            done.root.as_str().to_owned(),
+            done.nodes,
+            done.bindings,
+            done.skipped,
+        ))
     }
 
     fn clips<'py>(&self, py: Python<'py>) -> PyResult<Vec<Bound<'py, PyDict>>> {
