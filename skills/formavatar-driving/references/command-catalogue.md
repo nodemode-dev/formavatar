@@ -4,8 +4,8 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 
 ## Contents
 
-- MCP tools: the 135 tools an agent sees, each with whether it only reads.
-- Commands: the 129 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 139 tools an agent sees, each with whether it only reads.
+- Commands: the 133 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -38,6 +38,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `cmd_character_open` | no | Open a character file (.clm) from its full path, in place of the character that is open. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_open_sample` | no | Open one of the demo characters by its name, as character.samples lists it, in place of the character that is open. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_params` | yes | List the open character's params, each with its id, name, range, default and current value. Only reads. |
+| `cmd_character_part_image` | yes | Read one part's own picture as a PNG data address no larger than size pixels on its longer side, with the picture's full width and height. Layers shows these as thumbnails. Only reads. |
 | `cmd_character_pose` | no | Set one param of the open character to a value, kept inside the param's range; the character file is not changed. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_pose_controls` | no | Set standard controls of the open character, such as head_yaw 0.5 and mouth_open 1, in one step that Undo takes back. Values are -1 to 1 (0 to 1 for a one-sided control); the character file is not changed. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_pose_params` | no | Set params of the open character in one step that Undo takes back, each kept inside its range; the character file is not changed. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
@@ -57,15 +58,17 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `cmd_character_show_node` | no | Show or hide one node of the open character, with what it holds. Undo takes it back. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_status` | yes | Say whether a character is open, and if so its file name, path and size in bytes. Only reads. |
 | `cmd_character_summary` | yes | Count the open character's nodes, params and textures and list its root nodes. Only reads. |
+| `cmd_character_swap_group` | no | Replace one group of the open character with a copy of a group from another open character, in the same place among its siblings: its parts, meshes, pictures, looks, and the bindings whose params the open character also has. Physics on the copied group is left out. Undo takes it back. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_switch` | no | Make the character in the given tab the open one, the one every command acts on. Each keeps its own undo history. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_tabs` | yes | List the characters open at once, one per tab: each tab's id, name, project, whether it is the one commands act on, and whether it has unsaved edits. Only reads. |
 | `cmd_character_tint` | yes | Read one part's tint and screen colours, each three numbers 0 to 1. Only reads. |
-| `cmd_character_tree` | yes | List the open character's nodes in drawing order, each with its id, name, kind, parent, whether it is enabled and its z order. Only reads. |
+| `cmd_character_tree` | yes | List the open character's nodes in drawing order, each with its id, name, kind, parent, whether it is enabled and its z order; or those of the character in another tab. Only reads. |
 | `cmd_character_undo` | no | Take back the open character's last edit (a rename, show or hide, depth or rest value). Poses are not edits and are not undone. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_unmap_control` | no | Take one standard control's mapping off the open character. Undo puts it back. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_character_zones` | yes | List the zones the open character marks, such as head and full_body, with the nodes each covers. Only reads. |
 | `cmd_clip_curve` | yes | Read one lane of a clip as values at evenly spaced frames, for drawing its curve. Only reads. |
 | `cmd_clip_duplicate` | no | Copy one clip under a new name. Undo takes it back. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_clip_ease_keys` | no | Give the span after a key its own ease, whatever the lane's: in, out, in_out, back (overshoots, then settles) or none (clears it). The span runs to the lane's next key (past a run of a key a frame, which is how an eased span is written, so easing again replaces it), or between two keys picked on the same lane; it is written as a key a frame, replacing the keys inside it. Undo takes it back. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_clip_get` | yes | Read one clip: its rate, length, loop range and each lane with its ease and keys as [frame, value]. Only reads. |
 | `cmd_clip_key_pose` | no | Key the current pose into a clip at a time: every standard control that is off rest, and every control that already has a lane, in one step that Undo takes back. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_clip_list` | yes | List the open character's clips with their length in frames and seconds. Only reads. |
@@ -115,6 +118,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `cmd_mesh_move` | no | Move vertices of the draft by dx, dy in world units. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_mesh_redo` | no | Step forward one edit in the mesh draft. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_mesh_state` | yes | Read the mesh draft being edited: its part, vertices, triangles and constraint edges, and whether it changed, can undo and can redo. Only reads. |
+| `cmd_mesh_texture` | yes | Read the draft part's picture as a PNG data address, with where its top-left, top-right and bottom-left corners lie in world units at rest, so it can be laid under the draft. Only reads. |
 | `cmd_mesh_undo` | no | Step back one edit in the mesh draft. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_motion_add` | no | Write a movement into a clip as keys, replacing keys in its span: idle, nod, shake, look_around, wave, arms_up, shrug, talk or jump. The arm motions need rig.add_arms first. Undo takes it back. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_motion_list` | yes | List the movements motion.add can write into a clip, with what each does. Only reads. |
@@ -172,6 +176,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `character.open` | Open Character | no | `path` (string) | Open a character file (.clm) from its full path, in place of the character that is open. |
 | `character.open_sample` | Open Demo Character | no | `name` (string) | Open one of the demo characters by its name, as character.samples lists it, in place of the character that is open. |
 | `character.params` | Character Params | yes | none | List the open character's params, each with its id, name, range, default and current value. |
+| `character.part_image` | Part Picture | yes | `node` (string), `size` (integer, optional) | Read one part's own picture as a PNG data address no larger than size pixels on its longer side, with the picture's full width and height. Layers shows these as thumbnails. |
 | `character.pose` | Pose Character | no | `param` (string), `value` (number) | Set one param of the open character to a value, kept inside the param's range; the character file is not changed. |
 | `character.pose_controls` | Pose by Controls | no | `values` (object) | Set standard controls of the open character, such as head_yaw 0.5 and mouth_open 1, in one step that Undo takes back. Values are -1 to 1 (0 to 1 for a one-sided control); the character file is not changed. |
 | `character.pose_params` | Pose by Params | no | `values` (object) | Set params of the open character in one step that Undo takes back, each kept inside its range; the character file is not changed. |
@@ -191,15 +196,17 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `character.show_node` | Show or Hide Node | no | `node` (string), `shown` (boolean) | Show or hide one node of the open character, with what it holds. Undo takes it back. |
 | `character.status` | Character Status | yes | none | Say whether a character is open, and if so its file name, path and size in bytes. |
 | `character.summary` | Character Summary | yes | none | Count the open character's nodes, params and textures and list its root nodes. |
+| `character.swap_group` | Swap Group from Another Character | no | `tab` (string), `source` (string), `target` (string) | Replace one group of the open character with a copy of a group from another open character, in the same place among its siblings: its parts, meshes, pictures, looks, and the bindings whose params the open character also has. Physics on the copied group is left out. Undo takes it back. |
 | `character.switch` | Switch Character | no | `tab` (string) | Make the character in the given tab the open one, the one every command acts on. Each keeps its own undo history. |
 | `character.tabs` | Open Characters | yes | none | List the characters open at once, one per tab: each tab's id, name, project, whether it is the one commands act on, and whether it has unsaved edits. |
 | `character.tint` | Part Colour | yes | `node` (string) | Read one part's tint and screen colours, each three numbers 0 to 1. |
-| `character.tree` | Character Tree | yes | none | List the open character's nodes in drawing order, each with its id, name, kind, parent, whether it is enabled and its z order. |
+| `character.tree` | Character Tree | yes | `tab` (string, optional) | List the open character's nodes in drawing order, each with its id, name, kind, parent, whether it is enabled and its z order; or those of the character in another tab. |
 | `character.undo` | Undo Character Edit | no | none | Take back the open character's last edit (a rename, show or hide, depth or rest value). Poses are not edits and are not undone. |
 | `character.unmap_control` | Unmap Control | no | `control` (string) | Take one standard control's mapping off the open character. Undo puts it back. |
 | `character.zones` | Character Zones | yes | none | List the zones the open character marks, such as head and full_body, with the nodes each covers. |
 | `clip.curve` | Lane Curve | yes | `clip` (string), `kind` (string), `target` (string), `points` (integer, optional) | Read one lane of a clip as values at evenly spaced frames, for drawing its curve. |
 | `clip.duplicate` | Duplicate Clip | no | `clip` (string), `name` (string) | Copy one clip under a new name. Undo takes it back. |
+| `clip.ease_keys` | Ease Keys | no | `clip` (string), `keys` (array), `shape` (string) | Give the span after a key its own ease, whatever the lane's: in, out, in_out, back (overshoots, then settles) or none (clears it). The span runs to the lane's next key (past a run of a key a frame, which is how an eased span is written, so easing again replaces it), or between two keys picked on the same lane; it is written as a key a frame, replacing the keys inside it. Undo takes it back. |
 | `clip.get` | Read Clip | yes | `clip` (string) | Read one clip: its rate, length, loop range and each lane with its ease and keys as [frame, value]. |
 | `clip.key_pose` | Key the Pose | no | `clip` (string), `time` (number) | Key the current pose into a clip at a time: every standard control that is off rest, and every control that already has a lane, in one step that Undo takes back. |
 | `clip.list` | Clips | yes | none | List the open character's clips with their length in frames and seconds. |
@@ -249,6 +256,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `mesh.move` | Move Vertices | no | `vertices` (array), `dx` (number), `dy` (number) | Move vertices of the draft by dx, dy in world units. |
 | `mesh.redo` | Redo in the Draft | no | none | Step forward one edit in the mesh draft. |
 | `mesh.state` | Mesh Draft | yes | none | Read the mesh draft being edited: its part, vertices, triangles and constraint edges, and whether it changed, can undo and can redo. |
+| `mesh.texture` | Mesh Draft Picture | yes | none | Read the draft part's picture as a PNG data address, with where its top-left, top-right and bottom-left corners lie in world units at rest, so it can be laid under the draft. |
 | `mesh.undo` | Undo in the Draft | no | none | Step back one edit in the mesh draft. |
 | `motion.add` | Add a Motion | no | `clip` (string), `motion` (string), `start` (number, optional), `seconds` (number, optional), `intensity` (number, optional) | Write a movement into a clip as keys, replacing keys in its span: idle, nod, shake, look_around, wave, arms_up, shrug, talk or jump. The arm motions need rig.add_arms first. Undo takes it back. |
 | `motion.list` | Motions | yes | none | List the movements motion.add can write into a clip, with what each does. |
