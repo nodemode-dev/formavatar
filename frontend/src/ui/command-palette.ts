@@ -3,6 +3,7 @@ import { commands, keyLabel } from './commands';
 import { Dialog } from './dialogs';
 import { el, q, setAttr, setClass, setHidden, setHtml, setText, setTitle, store, stored } from './dom';
 import { icon } from './icons';
+import { keysFor } from './keymap';
 import { invoke } from './run';
 
 export function fuzzyScore(query: string, text: string): number | null {
@@ -109,13 +110,13 @@ export class CommandPalette extends Dialog {
       const score = Math.max(fuzzyScore(query, c.title) ?? -Infinity, fuzzyScore(query, c.name) ?? -Infinity);
       if (!Number.isFinite(score)) continue;
       const key = `engine:${c.name}`;
-      hits.push({ key, label: c.title, meta: c.name, icon: 'command', enabled: true, why: c.summary, score: score + first(key), run: () => invoke(c) });
+      hits.push({ key, label: c.title, meta: [c.name, keyLabel(keysFor(key.replace('engine:', 'e:')))].filter(Boolean).join(' · '), icon: 'command', enabled: true, why: c.summary, score: score + first(key), run: () => invoke(c) });
     }
     for (const c of commands.all()) {
       const score = fuzzyScore(query, c.title) ?? fuzzyScore(query, `${c.title} ${c.group}`);
       if (score === null) continue;
       const key = `window:${c.id}`;
-      hits.push({ key, label: c.title, meta: [c.group, keyLabel(c.keys)].filter(Boolean).join(' · '), icon: c.icon, enabled: commands.enabled(c), why: c.summary, score: score - 1 + first(key), run: () => { commands.run(c.id); } });
+      hits.push({ key, label: c.title, meta: [c.group, keyLabel(commands.keysOf(c))].filter(Boolean).join(' · '), icon: c.icon, enabled: commands.enabled(c), why: c.summary, score: score - 1 + first(key), run: () => { commands.run(c.id); } });
     }
     hits.sort((a, b) => b.score - a.score || a.label.localeCompare(b.label));
     this.hits = hits.slice(0, SHOWN);
