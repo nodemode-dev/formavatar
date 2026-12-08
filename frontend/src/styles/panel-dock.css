@@ -27,6 +27,12 @@
 
 .fx-group { display: flex; flex-direction: column; min-width: 0; min-height: 0; border: var(--line-w) solid var(--line-0); border-radius: var(--radius-md); background: var(--surface-0); overflow: hidden; }
 .fx-group.is-focused { border-color: var(--line-3); }
+.fx-group.is-min > .fx-group-body { display: none; }
+.fx-group.is-min > .fx-group-head { border-bottom-color: transparent; }
+.fx-group-min, .fx-group-close { width: 24px; height: 24px; color: var(--text-muted); }
+.fx-group-min .ui-icon svg, .fx-group-close .ui-icon svg { width: 14px; height: 14px; }
+.fx-group.is-min .fx-group-min { color: var(--accent-ink); }
+.fx-group[data-area="center"] .fx-group-min, .fx-group[data-area="center"] .fx-group-close, .fx-group[data-area="float"] .fx-group-min, .fx-group[data-area="bottom"] .fx-group-min { display: none; }
 .fx-float-layer { position: absolute; inset: 0; z-index: var(--z-companion); isolation: isolate; pointer-events: none; }
 .fx-group[data-area="float"] { position: absolute; left: 0; top: 0; pointer-events: auto; border-color: var(--line-2); box-shadow: var(--float-shadow); }
 .fx-group[data-area="float"] .fx-group-head { cursor: move; }
