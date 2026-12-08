@@ -50,6 +50,9 @@ onCharacterView(({ dock }) => {
         if (document.activeElement !== sw && g.color) sw.value = g.color;
         if (document.activeElement !== range) range.value = String(Math.round((g.color ? g.strength : 0.8) * 100));
         row.classList.toggle('is-off', !g.color);
+        range.disabled = !g.color;
+        sw.title = g.color ? `${g.label}: ${g.color}` : `${g.label}: as drawn. Choose a colour`;
+        range.title = g.color ? 'How strongly the colour covers the drawing' : 'Choose a colour first';
       },
     });
     patchList(shapes, look.shapes, {
@@ -71,7 +74,8 @@ onCharacterView(({ dock }) => {
   };
   colours.addEventListener('change', (e) => {
     const row = (e.target as HTMLElement).closest<HTMLElement>('.ui-look-row');
-    if (row) colour(row, q<HTMLInputElement>(row, '.ui-look-swatch').value);
+    if (!row || (row.classList.contains('is-off') && !(e.target as HTMLElement).classList.contains('ui-look-swatch'))) return;
+    colour(row, q<HTMLInputElement>(row, '.ui-look-swatch').value);
   });
   colours.addEventListener('click', (e) => {
     const row = (e.target as HTMLElement).closest<HTMLElement>('.ui-look-row');
