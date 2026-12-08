@@ -4,6 +4,7 @@ import { CommandPalette } from './command-palette';
 import { commands, keyLabel } from './commands';
 import { el, q, setAttr } from './dom';
 import { icon } from './icons';
+import { onKeys } from './keymap';
 import { runCommand } from './run';
 import { currentView, onView, showView, type View } from './views';
 
@@ -60,10 +61,11 @@ commands.add(
 
 function button(id: string): HTMLButtonElement {
   const c = commands.get(id);
-  const title = c ? [c.title, keyLabel(c.keys)].filter(Boolean).join(' · ') : id;
+  const title = (): string => (c ? [c.title, keyLabel(commands.keysOf(c))].filter(Boolean).join(' · ') : id);
   const b = el<HTMLButtonElement>(`<button class="ui-icon-btn" type="button" data-cmd="${id}">${icon(c?.icon ?? 'info')}</button>`);
-  b.title = title;
+  b.title = title();
   b.setAttribute('aria-label', c?.title ?? id);
+  onKeys(() => { b.title = title(); });
   return b;
 }
 
