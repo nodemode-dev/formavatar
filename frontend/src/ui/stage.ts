@@ -84,7 +84,12 @@ export class Stage {
     setClass(q(this.root, '[data-zone=""]'), 'is-active', true);
     this.host.addEventListener('click', (e) => { if (this.dragged) { this.dragged = false; return; } if (!this.draft && tools().tool === 'pick') void this.pick(e); });
     this.host.addEventListener('dblclick', (e) => {
-      if (this.draft) { const w = this.toWorld(e.clientX, e.clientY); if (w) this.root.dispatchEvent(new CustomEvent('draft-add', { detail: w, bubbles: true })); return; }
+      if (this.draft) {
+        const [cx, cy] = this.onEdge(e.clientX, e.clientY) ?? [e.clientX, e.clientY];
+        const w = this.toWorld(cx, cy);
+        if (w) this.root.dispatchEvent(new CustomEvent('draft-add', { detail: w, bubbles: true }));
+        return;
+      }
       if (tools().tool === 'pan') this.fitView();
     });
     this.host.addEventListener('pointerdown', (e) => {
@@ -398,6 +403,35 @@ export class Stage {
       if (e <= d) { d = e; best = i; }
     }
     return best;
+  }
+
+  /** The point on the nearest triangle edge within 6 px of the pointer, in client coordinates, so a vertex added there
+   *  splits that edge rather than landing beside it; null when no edge is that close. */
+  private onEdge(clientX: number, clientY: number): [number, number] | null {
+    const d = this.draft;
+    const s = this.scale();
+    if (!d || !s) return null;
+    const px = clientX - s.box.left;
+    const py = clientY - s.box.top;
+    let best = 36;
+    let out: [number, number] | null = null;
+    for (const [a, b, c] of d.triangles) {
+      for (const [i, j] of [[a, b], [b, c], [c, a]]) {
+        const p = this.screenOf(i);
+        const r = this.screenOf(j);
+        if (!p || !r) continue;
+        const vx = r[0] - p[0];
+        const vy = r[1] - p[1];
+        const len = vx * vx + vy * vy;
+        if (len < 1) continue;
+        const t = Math.max(0.1, Math.min(0.9, ((px - p[0]) * vx + (py - p[1]) * vy) / len));
+        const qx = p[0] + t * vx;
+        const qy = p[1] + t * vy;
+        const dist = (qx - px) ** 2 + (qy - py) ** 2;
+        if (dist < best) { best = dist; out = [qx + s.box.left, qy + s.box.top]; }
+      }
+    }
+    return out;
   }
 
   /** Mesh draft pointer work: press a vertex to pick it (Shift adds or takes it away) and drag the picked vertices;
