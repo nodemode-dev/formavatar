@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## The owners' icon · 0.14.0 (icons/)
+
+The stand-in of 0.10.0 (below) is replaced by the owners' art, kept whole at 1024 px in `docs/brand`. Every file in `icons/` is made from `formavatar-icon-dark.png`, the dark squircle that already carries the platform's margin and shadow, with Pillow's Lanczos resize: 32, 128 and 256 px (`128x128@2x.png`), 512 px `icon.png`, `icon.icns` with 16 to 1024 px and `icon.ico` with 16 to 256 px. To change the icon, replace the art in `docs/brand` and make these files again from it; nothing in `tauri.conf.json` changes.
+
 ## Dialogs and the global menu · 0.13.0 (capabilities/default.json)
 
 The shell already carried `tauri-plugin-dialog`; the window could not use it because the capability did not allow it. `dialog:allow-open` and `dialog:allow-save` are added, nothing wider. The global macOS menu is built by the window through `@tauri-apps/api/menu`, which `core:default` already allows (menu and event), so the shell's Rust is unchanged: the menu lives with the commands it lists.
