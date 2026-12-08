@@ -38,7 +38,7 @@ const SEP: Item = { key: 'sep', label: '', meta: '', icon: '', why: '', enabled:
  *  FormVis and FormDeck use; Commands lists every engine command, as the single menu did before 0.12.0. A reference to a
  *  command that is not there (a part not loaded yet) is left out rather than shown dead. */
 export const MENUS: Record<string, string[]> = {
-  File: ['w:view.home', 'w:view.stage', 'e:project.open', 'e:character.open', '-', 'w:rig.open', 'e:take.import', '-', 'e:project.save', 'e:character.save', '-', 'w:export.open', '-', 'e:character.close', '-', 'w:preferences.open'],
+  File: ['w:view.home', 'w:view.stage', 'e:project.open', 'e:character.open', '-', 'w:rig.open', 'e:take.import', '-', 'e:project.save', 'e:character.save', '-', 'w:export.open', 'w:export.again', '-', 'e:character.close', '-', 'w:preferences.open'],
   Edit: ['w:edit.undo', 'w:edit.redo', '-', 'e:character.reset', 'e:character.check'],
   View: ['w:view.zoom_in', 'w:view.zoom_out', 'w:view.fit', 'w:view.actual', '-', 'w:stage.pick', 'w:stage.pan', '-', 'w:stage.look', 'w:stage.blink', 'w:stage.motion', 'w:stage.zones', 'w:stage.mesh', '-', 'w:panels.fold', 'w:theme.toggle'],
   Character: ['w:timeline.play', 'w:timeline.start', 'w:timeline.key', 'w:timeline.record', '-', 'e:clip.new', 'e:clip.duplicate', '-', 'w:rig.add_arms_window', 'e:motion.add', 'e:look.apply', '-', 'w:voice.line', 'e:character.add_standard_visemes', '-', 'e:rig.again', 'e:rig.open_in_formvis'],

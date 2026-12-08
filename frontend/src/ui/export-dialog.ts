@@ -234,6 +234,14 @@ class ExportDialog extends Dialog {
     }
   }
 
+  again(): void {
+    if (!this.info || this.isOpen || this.asking) { void this.show(); return; }
+    const current = clipStore.view().current?.name;
+    if (current && this.clip.value !== current && Array.from(this.clip.options).some((o) => o.value === current)) this.clip.value = current;
+    notice(`Exporting again, as before: ${this.dest}.`, 'info');
+    void this.start();
+  }
+
   async show(): Promise<void> {
     if (this.isOpen || this.asking) return;
     const view = clipStore.view();
@@ -287,6 +295,12 @@ export function openExport(): void {
   void dialog.show();
 }
 
+function exportAgain(): void {
+  if (!clipStore.view().open) { notice('Open a character first, then export it.', 'info'); return; }
+  dialog ??= new ExportDialog();
+  dialog.again();
+}
+
 commands.add({
   id: 'export.open',
   title: 'Export...',
@@ -295,4 +309,12 @@ commands.add({
   group: 'Window',
   keys: 'Mod+E',
   run: openExport,
+}, {
+  id: 'export.again',
+  title: 'Export Again',
+  summary: 'Export the current clip once more with the last destination and settings, without the dialog; the first time this run, it opens Export.',
+  icon: 'export',
+  group: 'Window',
+  keys: 'Mod+Shift+E',
+  run: exportAgain,
 });
