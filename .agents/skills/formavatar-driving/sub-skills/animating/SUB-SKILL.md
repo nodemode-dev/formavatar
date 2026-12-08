@@ -17,7 +17,7 @@ A clip is a named run of time on the character, kept in its `.clm` file: a rate 
    - `cmd_clip_remove_key`, `cmd_clip_remove_lane`.
 4. `cmd_clip_set_ease` with `{clip, kind, target, ease}`: Cubic (smooth, the default for controls and params), Linear (the default for expressions), Stepped, Nearest.
 5. `cmd_clip_set_timing` with `{clip, seconds?, rate?, loop_start?, loop_end?}`: a new rate keeps every key's time; a shorter length drops the keys past it and says how many.
-6. Check: `cmd_clip_get` gives each lane's keys as [frame, value]; `cmd_clip_sample` with `{clip, time}` gives what the clip sets at that time, exactly as the window plays it.
+6. Check: `cmd_clip_get` gives each lane's keys as [frame, value]; `cmd_clip_sample` with `{clip, time}` gives what the clip sets at that time, exactly as the window plays it; `cmd_clip_table` with `{clip}` gives every frame at once (columns, then one row per `step` frames), which is what the window plays from.
 
 ## A performed take
 
