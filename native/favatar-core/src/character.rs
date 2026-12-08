@@ -198,6 +198,18 @@ impl Character {
                 ));
             }
         }
+        if matches!(op, "add" | "contour" | "grid")
+            && edit.draft.working().verts().len() / 2 > mesh::MAX_VERTICES
+        {
+            edit.draft.undo();
+            return Err(refused(
+                "mesh_too_large",
+                format!(
+                    "A part's mesh can hold at most {} vertices, and this would go past it, so it was not done. Use fewer points.",
+                    mesh::MAX_VERTICES
+                ),
+            ));
+        }
         meshedit::view(edit)
     }
 
