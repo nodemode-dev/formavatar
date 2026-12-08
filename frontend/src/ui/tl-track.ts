@@ -1,6 +1,7 @@
 import { clipStore, type ClipLane, type ClipView } from '../io/clips';
 import { el, patchList, q, setAttr, setText } from './dom';
 import { icon } from './icons';
+import { runCommand } from './run';
 import { onTime, time } from './tl-clock';
 import { onTimeline } from './timeline';
 
@@ -140,5 +141,34 @@ onTimeline(({ body }) => {
     else placeHead(time());
   }).observe(track);
   track.addEventListener('tl-zoom', paint);
+  loop.innerHTML = '<span class="ui-tl-loop-edge" data-edge="in" title="Drag where the loop starts"></span><span class="ui-tl-loop-edge" data-edge="out" title="Drag where the loop ends"></span>';
+  loop.addEventListener('pointerdown', (e) => {
+    const edge = (e.target as HTMLElement).closest<HTMLElement>('.ui-tl-loop-edge')?.dataset.edge;
+    const c = clip;
+    if (!edge || !c || e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const grip = e.target as HTMLElement;
+    grip.setPointerCapture(e.pointerId);
+    let [ls, le] = c.loop;
+    const frameAt = (x: number): number => {
+      const r = track.getBoundingClientRect();
+      return Math.round((Math.max(0, Math.min(r.width, x - r.left)) / Math.max(1, r.width)) * c.frames);
+    };
+    const move = (m: PointerEvent): void => {
+      const f = frameAt(m.clientX);
+      if (edge === 'in') ls = Math.min(f, le - 1);
+      else le = Math.max(f, ls + 1);
+      loop.style.left = pct(ls, c);
+      loop.style.width = `${((le - ls) / Math.max(1, c.frames)) * 100}%`;
+    };
+    const up = (): void => {
+      grip.removeEventListener('pointermove', move);
+      if (ls === c.loop[0] && le === c.loop[1]) return;
+      void runCommand('clip.set_timing', { clip: c.name, loop_start: ls / c.rate, loop_end: le / c.rate }).then((ok) => { if (!ok) paint(); });
+    };
+    grip.addEventListener('pointermove', move);
+    grip.addEventListener('pointerup', up, { once: true });
+  });
   paint();
 });
