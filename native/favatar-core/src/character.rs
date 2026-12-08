@@ -10,7 +10,7 @@ use pyo3::types::{PyBytes, PyDict};
 use crate::edit::{Edits, carry_pose, name, node_id};
 use crate::error::refused;
 use crate::humanoid;
-use crate::{clips, mesh, meshedit, parts, voice};
+use crate::{clips, mesh, meshedit, parts, picture, voice};
 
 #[pyclass(module = "favatar_core")]
 pub struct Character {
@@ -136,6 +136,19 @@ impl Character {
         let view = meshedit::view(&edit)?;
         self.mesh_edit = Some(edit);
         Ok(view)
+    }
+
+    /// A part's own texture as a PNG no larger than `max` on its longer side, with the texture's full size.
+    #[pyo3(signature = (node, max = 128))]
+    fn part_image<'py>(
+        &self,
+        py: Python<'py>,
+        node: &str,
+        max: u32,
+    ) -> PyResult<(Bound<'py, PyBytes>, u32, u32)> {
+        let id = node_id(&self.model, node)?;
+        let (png, width, height) = picture::part_png(&self.model, &id, max)?;
+        Ok((PyBytes::new(py, &png), width, height))
     }
 
     /// The draft as it is now, with which part, whether it changed, and whether it can undo and redo.
