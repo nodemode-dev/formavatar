@@ -12,7 +12,7 @@ const ZOOM_MAX = 16;
 const ZOOM_STEP = 1.25;
 const RELOAD = new Set(['opened', 'shown', 'hidden', 'moved', 'undone', 'redone', 'param_default', 'reset', 'mapped', 'unmapped', 'expression_set', 'expression_removed', 'look', 'reordered', 'motion', 'clip_set', 'clip_removed']);
 
-const VIEW = `<div class="ui-stage" aria-label="Stage"><div class="ui-stage-canvases"></div><div class="ui-stage-zones" aria-hidden="true" hidden></div><svg class="ui-stage-mesh" aria-hidden="true" hidden><path class="ui-stage-mesh-edges"/><path class="ui-stage-mesh-points"/></svg><svg class="ui-stage-draft" aria-hidden="true" hidden><path class="ui-stage-draft-tris"/><path class="ui-stage-draft-edges"/><path class="ui-stage-draft-points"/><path class="ui-stage-draft-picked"/><rect class="ui-stage-draft-box" width="0" height="0"/></svg>
+const VIEW = `<div class="ui-stage" aria-label="Stage"><div class="ui-stage-canvases"></div><div class="ui-stage-zones" aria-hidden="true" hidden></div><svg class="ui-stage-mesh" aria-hidden="true" hidden><path class="ui-stage-mesh-edges"/><path class="ui-stage-mesh-points"/></svg><svg class="ui-stage-draft" aria-hidden="true" hidden><path class="ui-stage-draft-tris"/><path class="ui-stage-draft-edges"/><path class="ui-stage-draft-points"/><path class="ui-stage-draft-picked"/><rect class="ui-stage-draft-box" width="0" height="0"/><path class="ui-stage-draft-lasso"/></svg>
 <div class="ui-stage-tools" role="toolbar" aria-label="Stage"><div class="ui-segmented" role="group" aria-label="Framing"><button type="button" data-zone="">Whole</button><button type="button" data-zone="head">Head</button></div><span class="ui-stage-gap"></span><button class="ui-icon-btn" type="button" data-zoom="-1" title="Zoom out" aria-label="Zoom out">${icon('zoomOut')}</button><button class="ui-stage-zoom" type="button" data-zoom-readout title="Zoom to 100% (Mod+1); at 100%, fit again (Mod+0)">100%</button><button class="ui-icon-btn" type="button" data-zoom="1" title="Zoom in" aria-label="Zoom in">${icon('zoomIn')}</button><button class="ui-icon-btn" type="button" data-fit title="Fit the framing again" aria-label="Fit">${icon('fit')}</button><button class="ui-icon-btn" type="button" data-still title="Save a PNG still of the pose, with alpha, in the exports folder" aria-label="Save a still of the pose">${icon('image')}</button></div>
 <p class="ui-stage-note" role="status" hidden></p></div>`;
 
@@ -55,7 +55,7 @@ export class Stage {
   private draft: Draft | null = null;
   private readonly picked = new Set<number>();
   private grab: { id: number; x: number; y: number; dx: number; dy: number; moved: boolean } | null = null;
-  private lasso: { id: number; x: number; y: number; x1: number; y1: number; add: boolean } | null = null;
+  private lasso: { id: number; x: number; y: number; x1: number; y1: number; add: boolean; path: number[] | null } | null = null;
 
   constructor() {
     this.root = el(VIEW);
@@ -401,7 +401,8 @@ export class Stage {
   }
 
   /** Mesh draft pointer work: press a vertex to pick it (Shift adds or takes it away) and drag the picked vertices;
-   *  press empty Stage and drag a box to pick what it holds; the pan tool, Space and the middle button still pan. */
+   *  press empty Stage and drag a box to pick what it holds, or with Alt draw a lasso round them; the pan tool, Space
+   *  and the middle button still pan. */
   private bindDraft(): void {
     const host = this.host;
     host.addEventListener('pointerdown', (e) => {
@@ -418,7 +419,9 @@ export class Stage {
       }
       const s = this.scale();
       if (!s) return;
-      this.lasso = { id: e.pointerId, x: e.clientX - s.box.left, y: e.clientY - s.box.top, x1: e.clientX - s.box.left, y1: e.clientY - s.box.top, add: e.shiftKey };
+      const x = e.clientX - s.box.left;
+      const y = e.clientY - s.box.top;
+      this.lasso = { id: e.pointerId, x, y, x1: x, y1: y, add: e.shiftKey, path: e.altKey ? [x, y] : null };
     });
     host.addEventListener('pointermove', (e) => {
       const s = this.scale();
@@ -439,6 +442,7 @@ export class Stage {
       if (l && l.id === e.pointerId) {
         l.x1 = e.clientX - s.box.left;
         l.y1 = e.clientY - s.box.top;
+        if (l.path) l.path.push(l.x1, l.y1);
         if (Math.abs(l.x1 - l.x) + Math.abs(l.y1 - l.y) > 3) this.dragged = true;
         this.paintDraft();
       }
@@ -456,7 +460,21 @@ export class Stage {
       if (!l.add) this.picked.clear();
       const [x0, x1] = [Math.min(l.x, l.x1), Math.max(l.x, l.x1)];
       const [y0, y1] = [Math.min(l.y, l.y1), Math.max(l.y, l.y1)];
-      if (x1 - x0 + (y1 - y0) > 3) {
+      const ring = l.path;
+      if (ring && ring.length >= 6) {
+        const inside = (px: number, py: number): boolean => {
+          let hit = false;
+          for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
+            const [xi, yi, xj, yj] = [ring[i], ring[i + 1], ring[j], ring[j + 1]];
+            if ((yi > py) !== (yj > py) && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) hit = !hit;
+          }
+          return hit;
+        };
+        for (let i = 0; i < (this.draft?.vertices.length ?? 0); i++) {
+          const p = this.screenOf(i);
+          if (p && inside(p[0], p[1])) this.picked.add(i);
+        }
+      } else if (!ring && x1 - x0 + (y1 - y0) > 3) {
         for (let i = 0; i < (this.draft?.vertices.length ?? 0); i++) {
           const p = this.screenOf(i);
           if (p && p[0] >= x0 && p[0] <= x1 && p[1] >= y0 && p[1] <= y1) this.picked.add(i);
@@ -511,10 +529,19 @@ export class Stage {
     q(svg, '.ui-stage-draft-picked').setAttribute('d', picked);
     const box = q(svg, '.ui-stage-draft-box');
     const l = this.lasso;
-    box.setAttribute('x', String(l ? Math.min(l.x, l.x1) : 0));
-    box.setAttribute('y', String(l ? Math.min(l.y, l.y1) : 0));
-    box.setAttribute('width', String(l ? Math.abs(l.x1 - l.x) : 0));
-    box.setAttribute('height', String(l ? Math.abs(l.y1 - l.y) : 0));
+    const square = l && !l.path ? l : null;
+    box.setAttribute('x', String(square ? Math.min(square.x, square.x1) : 0));
+    box.setAttribute('y', String(square ? Math.min(square.y, square.y1) : 0));
+    box.setAttribute('width', String(square ? Math.abs(square.x1 - square.x) : 0));
+    box.setAttribute('height', String(square ? Math.abs(square.y1 - square.y) : 0));
+    const ring = l?.path;
+    let loop = '';
+    if (ring && ring.length >= 4) {
+      loop = `M${ring[0].toFixed(1)} ${ring[1].toFixed(1)}`;
+      for (let i = 2; i < ring.length; i += 2) loop += `L${ring[i].toFixed(1)} ${ring[i + 1].toFixed(1)}`;
+      loop += 'Z';
+    }
+    q(svg, '.ui-stage-draft-lasso').setAttribute('d', loop);
   }
 
   private zonesFrame(): void {
