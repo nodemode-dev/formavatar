@@ -10,7 +10,7 @@ use pyo3::types::{PyBytes, PyDict};
 use crate::edit::{Edits, carry_pose, name, node_id};
 use crate::error::refused;
 use crate::humanoid;
-use crate::{clips, mesh, meshedit, parts, voice};
+use crate::{clips, mesh, meshedit, parts, picture, swap, voice};
 
 #[pyclass(module = "favatar_core")]
 pub struct Character {
@@ -136,6 +136,41 @@ impl Character {
         let view = meshedit::view(&edit)?;
         self.mesh_edit = Some(edit);
         Ok(view)
+    }
+
+    /// The draft part's texture as a PNG no larger than `max`, with where its top-left, top-right and bottom-left
+    /// corners lie in world units at rest, so the window can lay it under the draft; no draft, or a texture
+    /// mapping the tracer did not make, is refused.
+    #[pyo3(signature = (max = 1024))]
+    fn mesh_texture<'py>(
+        &self,
+        py: Python<'py>,
+        max: u32,
+    ) -> PyResult<(Bound<'py, PyBytes>, [[f32; 2]; 3])> {
+        let Some(edit) = &self.mesh_edit else {
+            return Err(refused("no_draft", "no mesh is being edited"));
+        };
+        let Some(corners) = edit.corners else {
+            return Err(refused(
+                "custom_mapping",
+                "this part's texture is mapped in a way the texture view cannot lay under its mesh",
+            ));
+        };
+        let (png, _, _) = picture::part_png(&self.model, &edit.node, max)?;
+        Ok((PyBytes::new(py, &png), corners))
+    }
+
+    /// A part's own texture as a PNG no larger than `max` on its longer side, with the texture's full size.
+    #[pyo3(signature = (node, max = 128))]
+    fn part_image<'py>(
+        &self,
+        py: Python<'py>,
+        node: &str,
+        max: u32,
+    ) -> PyResult<(Bound<'py, PyBytes>, u32, u32)> {
+        let id = node_id(&self.model, node)?;
+        let (png, width, height) = picture::part_png(&self.model, &id, max)?;
+        Ok((PyBytes::new(py, &png), width, height))
     }
 
     /// The draft as it is now, with which part, whether it changed, and whether it can undo and redo.
@@ -667,6 +702,25 @@ impl Character {
         let at = parts::reorder(&mut next, &id, index)?;
         self.commit(next)?;
         Ok(at)
+    }
+
+    fn swap_group(
+        &mut self,
+        other: PyRef<'_, Character>,
+        source: &str,
+        target: &str,
+    ) -> PyResult<(String, usize, usize, usize)> {
+        let from = node_id(&other.model, source)?;
+        let id = node_id(&self.model, target)?;
+        let mut next = self.model.clone();
+        let done = swap::swap_group(&mut next, &other.model, &from, &id)?;
+        self.commit(next)?;
+        Ok((
+            done.root.as_str().to_owned(),
+            done.nodes,
+            done.bindings,
+            done.skipped,
+        ))
     }
 
     fn clips<'py>(&self, py: Python<'py>) -> PyResult<Vec<Bound<'py, PyDict>>> {

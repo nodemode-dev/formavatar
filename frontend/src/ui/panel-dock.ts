@@ -23,6 +23,7 @@ export interface GroupSpec {
   panels: string[];
   active?: string;
   size?: number;
+  min?: boolean;
 }
 
 export interface FloatSpec extends GroupSpec {
@@ -101,11 +102,25 @@ class Group {
   panels: string[] = [];
   active = '';
   size = 1;
+  min = false;
   rect = { x: 120, y: 90, w: 460, h: 340 };
+
+  /** Fold the group to its title bar, or open it again; its column gives the room to the groups that stay open. */
+  setMin(on: boolean, keep = true): void {
+    if (this.min === on) return;
+    this.min = on;
+    setClass(this.el, 'is-min', on);
+    const b = this.el.querySelector('.fx-group-min') as HTMLButtonElement;
+    b.setAttribute('aria-pressed', String(on));
+    b.title = on ? 'Open the panel again' : 'Minimize the panel to its title';
+    b.setAttribute('aria-label', on ? 'Open the panel again' : 'Minimize the panel');
+    this.dock.sized();
+    if (keep) this.dock.save();
+  }
 
   constructor(readonly dock: Dock, readonly area: Area) {
     this.el = el(`<section class="fx-group" data-area="${area}">
-      <header class="fx-group-head ui-group-head"><div class="fx-group-tabs ui-group-tabs" role="tablist"></div><button class="ui-icon-btn fx-group-menu" type="button" title="Panel menu" aria-label="Panel menu">${icon('more')}</button></header>
+      <header class="fx-group-head ui-group-head"><div class="fx-group-tabs ui-group-tabs" role="tablist"></div><button class="ui-icon-btn fx-group-menu" type="button" title="Panel menu" aria-label="Panel menu">${icon('more')}</button><button class="ui-icon-btn fx-group-min" type="button" title="Minimize the panel to its title" aria-label="Minimize the panel" aria-pressed="false">${icon('minus')}</button><button class="ui-icon-btn fx-group-close" type="button" title="Close the panel" aria-label="Close the panel">${icon('close')}</button></header>
       <div class="fx-group-body"></div>
     </section>`);
     this.head = this.el.querySelector('header') as HTMLElement;
@@ -124,6 +139,10 @@ class Group {
         { label: `Close ${p?.title ?? 'Panel'}`, icon: 'close', run: () => this.dock.close(this.active) },
       ], opener);
     });
+    const minBtn = this.el.querySelector('.fx-group-min') as HTMLButtonElement;
+    minBtn.addEventListener('click', () => this.setMin(!this.min));
+    this.head.addEventListener('dblclick', (e) => { if (area !== 'float' && !(e.target as HTMLElement).closest('button')) this.setMin(!this.min); });
+    (this.el.querySelector('.fx-group-close') as HTMLElement).addEventListener('click', () => { if (this.active) this.dock.close(this.active); });
     if (area === 'float') this.bindFloat();
     for (const target of [this.head, this.body]) {
       target.addEventListener('dragover', (e) => {
@@ -352,6 +371,11 @@ export class Dock {
     });
   }
 
+  /** Lay the columns out again after a group folded or opened. */
+  sized(): void {
+    this.applySizes();
+  }
+
   private applySizes(): void {
     const l = this.groups.left.length ? this.layout.leftW : 0;
     const r = this.groups.right.length ? this.layout.rightW : 0;
@@ -364,8 +388,8 @@ export class Dock {
     setClass(this.el, 'no-bottom', !b);
     for (const a of AREAS) {
       const gs = this.groups[a];
-      const total = gs.reduce((s, x) => s + x.size, 0) || 1;
-      for (const grp of gs) grp.el.style.flex = `${grp.size / total} 1 0`;
+      const total = gs.reduce((s, x) => s + (x.min ? 0 : x.size), 0) || 1;
+      for (const grp of gs) grp.el.style.flex = grp.min && a !== 'float' ? '0 0 auto' : `${grp.size / total} 1 0`;
     }
     this.resized();
   }
@@ -399,6 +423,7 @@ export class Dock {
       for (const spec of specs) {
         const grp = new Group(this, a);
         grp.size = spec.size ?? 1;
+        grp.setMin(spec.min === true && a !== 'float', false);
         if (spec.w !== undefined) grp.rect = { x: spec.x ?? 120, y: spec.y ?? 90, w: spec.w, h: spec.h ?? 340 };
         this.areas[a].appendChild(grp.el);
         this.groups[a].push(grp);
@@ -435,7 +460,7 @@ export class Dock {
 
   snapshot(): Layout {
     const out: Layout = { left: [], center: [], right: [], bottom: [], leftW: this.layout.leftW, rightW: this.layout.rightW, bottomH: this.layout.bottomH };
-    for (const a of ['left', 'center', 'right', 'bottom'] as const) out[a] = this.groups[a].map((grp) => ({ panels: [...grp.panels], active: grp.active, size: grp.size }));
+    for (const a of ['left', 'center', 'right', 'bottom'] as const) out[a] = this.groups[a].map((grp) => ({ panels: [...grp.panels], active: grp.active, size: grp.size, ...(grp.min ? { min: true } : {}) }));
     out.float = this.groups.float.map((grp) => ({ panels: [...grp.panels], active: grp.active, ...grp.rect }));
     return out;
   }

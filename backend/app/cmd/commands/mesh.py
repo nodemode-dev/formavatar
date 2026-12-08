@@ -1,3 +1,5 @@
+import base64
+
 from app.character import service as character
 from app.cmd.registry import CommandError, Param, command
 
@@ -32,6 +34,13 @@ def mesh_state(_doc) -> dict:
         return {"editing": False}
     node, raw, dirty, undo, redo = state
     return _view(raw, node, {"editing": True, "changed": dirty, "undo": undo, "redo": redo})
+
+
+@command("mesh.texture", "Mesh Draft Picture", "Read the draft part's picture as a PNG data address, with where its top-left, top-right and bottom-left corners lie in world units at rest, so it can be laid under the draft.", read_only=True, own_state=True)
+def mesh_texture(_doc) -> dict:
+    with character._lock:
+        png, corners = character.native_call(character.current().mesh_texture, 1024)
+    return {"image": "data:image/png;base64," + base64.b64encode(png).decode("ascii"), "corners": [[round(x, 4), round(y, 4)] for x, y in corners]}
 
 
 @command("mesh.move", "Move Vertices", "Move vertices of the draft by dx, dy in world units.", params=(Param("vertices", "array", "Vertex indices.", True), Param("dx", "number", "Across.", True), Param("dy", "number", "Up.", True)), own_state=True)

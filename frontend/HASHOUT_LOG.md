@@ -2,6 +2,26 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The open items of 0.14.0, swaps, an ease per key · 0.15.0 (ui/layer-thumbs.ts, ui/character-view.ts, ui/properties-panel.ts, ui/layer-tools.ts, ui/mesh-panel.ts, ui/stage.ts, ui/status.ts, ui/panel-dock.ts, ui/home.ts, ui/tl-transport.ts, ui/tl-keys.ts, ui/keymap.ts, ui/menu.ts, app.ts, io/character.ts)
+
+Thumbnails: every Layers row has a 22 px thumbnail cell from the first paint, groups included, so a picture arriving never moves a row. `layer-thumbs.ts` asks `character.part_image` (48 px) only for part rows an IntersectionObserver sees within 160 px of the view, one request at a time, and keeps the data URLs per character; `thumbsFor(key)` drops them when another character opens.
+
+Properties takes a part's blend, opacity and Edit in FormVis: `propsLayerSlot()` is the section `layer-tools.ts` fills, the same nodes that sat in a bar over Layers, moved once at start, so Layers keeps a steady height and nothing is shown twice. The Swap section under it lists the other open tabs and, from `character.tree` with that tab, its groups and parts; the one with the picked layer's id is chosen first. Options are replaced only when the tab list changes (`data-key`) or another tab is picked. The result sentence has a reserved line.
+
+Texture view: the draft svg holds one hidden `image` from the start. `mesh.texture` gives the picture and where its three corners lie in world units; `paintDraft` maps them to the screen and sets `matrix(tr - tl, bl - tl, tl)` on the 1 by 1 image, the same pass that places the vertices, so it never lags a pan. While it shows, `is-textured` fades the character's canvases to a quarter. The Picture toggle is kept under `formavatar.meshPicture`.
+
+Status bar: FormVis's zoom group and the five tool toggles are `data-cmd` buttons, which `app.ts` runs; a second click handler made each run twice and the toggles flipped back, so there is none. The Stage dispatches `formavatar:stage-zoom` when its zoom changes and listens for `formavatar:stage-zoom-to`, so the field and the Stage never call each other. Every status item has its own explicit grid column, which keeps rev and version on the one row; under 1180 px the document line goes.
+
+Panels: minimize folds a group to its head and gives its flex to the others (`Dock.sized`), double-clicking the head does the same, and the snapshot keeps `min`. Close and minimize are hidden in the centre column, and minimize in floating and bottom groups.
+
+Space: the keydown for Space only remembers the command; keyup runs it, unless the Stage marked `data-space-used` for a pan or zoom while it was held, or a dialog is open.
+
+Lighter reload: `clip_set` and `clip_removed` are out of the Stage's reload set, since clips play from `clip.table`; a clip edit while paused re-samples the playhead in place (`sampleAt`). `swapped` joins `reordered` as a whole-tree change in the character store and the Stage.
+
+Ease per key: the five Timeline commands send the selected keys to `clip.ease_keys`; they are enabled only while keys are selected. E and Shift+E are defaults in `keymap.ts`, so they show in the menus and the shortcut editor, and plain letters are ignored in fields as K and R are.
+
+The offline demos under `demo/` and `demos/` reuse `styles/tokens.css`, `controls.css`, `scrollbars.css`, `pose.css` and `ui/icons.ts` from here; see `demo/HASHOUT_LOG.md`.
+
 ## Export that reopens, playback that resumes, keys for every command, the owner's icon · 0.14.0 (ui/export-dialog.ts, ui/tl-transport.ts, ui/stage.ts, ui/keymap.ts, ui/commands.ts, ui/shortcut-editor.ts, ui/help.ts, ui/menu.ts, ui/native-menu.ts, ui/command-palette.ts, ui/topbar.ts, ui/preferences.ts, ui/tl-keys.ts, ui/tl-layout.ts, ui/tl-track.ts, ui/mesh-panel.ts, ui/looks-panel.ts, ui/character-view.ts, ui/panel-dock.ts, app.ts, public/splash.html, public/brand, styles/*)
 
 The owner, at 0.13.0: Export worked once and then would not open, pause then play started over, Mod+S did nothing and most commands had no keys, and the F stand-in was to give way to the owner's icon. PARITY_PLAN_0.14.0.md in the sidecar holds the plan.

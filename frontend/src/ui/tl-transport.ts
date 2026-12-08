@@ -339,6 +339,7 @@ onTimeline(({ head, body, stage }) => {
     const name = s.current?.name ?? '';
     if (name !== current) { current = name; pause(); release(); table = null; setTime(0); }
     else if (isPlaying()) void refreshTable();
+    else if (name) sampleAt(time());
     paintClock(time());
   });
   onTime(paintClock);

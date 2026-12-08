@@ -58,6 +58,7 @@ export const ICONS: Record<string, string> = {
   record: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="6"/></svg>',
   loop: s('<path d="M17 3.5l3 3-3 3"/><path d="M4 11.5v-1a4 4 0 0 1 4-4h12"/><path d="M7 20.5l-3-3 3-3"/><path d="M20 12.5v1a4 4 0 0 1-4 4H4"/>'),
   key: s('<path d="M12 4l7 8-7 8-7-8z"/>'),
+  curve: s('<path d="M4 19.5c7 0 9-15 16-15"/><circle cx="4" cy="19.5" r="1.2"/><circle cx="20" cy="4.5" r="1.2"/>'),
   magnet: s('<path d="M6 4v8a6 6 0 0 0 12 0V4"/><path d="M6 8h3M15 8h3M9 4v8a3 3 0 0 0 6 0V4"/>'),
   lock: s('<rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>'),
   unlock: s('<rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 6.8-1.2"/>'),

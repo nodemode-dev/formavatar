@@ -1,0 +1,11 @@
+.vo-sources { display: grid; gap: var(--space-2); padding: 0 var(--space-2); }
+.vo-sources .ui-btn { justify-content: flex-start; }
+.vo-src.is-active { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-ink); }
+.vo-reader { margin: 0 var(--space-2); }
+.vo-level { height: 6px; margin: 0 var(--space-2) var(--space-2); overflow: hidden; border-radius: var(--radius-pill); background: var(--surface-raised); }
+.vo-level-fill { display: block; height: 100%; background: var(--accent-color); transform: scaleX(0); transform-origin: left; will-change: transform; }
+.vo-meters { display: grid; grid-template-columns: 1fr 1fr; gap: 4px var(--space-3); padding: 0 var(--space-2); }
+.vo-meter { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; gap: var(--space-2); height: 16px; }
+.vo-meter-name { color: var(--text-muted); font-family: var(--font-mono); font-size: var(--fs-11); }
+.vo-meter-track { height: 4px; overflow: hidden; border-radius: var(--radius-pill); background: var(--surface-raised); }
+.vo-meter-fill { display: block; height: 100%; background: var(--accent-color); transform: scaleX(0); transform-origin: left; will-change: transform; }

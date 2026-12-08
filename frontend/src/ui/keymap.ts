@@ -23,6 +23,8 @@ export const DEFAULT_KEYS: Record<string, string> = {
   'w:timeline.loop': 'Shift+L',
   'w:timeline.slower': 'Shift+[',
   'w:timeline.faster': 'Shift+]',
+  'w:timeline.ease_in_out': 'E',
+  'w:timeline.ease_clear': 'Shift+E',
   'w:workspace.animate': 'Alt+1',
   'w:workspace.layers_and_mesh': 'Alt+2',
   'w:workspace.character': 'Alt+3',

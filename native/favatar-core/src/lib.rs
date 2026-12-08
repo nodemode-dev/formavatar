@@ -6,8 +6,10 @@ mod humanoid;
 mod mesh;
 mod meshedit;
 mod parts;
+mod picture;
 mod render;
 mod rig;
+mod swap;
 mod voice;
 
 use catchlight_core::extension::register_official;

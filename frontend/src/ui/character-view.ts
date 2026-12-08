@@ -5,6 +5,7 @@ import { commands } from './commands';
 import { openExport } from './export-dialog';
 import { PANELS_RESET } from './preferences';
 import { icon } from './icons';
+import { thumbRow, thumbsFor, watchThumbs } from './layer-thumbs';
 import { runCommand } from './run';
 import { Dock, WORKSPACES } from './panel-dock';
 import { Stage } from './stage';
@@ -13,7 +14,7 @@ const VIEW = `<div class="ui-char-head"><h1 class="ui-char-title">No character</
 <div class="ui-char-tools"><button class="ui-btn ui-btn-ghost ui-char-formvis" type="button" title="Open the FormVis document this character was rigged from, to change its parts" hidden>${icon('layers')}<span>Open in FormVis</span></button><button class="ui-btn ui-btn-ghost ui-char-again" type="button" title="Rig again from the source, after changing it; edits made here since are not kept" hidden><span>Rig Again</span></button><button class="ui-btn ui-btn-ghost ui-char-export" type="button" title="Send to FormVFX or FormCut, or export a video, frames, a still, a .clm file or a web page" hidden>${icon('export')}<span>Export</span></button><button class="ui-icon-btn ui-char-undo" type="button" title="Undo the last character edit" aria-label="Undo the last character edit" disabled>${icon('undo')}</button><button class="ui-icon-btn ui-char-redo" type="button" title="Redo the character edit" aria-label="Redo the character edit" disabled>${icon('redo')}</button></div></div>
 <div class="ui-char-work ui-char-dock-host"></div>`;
 
-const LAYERS = `<div class="ui-panel-layers"><div class="ui-layer-bar" hidden></div><div class="ui-char-scroll" hidden><ol class="ui-char-tree" aria-label="Layers, in drawing order"></ol></div></div>`;
+const LAYERS = `<div class="ui-panel-layers"><div class="ui-char-scroll" hidden><ol class="ui-char-tree" aria-label="Layers, in drawing order"></ol></div></div>`;
 const WORKSPACE_TABS = `<div class="ui-segmented ui-char-workspaces" role="tablist" aria-label="Workspace"></div>`;
 
 export interface CharacterParts { stage: Stage; pose: HTMLElement; faces: HTMLElement; motion: HTMLElement; voice: HTMLElement; layers: HTMLElement; tree: HTMLElement; work: HTMLElement; timeline: HTMLElement; dock: Dock }
@@ -25,7 +26,7 @@ export function onCharacterView(fn: (p: CharacterParts) => void): void {
   else waiting.push(fn);
 }
 
-const ROW = `<li class="ui-char-row"><button class="ui-icon-btn ui-char-eye" type="button"></button><span class="ui-char-name" spellcheck="false"></span><span class="ui-char-kind"></span><button class="ui-icon-btn ui-char-lock" type="button"></button></li>`;
+const ROW = `<li class="ui-char-row"><button class="ui-icon-btn ui-char-eye" type="button"></button><span class="ui-char-thumb" aria-hidden="true"></span><span class="ui-char-name" spellcheck="false"></span><span class="ui-char-kind"></span><button class="ui-icon-btn ui-char-lock" type="button"></button></li>`;
 
 function depths(nodes: CharacterNode[]): Map<string, number> {
   const out = new Map<string, number>();
@@ -75,6 +76,7 @@ onShellMounted(({ hosts }) => {
     setClass(exporting, 'ui-topbar-export', true);
   }
   const scroll = q(layersPanel, '.ui-char-scroll');
+  watchThumbs(scroll);
   const tree = q<HTMLOListElement>(layersPanel, '.ui-char-tree');
   let editing: string | null = null;
   let nodes: CharacterNode[] = [];
@@ -92,10 +94,14 @@ onShellMounted(({ hosts }) => {
     setHidden(exporting, !s.open);
     setHidden(scroll, !s.open);
     const depth = depths(v.nodes);
+    thumbsFor(s.open ? `${s.tab ?? ''}|${s.path ?? ''}|${s.name ?? ''}` : '');
     patchList<CharacterNode>(tree, v.nodes, {
       key: (n) => n.id,
       create: () => el(ROW),
-      update: (row, n) => { if (v.whole || v.changed.has(n.id)) fill(row, n, depth.get(n.id) ?? 0, editing === n.id); },
+      update: (row, n) => {
+        if (v.whole || v.changed.has(n.id)) fill(row, n, depth.get(n.id) ?? 0, editing === n.id);
+        thumbRow(row, n.id, n.kind);
+      },
     });
   };
 

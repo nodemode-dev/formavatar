@@ -1,0 +1,22 @@
+.demo-bottom { display: grid; grid-template-rows: 44px minmax(0, 1fr); }
+.an-bar { display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-3); border-bottom: var(--line-w) solid var(--line-1); }
+.an-time { min-width: 76px; color: var(--accent-color); font-family: var(--font-mono); font-size: var(--fs-14); font-variant-numeric: tabular-nums; }
+.an-ease-field { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-muted); font-size: var(--fs-12); }
+.an-ease { height: var(--ctl-sm); padding: 0 var(--space-2); border: var(--line-w) solid var(--line-2); border-radius: var(--radius); background: var(--surface-field); color: var(--text-primary); font: inherit; font-size: var(--fs-12); }
+.an-ease:disabled { opacity: 0.45; }
+.an-spacer { flex: 1; }
+
+.an-body { display: grid; grid-template-columns: 180px minmax(0, 1fr); min-height: 0; overflow: auto; }
+.an-names { padding-top: 22px; border-right: var(--line-w) solid var(--line-1); }
+.an-name { height: 17px; padding: 0 var(--space-3); overflow: hidden; color: var(--text-secondary); font-size: var(--fs-11); line-height: 17px; text-overflow: ellipsis; white-space: nowrap; }
+.an-track { position: relative; margin: 0 var(--space-4) 0 var(--space-3); cursor: text; touch-action: none; }
+.an-ruler { position: relative; height: 22px; border-bottom: var(--line-w) solid var(--line-1); }
+.an-ruler > span { position: absolute; top: 4px; color: var(--text-muted); font-family: var(--font-mono); font-size: var(--fs-11); transform: translateX(-50%); }
+.an-lane { position: relative; height: 17px; border-bottom: var(--line-w) solid var(--line-0); }
+.an-key-dot { position: absolute; top: 3px; width: 10px; height: 10px; margin-left: -5px; border: var(--line-w) solid var(--surface-0); background: var(--accent-color); transform: rotate(45deg); cursor: grab; }
+.an-key-dot[data-ease="linear"] { border-radius: 0; }
+.an-key-dot[data-ease="hold"] { background: var(--text-secondary); }
+.an-key-dot[data-ease="in"], .an-key-dot[data-ease="out"], .an-key-dot[data-ease="in_out"] { border-radius: 50% 0; }
+.an-key-dot[data-ease="back"] { border-radius: 50%; }
+.an-key-dot.is-selected { outline: 2px solid var(--text-primary); outline-offset: 1px; }
+.an-head { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; margin-left: -1px; background: var(--accent-color); pointer-events: none; will-change: transform; }

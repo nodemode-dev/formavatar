@@ -2,6 +2,14 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Swaps between tabs, an ease per key, pictures as data URLs · 0.15.0 (app/character/service.py, app/cmd/commands/character.py, app/cmd/commands/mesh.py, app/clip/service.py, app/cmd/commands/clip.py)
+
+`service.other_character(tab)` hands a command another open tab's Character without switching to it, and refuses the active tab, which the native swap cannot borrow twice. `character.swap_group` checks the target is unlocked, then runs through `service.edit`, so it is one undo step with the change name `swapped`, which the window treats as a whole-tree change. `character.tree` takes the same `tab`, read-only, so the window can list what to take.
+
+`clip.ease_keys` gives the span after a key its own shape whatever its lane's interpolation, because catchlight's lanes have one interpolation each and no per-key ease. It writes the span as a key a frame, replacing the keys inside it; the shapes (cubic in, out and in-out, a back overshoot) are the demo's too. With one key picked on a lane the span ends at the next key, or past a run of keys one frame apart, which is how an eased span reads back, so easing again replaces it and `none` takes the run out. With two or more picked on a lane, the spans run between them. A span shorter than two frames is skipped, and a call that eased nothing is refused with a sentence.
+
+`character.part_image` and `mesh.texture` return the native PNG as a `data:image/png;base64` URL, which the window puts straight into an `img` or SVG `image` with no second request.
+
 ## The clip's frame table and a GPU asked once · 0.14.0 (app/clip/service.py, app/cmd/commands/clip.py, app/character/service.py)
 
 `clip.table` samples a clip with the native `sample_clip`, the same call as `clip.sample`, at every `step` frames: `step` keeps the table at most 60 rows a second and 20,000 rows, and the last frame is always a row. The result is `columns` (kind and target per lane, in the order the sampler first gave them) and `rows`; a column that first appears after frame 0 back-fills the earlier rows with its first value, which does not happen while every lane is sampled on every frame. The window plays from this table by its own clock because the web player's `play(clip)` has no seek (0.13.0's transport restarted at 0 on every play). A 120 s clip at 240 fps is 7,201 rows and comes back in under a second here.

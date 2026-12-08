@@ -2,6 +2,34 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.15.0
+
+The Form family's repository setup and README, the items 0.14.0 left open, part swaps between characters, an ease per key, and three offline demos.
+
+For the person using it:
+
+- Layers shows a thumbnail of each part's own picture, loaded as rows come into view.
+- A part's blend mode, opacity and Edit in FormVis are in Properties, under Layer, beside its name and colour, instead of a bar above Layers.
+- While a part's mesh is edited, its picture lies under the triangles at its true place and the rest of the character fades, so the mesh can follow the drawing's edge. The Picture button in the Mesh panel turns it off and on.
+- The status bar has a zoom group (out, a percent to type, in, fit) and the Stage's five view toggles, and says the character's parts, clip, rate and length.
+- Every side panel's title bar has minimize and close. A minimized panel folds to its title (or double-click the title) and gives its room to the rest; the layout keeps it.
+- Swap: in Properties, pick another open character and one of its groups or parts, and Swap in replaces the picked layer with a copy, in the same place, with its pictures, looks and the bindings whose params this character has too. Undo takes it back.
+- Ease per key: select keys on the Timeline and choose Ease Keys In, Out, In and Out, with Overshoot, or Clear Key Ease from the Character menu. E eases in and out, Shift+E clears. The span after each key runs to its lane's next key, or between two selected keys on a lane, whatever the lane's own ease.
+- Space plays and pauses when it is let go, and not at all when it was held to pan or zoom the Stage.
+- Home's header carries the FormAvatar icon.
+- Three offline demos that open from `file://` with no install: Perform (`demo/`), Animate with an ease per key (`demos/animate/`) and Voice with lip sync (`demos/voice/`), all on the real catchlight player.
+
+For developers:
+
+- New commands: `character.swap_group` (another tab's group or part in place of one here; physics on it is left out), `character.part_image` (a part's own picture as a small PNG), `mesh.texture` (the draft part's picture with where its corners lie) and `clip.ease_keys` (in, out, in_out, back, none). `character.tree` takes a `tab` to list another open character's nodes.
+- catchlight's lanes interpolate per lane, so `clip.ease_keys` writes an eased span as a key a frame; a run of keys one frame apart is found again as one span, so easing again replaces it and none clears it.
+- A clip edit no longer reloads the Stage's character; the window plays clips from `clip.table` and samples the pose at the playhead in place.
+- `native/favatar-core/src/swap.rs` copies a subtree between models: parts are rebuilt from their shared mesh with their look, textures added afresh, the source's ids kept where free, and deform and scalar bindings copied cell by cell.
+- `image` 0.25.10 (PNG and TGA, already in the tree through catchlight) is a direct dependency for `part_image` and `mesh_texture`.
+- The repository has the family's setup: `.github/CODEOWNERS`, the wiki workflow and `.docs/wiki`, `.docs/BRANCHING.md`, `assets/app-icon`, and a README in the family's structure with screenshots in `docs/images`.
+- `scripts/demo_packs.py` writes the demos' data packs; `node demo/build.mjs` builds the three pages with the window's own Vite.
+- Studied from the family (spec/PROVENANCE.md B22): FormVis's README structure and wiki workflow, FormVFX's demo build.
+
 ## 0.14.0
 
 Export that opens every time, playback that resumes where it paused, a key for every command you can change, and FormAvatar's own icon.

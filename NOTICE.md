@@ -39,6 +39,7 @@ FormAvatar's character runtime is catchlight (https://github.com/hyperlogue/catc
 | catchlight-wgpu 0.8.0, default features off (no GPU profiler) | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: drawing frames headless for export |
 | wgpu 30.0.2 (with naga, wgpu-core, wgpu-hal and their crates) | MIT OR Apache-2.0 | `native/favatar-core/Cargo.toml`: the GPU behind export, on Vulkan, Metal or DX12 |
 | pollster 1.0.3, glam 0.33.12, png 0.18.1 | Apache-2.0 OR MIT, MIT OR Apache-2.0, MIT OR Apache-2.0 | `native/favatar-core/Cargo.toml`: waiting on the GPU, world points, writing PNG frames (all already in the tree through catchlight) |
+| image 0.25.10, default features off, PNG and TGA only | MIT OR Apache-2.0 | `native/favatar-core/Cargo.toml` from 0.15.0: decoding a part's picture for Layers' thumbnails and the Mesh panel's picture under the triangles (already in the tree through catchlight, so no new crate) |
 | spade 2.15.1 (through catchlight-editor-core) | MIT OR Apache-2.0 | linked into the native module |
 | inochi2d, nijilive, inox2d (through catchlight) | BSD-2-Clause | texts in `LICENSES/catchlight-THIRD-PARTY-NOTICES.txt` |
 | inmath (through catchlight) | MIT | text in `LICENSES/catchlight-THIRD-PARTY-NOTICES.txt` |

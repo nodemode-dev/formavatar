@@ -2,6 +2,14 @@
 
 Why the native character module is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## A group swapped in from another character is rebuilt, not cloned · 0.15.0 (src/swap.rs, src/character.rs)
+
+`swap_group(other, source, target)` copies `source`'s subtree out of another open Character into this one in place of `target`, as one undo step. A node cloned out of another model would carry that model's texture ids, which `add_node_with_id` refuses (`check_node_refs`), and its masks and slots point at nodes that are not here, so each node is rebuilt: a part from `ModelPart::new(shared_mesh)` with its opacity, blend, tints and mask threshold copied, then its albedo added afresh with `add_texture`; a composite from `ModelComposite::new()` with its public fields; groups and mesh groups as they are. Masks and slots are left behind, and motion responses (physics) with everything under them, since their inputs name params and nodes of the other model. The source's node ids are kept where they are free here, so a swap of `topwear` for `topwear` leaves the id the window and any mapping know; a taken id gets a generated one from a `SeededHex` seeded by both ids and the node count. The first node goes back to the target's place among its siblings with `reorder`. Bindings follow a node only when every param they are driven by exists here: positions are normalised, so they copy as they are, then every cell (`set_deform_vertices` or `set_binding_key`) and the interpolation; a binding that the model refuses is deleted and counted as left out. The Python side refuses a swap from the tab being changed, since PyO3 cannot borrow one Character as both `&mut self` and the other.
+
+## A part's picture, decoded once and small · 0.15.0 (src/picture.rs, src/character.rs, src/meshedit.rs)
+
+`part_png(model, id, max)` decodes a part's albedo (PNG or TGA, as catchlight stores them) with `image` 0.25.10, features PNG and TGA only, shrinks it to a side clamped to 16 to 2048, takes premultiplied alpha back to straight so the browser draws it without dark fringes, and encodes it with `render::encode_png`. `part_image` serves Layers' thumbnails. `mesh_texture` serves the texture view under a mesh draft: the draft keeps, from `begin`, where the texture's three corners (0,0), (1,0) and (0,1) lie in world units, worked out by `UvMap::fit(verts, uvs)` and `local`, so the window can lay the picture under the draft with one affine transform; a part whose uvs do not fit an affine map is refused with `custom_mapping`.
+
 ## The vertex ceiling is refused at the edit · 0.14.0 (src/character.rs)
 
 `mesh_op` checks the draft after an `add`, `contour` or `grid`: past `mesh::MAX_VERTICES` (65,536) the step is undone and refused with `mesh_too_large` and a sentence. Before, the step stayed in the draft and `meshedit::view` refused every later read, so the draft could not be drawn or undone from the window.

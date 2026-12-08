@@ -71,6 +71,16 @@ def switch(tab_id: str) -> dict:
     return state()
 
 
+def other_character(tab_id: str):
+    with _lock:
+        tab = next((t for t in _tabs if t["id"] == tab_id and t["open"]["character"] is not None), None)
+        if tab is None:
+            raise CommandError("There is no open character %s; character.tabs lists them." % tab_id)
+        if tab["id"] == _active["id"]:
+            raise CommandError("Pick another open character to take the group from, not the one being changed.")
+        return tab["open"]["character"]
+
+
 def _open_tab_with(path: str | None, project: str | None) -> bool:
     key, value = ("project", project) if project else ("path", path)
     if not value:

@@ -260,6 +260,68 @@ def paste_keys(name: str, keys: list, at: int) -> dict:
     return _put(clip, "clip_set")
 
 
+SHAPES = {
+    "in": lambda t: t * t * t,
+    "out": lambda t: 1 - (1 - t) ** 3,
+    "in_out": lambda t: 4 * t * t * t if t < 0.5 else 1 - (-2 * t + 2) ** 3 / 2,
+    "back": lambda t: 1 + 2.70158 * (t - 1) ** 3 + 1.70158 * (t - 1) ** 2,
+    "none": None,
+}
+
+
+def _span_end(frames: list, start: int) -> int | None:
+    """The lane's next key, or the far end of a run of a key a frame, which is how an eased span is written."""
+    later = [f for f in frames if f > start]
+    if not later:
+        return None
+    end = later[0]
+    if end != start + 1:
+        return end
+    for f in later[1:]:
+        if f != end + 1:
+            break
+        end = f
+    return end
+
+
+def ease_keys(name: str, keys: list, shape: str) -> dict:
+    """Ease the span after each picked key: the keys inside it are replaced with the shape, one a frame, so a lane's own
+    interpolation still applies elsewhere. With two keys picked on a lane the span runs between them; none clears it."""
+    if shape not in SHAPES:
+        raise CommandError("A key ease is one of %s." % ", ".join(SHAPES))
+    clip = get(name)
+    picked = _picked(clip, keys)
+    if not picked:
+        raise CommandError("Pick a key to ease from.")
+    lanes: dict[int, list] = {}
+    for lane, frame in picked:
+        lanes.setdefault(id(lane), [lane, []])[1].append(frame)
+    spans = 0
+    for lane, chosen in lanes.values():
+        chosen = sorted(set(chosen))
+        frames = sorted(k["frame"] for k in lane["keyframes"])
+        starts = chosen[:-1] if len(chosen) > 1 else chosen
+        ends = chosen[1:] if len(chosen) > 1 else [_span_end(frames, chosen[0])]
+        values = {k["frame"]: k["value"] for k in lane["keyframes"]}
+        for start, end in zip(starts, ends):
+            if end is None or end - start < 2:
+                continue
+            for f in [f for f in values if start < f < end]:
+                del values[f]
+            curve = SHAPES[shape]
+            if curve is not None:
+                a, b = values[start], values[end]
+                for f in range(start + 1, end):
+                    values[f] = round(a + (b - a) * curve((f - start) / (end - start)), 6)
+            spans += 1
+        lane["keyframes"] = [{"frame": f, "value": v} for f, v in sorted(values.items())]
+    if not spans:
+        raise CommandError("There is no span to ease: a picked key needs a later key on its lane at least two frames on.")
+    out = _put(clip, "clip_set")
+    out["eased"] = {"spans": spans, "shape": shape}
+    return out
+
+
 def remove_lane(name: str, kind: str, target: str) -> dict:
     clip = get(name)
     lane = _lane(clip, kind, target, False)

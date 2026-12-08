@@ -40,7 +40,7 @@ ${NAV_ITEM('trash', 'trash', 'Trash', 'trash')}
 <div class="ui-home-main">
 <div class="ui-home-back"><button class="ui-btn" type="button" data-home-act="back" disabled>${icon('chevronLeft')}<span class="ui-home-back-label">Back to the Stage</span></button><span class="ui-home-open" aria-label="Also open"><span class="ui-note ui-home-open-label">Also open</span></span></div>
 <div class="ui-home-page" data-page="start">
-<div class="ui-home-head"><div><h1 class="ui-home-title">FormAvatar</h1><p class="ui-home-sub">2.5D characters made layer by layer in FormVis, rigged, animated and given a voice here.</p></div>
+<div class="ui-home-head ui-home-brand"><img class="ui-home-mark" src="/brand/formavatar-icon.png" width="56" height="56" alt=""><div><h1 class="ui-home-title">FormAvatar</h1><p class="ui-home-sub">2.5D characters made layer by layer in FormVis, rigged, animated and given a voice here.</p></div>
 <div class="ui-home-actions"><button class="ui-btn" type="button" data-home-act="open">${icon('folder')}<span>Open project...</span></button></div></div>
 <div class="ui-home-hero"><span class="ui-home-hero-icon">${icon('layers')}</span>
 <div class="ui-home-hero-text"><div class="ui-home-hero-title">Start from FormVis</div><div class="ui-home-hero-sub">Make your character in FormVis, one layer for each part that moves, then rig the FormVis document here. A layered PSD or a folder of layers works too, under Other ways in.</div></div>

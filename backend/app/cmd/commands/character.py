@@ -1,3 +1,5 @@
+import base64
+
 from app.character import service
 from app.cmd.registry import CommandError, Param, command
 
@@ -74,12 +76,14 @@ def summary(_doc) -> dict:
 @command(
     "character.tree",
     "Character Tree",
-    "List the open character's nodes in drawing order, each with its id, name, kind, parent, whether it is enabled and its z order.",
+    "List the open character's nodes in drawing order, each with its id, name, kind, parent, whether it is enabled and its z order; or those of the character in another tab.",
+    params=(Param("tab", "string", "Another open character's tab id, as character.tabs lists it; the open character when omitted.", False, 16),),
     read_only=True,
     own_state=True,
 )
-def tree(_doc) -> dict:
-    return {"nodes": [dict(row) for row in service.current().tree()]}
+def tree(_doc, tab: str | None = None) -> dict:
+    character = service.other_character(tab) if tab else service.current()
+    return {"nodes": [dict(row) for row in character.tree()]}
 
 
 @command(
@@ -462,6 +466,21 @@ NODE = Param("node", "string", "The node's id, as character.tree lists it.", Tru
 
 
 @command(
+    "character.part_image",
+    "Part Picture",
+    "Read one part's own picture as a PNG data address no larger than size pixels on its longer side, with the picture's full width and height. Layers shows these as thumbnails.",
+    params=(NODE, Param("size", "integer", "The longer side at most, 16 to 1024 pixels; 64 when left out.", False)),
+    read_only=True,
+    own_state=True,
+)
+def part_image(_doc, node: str, size=64) -> dict:
+    side = max(16, min(1024, int(size or 64)))
+    with service._lock:
+        png, width, height = service.native_call(service.current().part_image, node, side)
+    return {"node": node, "image": "data:image/png;base64," + base64.b64encode(png).decode("ascii"), "width": width, "height": height}
+
+
+@command(
     "character.set_opacity",
     "Set Part Opacity",
     "Set how opaque one part of the open character draws, 0 to 1. Undo takes it back.",
@@ -508,6 +527,24 @@ def move_node(_doc, node: str, index: int) -> dict:
     if index < 0:
         raise CommandError("A place is 0 or more.")
     return {"node": node, "index": service.edit("reordered", "move_node", node, index, node=node)}
+
+
+@command(
+    "character.swap_group",
+    "Swap Group from Another Character",
+    "Replace one group of the open character with a copy of a group from another open character, in the same place among its siblings: its parts, meshes, pictures, looks, and the bindings whose params the open character also has. Physics on the copied group is left out. Undo takes it back.",
+    params=(
+        Param("tab", "string", "The other character's tab id, as character.tabs lists it.", True, 16),
+        Param("source", "string", "The group's id in the other character, as character.tree lists it there.", True, 200),
+        Param("target", "string", "The id of the group or part to replace in the open character.", True, 200),
+    ),
+    own_state=True,
+)
+def swap_group(_doc, tab: str, source: str, target: str) -> dict:
+    service.unlocked(target)
+    other = service.other_character(tab)
+    root, nodes, bindings, skipped = service.edit("swapped", "swap_group", other, source, target, node=target)
+    return {"node": root, "replaced": target, "nodes": nodes, "bindings": bindings, "skipped_bindings": skipped}
 
 
 @command(

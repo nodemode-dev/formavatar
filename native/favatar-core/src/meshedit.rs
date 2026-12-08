@@ -5,7 +5,7 @@
 
 use catchlight_core::geometry::EvaluatedGeometry;
 use catchlight_core::{Model, ModelNodeKind, NodeId, Puppet};
-use catchlight_editor_core::{AlphaMask, MeshDraft, ModelMeshExt};
+use catchlight_editor_core::{AlphaMask, MeshDraft, ModelMeshExt, UvMap};
 use pyo3::PyResult;
 
 use crate::error::refused;
@@ -105,6 +105,9 @@ pub struct Edit {
     pub node: NodeId,
     pub draft: MeshDraft,
     pub map: Affine,
+    /// Where the part's texture lies in world units at rest: its top-left, top-right and bottom-left corners;
+    /// `None` when the mesh's texture mapping is not the plain one the tracer makes.
+    pub corners: Option<[[f32; 2]; 3]>,
 }
 
 /// The draft's vertices in world units, its triangles and its constraint edges.
@@ -143,10 +146,14 @@ pub fn begin(model: &Model, id: &NodeId) -> PyResult<Edit> {
     let posed = seen.mesh(id).map_err(|why| refused("no_mesh", why))?;
     let world: Vec<[f32; 2]> = posed.vertices().map(|v| [v.world.x, v.world.y]).collect();
     let rest: Vec<[f32; 2]> = mesh.verts.as_chunks::<2>().0.to_vec();
+    let map = Affine::fit(&rest, &world);
+    let corners = UvMap::fit(&mesh.verts, &mesh.uvs)
+        .map(|uv| [[0.0, 0.0], [1.0, 0.0], [0.0, 1.0]].map(|c| map.apply(uv.local(c))));
     Ok(Edit {
         node: id.clone(),
         draft,
-        map: Affine::fit(&rest, &world),
+        map,
+        corners,
     })
 }
 

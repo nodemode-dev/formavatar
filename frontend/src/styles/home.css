@@ -26,6 +26,9 @@
 .ui-home-main { min-width: 0; min-height: 0; overflow-y: auto; padding: var(--space-6) var(--space-8) var(--space-8); }
 .ui-home-page[hidden] { display: none; }
 .ui-home-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
+.ui-home-brand { justify-content: flex-start; align-items: center; }
+.ui-home-brand > div:not(.ui-home-actions) { flex: 1 1 auto; min-width: 0; }
+.ui-home-mark { display: block; flex: none; width: 56px; height: 56px; margin: -4px 0 -4px -6px; }
 .ui-home-title { margin: 0; color: var(--text-primary); font-size: var(--fs-18); font-weight: var(--fw-bold); }
 .ui-home-sub { margin: var(--space-1) 0 0; color: var(--text-muted); font-size: var(--fs-13); }
 .ui-home-actions { display: flex; gap: var(--space-2); flex: none; }
