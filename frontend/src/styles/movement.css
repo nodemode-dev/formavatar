@@ -14,7 +14,9 @@
 .ui-look-row { display: grid; grid-template-columns: 84px 30px minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); height: var(--ctl-md); }
 .ui-look-shape { grid-template-columns: 84px minmax(0, 1fr) auto; }
 .ui-look-label { color: var(--text-secondary); font-size: var(--fs-12); }
-.ui-look-row.is-off .ui-look-swatch { opacity: 0.45; }
+.ui-look-row.is-off .ui-look-swatch { background: linear-gradient(to top right, transparent calc(50% - 1px), var(--text-muted) calc(50% - 1px), var(--text-muted) calc(50% + 1px), transparent calc(50% + 1px)), var(--surface-1); }
+.ui-look-row.is-off .ui-look-swatch::-webkit-color-swatch { opacity: 0; }
+.ui-look-row.is-off .ui-look-swatch::-moz-color-swatch { opacity: 0; }
 .ui-look-swatch { width: 28px; height: 22px; padding: 0; border: var(--line-w) solid var(--line-2); border-radius: var(--radius-sm); background: none; cursor: pointer; }
 .ui-look-save { display: flex; gap: var(--space-1); margin-top: var(--space-2); }
 .ui-look-save .ui-input { flex: 1; }

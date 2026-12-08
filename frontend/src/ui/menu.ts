@@ -3,6 +3,7 @@ import { catalogue, type CatalogueCommand } from '../io/catalogue';
 import { commands, keyCaps, keyLabel, type WindowCommand } from './commands';
 import { el, patchList, q, setAttr, setHidden, setHtml, setText, setTitle } from './dom';
 import { icon } from './icons';
+import { keysFor, onKeys } from './keymap';
 import { barFloor, menuCap, MORE_PILL, moreHint } from './menu-fit';
 import { invoke } from './run';
 
@@ -18,15 +19,26 @@ function fill(node: HTMLElement, item: Item): void {
   (node as HTMLButtonElement).disabled = !item.enabled;
 }
 
-const fromEngine = (c: CatalogueCommand): Item => ({ key: `engine:${c.name}`, label: c.params.length ? `${c.title}...` : c.title, meta: '', icon: 'command', why: c.summary, enabled: true, run: () => invoke(c) });
-const fromWindow = (c: WindowCommand): Item => ({ key: `window:${c.id}`, label: c.title, meta: keyLabel(c.keys), icon: c.icon, why: c.summary, enabled: commands.enabled(c), run: () => { commands.run(c.id); }, keys: c.keys });
+const ENGINE_ICONS: Record<string, string> = {
+  'project.open': 'open', 'character.open': 'open', 'project.save': 'save', 'character.save': 'save', 'take.import': 'folder',
+  'character.close': 'close', 'clip.new': 'add', 'clip.duplicate': 'duplicate', 'character.reset': 'reset', 'character.check': 'check',
+  'motion.add': 'pose', 'look.apply': 'character', 'character.add_standard_visemes': 'voice', 'rig.again': 'layers', 'rig.open_in_formvis': 'export',
+};
+const fromEngine = (c: CatalogueCommand): Item => {
+  const keys = keysFor(`e:${c.name}`);
+  return { key: `engine:${c.name}`, label: c.params.length ? `${c.title}...` : c.title, meta: keyLabel(keys), icon: ENGINE_ICONS[c.name] ?? 'command', why: c.summary, enabled: true, run: () => invoke(c), keys };
+};
+const fromWindow = (c: WindowCommand): Item => {
+  const keys = commands.keysOf(c);
+  return { key: `window:${c.id}`, label: c.title, meta: keyLabel(keys), icon: c.icon, why: c.summary, enabled: commands.enabled(c), run: () => { commands.run(c.id); }, keys };
+};
 const SEP: Item = { key: 'sep', label: '', meta: '', icon: '', why: '', enabled: false, run: () => undefined };
 
 /** The family's menu bar: each name opens its own menu of window commands (w:) and engine commands (e:), in the order
  *  FormVis and FormDeck use; Commands lists every engine command, as the single menu did before 0.12.0. A reference to a
  *  command that is not there (a part not loaded yet) is left out rather than shown dead. */
 export const MENUS: Record<string, string[]> = {
-  File: ['w:view.home', 'w:view.stage', 'e:project.open', 'e:character.open', '-', 'w:rig.open', 'e:take.import', '-', 'e:project.save', 'e:character.save', '-', 'w:export.open', '-', 'e:character.close', '-', 'w:preferences.open'],
+  File: ['w:view.home', 'w:view.stage', 'e:project.open', 'e:character.open', '-', 'w:rig.open', 'e:take.import', '-', 'e:project.save', 'e:character.save', '-', 'w:export.open', 'w:export.again', '-', 'e:character.close', '-', 'w:preferences.open'],
   Edit: ['w:edit.undo', 'w:edit.redo', '-', 'e:character.reset', 'e:character.check'],
   View: ['w:view.zoom_in', 'w:view.zoom_out', 'w:view.fit', 'w:view.actual', '-', 'w:stage.pick', 'w:stage.pan', '-', 'w:stage.look', 'w:stage.blink', 'w:stage.motion', 'w:stage.zones', 'w:stage.mesh', '-', 'w:panels.fold', 'w:theme.toggle'],
   Character: ['w:timeline.play', 'w:timeline.start', 'w:timeline.key', 'w:timeline.record', '-', 'e:clip.new', 'e:clip.duplicate', '-', 'w:rig.add_arms_window', 'e:motion.add', 'e:look.apply', '-', 'w:voice.line', 'e:character.add_standard_visemes', '-', 'e:rig.again', 'e:rig.open_in_formvis'],
@@ -138,6 +150,7 @@ onShellMounted(({ hosts }) => {
     if (!menu.hidden && !menu.contains(e.target as Node) && !bar.contains(e.target as Node)) close(false);
   });
   catalogue.onChange(() => { if (!menu.hidden) { paint(); moreHint(menu, list); } });
+  onKeys(() => { if (!menu.hidden) paint(); });
   window.addEventListener('resize', () => close(false));
   paint();
 });

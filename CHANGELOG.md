@@ -2,6 +2,28 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.14.0
+
+Export that opens every time, playback that resumes where it paused, a key for every command you can change, and FormAvatar's own icon.
+
+For the person using it:
+
+- Export opens every time. After a file format such as MP4 or a .clm copy had been chosen once, Export did not open again, even after a restart. Export Again (Ctrl or Cmd with Shift and E) repeats the last export without the dialog.
+- Pause, then Play, goes on from where it paused instead of starting over. Play from the end starts at the loop's start. A speed button (0.25x to 2x) sits beside the time, and the loop range has grips on the ruler to drag.
+- Keys for everything: Ctrl or Cmd with S saves, O opens, Shift and O opens a character, Shift and N rigs, Alt and N makes a clip, D duplicates it, E exports; Space plays and pauses; Home and End go to the start and end; comma and full stop step a frame, with Shift a key; Alt with 1 to 4 switches workspace. Every menu, the macOS menu bar and Search Commands show them.
+- Change any key: Help, Keyboard Shortcuts (Ctrl or Cmd with /) or Preferences, Keyboard. Find a command, click its key, press the new one; a key another command had is moved and said; put one key or every key back.
+- FormAvatar's own icon in the Dock and task bar, the title bar, the starting window and About.
+- Mesh: Alt-drag draws a lasso round vertices; a double-click on an edge adds the vertex on it; Delete and the other draft keys act only on the Stage and the Mesh panel; vertex marks size to the mesh; more than 65,536 vertices is refused with a sentence.
+- Timeline: dragged keys snap to the playhead and to other keys (Alt drags freely); Alt with the wheel zooms; the wheel over the ruler scrolls a zoomed clip.
+- Fixed: moving a colour's strength in Character, before choosing a colour, painted that part black; layer names are read whole in a narrow column; on a short window the timeline leaves the panels above it their rows; Play pressed while a character is still being drawn starts when it is.
+
+For developers:
+
+- New command: `clip.table`, every frame of a clip as the Stage plays it (at most 60 rows a second), which the window plays from by its own clock, because the web player's `play()` cannot start mid-clip.
+- `ui/keymap.ts` holds default keys for window (`w:`) and engine (`e:`) commands under the person's own; read keys with `commands.keysOf` or `keysFor`. `ui/shortcut-editor.ts` edits them.
+- `character.gpu()` keeps its first good answer. The native `mesh_op` refuses a step past 65,536 vertices and takes it back.
+- Studied from the family (spec/PROVENANCE.md B21): FormVFX's keys and shortcut editor.
+
 ## 0.13.0
 
 The Form family's dock, look and menus, file pickers, a Layers and Mesh workspace with mesh editing, real arm and head movement, character looks, a stronger timeline, and a voice that installs on any computer.

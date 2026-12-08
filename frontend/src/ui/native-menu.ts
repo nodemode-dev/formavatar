@@ -3,6 +3,7 @@ import { catalogue } from '../io/catalogue';
 import { characterStore } from '../io/character';
 import { clipStore } from '../io/clips';
 import { commands } from './commands';
+import { onKeys } from './keymap';
 import { itemsOf, MENUS } from './menu';
 
 /** The macOS menu bar, after FormVFX's and FormDeck's native-menu.ts (B19): in the desktop app on a Mac the menus live in
@@ -57,7 +58,7 @@ async function build(): Promise<void> {
       items: [
         await entry('About FormAvatar', undefined, true, () => commands.run('help.about')),
         await sep(),
-        await entry('Settings...', 'Mod+,', true, () => commands.run('preferences.open')),
+        await entry('Settings...', ((c) => (c ? commands.keysOf(c) : 'Mod+,'))(commands.get('preferences.open')), true, () => commands.run('preferences.open')),
         await sep(),
         await predefined('Hide'), await predefined('HideOthers'), await predefined('ShowAll'),
         await sep(),
@@ -99,4 +100,5 @@ onShellMounted(() => {
   catalogue.onChange(() => schedule(300));
   characterStore.onChange((v) => { if (v.whole) schedule(600); });
   clipStore.onChange(() => schedule(600));
+  onKeys(() => schedule(0));
 });

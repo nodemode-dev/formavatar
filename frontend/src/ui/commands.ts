@@ -1,4 +1,5 @@
 import { isMac } from './dom';
+import { keysFor } from './keymap';
 
 export interface WindowCommand {
   id: string;
@@ -15,7 +16,7 @@ const PUNCTUATION: Record<string, string> = {
   Comma: ',', Period: '.', Slash: '/', Semicolon: ';', Quote: "'", BracketLeft: '[', BracketRight: ']', Backslash: '\\', Minus: '-', Equal: '=', Backquote: '`', Space: 'Space',
 };
 
-const RESERVED = new Set(['Mod+Q', 'Mod+W', 'Mod+H', 'Mod+Alt+H', 'Mod+M', 'Mod+Tab', 'Mod+`', 'Mod+Space', 'Mod+C', 'Mod+V', 'Mod+X', 'Mod+A', 'Mod+Shift+3', 'Mod+Shift+4', 'Mod+Shift+5']);
+export const RESERVED = new Set(['Mod+Q', 'Mod+W', 'Mod+H', 'Mod+Alt+H', 'Mod+M', 'Mod+Tab', 'Mod+`', 'Mod+Space', 'Mod+C', 'Mod+V', 'Mod+X', 'Mod+A', 'Mod+Shift+3', 'Mod+Shift+4', 'Mod+Shift+5']);
 
 const HELD_WORDS: ReadonlyArray<readonly [string, string]> = isMac
   ? [['Alt', 'Option'], ['Shift', 'Shift'], ['Mod', 'Cmd']]
@@ -70,7 +71,12 @@ export class Commands {
 
   enabled(c: WindowCommand): boolean { return c.enabled ? c.enabled() : true; }
 
-  forCombo(combo: string): WindowCommand | undefined { return this.list.find((c) => c.keys === combo); }
+  keysOf(c: WindowCommand): string | undefined {
+    const keys = keysFor(`w:${c.id}`, c.keys);
+    return keys && !RESERVED.has(keys) ? keys : undefined;
+  }
+
+  forCombo(combo: string): WindowCommand | undefined { return combo ? this.list.find((c) => this.keysOf(c) === combo) : undefined; }
 
   run(id: string): boolean {
     const c = this.get(id);

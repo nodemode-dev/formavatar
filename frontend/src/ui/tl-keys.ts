@@ -1,6 +1,6 @@
 import { api } from '../io/api';
 import { clipStore, type ClipLane } from '../io/clips';
-import { el, q, setClass } from './dom';
+import { el, q, setClass, stored } from './dom';
 import { notice } from './notice';
 import { runCommand } from './run';
 import { time } from './tl-clock';
@@ -57,8 +57,17 @@ onTimeline(({ body, root }) => {
       else if (!already) { sel.clear(); for (const f of inRange) sel.add(at(id, f)); }
       mark();
       let by = 0;
+      const snapTo = stored('formavatar.tlSnap') === '0' ? [] : [
+        Math.round(time() * c.rate),
+        ...c.lanes.flatMap((l) => l.keys.map(([f]) => f).filter((f) => !sel.has(at(laneKey(l), f)))),
+      ];
       const move = (m: PointerEvent): void => {
         by = Math.round((m.clientX - e.clientX) / perFrame);
+        if (!m.altKey && snapTo.length) {
+          const want = from + by;
+          let best = 6 / Math.max(0.01, perFrame);
+          for (const f of snapTo) if (Math.abs(f - want) <= best) { best = Math.abs(f - want); by = f - from; }
+        }
         for (const b of Array.from(lanes.querySelectorAll<HTMLElement>('.is-selected'))) b.style.translate = `${by * perFrame}px 0`;
       };
       const up = (): void => {

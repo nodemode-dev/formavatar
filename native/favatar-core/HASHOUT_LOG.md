@@ -2,6 +2,10 @@
 
 Why the native character module is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## The vertex ceiling is refused at the edit · 0.14.0 (src/character.rs)
+
+`mesh_op` checks the draft after an `add`, `contour` or `grid`: past `mesh::MAX_VERTICES` (65,536) the step is undone and refused with `mesh_too_large` and a sentence. Before, the step stayed in the draft and `meshedit::view` refused every later read, so the draft could not be drawn or undone from the window.
+
 ## Motion params, tints and mesh drafts · 0.13.0 (src/character.rs, src/parts.rs, src/meshedit.rs, src/lib.rs)
 
 - `add_motion_param(param, node, min, max, pivot, keys, reuse)` adds a param (unless it exists and `reuse` is set) and binds it to a mesh group as keyed deforms: for each key position, every vertex of the group is rotated about `pivot`, scaled and moved, and the offsets from rest are stored with `set_deform_vertices` at normalized positions. One commit, one undo step. `rest_bounds(node)` gives the pivot's source.

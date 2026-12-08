@@ -55,9 +55,16 @@ onTimeline(({ head, root }) => {
     if (z) setZoom(zoom * (z === '1' ? 1.5 : 1 / 1.5));
   });
   track?.addEventListener('wheel', (e) => {
-    if (!(e.ctrlKey || e.metaKey) || !body) return;
-    e.preventDefault();
-    setZoom(zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX - body.getBoundingClientRect().left);
+    if (!body) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) {
+      e.preventDefault();
+      setZoom(zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX - body.getBoundingClientRect().left);
+      return;
+    }
+    if (zoom > 1 && !e.shiftKey && Math.abs(e.deltaY) > Math.abs(e.deltaX) && (e.target as HTMLElement).closest('.ui-tl-ruler')) {
+      e.preventDefault();
+      body.scrollLeft += e.deltaY;
+    }
   }, { passive: false });
   clipStore.onChange((s) => { if (!s.current) setZoom(1); });
 

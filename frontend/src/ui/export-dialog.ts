@@ -46,6 +46,7 @@ class ExportDialog extends Dialog {
   private range: 'whole' | 'loop' = 'whole';
   private bg: 'transparent' | 'colour' = 'transparent';
   private poll = 0;
+  private asking = false;
   private readonly cards: HTMLElement;
   private readonly list: HTMLElement;
   private readonly clip: HTMLSelectElement;
@@ -233,15 +234,27 @@ class ExportDialog extends Dialog {
     }
   }
 
+  again(): void {
+    if (!this.info || this.isOpen || this.asking) { void this.show(); return; }
+    const current = clipStore.view().current?.name;
+    if (current && this.clip.value !== current && Array.from(this.clip.options).some((o) => o.value === current)) this.clip.value = current;
+    notice(`Exporting again, as before: ${this.dest}.`, 'info');
+    void this.start();
+  }
+
   async show(): Promise<void> {
+    if (this.isOpen || this.asking) return;
     const view = clipStore.view();
     this.clip.replaceChildren(...view.names.map((n) => new Option(n, n)));
     if (view.current) this.clip.value = view.current.name;
+    this.asking = true;
     try {
       this.info = ((await api.run('export.formats')) as { result?: Formats }).result ?? null;
     } catch (err) {
       noticeError(err);
       return;
+    } finally {
+      this.asking = false;
     }
     if (!this.info) return;
     this.build(this.info);
@@ -249,7 +262,7 @@ class ExportDialog extends Dialog {
     if (!known) this.dest = 'formvfx';
     this.setBg(this.bg);
     this.paint();
-    this.open(q(this.cards, `[data-dest="${this.dest}"]`) ?? undefined);
+    this.open(this.body.querySelector<HTMLElement>(`[data-dest="${this.dest}"]`) ?? undefined);
     window.clearInterval(this.poll);
     this.poll = window.setInterval(() => { void this.watchFamily(); }, FAMILY_EVERY_MS);
   }
@@ -282,6 +295,12 @@ export function openExport(): void {
   void dialog.show();
 }
 
+function exportAgain(): void {
+  if (!clipStore.view().open) { notice('Open a character first, then export it.', 'info'); return; }
+  dialog ??= new ExportDialog();
+  dialog.again();
+}
+
 commands.add({
   id: 'export.open',
   title: 'Export...',
@@ -290,4 +309,12 @@ commands.add({
   group: 'Window',
   keys: 'Mod+E',
   run: openExport,
+}, {
+  id: 'export.again',
+  title: 'Export Again',
+  summary: 'Export the current clip once more with the last destination and settings, without the dialog; the first time this run, it opens Export.',
+  icon: 'export',
+  group: 'Window',
+  keys: 'Mod+Shift+E',
+  run: exportAgain,
 });

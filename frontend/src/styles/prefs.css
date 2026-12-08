@@ -50,7 +50,7 @@
 .ui-prefs-choices { display: flex; gap: var(--space-4); }
 .ui-prefs-choice { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-primary); font-size: var(--fs-13); cursor: pointer; }
 .ui-prefs-choice input { accent-color: var(--accent-color); }
-.ui-prefs-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: var(--space-2); }
+.ui-prefs-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: var(--space-2); }
 .ui-prefs-swatch { display: flex; align-items: center; gap: var(--space-2); height: var(--ctl-lg); padding: 0 10px 0 6px; border: var(--line-w) solid var(--line-1); border-radius: var(--radius-md); background: var(--surface-2); color: var(--text-secondary); font-size: var(--fs-12); text-align: left; cursor: pointer; }
 .ui-prefs-swatch:hover { border-color: var(--line-2); color: var(--text-primary); }
 .ui-prefs-swatch.is-active { border-color: var(--accent-line); background: var(--accent-soft); color: var(--text-primary); }

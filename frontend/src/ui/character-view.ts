@@ -49,7 +49,7 @@ function fill(row: HTMLElement, n: CharacterNode, depth: number, editing: boolea
   if (n.blend && n.blend !== 'Normal') look.push(n.blend.replace(/([a-z])([A-Z])/g, '$1 $2'));
   setText(q(row, '.ui-char-kind'), look.join(' · '));
   if (row.dataset.kind !== n.kind) row.dataset.kind = n.kind;
-  setTitle(row, `${n.name} · ${n.kind.replace(/_/g, ' ')} · depth ${n.z}`);
+  setTitle(row, [n.name, n.kind.replace(/_/g, ' '), ...look, `depth ${n.z}`].join(' · '));
 }
 
 onShellMounted(({ hosts }) => {

@@ -4,8 +4,8 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 
 ## Contents
 
-- MCP tools: the 134 tools an agent sees, each with whether it only reads.
-- Commands: the 128 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 135 tools an agent sees, each with whether it only reads.
+- Commands: the 129 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -82,6 +82,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `cmd_clip_set_ease` | no | Set how one lane moves between its keys: Linear, Cubic (smooth), Stepped (holds until the next key) or Nearest. Undo takes it back. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_clip_set_key` | no | Set a key on one lane of a clip at a time, making the lane if there is none; a control's value is -1 to 1, a param's is raw, an expression's is a weight 0 to 1. Undo takes it back. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_clip_set_timing` | no | Change a clip's length in seconds, its rate (its keys keep their times) and the loop range it repeats after its lead-in. Keys past a shorter end are dropped and counted. Undo takes it back. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_clip_table` | yes | Read every frame of a clip at once, as the Stage plays it: the columns (kind and target of each lane) and one row of values per frame. The window plays from this so it can start, pause and resume at any frame. Only reads. |
 | `cmd_export_cancel` | no | Stop the running export, or the one named; what it had written is removed. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_export_clm` | no | Write a copy of the open character as a .clm file, for catchlight's player and other apps; the open file and project stay as they are. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_export_family` | yes | Whether FormVFX and FormCut are running on this computer now, so a hand-off goes straight in. Only reads. |
@@ -215,6 +216,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `clip.set_ease` | Set Lane Ease | no | `clip` (string), `kind` (string), `target` (string), `ease` (string) | Set how one lane moves between its keys: Linear, Cubic (smooth), Stepped (holds until the next key) or Nearest. Undo takes it back. |
 | `clip.set_key` | Set Key | no | `clip` (string), `kind` (string), `target` (string), `time` (number), `value` (number) | Set a key on one lane of a clip at a time, making the lane if there is none; a control's value is -1 to 1, a param's is raw, an expression's is a weight 0 to 1. Undo takes it back. |
 | `clip.set_timing` | Set Clip Timing | no | `clip` (string), `seconds` (number, optional), `rate` (number, optional), `loop_start` (number, optional), `loop_end` (number, optional) | Change a clip's length in seconds, its rate (its keys keep their times) and the loop range it repeats after its lead-in. Keys past a shorter end are dropped and counted. Undo takes it back. |
+| `clip.table` | Clip Frame Table | yes | `clip` (string) | Read every frame of a clip at once, as the Stage plays it: the columns (kind and target of each lane) and one row of values per frame. The window plays from this so it can start, pause and resume at any frame. |
 | `export.cancel` | Stop Export | no | `job` (string, optional) | Stop the running export, or the one named; what it had written is removed. |
 | `export.clm` | Export Character File | no | `path` (string, optional) | Write a copy of the open character as a .clm file, for catchlight's player and other apps; the open file and project stay as they are. |
 | `export.family` | Family Apps Running | yes | none | Whether FormVFX and FormCut are running on this computer now, so a hand-off goes straight in. |
