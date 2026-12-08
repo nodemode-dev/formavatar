@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": [],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "noUnusedLocals": true,
+    "noFallthroughCasesInSwitch": true,
+    "paths": {
+      "@catchlight/player": ["../frontend/node_modules/@catchlight/player/dist/index.d.ts"],
+      "@catchlight/player/wasm": ["../frontend/node_modules/@catchlight/player/dist/wasm/catchlight.d.ts"]
+    }
+  },
+  "include": ["src", "../demos/animate/src", "../demos/voice/src"]
+}
