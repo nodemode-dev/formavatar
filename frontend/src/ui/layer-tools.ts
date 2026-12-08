@@ -5,6 +5,7 @@ import { onCharacterView } from './character-view';
 import { el, q, setAttr, setClass, setHidden } from './dom';
 import { icon } from './icons';
 import { notice, noticeError } from './notice';
+import { propsLayerSlot } from './properties-panel';
 import { runCommand } from './run';
 
 const BAR = `<label class="ui-layer-field"><span>Blend</span><select class="ui-input ui-layer-blend" aria-label="Blend mode"></select></label><label class="ui-layer-field ui-layer-opacity"><span>Opacity</span><input class="ui-range" type="range" min="0" max="100" step="1" aria-label="Opacity"><input class="ui-num" type="number" min="0" max="100" step="1" aria-label="Opacity in percent"></label><button class="ui-icon-btn ui-layer-formvis" type="button" title="Edit this part's layer in FormVis, then Rig Again" aria-label="Edit this part's layer in FormVis" hidden>${icon('layers')}</button>`;
@@ -13,8 +14,8 @@ function label(mode: string): string {
   return mode.replace(/([a-z])([A-Z])/g, '$1 $2');
 }
 
-onCharacterView(({ layers, tree }) => {
-  const bar = q(layers, '.ui-layer-bar');
+onCharacterView(({ tree }) => {
+  const bar = q(propsLayerSlot(), '.ui-layer-bar');
   bar.innerHTML = BAR;
   const blend = q<HTMLSelectElement>(bar, '.ui-layer-blend');
   const range = q<HTMLInputElement>(bar, '.ui-range');

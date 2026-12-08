@@ -72,7 +72,10 @@
 .ui-char-row.is-locked .ui-char-lock { color: var(--accent-ink); }
 .ui-char-row.is-dragging { opacity: 0.45; }
 .ui-layer-drop { height: 2px; margin: 0 8px; border-radius: var(--radius-pill); background: var(--accent-color); list-style: none; }
-.ui-layer-bar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; align-items: center; gap: var(--space-2); padding: 8px 10px; border-bottom: var(--line-w) solid var(--line-0); background: var(--surface-0); }
+.ui-layer-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--space-2); }
+.ui-layer-bar .ui-layer-opacity { grid-column: 1 / -1; grid-row: 2; }
+.ui-props-layer { display: grid; gap: var(--space-2); }
+.ui-props-layer[hidden] { display: none; }
 .ui-layer-bar[hidden], .ui-layer-bar [hidden] { display: none; }
 .ui-layer-field { display: grid; gap: 4px; min-width: 0; color: var(--text-muted); font-size: var(--fs-11); }
 .ui-layer-field .ui-input { height: var(--ctl-sm); font-size: var(--fs-12); }

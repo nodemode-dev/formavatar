@@ -10,6 +10,13 @@ const VIEW = `<p class="ui-note ui-props-empty">Pick a layer on the Stage or in 
 <section class="ui-props-colour" hidden><h3 class="ui-move-head">Colour</h3>
 <div class="ui-look-row"><span class="ui-look-label">Tint</span><input class="ui-look-swatch" type="color" value="#ffffff" aria-label="Tint colour"><input class="ui-range" type="range" min="0" max="100" step="1" value="0" aria-label="Tint strength"><button class="ui-btn ui-btn-ghost ui-props-clear" type="button"><span>Clear</span></button></div></section>`;
 
+const layerSlot = el('<section class="ui-props-layer" hidden><h3 class="ui-move-head">Layer</h3><div class="ui-layer-bar" hidden></div></section>');
+
+/** The place in Properties where Layers' blend mode, opacity and Edit in FormVis live for the picked part. */
+export function propsLayerSlot(): HTMLElement {
+  return layerSlot;
+}
+
 function hex(c: number[]): string {
   return `#${c.map((v) => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, '0')).join('')}`;
 }
@@ -25,6 +32,7 @@ onCharacterView(({ dock, tree }) => {
   const shownRow = q(root, '.ui-props-shown');
   const shown = q<HTMLInputElement>(shownRow, 'input');
   const colour = q(root, '.ui-props-colour');
+  shownRow.after(layerSlot);
   const swatch = q<HTMLInputElement>(colour, 'input[type="color"]');
   const strength = q<HTMLInputElement>(colour, 'input[type="range"]');
   let selected: string | null = null;
@@ -49,6 +57,7 @@ onCharacterView(({ dock, tree }) => {
     setHidden(shownRow, !n);
     const part = n?.kind === 'part';
     setHidden(colour, !part);
+    setHidden(layerSlot, !part);
     if (!n) return;
     setText(q(root, '.ui-props-name'), n.name);
     setText(q(root, '.ui-props-kind'), n.kind === 'part' ? 'Part' : 'Group');
