@@ -1,0 +1,43 @@
+# Getting Started
+
+**Requires:** Node 22.12 or newer, Python 3.12 or newer, git, and Rust through rustup (the character module is built from source; `native/favatar-core/rust-toolchain.toml` picks the version). The desktop shell also needs the Tauri 2 system packages.
+
+```sh
+git clone git@github.com:nodemode-dev/formavatar.git
+cd formavatar
+./formavatar install     # the engine's venv, the character module, the window's packages and the local voice
+./formavatar boot        # the engine on 127.0.0.1:8320 and the window at http://localhost:6320
+```
+
+`./formavatar install --lite` leaves the local voice out, so nothing is downloaded. On Windows use `formavatar.bat install` and `formavatar.bat boot`. `./formavatar_oc_install` is the same install in one step.
+
+## The launcher
+
+| Command | What it does |
+| --- | --- |
+| `./formavatar` or `boot` or `dev` | the engine and the window together |
+| `install [--lite]` | the engine's venv, the character module, the window's packages, and the local voice unless `--lite` |
+| `install-voice` | the local voice only: Kokoro's pinned model files and the kokoro-onnx runtime |
+| `install-native [--dev]` | rebuild the character module into the engine's venv |
+| `install-desktop` | PyInstaller, and a check of the Rust and Tauri toolchain |
+| `backend` · `frontend` | the engine alone · the window alone |
+| `build` · `serve` | the production window in `frontend/dist` · that build served by the engine |
+| `freeze` | the engine frozen into `src-tauri/engine` |
+| `desktop dev` · `desktop build` | run or bundle the desktop app |
+| `doctor` | check the toolchain, the installs, the character module and the ports |
+| `mcp` · `cli` | the MCP server on stdio · a catalogue command from the command line |
+| `agents sync` · `check` · `status` · `install` | the agent kit: mirrors, manifest, registration |
+| `claude` · `codex` · `cursor` · `antigravity` | start that agent program here with FormAvatar's MCP server attached |
+| `clean [--all]` · `version` · `help` | remove build output · the version and commit · the usage |
+
+## Ports
+
+| Service | Address | Notes |
+| --- | --- | --- |
+| Window | http://localhost:6320 | Vite, this computer only (`server.host` is false) |
+| Window preview | http://localhost:6321 | `npm run preview` in `frontend/` after a build |
+| Engine | http://127.0.0.1:8320 | `FORMAVATAR_PORT` moves it |
+
+## First steps
+
+Home opens first. Open a demo character (Lan, Han Chuan or Tang Yue), or Rig a Character (Mod+Shift+N) from a layered FormVis document, a PSD or a folder of layers. Then pose in the Pose panel, play the idle clip with Space, and save with Mod+S.
