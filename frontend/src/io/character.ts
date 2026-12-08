@@ -18,7 +18,7 @@ export interface CharacterTab { id: string; name: string; project: string | null
 export interface CharacterSample { name: string; bytes: number }
 export interface CharacterView { state: CharacterState; nodes: CharacterNode[]; changed: Set<string>; whole: boolean }
 
-const WHOLE = new Set(['opened', 'closed', 'undone', 'redone', 'reordered']);
+const WHOLE = new Set(['opened', 'closed', 'undone', 'redone', 'reordered', 'swapped']);
 
 function sourceOf(raw: unknown): string | null {
   if (!raw || typeof raw !== 'object') return null;
