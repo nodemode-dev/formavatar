@@ -355,7 +355,7 @@ export class Dock {
   private applySizes(): void {
     const l = this.groups.left.length ? this.layout.leftW : 0;
     const r = this.groups.right.length ? this.layout.rightW : 0;
-    const b = this.groups.bottom.length ? this.layout.bottomH : 0;
+    const b = this.groups.bottom.length ? Math.min(this.layout.bottomH, Math.max(140, Math.round(window.innerHeight * 0.36))) : 0;
     this.el.style.setProperty('--fx-left', `${l}px`);
     this.el.style.setProperty('--fx-right', `${r}px`);
     this.el.style.setProperty('--fx-bottom', `${b}px`);
@@ -371,6 +371,10 @@ export class Dock {
   }
 
   resized(): void {
+    if (this.groups.bottom.length) {
+      const b = `${Math.min(this.layout.bottomH, Math.max(140, Math.round(window.innerHeight * 0.36)))}px`;
+      if (this.el.style.getPropertyValue('--fx-bottom') !== b) this.el.style.setProperty('--fx-bottom', b);
+    }
     for (const p of this.made.values()) if (!p.el.hidden) p.resized?.();
   }
 
