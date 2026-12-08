@@ -334,7 +334,7 @@ export class Dock {
       e.preventDefault();
       s.setPointerCapture(e.pointerId);
       setClass(s, 'is-dragging', true);
-      const start = { x: e.clientX, y: e.clientY, l: this.layout.leftW, r: this.layout.rightW, b: this.layout.bottomH };
+      const start = { x: e.clientX, y: e.clientY, l: this.layout.leftW, r: this.layout.rightW, b: Math.min(this.layout.bottomH, Math.max(140, Math.round(window.innerHeight * 0.36))) };
       const move = (ev: PointerEvent): void => {
         if (which === 'left') this.layout.leftW = Math.max(180, Math.min(900, start.l + ev.clientX - start.x));
         if (which === 'right') this.layout.rightW = Math.max(220, Math.min(1100, start.r - (ev.clientX - start.x)));
