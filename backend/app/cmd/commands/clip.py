@@ -109,6 +109,17 @@ def clip_paste_keys(_doc, clip: str, keys: list, at: int) -> dict:
     return service.paste_keys(clip, keys, at)
 
 
+@command(
+    "clip.ease_keys",
+    "Ease Keys",
+    "Give the span after a key its own ease, whatever the lane's: in, out, in_out, back (overshoots, then settles) or none (clears it). The span runs to the lane's next key (past a run of a key a frame, which is how an eased span is written, so easing again replaces it), or between two keys picked on the same lane; it is written as a key a frame, replacing the keys inside it. Undo takes it back.",
+    params=(NAME, KEYS, Param("shape", "string", "in, out, in_out, back or none.", True, 16)),
+    own_state=True,
+)
+def clip_ease_keys(_doc, clip: str, keys: list, shape: str) -> dict:
+    return service.ease_keys(clip, keys, shape)
+
+
 @command("clip.remove_lane", "Remove Lane", "Remove one lane and all its keys from a clip. Undo puts it back.", params=(NAME, KIND, TARGET), own_state=True)
 def clip_remove_lane(_doc, clip: str, kind: str, target: str) -> dict:
     return service.remove_lane(clip, kind, target)
