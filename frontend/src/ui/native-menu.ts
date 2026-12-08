@@ -58,7 +58,7 @@ async function build(): Promise<void> {
       items: [
         await entry('About FormAvatar', undefined, true, () => commands.run('help.about')),
         await sep(),
-        await entry('Settings...', 'Mod+,', true, () => commands.run('preferences.open')),
+        await entry('Settings...', ((c) => (c ? commands.keysOf(c) : 'Mod+,'))(commands.get('preferences.open')), true, () => commands.run('preferences.open')),
         await sep(),
         await predefined('Hide'), await predefined('HideOthers'), await predefined('ShowAll'),
         await sep(),
