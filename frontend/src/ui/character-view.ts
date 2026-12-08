@@ -5,6 +5,7 @@ import { commands } from './commands';
 import { openExport } from './export-dialog';
 import { PANELS_RESET } from './preferences';
 import { icon } from './icons';
+import { thumbRow, thumbsFor, watchThumbs } from './layer-thumbs';
 import { runCommand } from './run';
 import { Dock, WORKSPACES } from './panel-dock';
 import { Stage } from './stage';
@@ -25,7 +26,7 @@ export function onCharacterView(fn: (p: CharacterParts) => void): void {
   else waiting.push(fn);
 }
 
-const ROW = `<li class="ui-char-row"><button class="ui-icon-btn ui-char-eye" type="button"></button><span class="ui-char-name" spellcheck="false"></span><span class="ui-char-kind"></span><button class="ui-icon-btn ui-char-lock" type="button"></button></li>`;
+const ROW = `<li class="ui-char-row"><button class="ui-icon-btn ui-char-eye" type="button"></button><span class="ui-char-thumb" aria-hidden="true"></span><span class="ui-char-name" spellcheck="false"></span><span class="ui-char-kind"></span><button class="ui-icon-btn ui-char-lock" type="button"></button></li>`;
 
 function depths(nodes: CharacterNode[]): Map<string, number> {
   const out = new Map<string, number>();
@@ -75,6 +76,7 @@ onShellMounted(({ hosts }) => {
     setClass(exporting, 'ui-topbar-export', true);
   }
   const scroll = q(layersPanel, '.ui-char-scroll');
+  watchThumbs(scroll);
   const tree = q<HTMLOListElement>(layersPanel, '.ui-char-tree');
   let editing: string | null = null;
   let nodes: CharacterNode[] = [];
@@ -92,10 +94,14 @@ onShellMounted(({ hosts }) => {
     setHidden(exporting, !s.open);
     setHidden(scroll, !s.open);
     const depth = depths(v.nodes);
+    thumbsFor(s.open ? `${s.tab ?? ''}|${s.path ?? ''}|${s.name ?? ''}` : '');
     patchList<CharacterNode>(tree, v.nodes, {
       key: (n) => n.id,
       create: () => el(ROW),
-      update: (row, n) => { if (v.whole || v.changed.has(n.id)) fill(row, n, depth.get(n.id) ?? 0, editing === n.id); },
+      update: (row, n) => {
+        if (v.whole || v.changed.has(n.id)) fill(row, n, depth.get(n.id) ?? 0, editing === n.id);
+        thumbRow(row, n.id, n.kind);
+      },
     });
   };
 
