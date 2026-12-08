@@ -2,7 +2,7 @@ import { api } from '../io/api';
 import { characterStore } from '../io/character';
 import { onCharacterView } from './character-view';
 import { commands } from './commands';
-import { el, q, setClass, setHidden, setText } from './dom';
+import { el, q, setAttr, setClass, setHidden, setText, store, stored } from './dom';
 import { icon } from './icons';
 import { notice, noticeError } from './notice';
 import type { Draft } from './stage';
@@ -13,7 +13,7 @@ interface Reply { result?: View & { editing?: boolean; changed?: boolean; undo?:
 const VIEW = `<section class="ui-mesh-part-box"><h3 class="ui-move-head">Part</h3><p class="ui-mesh-part"></p>
 <button class="ui-btn ui-btn-primary ui-mesh-begin" type="button">${icon('mesh')}<span>Edit the mesh</span></button></section>
 <section class="ui-mesh-draft" hidden><p class="ui-mesh-counts" role="status"></p>
-<div class="ui-mesh-end"><button class="ui-btn ui-btn-primary ui-mesh-apply" type="button">${icon('check')}<span>Apply</span></button><button class="ui-btn ui-mesh-cancel" type="button"><span>Cancel</span></button><button class="ui-icon-btn ui-mesh-frame" type="button" title="Frame the part on the Stage" aria-label="Frame the part on the Stage">${icon('fit')}</button></div>
+<div class="ui-mesh-end"><button class="ui-btn ui-btn-primary ui-mesh-apply" type="button">${icon('check')}<span>Apply</span></button><button class="ui-btn ui-mesh-cancel" type="button"><span>Cancel</span></button><button class="ui-icon-btn ui-mesh-frame" type="button" title="Frame the part on the Stage" aria-label="Frame the part on the Stage">${icon('fit')}</button><button class="ui-icon-btn ui-mesh-picture" type="button" title="Show the part's own picture under the mesh, with the rest of the character faded" aria-label="Show the part's picture under the mesh" aria-pressed="true">${icon('image')}</button></div>
 <h3 class="ui-move-head">Automesh</h3>
 <div class="ui-segmented ui-mesh-kind" role="group" aria-label="Automesh"><button type="button" data-kind="contour" class="is-active">Contour</button><button type="button" data-kind="grid">Grid</button></div>
 <div class="ui-mesh-auto"><label class="ui-mesh-field"><span class="ui-mesh-a">Spacing</span><input class="ui-num" type="number" min="1" step="1" value="24"></label><label class="ui-mesh-field"><span class="ui-mesh-b">Margin</span><input class="ui-num" type="number" min="0" step="1" value="4"></label><button class="ui-btn ui-mesh-make" type="button"><span>Make</span></button></div>
@@ -55,10 +55,11 @@ onCharacterView(({ dock, stage, tree }) => {
 
   const show = (reply: Reply | null): void => {
     const r = reply?.result;
-    if (!r || r.editing === false) { view = null; editing = null; stage.editDraft(null); paint(); return; }
+    if (!r || r.editing === false) { view = null; editing = null; pictureFor = null; picture = null; stage.editDraft(null); paint(); return; }
     view = r;
     if (r.node) editing = r.node;
     stage.editDraft({ vertices: r.vertices, triangles: r.triangles, edges: r.edges });
+    if (editing) void loadPicture(editing);
     paint();
   };
 
@@ -87,6 +88,25 @@ onCharacterView(({ dock, stage, tree }) => {
 
   begin.addEventListener('click', () => { if (selected) void run('mesh.begin', { node: selected }).then(() => { if (editing) requestAnimationFrame(() => stage.frameDraft()); }); });
   q(root, '.ui-mesh-frame').addEventListener('click', () => stage.frameDraft());
+  const pictureBtn = q<HTMLButtonElement>(root, '.ui-mesh-picture');
+  let picture: { url: string; corners: [number, number][] } | null = null;
+  let pictureFor: string | null = null;
+  let pictureOn = stored('formavatar.meshPicture') !== '0';
+  const paintPicture = (): void => {
+    setAttr(pictureBtn, 'aria-pressed', String(pictureOn));
+    setClass(pictureBtn, 'is-active', pictureOn);
+    stage.draftTexture(editing && pictureFor === editing ? picture : null, pictureOn);
+  };
+  const loadPicture = async (node: string): Promise<void> => {
+    if (pictureFor === node) { paintPicture(); return; }
+    pictureFor = node;
+    picture = null;
+    const r = (await api.run('mesh.texture').catch(() => null)) as { result?: { image?: string; corners?: [number, number][] } } | null;
+    if (pictureFor !== node) return;
+    picture = r?.result?.image && r.result.corners ? { url: r.result.image, corners: r.result.corners } : null;
+    paintPicture();
+  };
+  pictureBtn.addEventListener('click', () => { pictureOn = !pictureOn; store('formavatar.meshPicture', pictureOn ? '1' : '0'); paintPicture(); });
   q(root, '.ui-mesh-kind').addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-kind]');
     if (!b) return;

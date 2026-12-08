@@ -12,7 +12,7 @@ const ZOOM_MAX = 16;
 const ZOOM_STEP = 1.25;
 const RELOAD = new Set(['opened', 'shown', 'hidden', 'moved', 'undone', 'redone', 'param_default', 'reset', 'mapped', 'unmapped', 'expression_set', 'expression_removed', 'look', 'reordered', 'motion', 'clip_set', 'clip_removed']);
 
-const VIEW = `<div class="ui-stage" aria-label="Stage"><div class="ui-stage-canvases"></div><div class="ui-stage-zones" aria-hidden="true" hidden></div><svg class="ui-stage-mesh" aria-hidden="true" hidden><path class="ui-stage-mesh-edges"/><path class="ui-stage-mesh-points"/></svg><svg class="ui-stage-draft" aria-hidden="true" hidden><path class="ui-stage-draft-tris"/><path class="ui-stage-draft-edges"/><path class="ui-stage-draft-points"/><path class="ui-stage-draft-picked"/><rect class="ui-stage-draft-box" width="0" height="0"/><path class="ui-stage-draft-lasso"/></svg>
+const VIEW = `<div class="ui-stage" aria-label="Stage"><div class="ui-stage-canvases"></div><div class="ui-stage-zones" aria-hidden="true" hidden></div><svg class="ui-stage-mesh" aria-hidden="true" hidden><path class="ui-stage-mesh-edges"/><path class="ui-stage-mesh-points"/></svg><svg class="ui-stage-draft" aria-hidden="true" hidden><image class="ui-stage-draft-tex" width="1" height="1" preserveAspectRatio="none" visibility="hidden"/><path class="ui-stage-draft-tris"/><path class="ui-stage-draft-edges"/><path class="ui-stage-draft-points"/><path class="ui-stage-draft-picked"/><rect class="ui-stage-draft-box" width="0" height="0"/><path class="ui-stage-draft-lasso"/></svg>
 <div class="ui-stage-tools" role="toolbar" aria-label="Stage"><div class="ui-segmented" role="group" aria-label="Framing"><button type="button" data-zone="">Whole</button><button type="button" data-zone="head">Head</button></div><span class="ui-stage-gap"></span><button class="ui-icon-btn" type="button" data-zoom="-1" title="Zoom out" aria-label="Zoom out">${icon('zoomOut')}</button><button class="ui-stage-zoom" type="button" data-zoom-readout title="Zoom to 100% (Mod+1); at 100%, fit again (Mod+0)">100%</button><button class="ui-icon-btn" type="button" data-zoom="1" title="Zoom in" aria-label="Zoom in">${icon('zoomIn')}</button><button class="ui-icon-btn" type="button" data-fit title="Fit the framing again" aria-label="Fit">${icon('fit')}</button><button class="ui-icon-btn" type="button" data-still title="Save a PNG still of the pose, with alpha, in the exports folder" aria-label="Save a still of the pose">${icon('image')}</button></div>
 <p class="ui-stage-note" role="status" hidden></p></div>`;
 
@@ -53,6 +53,7 @@ export class Stage {
   private clipPlaying = false;
   private readonly draftSvg: SVGSVGElement;
   private draft: Draft | null = null;
+  private texture: { url: string; corners: [number, number][] } | null = null;
   private readonly picked = new Set<number>();
   private grab: { id: number; x: number; y: number; dx: number; dy: number; moved: boolean } | null = null;
   private lasso: { id: number; x: number; y: number; x1: number; y1: number; add: boolean; path: number[] | null } | null = null;
@@ -325,12 +326,24 @@ export class Stage {
       for (const i of Array.from(this.picked)) if (i >= draft.vertices.length) this.picked.delete(i);
     } else {
       this.picked.clear();
+      this.texture = null;
     }
     setClass(this.root, 'is-drafting', Boolean(draft));
+    setClass(this.root, 'is-textured', Boolean(draft && this.texture));
     if (opening) void this.restPose();
     if (closing) void this.load();
     this.paintMesh();
     this.tellPicked();
+  }
+
+  /** The draft part's own picture laid under the draft at its corners in world units (top-left, top-right,
+   *  bottom-left), or null to take it away; shown only while `shown` is true. */
+  draftTexture(texture: { url: string; corners: [number, number][] } | null, shown = true): void {
+    this.texture = texture && shown ? texture : null;
+    const img = this.root.querySelector<SVGImageElement>('.ui-stage-draft-tex');
+    if (img && texture && img.getAttribute('href') !== texture.url) img.setAttribute('href', texture.url);
+    setClass(this.root, 'is-textured', Boolean(this.texture && this.draft));
+    this.paintMesh();
   }
 
   /** Zoom and pan so the draft's part fills about two thirds of the Stage. */
@@ -530,6 +543,14 @@ export class Stage {
     const show = Boolean(d && s && !this.clipPlaying);
     if (svg.hasAttribute('hidden') === show) svg.toggleAttribute('hidden', !show);
     if (!show || !d || !s) return;
+    const tex = q<SVGImageElement>(svg, '.ui-stage-draft-tex');
+    const t = this.texture;
+    if (t && t.corners.length === 3) {
+      const [tl, tr, bl] = t.corners.map(([x, y]) => [s.w / 2 + (x - s.cam.center[0]) * s.k, s.h / 2 - (y - s.cam.center[1]) * s.k]);
+      const m = `matrix(${[tr[0] - tl[0], tr[1] - tl[1], bl[0] - tl[0], bl[1] - tl[1], tl[0], tl[1]].map((v) => v.toFixed(2)).join(' ')})`;
+      if (tex.getAttribute('transform') !== m) tex.setAttribute('transform', m);
+    }
+    if (tex.getAttribute('visibility') !== (t ? 'visible' : 'hidden')) tex.setAttribute('visibility', t ? 'visible' : 'hidden');
     const at = (i: number): string => { const p = this.screenOf(i); return p ? `${p[0].toFixed(1)} ${p[1].toFixed(1)}` : '0 0'; };
     const seen = new Set<string>();
     let tris = '';

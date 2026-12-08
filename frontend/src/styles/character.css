@@ -21,6 +21,8 @@
 .ui-stage-draft[hidden] { display: none; }
 .ui-stage-draft-tris { fill: none; stroke: var(--accent-color); stroke-width: 1; stroke-opacity: 0.55; }
 .ui-stage-draft-edges { fill: none; stroke: var(--accent-color); stroke-width: 2; stroke-opacity: 0.95; }
+.ui-stage-draft-tex { opacity: 0.9; image-rendering: auto; }
+.ui-stage.is-textured .ui-stage-canvases { opacity: 0.25; }
 .ui-stage-draft-points { fill: none; stroke: var(--cta-bg); stroke-width: var(--mark, 6px); stroke-linecap: round; }
 .ui-stage-draft-picked { fill: none; stroke: var(--accent-color); stroke-width: calc(var(--mark, 6px) * 1.5); stroke-linecap: round; }
 .ui-stage-draft-box, .ui-stage-draft-lasso { fill: var(--accent-soft); fill-opacity: 0.6; stroke: var(--accent-line); stroke-width: 1; stroke-dasharray: 4 3; }
