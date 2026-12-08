@@ -10,16 +10,23 @@ import { isPlaying, onPlaying, onTime, setPlaying, setTime, time, timecode } fro
 import { onTimeline } from './timeline';
 
 interface Sample { params?: Record<string, number>; controls?: Record<string, number>; expressions?: Record<string, number>; visemes?: Record<string, number> }
-interface Table { clip: string; rate: number; frames: number; columns: [string, string][]; rows: number[][] }
+interface Table { clip: string; rate: number; frames: number; step?: number; columns: [string, string][]; rows: number[][] }
 
 const SPEEDS = [0.25, 0.5, 1, 1.5, 2];
 
 const rowOf = (tb: Table, frame: number): Sample => {
   const out: Required<Sample> = { params: {}, controls: {}, expressions: {}, visemes: {} };
-  const row = tb.rows[Math.max(0, Math.min(tb.rows.length - 1, frame))] ?? [];
+  const step = Math.max(1, tb.step ?? 1);
+  const last = tb.rows.length - 1;
+  const at = Math.max(0, Math.min(last, frame / step));
+  const i0 = Math.floor(at);
+  const i1 = Math.min(last, i0 + 1);
+  const mix = at - i0;
+  const a = tb.rows[i0] ?? [];
+  const b = tb.rows[i1] ?? a;
   tb.columns.forEach(([kind, target], i) => {
     const bucket = (out as Record<string, Record<string, number>>)[`${kind}s`];
-    if (bucket) bucket[target] = row[i] ?? 0;
+    if (bucket) bucket[target] = (a[i] ?? 0) + ((b[i] ?? 0) - (a[i] ?? 0)) * mix;
   });
   return out;
 };

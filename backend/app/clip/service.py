@@ -292,10 +292,12 @@ def sample(name: str, time) -> dict:
 def table(name: str) -> dict:
     clip = get(name)
     last = int(clip["length"])
+    rate = 1.0 / clip["timestep"]
+    step = max(1, int(rate // 60 + (1 if rate % 60 else 0)), -(-(last + 1) // 20000))
     columns: list = []
     where: dict = {}
     rows: list = []
-    for frame in range(last + 1):
+    for frame in list(range(0, last + 1, step)) + ([last] if last % step else []):
         row = [0.0] * len(columns)
         for kind, target, value in _native("sample_clip", name, float(frame)):
             key = (kind, target)
@@ -307,7 +309,7 @@ def table(name: str) -> dict:
                     earlier.append(round(value, 5))
             row[where[key]] = round(value, 5)
         rows.append(row)
-    return {"clip": name, "rate": round(1.0 / clip["timestep"], 4), "frames": last, "columns": columns, "rows": rows}
+    return {"clip": name, "rate": round(rate, 4), "frames": last, "step": step, "columns": columns, "rows": rows}
 
 
 def _reduce(points: list, tolerance: float) -> list:
