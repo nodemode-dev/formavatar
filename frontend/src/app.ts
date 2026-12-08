@@ -67,7 +67,16 @@ function bindCommandButtons(root: HTMLElement): void {
   });
 }
 
+let spaceFor = '';
+
 function bindShortcuts(): void {
+  window.addEventListener('keyup', (e) => {
+    if (e.code !== 'Space' || !spaceFor) return;
+    const id = spaceFor;
+    spaceFor = '';
+    if (document.documentElement.dataset.spaceUsed === '1' || anyDialogOpen()) return;
+    commands.run(id);
+  });
   window.addEventListener('keydown', (e) => {
     if (anyDialogOpen() || e.defaultPrevented) return;
     const t = e.target;
@@ -77,6 +86,11 @@ function bindShortcuts(): void {
     if (typing && /^Mod\+(Shift\+)?Z$/.test(combo)) return;
     if (combo === 'Space' && t instanceof HTMLElement && t.closest('button, a, summary, [role="button"], [role="tab"], [role="menuitem"], [role="option"]')) return;
     const cmd = commands.forCombo(combo);
+    if (cmd && combo === 'Space') {
+      e.preventDefault();
+      if (!e.repeat) { spaceFor = cmd.id; delete document.documentElement.dataset.spaceUsed; }
+      return;
+    }
     if (cmd) { if (commands.run(cmd.id)) e.preventDefault(); return; }
     const engine = catalogue.all().find((c) => keysFor(`e:${c.name}`) === combo);
     if (!engine) return;

@@ -94,6 +94,7 @@ export class Stage {
     });
     this.host.addEventListener('pointerdown', (e) => {
       if (!(tools().tool === 'pan' || this.space || e.button === 1)) return;
+      if (this.space) document.documentElement.dataset.spaceUsed = '1';
       e.preventDefault();
       this.host.setPointerCapture(e.pointerId);
       this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, from: this.offset };
@@ -196,6 +197,7 @@ export class Stage {
         return;
       }
       if (this.space && (e.ctrlKey || e.metaKey) && e.button === 0) {
+        document.documentElement.dataset.spaceUsed = '1';
         e.preventDefault();
         e.stopImmediatePropagation();
         host.setPointerCapture(e.pointerId);
