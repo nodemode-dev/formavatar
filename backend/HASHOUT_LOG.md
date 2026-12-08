@@ -2,6 +2,12 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The clip's frame table and a GPU asked once · 0.14.0 (app/clip/service.py, app/cmd/commands/clip.py, app/character/service.py)
+
+`clip.table` samples a clip with the native `sample_clip`, the same call as `clip.sample`, at every `step` frames: `step` keeps the table at most 60 rows a second and 20,000 rows, and the last frame is always a row. The result is `columns` (kind and target per lane, in the order the sampler first gave them) and `rows`; a column that first appears after frame 0 back-fills the earlier rows with its first value, which does not happen while every lane is sampled on every frame. The window plays from this table by its own clock because the web player's `play(clip)` has no seek (0.13.0's transport restarted at 0 on every play). A 120 s clip at 240 fps is 7,201 rows and comes back in under a second here.
+
+`character.gpu()` keeps its first answer that says `ok`: every Export opened a new wgpu instance to read the adapter's name. A failed answer is not kept, so a later install of the native module is still seen without a restart.
+
 ## Arms, motions, looks, mesh drafts, file listing and key editing · 0.13.0 (app/character/body.py, app/character/looks.py, app/cmd/commands/body.py, looks.py, mesh.py, clip.py, app/clip/service.py, app/routers/files.py, app/main.py)
 
 The owner asked for arm and head movement that does something, presets for clothing, hair, eyes and head shape, mesh editing and file pickers.
