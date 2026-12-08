@@ -2,7 +2,7 @@
   "name": "formavatar",
   "private": true,
   "version": "0.14.0",
-  "description": "FormAvatar · the smallest real Form app, a list of notes",
+  "description": "FormAvatar · 2.5D character avatars of the FormAI family: rig, pose, animate and voice",
   "license": "Apache-2.0",
   "type": "module",
   "engines": {
