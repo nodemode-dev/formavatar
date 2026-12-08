@@ -32,7 +32,7 @@ This repository holds no signing key, certificate or release token, and its work
 
 ## Before the first release
 
-- `src-tauri/icons` holds the template's plain stand-in (the splash's F mark) so a bundle can be built; the owner's icon replaces it, as `src-tauri/HASHOUT_LOG.md` says how.
+- `src-tauri/icons` is made from the owners' icon (`docs/brand/formavatar-icon-dark.png`, from 0.14.0): 32, 128 and 256 px PNGs, a 512 px `icon.png`, `icon.icns` (16 to 1024 px) and `icon.ico` (16 to 256 px).
 - The app installs and starts on macOS, Windows and Linux from the installers of the family's candidate build.
 
 ## Building the desktop app here

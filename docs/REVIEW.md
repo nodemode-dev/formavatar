@@ -34,6 +34,6 @@
 
 ## Also before submitting
 
-- The app icon is the template's stand-in; the owners' icon replaces it (`src-tauri/HASHOUT_LOG.md`).
+- The app icon is the owners' own art, in `docs/brand` and every size in `src-tauri/icons`, from 0.14.0.
 - Open questions in the plan: the lip-sync reader (fitted or rule-based), ElevenLabs. A managed Kokoro install was answered at 0.12.0: the local voice, as FormCut's.
 - Every kit fix in `kit/fixes.json` (0.10.0) is present or recorded with the words "kit fix" in a HASHOUT log.
