@@ -1,5 +1,6 @@
 import { api } from '../io/api';
 import { clipStore, type ClipLane } from '../io/clips';
+import { commands } from './commands';
 import { el, q, setClass, stored } from './dom';
 import { notice } from './notice';
 import { runCommand } from './run';
@@ -36,6 +37,20 @@ onTimeline(({ body, root }) => {
   };
 
   const seek = (t: number): void => { track.dispatchEvent(new CustomEvent('tl-seek', { detail: t })); };
+
+  const ease = (shape: string): void => {
+    const c = clipStore.view().current;
+    if (c && sel.size) void runCommand('clip.ease_keys', { clip: c.name, keys: picked(), shape });
+  };
+  const hasKeys = (): boolean => sel.size > 0 && clipStore.view().current !== null;
+  const EASE_SUMMARY = 'the span after each selected key, to its lane\'s next key or between two selected keys on a lane, whatever the lane\'s own ease.';
+  commands.add(
+    { id: 'timeline.ease_in', title: 'Ease Keys In', summary: `Start slow and speed up over ${EASE_SUMMARY}`, icon: 'curve', group: 'Timeline', enabled: hasKeys, run: () => ease('in') },
+    { id: 'timeline.ease_out', title: 'Ease Keys Out', summary: `Start fast and settle over ${EASE_SUMMARY}`, icon: 'curve', group: 'Timeline', enabled: hasKeys, run: () => ease('out') },
+    { id: 'timeline.ease_in_out', title: 'Ease Keys In and Out', summary: `Speed up, then settle, over ${EASE_SUMMARY}`, icon: 'curve', group: 'Timeline', enabled: hasKeys, run: () => ease('in_out') },
+    { id: 'timeline.ease_back', title: 'Ease Keys with Overshoot', summary: `Overshoot the next key a little, then settle, over ${EASE_SUMMARY}`, icon: 'curve', group: 'Timeline', enabled: hasKeys, run: () => ease('back') },
+    { id: 'timeline.ease_clear', title: 'Clear Key Ease', summary: `Take the keys out of ${EASE_SUMMARY}`, icon: 'curve', group: 'Timeline', enabled: hasKeys, run: () => ease('none') },
+  );
 
   lanes.addEventListener('pointerdown', (e) => {
     const c = clipStore.view().current;
