@@ -41,3 +41,7 @@ cd formavatar
 ## First steps
 
 Home opens first. Open a demo character (Lan, Han Chuan or Tang Yue), or Rig a Character (Mod+Shift+N) from a layered FormVis document, a PSD or a folder of layers. Then pose in the Pose panel, play the idle clip with Space, and save with Mod+S.
+
+## Without installing
+
+`demo/index.html` opens from `file://` in any recent browser with no install and no network: a character drawn by the same catchlight player as the Stage, with its pose, faces and clips. `demos/animate/` keys a clip with an ease per key and `demos/voice/` lip-syncs to sung vowels, the microphone or a file. `node demo/build.mjs` rebuilds them after `python3 scripts/demo_packs.py`; see `demo/README.md`.
