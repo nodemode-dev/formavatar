@@ -9,6 +9,10 @@ import { onTools, tools } from './stage-tools';
 
 const ZOOM_MIN = 0.1;
 const ZOOM_MAX = 16;
+/** Said on window with the Stage's zoom (1 is 100%) whenever it changes; the status bar shows it. */
+export const STAGE_ZOOM = 'formavatar:stage-zoom';
+/** Sent on window with a zoom (1 is 100%) to zoom the Stage to it about its centre. */
+export const STAGE_ZOOM_TO = 'formavatar:stage-zoom-to';
 const ZOOM_STEP = 1.25;
 const RELOAD = new Set(['opened', 'shown', 'hidden', 'moved', 'undone', 'redone', 'param_default', 'reset', 'mapped', 'unmapped', 'expression_set', 'expression_removed', 'look', 'reordered', 'motion', 'clip_set', 'clip_removed']);
 
@@ -54,6 +58,7 @@ export class Stage {
   private readonly draftSvg: SVGSVGElement;
   private draft: Draft | null = null;
   private texture: { url: string; corners: [number, number][] } | null = null;
+  private zoomSaid = Number.NaN;
   private readonly picked = new Set<number>();
   private grab: { id: number; x: number; y: number; dx: number; dy: number; moved: boolean } | null = null;
   private lasso: { id: number; x: number; y: number; x1: number; y1: number; add: boolean; path: number[] | null } | null = null;
@@ -135,6 +140,7 @@ export class Stage {
     this.host.addEventListener('pointerleave', () => { if (tools().look) this.player?.lookAt(); });
     this.bindNavigation();
     new ResizeObserver(() => this.fit(this.player)).observe(this.root);
+    window.addEventListener(STAGE_ZOOM_TO, (e) => { const z = Number((e as CustomEvent<number>).detail); if (Number.isFinite(z) && z > 0) this.zoomAt(z); });
     live.on('character', (msg) => this.receive(msg));
   }
 
@@ -239,6 +245,7 @@ export class Stage {
     player?.frame(this.zone || undefined, { zoom: this.zoom, offset: this.offset });
     this.camera = player ? this.framing(player) : null;
     setText(this.zoomText, `${Math.round(this.zoom * 100)}%`);
+    if (this.zoomSaid !== this.zoom) { this.zoomSaid = this.zoom; window.dispatchEvent(new CustomEvent(STAGE_ZOOM, { detail: this.zoom })); }
     this.paintMesh();
   }
 
