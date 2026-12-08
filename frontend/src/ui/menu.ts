@@ -19,9 +19,14 @@ function fill(node: HTMLElement, item: Item): void {
   (node as HTMLButtonElement).disabled = !item.enabled;
 }
 
+const ENGINE_ICONS: Record<string, string> = {
+  'project.open': 'open', 'character.open': 'open', 'project.save': 'save', 'character.save': 'save', 'take.import': 'folder',
+  'character.close': 'close', 'clip.new': 'add', 'clip.duplicate': 'duplicate', 'character.reset': 'reset', 'character.check': 'check',
+  'motion.add': 'pose', 'look.apply': 'character', 'character.add_standard_visemes': 'voice', 'rig.again': 'layers', 'rig.open_in_formvis': 'export',
+};
 const fromEngine = (c: CatalogueCommand): Item => {
   const keys = keysFor(`e:${c.name}`);
-  return { key: `engine:${c.name}`, label: c.params.length ? `${c.title}...` : c.title, meta: keyLabel(keys), icon: 'command', why: c.summary, enabled: true, run: () => invoke(c), keys };
+  return { key: `engine:${c.name}`, label: c.params.length ? `${c.title}...` : c.title, meta: keyLabel(keys), icon: ENGINE_ICONS[c.name] ?? 'command', why: c.summary, enabled: true, run: () => invoke(c), keys };
 };
 const fromWindow = (c: WindowCommand): Item => {
   const keys = commands.keysOf(c);
