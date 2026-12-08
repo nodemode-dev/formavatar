@@ -25,6 +25,8 @@ Layers and Mesh edits a part's mesh on the Stage as a draft: drag vertices, pick
 
 Add Arms rigs arm raise and swing as keyed deforms about the shoulder. The Character workspace recolours ten colour groups (hair, eyes, skin, clothes and more) through part tint and screen tint, changes four head and body proportions, and applies or saves looks (`looks.json` in the data folder).
 
+Swap, in Properties, replaces the picked group or part with a copy of one from another open character, in the same place: its parts, meshes, pictures and looks, and the bindings whose params this character has too (`character.swap_group`). Physics on the copied group is left out. Use it for a second hand pose, another outfit or a hairstyle drawn for a sibling character. Undo takes it back.
+
 ## Commands
 
 `character.*`, `rig.*` (Add Arms is `rig.add_arms`), `mesh.*` and `look.*` in `./formavatar cli list`.
