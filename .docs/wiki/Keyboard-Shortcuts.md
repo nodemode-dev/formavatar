@@ -48,6 +48,7 @@ Mod is Cmd on a Mac and Ctrl elsewhere. Every key below can be changed: Help, Ke
 | Shift+[ · Shift+] | Play slower · Play faster |
 | K | Key the Pose |
 | R | Arm Recording |
+| E · Shift+E | Ease the selected keys in and out · Clear their ease |
 | Mod+Alt+N | New Clip |
 | Mod+D | Duplicate the Clip |
 | Mod+Shift+M | Add a Motion |
