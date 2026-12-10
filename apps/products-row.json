@@ -2,7 +2,7 @@
   "id": "formavatar",
   "name": "FormAvatar",
   "group": "other",
-  "status": "in-development",
+  "status": "available",
   "kind": "avatar",
   "summary": "2.5D character avatars made layer by layer in FormVis: rig, animate and give them a voice, on your own computer.",
   "identifier": "ai.nodemode.formavatar",

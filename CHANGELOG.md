@@ -2,6 +2,19 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.15.1
+
+FormAvatar's first public release, with the owners' final icon.
+
+For the person using it:
+
+- FormAvatar has its final icon: a head and shoulders drawn as one pink to violet ribbon. It shows in the Dock or taskbar, on the splash, on Home, in About and as the window's mark.
+
+For developers:
+
+- `docs/brand` holds the six final originals under the same names; `src-tauri/icons`, the favicon, `frontend/public/brand` and `assets/` are made again from them (see `src-tauri/HASHOUT_LOG.md`).
+- `apps/formavatar.json` is in state `live` and `apps/products-row.json` in status `available`, as formcompiler's and the site's copies are for the launch.
+
 ## 0.15.0
 
 The Form family's repository setup and README, the items 0.14.0 left open, part swaps between characters, an ease per key, and three offline demos.
