@@ -1,7 +1,7 @@
 {
   "name": "formavatar",
   "private": true,
-  "version": "0.15.2",
+  "version": "0.15.3",
   "description": "FormAvatar · 2.5D character avatars of the FormAI family: rig, pose, animate and voice",
   "license": "Apache-2.0",
   "type": "module",

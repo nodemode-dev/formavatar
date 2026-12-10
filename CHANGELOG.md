@@ -2,6 +2,14 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.15.3
+
+The README's badge row. Nothing in the app changed.
+
+For developers:
+
+- The README no longer has a Rust badge at the top.
+
 ## 0.15.2
 
 The README for a released app. Nothing in the app changed.
