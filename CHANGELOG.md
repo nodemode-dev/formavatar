@@ -2,6 +2,14 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.15.2
+
+The README for a released app. Nothing in the app changed.
+
+For developers:
+
+- The README shows the icon for dark and light, the release badge instead of pre-release and a released status note, and its hero and feature pictures are new captures of Lan, catchlight's CC0 sample character, each in dark and light.
+
 ## 0.15.1
 
 FormAvatar's first public release, with the owners' final icon.
