@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## The owners' final icon · 0.15.1 (icons/)
+
+The owners' final art of 9 December replaces the 0.14.0 figure: a woman's head and shoulders drawn as one pink to violet ribbon, on the dark squircle. The six 1024 px originals replace those in `docs/brand` under the same names. Every file in `icons/` keeps its name and size and is made again from `formavatar-icon-dark.png` the way 0.14.0 says below (Pillow, Lanczos; `icon.icns` 16 to 1024 px, `icon.ico` 16 to 256 px), by a script outside the repository. In the same commit `../frontend/public/favicon.png` (64 px), `brand/formavatar-icon.png` (256 px), `../assets/app-icon/formavatar-256.png` and `../assets/formavatar_icon.png` (512 px) are the tile, and `brand/formavatar-mark.png` (128 px, the title bar's mark) is `formavatar-dark-transparent-noshadow.png` cropped to the ribbon with a 3 percent margin. Read back with `file` and Pillow; not built into an app here.
+
 ## The owners' icon · 0.14.0 (icons/)
 
 The stand-in of 0.10.0 (below) is replaced by the owners' art, kept whole at 1024 px in `docs/brand`. Every file in `icons/` is made from `formavatar-icon-dark.png`, the dark squircle that already carries the platform's margin and shadow, with Pillow's Lanczos resize: 32, 128 and 256 px (`128x128@2x.png`), 512 px `icon.png`, `icon.icns` with 16 to 1024 px and `icon.ico` with 16 to 256 px. To change the icon, replace the art in `docs/brand` and make these files again from it; nothing in `tauri.conf.json` changes.
