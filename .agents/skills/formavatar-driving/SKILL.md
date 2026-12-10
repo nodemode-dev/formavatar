@@ -47,6 +47,7 @@ FormAvatar's engine keeps one open character: its parts, controls, expressions, 
 | `formavatar_status` | What this FormAvatar is and the state it is in. Read only; call it first. |
 | `formavatar_list_commands` | The command catalogue: name, title, summary, typed parameters, read-only flag and the `cmd_` tool. Read only. |
 | `formavatar_get_doc` | The open character's state, summary, clips and the revision. Read only. |
+| `formavatar_folders` | The folders an agent's path arguments must stay in, and the agent folder. Read only. |
 | `formavatar_execute` | Runs any command by name: `{command: "character.open_sample", params: {name: "lan"}}`. |
 | `formavatar_undo`, `formavatar_redo` | Take back or put back the open character's edits, one step each; optional `steps`. `sub-skills/commands-and-undo/SUB-SKILL.md`. |
 | `cmd_character_*` | The character commands: status, samples, open, open_sample, tabs, switch, summary, tree, node, params, controls, expressions, clips, pose, reset, rename_node, show_node, set_depth, rename_param, set_default, undo, redo, history, check, save, close (`sub-skills/characters/SUB-SKILL.md`); and control_values, pose_controls, pose_params, map_standard, map_control, unmap_control, add_expression, remove_expression, zones (`sub-skills/posing/SUB-SKILL.md`). |

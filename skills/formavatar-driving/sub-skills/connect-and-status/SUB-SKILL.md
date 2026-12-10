@@ -23,12 +23,12 @@ Reading never waits. A change (any command that is not read-only, undo and redo)
 
 | `outside_agents` | `engine` | What happens to a change |
 | --- | --- | --- |
-| `ask` | `running` | The window asks the person; the call waits up to two minutes for the answer. |
-| `allowed`, or this program allowed before | either | It runs at once. |
+| `ask` | `running` | The window asks the person, showing every argument in full; the call waits up to 90 seconds for the answer. At most four questions wait at once; a fifth is refused. |
+| `allowed`, or this tool always allowed | either | It runs at once. Always allows one tool for every outside agent, never a program by its name, and is never offered for `formavatar_execute`. |
 | `blocked` | either | Refused: nothing was changed. |
 | `ask` | `headless` | Refused: the app is not open, so nobody can allow it. Ask the person to start FormAvatar, then try again. |
 
-A refusal says which of these it was. When the person declines, do not send the same change again another way; say what you wanted to do and let them choose.
+A refusal says which of these it was. Paths an agent gives (open, import, rig from, save, export) must be full paths inside the folders `formavatar_folders` lists: the agent folder, FormAvatar's exports folder and the open project's folder. A write never replaces an existing file other than the open project the person opened; a path outside is refused before anything is asked. When the person declines, do not send the same change again another way; say what you wanted to do and let them choose.
 
 ## Results and errors
 

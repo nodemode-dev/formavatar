@@ -6,5 +6,6 @@ app_port_free "$FORMAVATAR_PORT"
 app_venv
 cd "$FORMAVATAR_ROOT/backend"
 export FORMAVATAR_DIST="$FORMAVATAR_ROOT/frontend/dist"
-app_say "serving http://127.0.0.1:$FORMAVATAR_PORT"
+export FORMAVATAR_WINDOW_CLAIM="$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')"
+app_say "open the window at http://127.0.0.1:$FORMAVATAR_PORT/#claim=$FORMAVATAR_WINDOW_CLAIM (once; it keeps its key on reload)"
 exec python -m uvicorn app.main:app --host 127.0.0.1 --port "$FORMAVATAR_PORT"

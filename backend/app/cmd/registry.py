@@ -45,6 +45,9 @@ class Command:
     extra: dict = field(default_factory=dict)
     window_only: bool = False
     own_state: bool = False
+    destructive: bool | None = None
+    idempotent: bool | None = None
+    open_world: bool = False
 
     def entry(self) -> dict:
         out = {"name": self.name, "title": self.title, "summary": self.summary, "params": [p.entry() for p in self.params], "readOnly": self.read_only}
@@ -91,9 +94,11 @@ class Command:
 COMMANDS: dict[str, Command] = {}
 
 
-def command(name: str, title: str, summary: str, params=(), read_only: bool = False, window_only: bool = False, own_state: bool = False):
+def command(name: str, title: str, summary: str, params=(), read_only: bool = False, window_only: bool = False, own_state: bool = False,
+            destructive: bool | None = None, idempotent: bool | None = None, open_world: bool = False):
     def wrap(fn):
-        COMMANDS[name] = Command(name, title, summary, fn, tuple(params), read_only, window_only=window_only, own_state=own_state)
+        COMMANDS[name] = Command(name, title, summary, fn, tuple(params), read_only, window_only=window_only, own_state=own_state,
+                                 destructive=destructive, idempotent=idempotent, open_world=open_world)
         return fn
 
     return wrap

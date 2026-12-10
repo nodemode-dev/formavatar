@@ -2,7 +2,10 @@ import type { ConsentChoice, ConsentRequest, StoredChoice, StoredChoiceState } f
 import { call } from './api';
 import { live } from './live';
 
-interface Question { id: string; tool: string; what: string; lines: string[]; client: string; wait: number }
+interface Question { id: string; tool: string; what: string; lines: string[]; client: string; wait: number; everyTime: boolean; always: boolean }
+
+const ALWAYS_NOTE = 'Always allows this tool only, for every outside agent, until you choose Ask me each time.';
+const EVERY_TIME_NOTE = 'FormAvatar asks every time for this step.';
 interface AgentsState { choice?: unknown; sealBroken?: unknown }
 
 const adders: Array<(r: ConsentRequest) => void> = [];
@@ -25,9 +28,9 @@ function arrive(q: Question): void {
     id: q.id,
     agent: q.client,
     what: q.what || (q.tool ? `use ${q.tool.replace(/_/g, ' ')}` : 'change your character'),
-    ...(q.lines.length ? { notes: q.lines } : {}),
-    offers: ['deny', 'once', 'always'],
-    always: q.client ? 'agent' : 'all',
+    ...(q.lines.length || q.everyTime || q.always ? { notes: [...q.lines, ...(q.everyTime ? [EVERY_TIME_NOTE] : []), ...(q.always ? [ALWAYS_NOTE] : [])] } : {}),
+    offers: q.always ? ['deny', 'once', 'always'] : ['deny', 'once'],
+    always: 'all',
     escape: 'deny',
     ...(q.wait > 0 ? { expires: Date.now() + q.wait * 1000 } : {}),
   };
@@ -37,7 +40,7 @@ function arrive(q: Question): void {
 }
 
 const lines = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
-const question = (m: Record<string, unknown>): Question => ({ id: text(m.id), tool: text(m.tool), what: text(m.what), lines: lines(m.lines), client: text(m.client), wait: typeof m.wait === 'number' ? m.wait : 0 });
+const question = (m: Record<string, unknown>): Question => ({ id: text(m.id), tool: text(m.tool), what: text(m.what), lines: lines(m.lines), client: text(m.client), wait: typeof m.wait === 'number' ? m.wait : 0, everyTime: m.everyTime === true, always: m.always === true });
 
 async function recover(): Promise<void> {
   let list: Question[];
@@ -84,7 +87,7 @@ export const outsideAgents = {
     const agents = Array.isArray(s.allowedAgents) ? s.allowedAgents.filter((a): a is string => typeof a === 'string') : [];
     return { value, agents, changedOutside: s.sealBroken === true };
   },
-  async forget(client: string): Promise<void> {
-    await call('POST', '/api/agents/policy', { client, policy: 'ask' });
+  async forget(_client: string): Promise<void> {
+    await call('POST', '/api/agents/choice', { value: 'ask' });
   },
 };

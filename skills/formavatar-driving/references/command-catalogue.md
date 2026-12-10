@@ -4,14 +4,15 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 
 ## Contents
 
-- MCP tools: the 139 tools an agent sees, each with whether it only reads.
+- MCP tools: the 140 tools an agent sees, each with whether it only reads.
 - Commands: the 133 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
 | Tool | Reads only | What it does |
 | --- | --- | --- |
-| `formavatar_execute` | no | Run any command by name with a JSON object of its parameters, for example {command: 'character.open_sample', params: {name: 'lan'}}. formavatar_list_commands gives the names and parameters. Returns {ok, command, result, revision}. |
+| `formavatar_execute` | no | Run any command by name with a JSON object of its parameters, for example {command: 'character.open_sample', params: {name: 'lan'}}. formavatar_list_commands gives the names and parameters. Returns {ok, command, result, revision}. Prefer the command's own cmd_* tool, whose hints say what it changes. |
+| `formavatar_folders` | yes | List the folders an outside agent may use: the agent folder in the data folder (created private to this user), FormAvatar's exports folder and the open project's folder. Commands that open, import, rig from, save or export a path read and write only there; a write never replaces a file other than the open project the person opened. |
 | `formavatar_get_doc` | yes | Read the open character: {open, revision, name, path, project, source, unsaved, undo, redo, summary: {nodes, params, textures, roots}, clips}. With none open it answers {open: false, revision}. The revision rises by one with every change, undo and redo included. |
 | `formavatar_list_commands` | yes | List the command catalogue: each command's name, title, one-sentence summary, typed parameters, whether it only reads, and the cmd_* tool that runs it. An optional filter keeps the commands whose name, title or summary contains the word. |
 | `formavatar_redo` | no | Redo edits that formavatar_undo took back, one step each. A new edit after an undo empties what can be redone. Returns {steps, revision} and the character's state. |

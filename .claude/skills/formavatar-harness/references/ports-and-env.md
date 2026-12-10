@@ -40,8 +40,9 @@ Set them in the shell. A `backend/.env` file is read with `setdefault`, so a rea
 | File | Purpose |
 | --- | --- |
 | `notes.json` | The document: format `formavatar-notes`, its revision, the next id and the notes. Written whole and moved into place, so a crash never leaves half a file. |
-| `session.token` | The window key of this start, mode 0600; sent as the header `x-formavatar-token`. |
+| `agent.token` | The outside agents' key of this start, mode 0600; sent as the header `x-formavatar-token`, good for `/mcp` only. The window key is never written: the desktop shell reads it from the engine's stdout, and a browser window claims it once with the launcher's one-time code (`FORMAVATAR_WINDOW_CLAIM`, the `#claim=` in the address the launcher prints). |
+| `agent-output/` | The agent folder, mode 0700: one of the folders an outside agent's path arguments must stay in (`formavatar_folders`). |
 | `engine.lock` | The pid of the engine that holds the folder, so a second engine on the same folder refuses to start. |
 | `engine.port` | The running engine's pid and port; the stdio MCP server and `cli` read it to bridge to that engine. |
-| `agents.json`, `agents.key` | The person's standing choice for outside agents (ask, allowed, blocked, and the programs always allowed), sealed with the key so a hand edit is noticed and falls back to asking. |
+| `agents.json`, `agents.key` | The person's standing choice for outside agents (ask, allowed, blocked, and the tools always allowed), sealed with the key so a hand edit is noticed and falls back to asking. |
 | `Logs/formavatar-engine.log` | The engine's log, rotated by size. |

@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The window claims its key from the launcher's address; the dev server holds none · after 0.15.0 (src/io/api.ts, src/main.ts, src/io/outside-agents.ts, vite.config.ts)
+
+`claimKey()` reads a one-time code from the address's fragment (`#claim=`, never sent to a server or logged), removes it from the address, and trades it once at `POST /api/window/key` for the window key, kept in session storage as before; the app starts after it. Vite no longer reads a key file, injects a meta tag or stamps the proxy, because a dev server that holds the key gives it to whatever loads its page or calls its proxy first; `token()` no longer looks for a key in the page. Questions offer Always only when the engine says so (`always`), with a note that it allows that tool only; forgetting an agent sets the choice back to ask, as the engine no longer remembers agents by name.
+
 ## The open items of 0.14.0, swaps, an ease per key · 0.15.0 (ui/layer-thumbs.ts, ui/character-view.ts, ui/properties-panel.ts, ui/layer-tools.ts, ui/mesh-panel.ts, ui/stage.ts, ui/status.ts, ui/panel-dock.ts, ui/home.ts, ui/tl-transport.ts, ui/tl-keys.ts, ui/keymap.ts, ui/menu.ts, app.ts, io/character.ts)
 
 Thumbnails: every Layers row has a 22 px thumbnail cell from the first paint, groups included, so a picture arriving never moves a row. `layer-thumbs.ts` asks `character.part_image` (48 px) only for part rows an IntersectionObserver sees within 160 px of the view, one request at a time, and keeps the data URLs per character; `thumbsFor(key)` drops them when another character opens.

@@ -76,6 +76,7 @@ The demo characters FormAvatar carries. Each is dedicated to the public domain b
 | pywinpty 3.0.5 | MIT; the agent dock's pseudo-terminals on Windows | `backend/requirements.txt` (Windows only) |
 | PyInstaller 6.22.3 | GPL-2.0-or-later with the bootloader exception | build tool only; the exception covers the bootloader inside the frozen engine |
 | maturin 1.15.0 | MIT OR Apache-2.0 | build tool only: builds `native/favatar-core` into the engine's venv; not frozen into the engine |
+| pytest 9.2.0 and httpx 0.29.0 (with httpcore, iniconfig, pluggy, packaging), for the check workflow's tests only, never in a build | MIT (pytest, iniconfig, pluggy); BSD-3-Clause (httpx, httpcore); Apache-2.0 OR BSD-2-Clause (packaging) | `backend/requirements-dev.txt` |
 
 ### Desktop shell
 

@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## A one-time code opens the window; tests in the check workflow · after 0.15.0 (boot_all, serve, their .bat twins, ../.github/workflows/ci.yml)
+
+The engine no longer writes its window key anywhere, so `boot_all` and `serve` make a one-time code (24 random bytes; a GUID pair or `secrets` in the batch twins), give it to the engine only as `FORMAVATAR_WINDOW_CLAIM`, and print the window's address with `#claim=` and the code. The first window opened there takes the key; a second gets nothing. `boot_all.bat` clears the code before starting the window's server. The backend job installs `backend/requirements-dev.txt` and runs `backend/tests` with the failing keyring backend.
+
 ## The local voice in install, install-voice and the freeze · 0.12.0 (setup_local_voice, install_all, freeze_backend, doctor, their .bat twins, ../formavatar, ../formavatar.bat)
 
 `--lite` now means something: `install` installs the local voice after the engine and the window, and `--lite` leaves it out, so formcompiler's unattended install downloads nothing and a person who wants no voice gets none. A failed voice install warns and the install still succeeds, because the app works without it. `setup_local_voice` (`./formavatar install-voice`) runs the engine's own `local.install(background=False)`, so the terminal and the window install the same way, into the same data folder, with the same pins. `freeze_backend` excludes `kokoro_onnx`, `phonemizer` and `espeakng_loader`, as FormCut's `freeze.py` does, so a checkout that has them in its venv still never ships the GPL-3.0 eSpeak inside the app. `doctor` prints the local voice's state as ok or warn, never fail.

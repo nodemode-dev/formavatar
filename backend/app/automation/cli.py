@@ -2,8 +2,6 @@ import json
 import os
 import sys
 import tempfile
-import urllib.error
-import urllib.request
 
 EXIT_OK, EXIT_FAILED, EXIT_USAGE = 0, 1, 2
 HELP = """usage: formavatar-engine <command> [options]
@@ -105,25 +103,28 @@ def params_of(words: list) -> dict:
     return found
 
 
-def call(url: str, method: str, path: str, body=None) -> dict:
-    from app.automation import stdio
+CLI_AGENT = "the formavatar command line"
 
-    data = json.dumps(body).encode("utf-8") if body is not None else None
-    req = urllib.request.Request(url + path, data=data, method=method)
-    req.add_header("X-FormAvatar-Token", stdio.window_key())
-    if data is not None:
-        req.add_header("Content-Type", "application/json")
+
+def call(url: str, tool: str, args: dict) -> dict:
+    from app.automation import mcp, stdio
+
+    text = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": tool, "arguments": args}})
+    body, ok = stdio.forward(url, stdio.agent_key(), text, mcp.LEGACY[0], CLI_AGENT)
+    if not ok:
+        raise Failed("The engine stopped answering or refused the call: %s." % body)
     try:
-        with urllib.request.urlopen(req, timeout=60) as res:
-            return json.loads(res.read().decode("utf-8"))
-    except urllib.error.HTTPError as exc:
-        try:
-            detail = json.loads(exc.read().decode("utf-8")).get("detail")
-        except (ValueError, AttributeError):
-            detail = None
-        raise Failed(detail if isinstance(detail, str) else "The engine answered %d." % exc.code)
-    except (urllib.error.URLError, OSError) as exc:
-        raise Failed("The engine stopped answering: %s." % exc)
+        reply = json.loads(body or "")
+    except ValueError:
+        raise Failed("The engine's /mcp answered something that is not JSON.")
+    if not isinstance(reply, dict) or "error" in reply:
+        message = (reply.get("error") or {}).get("message") if isinstance(reply, dict) else None
+        raise Failed(str(message or "The engine refused the call."))
+    result = reply.get("result") or {}
+    data = result.get("structuredContent")
+    if result.get("isError"):
+        raise Failed(str((data or {}).get("error") or "The engine refused the call."))
+    return data if isinstance(data, dict) else {}
 
 
 def engine() -> str | None:
@@ -157,19 +158,31 @@ def cmd_run(pos: list, opts: dict) -> dict:
     if not pos:
         raise Usage("run needs a command name.")
     name, params = pos[0], params_of(pos[1:])
-    from app.cmd import registry, runner
+    from app.cmd import registry
 
     entry = registry.resolve(name)
     if entry is not None and entry.window_only:
         raise Failed(entry.window_only_refusal())
     url = engine()
     if url:
-        return call(url, "POST", "/api/commands/run", {"name": name, "params": params})
+        return call(url, "formavatar_execute", {"command": name, "params": params})
+    return offline("formavatar_execute", {"command": name, "params": params})
 
+
+def offline(tool: str, args: dict) -> dict:
+    from app.automation import mcp
+    from app.cmd import registry
+    from app.services import consent
+
+    server = mcp.Server(mcp.HEADLESS, CLI_AGENT)
     try:
-        return runner.run(name, params)
-    except (LookupError, registry.CommandError) as exc:
+        out = server.handlers[tool](server, args)
+    except (consent.Refused, LookupError, registry.CommandError) as exc:
         raise Failed(str(exc))
+    data = out.get("structuredContent") or {}
+    if out.get("isError"):
+        raise Failed(str(data.get("error") or "The command was refused."))
+    return data
 
 
 def cmd_doc(pos: list, opts: dict) -> dict:
@@ -177,7 +190,7 @@ def cmd_doc(pos: list, opts: dict) -> dict:
         raise Usage("doc takes no arguments.")
     url = engine()
     if url:
-        return call(url, "GET", "/api/doc")
+        return call(url, "formavatar_get_doc", {})
     from app.automation.mcp import character_doc
 
     return character_doc()
@@ -200,10 +213,8 @@ def history(kind: str):
         steps = steps_of(pos)
         url = engine()
         if url:
-            return call(url, "POST", "/api/" + kind, {"steps": steps})
-        from app.cmd import runner
-
-        return getattr(runner, kind)(steps)
+            return call(url, "formavatar_" + kind, {"steps": steps})
+        return offline("formavatar_" + kind, {"steps": steps})
 
     return handler
 

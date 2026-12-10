@@ -32,10 +32,27 @@ export function token(): string {
     cachedToken = given;
     return cachedToken;
   }
-  const served = document.querySelector<HTMLMetaElement>('meta[name="formavatar-token"]')?.content ?? '';
-  if (served) keepToken(served);
-  cachedToken = served || keptToken();
+  cachedToken = keptToken();
   return cachedToken;
+}
+
+const CLAIM = /(?:^#|&)claim=([A-Za-z0-9_-]{16,128})(?:&|$)/;
+
+export async function claimKey(): Promise<void> {
+  const found = CLAIM.exec(location.hash);
+  if (!found) return;
+  history.replaceState(history.state, '', location.pathname + location.search);
+  try {
+    const res = await fetch('/api/window/key', { method: 'POST', headers: { 'X-FormAvatar-Claim': found[1] } });
+    if (!res.ok) return;
+    const body = (await res.json()) as { key?: unknown };
+    if (typeof body.key === 'string' && /^[A-Za-z0-9_-]+$/.test(body.key)) {
+      cachedToken = body.key;
+      keepToken(body.key);
+    }
+  } catch {
+    return;
+  }
 }
 
 export function keyHeaders(): Record<string, string> {

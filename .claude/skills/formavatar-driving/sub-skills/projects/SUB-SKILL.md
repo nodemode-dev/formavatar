@@ -16,7 +16,7 @@ A FormAvatar project is a `.fav` file: one zip holding `project.json` (the proje
 
 ## Approval
 
-`cmd_project_status` never asks. `cmd_project_open` and `cmd_project_save` wait for the person when called from outside the window. Say the path before saving.
+`cmd_project_status` never asks. `cmd_project_open` and `cmd_project_save` wait for the person when called from outside the window. Say the path before saving. From outside the window, the path must be inside a folder `formavatar_folders` lists, and a save never replaces a file other than the open project the person opened.
 
 ## Refusals, each a sentence to pass on
 

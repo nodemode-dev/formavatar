@@ -236,7 +236,7 @@ def main() -> int:
         return cannot_start(f"The FormAvatar engine could not load ({type(err).__name__}: {err}). Reinstall FormAvatar.", 5)
 
     if guard.stdout_mode():
-        print(guard.KEY_LINE + guard.TOKEN, flush=True)
+        print(guard.KEY_LINE + guard.WINDOW_KEY, flush=True)
     if host.strip().lower() not in guard.LOOPBACK:
         print("[formavatar] warning: FORMAVATAR_HOST=%s makes the engine listen beyond this computer; it answers only requests whose Host is 127.0.0.1 or localhost" % host, file=sys.stderr, flush=True)
     server = uvicorn.Server(uvicorn.Config(fastapi_app, host=host, port=port, log_level="info"))

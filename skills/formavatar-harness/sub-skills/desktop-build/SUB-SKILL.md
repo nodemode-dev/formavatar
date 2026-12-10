@@ -21,7 +21,7 @@ formcompiler runs the same through `./formavatar install --lite`, `./formavatar 
 unshare -rn bash -c 'ip link set lo up; Xvfb :77 & DISPLAY=:77 src-tauri/target/release/formavatar'
 ```
 
-The engine writes `engine.port` (JSON: pid and port) and `session.token` in the data folder; call `/api/commands/run` with the `X-FormAvatar-Token` header to open a demo and render a still, and `xwd -root -display :77` to see the window.
+The engine writes `engine.port` (JSON: pid and port) and `agent.token` in the data folder; send MCP `tools/call` requests to `/mcp` with that key in the `X-FormAvatar-Token` header to open a demo and render a still (each change waits for Allow in the window, so set Outside agents to allowed first), and `xwd -root -display :77` to see the window.
 
 ## Rules
 
