@@ -70,12 +70,12 @@ def mesh_auto(_doc, kind: str, a=None, b=None) -> dict:
     return _op(kind, None, a if a is not None else (24 if kind == "contour" else 6), b if b is not None else (4 if kind == "contour" else 6))
 
 
-@command("mesh.undo", "Undo in the Draft", "Step back one edit in the mesh draft.", own_state=True)
+@command("mesh.undo", "Undo in the Draft", "Step back one edit in the mesh draft.", own_state=True, destructive=False)
 def mesh_undo(_doc) -> dict:
     return _op("undo")
 
 
-@command("mesh.redo", "Redo in the Draft", "Step forward one edit in the mesh draft.", own_state=True)
+@command("mesh.redo", "Redo in the Draft", "Step forward one edit in the mesh draft.", own_state=True, destructive=False)
 def mesh_redo(_doc) -> dict:
     return _op("redo")
 

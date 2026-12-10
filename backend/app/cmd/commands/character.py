@@ -57,6 +57,8 @@ def tabs(_doc) -> dict:
     "Make the character in the given tab the open one, the one every command acts on. Each keeps its own undo history.",
     params=(Param("tab", "string", "The tab's id, as character.tabs lists it.", True, 16),),
     own_state=True,
+    destructive=False,
+    idempotent=True,
 )
 def switch(_doc, tab: str) -> dict:
     return service.switch(tab)
@@ -106,6 +108,8 @@ def params(_doc) -> dict:
         Param("value", "number", "The value to set; one outside the param's range is moved to its nearest end.", True),
     ),
     own_state=True,
+    destructive=False,
+    idempotent=True,
 )
 def pose(_doc, param: str, value) -> dict:
     set_to = service.native_call(service.current().pose, param, float(value))
@@ -177,6 +181,7 @@ def control_values(_doc) -> dict:
     "Set standard controls of the open character, such as head_yaw 0.5 and mouth_open 1, in one step that Undo takes back. Values are -1 to 1 (0 to 1 for a one-sided control); the character file is not changed.",
     params=(Param("values", "object", "The controls and their values, such as {\"head_yaw\": 0.5}.", True),),
     own_state=True,
+    destructive=False,
 )
 def pose_controls(_doc, values) -> dict:
     if not isinstance(values, dict) or not values:
@@ -205,6 +210,7 @@ def control_to_param(stops, value: float) -> float:
     "Set params of the open character in one step that Undo takes back, each kept inside its range; the character file is not changed.",
     params=(Param("values", "object", "The params and their values, such as {\"head_yaw\": 12}.", True),),
     own_state=True,
+    destructive=False,
 )
 def pose_params(_doc, values) -> dict:
     if not isinstance(values, dict) or not values:
@@ -337,6 +343,7 @@ def open_sample(_doc, name: str) -> dict:
     "Undo Character Edit",
     "Take back the open character's last edit (a rename, show or hide, depth or rest value). Poses are not edits and are not undone.",
     own_state=True,
+    destructive=False,
 )
 def undo(_doc) -> dict:
     return service.step(back=True)
@@ -347,6 +354,7 @@ def undo(_doc) -> dict:
     "Redo Character Edit",
     "Put back the character edit that was last undone.",
     own_state=True,
+    destructive=False,
 )
 def redo(_doc) -> dict:
     return service.step(back=False)

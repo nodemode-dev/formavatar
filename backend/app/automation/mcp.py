@@ -2,7 +2,7 @@ import json
 import threading
 
 from app import __version__
-from app.automation import forms
+from app.automation import forms, granted
 from app.cmd import registry, runner
 from app.core import config
 from app.character import service
@@ -109,15 +109,29 @@ def t_redo(server, a):
     return _result(runner.redo(int(a.get("steps", 1))))
 
 
+def t_folders(server, a):
+    return _result({"folders": [str(f) for f in granted.folders()], "output": str(granted.output_folder()),
+                    "note": "An outside agent may read and write files only in these folders, and never writes over a file other than the open project the person opened."})
+
+
+READ = {"read_only": True, "destructive": False, "idempotent": True, "open_world": False}
 FIXED = [
-    ("formavatar_status", "Read what this FormAvatar is: its version, the revision, the open character's name (null when none is open), how many commands there are, its data folder, whether the window's engine is running, and the person's standing choice for outside agents (ask, allowed or blocked). Call it first.", _obj({}), forms.annotations(True), t_status),
-    ("formavatar_list_commands", "List the command catalogue: each command's name, title, one-sentence summary, typed parameters, whether it only reads, and the cmd_* tool that runs it. An optional filter keeps the commands whose name, title or summary contains the word.", _obj({"filter": {"type": "string", "maxLength": 80}}), forms.annotations(True), t_list_commands),
-    ("formavatar_get_doc", "Read the open character: {open, revision, name, path, project, source, unsaved, undo, redo, summary: {nodes, params, textures, roots}, clips}. With none open it answers {open: false, revision}. The revision rises by one with every change, undo and redo included.", _obj({}), forms.annotations(True), t_get_doc),
+    ("formavatar_status", "Read what this FormAvatar is: its version, the revision, the open character's name (null when none is open), how many commands there are, its data folder, whether the window's engine is running, and the person's standing choice for outside agents (ask, allowed or blocked). Call it first.", _obj({}),
+     forms.hints(title="Read the app's status", **READ), t_status),
+    ("formavatar_list_commands", "List the command catalogue: each command's name, title, one-sentence summary, typed parameters, whether it only reads, and the cmd_* tool that runs it. An optional filter keeps the commands whose name, title or summary contains the word.", _obj({"filter": {"type": "string", "maxLength": 80}}),
+     forms.hints(title="List the commands", **READ), t_list_commands),
+    ("formavatar_get_doc", "Read the open character: {open, revision, name, path, project, source, unsaved, undo, redo, summary: {nodes, params, textures, roots}, clips}. With none open it answers {open: false, revision}. The revision rises by one with every change, undo and redo included.", _obj({}),
+     forms.hints(title="Read the open character", **READ), t_get_doc),
+    ("formavatar_folders", "List the folders an outside agent may use: the agent folder in the data folder (created private to this user), FormAvatar's exports folder and the open project's folder. Commands that open, import, rig from, save or export a path read and write only there; a write never replaces a file other than the open project the person opened.", _obj({}),
+     forms.hints(title="List the folders an agent may use", **READ), t_folders),
     ("formavatar_execute",
-     "Run any command by name with a JSON object of its parameters, for example {command: 'character.open_sample', params: {name: 'lan'}}. formavatar_list_commands gives the names and parameters. Returns {ok, command, result, revision}.",
-     _obj({"command": {"type": "string", "maxLength": 120}, "params": {"type": "object"}}, ["command"]), forms.annotations(False, destructive=True), t_execute),
-    ("formavatar_undo", "Undo the open character's last edits or committed poses, one step each. Returns {steps, revision} and the character's state: steps is how many were taken back, 0 when there was nothing to undo.", _obj(STEPS), forms.annotations(False, destructive=True), t_undo),
-    ("formavatar_redo", "Redo edits that formavatar_undo took back, one step each. A new edit after an undo empties what can be redone. Returns {steps, revision} and the character's state.", _obj(STEPS), forms.annotations(False), t_redo),
+     "Run any command by name with a JSON object of its parameters, for example {command: 'character.open_sample', params: {name: 'lan'}}. formavatar_list_commands gives the names and parameters. Returns {ok, command, result, revision}. Prefer the command's own cmd_* tool, whose hints say what it changes.",
+     _obj({"command": {"type": "string", "maxLength": 120}, "params": {"type": "object"}}, ["command"]),
+     forms.hints(title="Run a command by name", read_only=False, destructive=True, idempotent=False, open_world=False), t_execute),
+    ("formavatar_undo", "Undo the open character's last edits or committed poses, one step each. Returns {steps, revision} and the character's state: steps is how many were taken back, 0 when there was nothing to undo.", _obj(STEPS),
+     forms.hints(title="Undo the last edits", read_only=False, destructive=False, idempotent=False, open_world=False), t_undo),
+    ("formavatar_redo", "Redo edits that formavatar_undo took back, one step each. A new edit after an undo empties what can be redone. Returns {steps, revision} and the character's state.", _obj(STEPS),
+     forms.hints(title="Redo undone edits", read_only=False, destructive=False, idempotent=False, open_world=False), t_redo),
 ]
 
 _tools_cache: list | None = None
@@ -128,7 +142,7 @@ def tool_list() -> list:
     global _tools_cache
     with _lock:
         if _tools_cache is None:
-            fixed = [{"name": n, "title": n.replace("formavatar_", "").replace("_", " ").capitalize(), "description": d, "inputSchema": s, "annotations": a} for n, d, s, a, _ in FIXED]
+            fixed = [{"name": n, "title": a["title"], "description": d, "inputSchema": s, "annotations": a} for n, d, s, a, _ in FIXED]
             _tools_cache = sorted(fixed, key=lambda t: t["name"]) + forms.command_tools()
         return _tools_cache
 
@@ -148,19 +162,23 @@ class Server:
         self.legacy = False
         self.handlers = {n: h for n, _, _, _, h in FIXED}
 
-    def gate(self, tool: str, what: str = "", lines: tuple = ()) -> None:
+    def gate(self, tool: str, what: str = "", lines: tuple = (), always: bool = False) -> None:
         if self.who == TAB:
-            if consent.allowed_without_asking(self.client) is False:
+            if consent.allowed_without_asking(tool) is False:
                 raise consent.Refused("The person has blocked agents in FormAvatar. Nothing was changed.")
+            if always:
+                consent.ask(self.client, tool, what, lines, always=True)
             return
         if self.who == HEADLESS:
-            standing = consent.allowed_without_asking(self.client)
-            if standing is True:
-                return
+            standing = consent.allowed_without_asking(tool)
             if standing is False:
                 raise consent.Refused("The person has blocked outside agents in FormAvatar. Nothing was changed.")
+            if always:
+                raise consent.Refused("This step is asked of the person every time, and FormAvatar is not open to ask. Ask the person to start the app, then try again.")
+            if standing is True:
+                return
             raise consent.Refused("FormAvatar is not open, so nobody can allow this change. Ask the person to start the app, then try again; reading works without it.")
-        consent.ask(self.client, tool, what, lines)
+        consent.ask(self.client, tool, what, lines, always=always)
 
     def run_command(self, name: str, params, tool: str) -> dict:
         entry = registry.resolve(name)
@@ -168,10 +186,19 @@ class Server:
             return _result({"ok": False, "error": "There is no command %s. formavatar_list_commands lists them." % name}, True)
         if entry.window_only:
             return _result({"ok": False, "error": entry.window_only_refusal(), "refused": True, "window_only": True}, True)
+        refused = granted.refusal(entry.name, params)
+        if refused:
+            return _result({"ok": False, "command": entry.name, "error": refused, "refused": True}, True)
         if not entry.read_only:
             clean = entry.clean(params)
-            self.gate(tool, consent.plain_command(entry.title, entry.name), consent.plain_arguments(clean))
+            lines = consent.plain_arguments(clean) if self.who != HEADLESS else ()
+            self.gate(tool, consent.plain_command(entry.title, entry.name), lines)
+            refused = granted.refusal(entry.name, params)
+            if refused:
+                return _result({"ok": False, "command": entry.name, "error": refused, "refused": True}, True)
         r = runner.run(name, params)
+        if r["ok"]:
+            granted.note(entry.name, params)
         return _result(r, not r["ok"])
 
     def capabilities(self) -> dict:
@@ -214,7 +241,7 @@ class Server:
             raise RpcError(INVALID_PARAMS, "Unknown tool: %s. formavatar_list_commands lists the commands; formavatar_execute runs any of them by name." % name)
         bad = forms.validate(args, tool["inputSchema"])
         if bad:
-            raise RpcError(INVALID_PARAMS, bad)
+            return _result({"ok": False, "error": "%s %s" % (bad, forms.takes(tool["inputSchema"]))}, True)
         try:
             handler = self.handlers.get(name)
             if handler is not None:

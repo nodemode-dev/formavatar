@@ -5,6 +5,7 @@
   "mcp": {
     "tools": [
       "formavatar_execute",
+      "formavatar_folders",
       "formavatar_get_doc",
       "formavatar_list_commands",
       "formavatar_redo",
@@ -145,6 +146,7 @@
       "cmd_voice_voices"
     ],
     "read_only": [
+      "formavatar_folders",
       "formavatar_get_doc",
       "formavatar_list_commands",
       "formavatar_status",

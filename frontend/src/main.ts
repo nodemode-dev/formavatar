@@ -33,5 +33,6 @@ import './ui/toast';
 import './ui/export-progress';
 import './ui/open-files';
 import './dock-adapter';
+import { claimKey } from './io/api';
 
-startApp();
+void claimKey().finally(startApp);

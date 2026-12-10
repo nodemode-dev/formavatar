@@ -109,6 +109,8 @@ def open_in_formvis(node: str | None = None) -> dict:
         if layer not in drawn:
             raise CommandError("%s was made by the rigger from the layers around it, not drawn as a layer; change the layer it comes from in FormVis (Open in FormVis with no part), then Rig Again." % layer)
     file = Path(src)
+    if file.suffix.lower() != ".fvd":
+        raise CommandError("The recorded source %s is not a FormVis document (.fvd), so it was not opened." % file.name)
     if not file.is_file():
         raise CommandError("The FormVis document %s is not there any more." % file)
     import os

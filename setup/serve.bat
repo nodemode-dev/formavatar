@@ -8,7 +8,8 @@ if not exist venv\Scripts\activate.bat ( echo [formavatar] engine venv missing, 
 call venv\Scripts\activate.bat
 if not defined FORMAVATAR_PORT set "FORMAVATAR_PORT=8320"
 python -c "import socket; socket.socket().bind(('127.0.0.1', int('%FORMAVATAR_PORT%')))" 2>nul || goto :taken
-echo [formavatar] serving http://127.0.0.1:%FORMAVATAR_PORT%
+for /f %%i in ('python -c "import secrets; print(secrets.token_hex(24))"') do set "FORMAVATAR_WINDOW_CLAIM=%%i"
+echo [formavatar] open the window at http://127.0.0.1:%FORMAVATAR_PORT%/#claim=%FORMAVATAR_WINDOW_CLAIM% (once; it keeps its key on reload)
 python -m uvicorn app.main:app --host 127.0.0.1 --port %FORMAVATAR_PORT%
 exit /b %ERRORLEVEL%
 :taken

@@ -60,6 +60,12 @@ jobs:
         run: venv/bin/python -m compileall -q app formavatar_engine.py
       - name: Self check
         run: venv/bin/python formavatar_engine.py --selfcheck
+      - name: Window authority and MCP tests
+        env:
+          PYTHON_KEYRING_BACKEND: keyring.backends.fail.Keyring
+        run: |
+          venv/bin/python -m pip install -r requirements-dev.txt
+          venv/bin/python -m pytest -q -p no:cacheprovider tests
       - name: Render a frame headless on Mesa's lavapipe
         run: |
           sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers

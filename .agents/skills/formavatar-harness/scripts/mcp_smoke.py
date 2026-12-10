@@ -2,7 +2,7 @@
 """Smoke-run the FormAvatar MCP server over stdio. Standard library only.
 
 usage: mcp_smoke.py [--root DIR] [--timeout SECONDS]
-Starts "./formavatar mcp --headless" with a throwaway data folder in which the person has allowed this one client (as the
+Starts "./formavatar mcp --headless" with a throwaway data folder in which the person has allowed outside agents (as the
 window's "always allow" would), runs initialize, tools/list, formavatar_status,
 the demo character Lan opened, formavatar_get_doc, a rename of one of her nodes, formavatar_get_doc, formavatar_undo and
 formavatar_get_doc, then Han Chuan opened in a second tab and a switch back to Lan, then closes stdin.
@@ -20,7 +20,7 @@ import tempfile
 import threading
 
 DEFAULT_TIMEOUT = 60.0
-FIXED_TOOLS = ("formavatar_status", "formavatar_list_commands", "formavatar_execute", "formavatar_undo", "formavatar_redo", "formavatar_get_doc")
+FIXED_TOOLS = ("formavatar_status", "formavatar_list_commands", "formavatar_execute", "formavatar_undo", "formavatar_redo", "formavatar_get_doc", "formavatar_folders")
 SAMPLE = "lan"
 SECOND = "han-chuan"
 NODE = "mg-body"
@@ -76,9 +76,9 @@ class Session:
             self.proc.kill()
 
 
-def allow_in(folder, client):
+def allow_in(folder):
     key = secrets.token_urlsafe(32)
-    body = {"choice": "ask", "clients": [client]}
+    body = {"choice": "allowed", "clients": []}
     text = json.dumps(body, sort_keys=True, separators=(",", ":"))
     body["seal"] = hmac.new(key.encode("utf-8"), text.encode("utf-8"), hashlib.sha256).hexdigest()
     with open(os.path.join(folder, "agents.key"), "w", encoding="utf-8") as f:
@@ -109,7 +109,7 @@ def main():
         print("FAIL no formavatar launcher at %s; pass --root with the checkout folder" % launcher)
         return 2
     folder = tempfile.mkdtemp(prefix="formavatar-smoke-")
-    allow_in(folder, CLIENT)
+    allow_in(folder)
     env = dict(os.environ, FORMAVATAR_DATA_DIR=folder)
     try:
         session = Session([launcher, "mcp", "--headless"], env, opts.timeout)

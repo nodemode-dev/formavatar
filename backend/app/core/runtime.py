@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+import re
 import sys
 import time
 from logging.handlers import RotatingFileHandler
@@ -14,6 +15,18 @@ LOG_KEEP = 3
 STARTED = time.time()
 _FORMAT = "%(asctime)s %(levelname)s %(name)s %(message)s"
 _LOGGERS = ("formavatar", "uvicorn", "uvicorn.error", "uvicorn.access")
+_SECRET = re.compile(r"(token=)[^&\s\"']+")
+
+
+class Redact(logging.Filter):
+    def filter(self, record: logging.LogRecord) -> bool:
+        text = record.getMessage()
+        if "token=" in text:
+            record.msg, record.args = _SECRET.sub(r"\1[hidden]", text), ()
+        return True
+
+
+_REDACT = Redact()
 
 
 class AlreadyRunning(RuntimeError):
@@ -59,10 +72,12 @@ def start_logging(data: Path) -> Path:
     level = getattr(logging, os.environ.get("FORMAVATAR_LOG_LEVEL", "INFO").upper(), logging.INFO)
     handler = RotatingFileHandler(path, maxBytes=max(size, 1024), backupCount=LOG_KEEP, encoding="utf-8")
     handler.setFormatter(logging.Formatter(_FORMAT))
+    handler.addFilter(Redact())
     handler.set_name("formavatar-file")
     for name in _LOGGERS:
         log = logging.getLogger(name)
         log.addHandler(handler)
+        log.addFilter(_REDACT)
         if name == "formavatar" or log.level == logging.NOTSET or log.level > level:
             log.setLevel(level)
     logging.getLogger("formavatar").info("engine started, pid %s, data folder %s", os.getpid(), data)
