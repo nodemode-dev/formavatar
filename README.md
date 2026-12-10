@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="assets/app-icon/formavatar-256.png" width="128" height="128" alt="FormAvatar icon: the Form family mark for character avatars">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/app-icon/formavatar-dark-256.png">
+    <img src="assets/app-icon/formavatar-light-256.png" width="128" height="128" alt="FormAvatar icon: a woman's head and shoulders drawn as one pink to violet ribbon, on a dark tile in dark mode and a light tile in light mode">
+  </picture>
 </p>
 
 <h1 align="center">FormAvatar</h1>
@@ -17,7 +20,7 @@
   <img alt="Rust" src="https://img.shields.io/badge/Rust-catchlight-b7410e?style=flat-square">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-native-2f7bf5?style=flat-square">
   <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3a3a3a?style=flat-square">
-  <img alt="Status: pre-release" src="https://img.shields.io/badge/status-pre--release-d69e2e?style=flat-square">
+  <a href="https://github.com/nodemode-dev/formcompiler/releases?q=formavatar-v&expanded=true"><img alt="Latest release: 0.15.1" src="https://img.shields.io/badge/release-0.15.1-3fb950?style=flat-square"></a>
 </p>
 
 <p align="center">
@@ -29,9 +32,12 @@
 <br>
 
 <p align="center">
-  <img src="docs/images/formavatar-hero.webp" alt="FormAvatar's Animate workspace with tang-yue, a catchlight sample character, framed from the waist up on the Stage in the middle: Layers on the left with the part list and its thumbnails, the Faces panel on the right listing happy, sad, angry, surprised and relaxed with Keep pose, the Voice panel under it, and the Timeline across the bottom with the idle clip's lanes for body and head moves, blinks and gaze" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/formavatar-animate-light.webp">
+    <img src="docs/images/formavatar-animate.webp" alt="FormAvatar's Animate workspace with Lan, catchlight's sample character, on the Stage in the middle: Layers on the left with the part tree, the Pose panel with head pitch and roll on the right, the Voice panel under it, and the Timeline across the bottom with the idle clip's lanes for body moves and head roll" width="100%">
+  </picture>
   <br>
-  <sub>The Animate workspace: the character on the Stage, its layers with thumbnails, Faces and Voice beside it, and its idle clip on the Timeline below.</sub>
+  <sub>The Animate workspace: the character on the Stage, its layers, Pose and Voice beside it, and its idle clip on the Timeline below.</sub>
 </p>
 
 <p align="center">
@@ -62,13 +68,19 @@
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/images/formavatar-mesh.webp" alt="Layers and Mesh with the Cotton tank part of tang-yue in mesh editing: its triangles drawn in the accent colour over the part's picture, the Mesh panel with Apply, Cancel, Contour and Grid automesh and the vertex tools, and Properties with the part's blend mode, opacity and tint" width="100%">
-      <br><sub>Layers and Mesh: a part's mesh edited on the Stage over its own picture.</sub>
+      <picture>
+        <source media="(prefers-color-scheme: light)" srcset="docs/images/formavatar-layers-light.webp">
+        <img src="docs/images/formavatar-layers.webp" alt="The Layers and Mesh workspace with Lan large on the Stage: the full part tree on the left with each part's blend mode, the Mesh panel on the right with Edit the mesh, and Properties under it" width="100%">
+      </picture>
+      <br><sub>Layers and Mesh: every part of the character, and the mesh editor beside the Stage.</sub>
       <h3>Meshes you can shape</h3>
       Drag, box or lasso vertices, add them on edges, automesh by contour or grid, and see the part's picture under the triangles. Apply refits the part's faces and clips.
     </td>
     <td width="50%" valign="top">
-      <img src="docs/images/formavatar-looks.webp" alt="The Character workspace with tang-yue's face large on the Stage, the Looks panel with Natural, Crimson, Ocean, Forest, Platinum, Sunset, Chibi and Heroic, colour rows for hair, eyes, skin, brows, top, bottom, legwear, shoes and headwear, and proportion sliders for head size, head width and eye size; the Pose panel on the right" width="100%">
+      <picture>
+        <source media="(prefers-color-scheme: light)" srcset="docs/images/formavatar-character-light.webp">
+        <img src="docs/images/formavatar-character.webp" alt="The Character workspace with Lan on the Stage, the Looks panel with Natural, Crimson, Ocean, Forest, Platinum, Sunset, Chibi and Heroic and colour rows for hair, eyes, skin, brows, top and bottom; the Pose panel on the right and the Timeline below" width="100%">
+      </picture>
       <br><sub>The Character workspace: looks, colours and proportions, beside the Pose controls.</sub>
       <h3>Looks and proportions</h3>
       Recolour hair, eyes, skin and clothes keeping their shading, change head and body proportions, and keep the result as a look. Swap a part or a group in from another open character.
@@ -76,7 +88,10 @@
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/images/formavatar-voice.webp" alt="The Voice workspace with tang-yue's head and shoulders on the Stage, the Voice panel with a box for the line to say, the af_heart voice, Speak, Install the local voice, Import a take and the takes list, and the Timeline below" width="100%">
+      <picture>
+        <source media="(prefers-color-scheme: light)" srcset="docs/images/formavatar-voice-light.webp">
+        <img src="docs/images/formavatar-voice.webp" alt="The Voice workspace with Lan on the Stage, the Voice panel with a box for the line to say, the af_heart voice, Speak, Install the local voice, Import a take and the takes list, and the Timeline below" width="100%">
+      </picture>
       <br><sub>The Voice workspace: type a line, speak it, place the take and bake its lip sync.</sub>
       <h3>A voice built in</h3>
       Kokoro-82M runs on your computer with 54 voices, or a voice server you run. Takes sit on the timeline with their waveform, and the mouth follows any take live.
@@ -177,7 +192,7 @@ cd formavatar
 On Windows use `formavatar_oc_install.bat` and `formavatar.bat`. The engine listens on http://127.0.0.1:8320 (`FORMAVATAR_PORT` moves it). `./formavatar doctor` checks the toolchain, the installs, the character module and the ports.
 
 > [!IMPORTANT]
-> **Status:** pre-release. FormAvatar runs from source on macOS, Linux and Windows, and its Linux desktop bundle is built and run here; release builds come from FormCompiler. See [`CHANGELOG.md`](CHANGELOG.md).
+> **Status:** released. FormAvatar 0.15.1 is out for macOS, Windows and Linux from FormCompiler, and runs from source on all three. See [`CHANGELOG.md`](CHANGELOG.md).
 
 **Contributing:** branch from `main`, keep changes to source here, and leave packaging and releases to FormCompiler. See [`.docs/BRANCHING.md`](.docs/BRANCHING.md), [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`AGENTS.md`](AGENTS.md).
 
@@ -212,4 +227,4 @@ FormAvatar is licensed under the Apache License 2.0 ([`LICENSE`](LICENSE), SPDX 
 
 The character work stands on [catchlight](https://github.com/hyperlogue/catchlight) by hyperlogue (MIT OR Apache-2.0), used under Apache-2.0 with its notices in [`LICENSES/`](LICENSES), and through it on the work catchlight credits: [inochi2d](https://github.com/Inochi2D/inochi2d), [inox2d](https://github.com/Inochi2D/inox2d), nijilive and inmath. The part names FormAvatar looks for among a FormVis document's layers follow the layer naming of [See-through](https://github.com/shitagaki-lab/see-through).
 
-<sub>Screenshot content: tang-yue and han-chuan, catchlight's CC0 sample characters.</sub>
+<sub>Screenshot content: Lan and han-chuan, catchlight's CC0 sample characters.</sub>
