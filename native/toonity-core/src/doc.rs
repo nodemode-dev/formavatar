@@ -76,6 +76,9 @@ impl Doc {
 
     #[must_use]
     pub fn needed_format(&self) -> u32 {
+        if self.bindings.iter().any(|b| b.mode == crate::Mode::Painted) {
+            return 5;
+        }
         if !self.vgroups.is_empty() || !self.shapes.is_empty() {
             return 4;
         }

@@ -29,4 +29,4 @@ pub use solve::{BoneOut, NodeTransform, Output, solve, solve_at, solve_doc, solv
 pub use timeline::{Exposure, ExposureKey, FrameKey, Interp, Lane, Timeline};
 pub use vitruvian::{Shown, VGroup, VRef, VSet};
 
-pub const FORMAT: u32 = 4;
+pub const FORMAT: u32 = 5;
