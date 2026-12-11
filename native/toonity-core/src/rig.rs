@@ -40,6 +40,12 @@ pub fn check_key(key: &str) -> Result<(), Refused> {
             format!("a node is named by an id of 1 to {MAX_KEY} characters"),
         ));
     }
+    if key.starts_with('#') {
+        return Err(Refused::new(
+            "bad_node",
+            "a node id cannot start with #, which Toonity keeps for its own references",
+        ));
+    }
     Ok(())
 }
 
