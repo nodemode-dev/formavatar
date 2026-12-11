@@ -2,6 +2,21 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.25.0
+
+Toonity's node view: the rig as a graph you can wire, with IK stretch and independent angles.
+
+For the person using it:
+
+- The Rig Graph, beside the Timeline: every part, bone, IK chain, spring, action, controller and deformer as nodes in columns, with the wires between them. Selection is shared with the panels. Wire a bone to an action for an Intelligent Bone, or to its child bone for an IK chain; pick a wire and press Delete to remove it. Each is one undo step.
+- IK chains can stretch to reach past their length.
+- Independent Angle keeps a bone upright whatever it hangs from.
+
+For developers:
+
+- `toonity.graph_get` builds the graph in the engine from the document. `level_set` and `stretch` on IK commands are new; documents with either are format 8.
+- 2 new commands.
+
 ## 0.24.0
 
 Toonity's pose controllers and curve deformers: one handle drives a grid of poses, and parts bend along curves.
