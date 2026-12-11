@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## The Windows installer ends a running engine first · 0.16.0 (windows/hooks.nsh, tauri.conf.json)
+
+The frozen engine is `engine/formavatar-engine.exe` among the app's resources, and while it runs Windows keeps its files open, so an installer started over a running FormAvatar (or one whose engine outlived its window) stopped with an error that a file could not be written. `windows/hooks.nsh` gives NSIS a pre-install and a pre-uninstall step, the family's: `taskkill /F /T /IM formavatar-engine.exe` from `$SYSDIR`, its exit code dropped (none running is not an error), then 800 ms for Windows to let go of the files. `bundle.windows.nsis.installerHooks` names it. Not built into an installer here; no Windows.
+
 ## The owners' final icon · 0.15.1 (icons/)
 
 The owners' final art of 9 December replaces the 0.14.0 figure: a woman's head and shoulders drawn as one pink to violet ribbon, on the dark squircle. The six 1024 px originals replace those in `docs/brand` under the same names. Every file in `icons/` keeps its name and size and is made again from `formavatar-icon-dark.png` the way 0.14.0 says below (Pillow, Lanczos; `icon.icns` 16 to 1024 px, `icon.ico` 16 to 256 px), by a script outside the repository. In the same commit `../frontend/public/favicon.png` (64 px), `brand/formavatar-icon.png` (256 px), `../assets/app-icon/formavatar-256.png` and `../assets/formavatar_icon.png` (512 px) are the tile, and `brand/formavatar-mark.png` (128 px, the title bar's mark) is `formavatar-dark-transparent-noshadow.png` cropped to the ribbon with a 3 percent margin. Read back with `file` and Pillow; not built into an app here.

@@ -50,6 +50,9 @@
       "hardenedRuntime": true,
       "entitlements": "entitlements.plist"
     },
+    "windows": {
+      "nsis": { "installerHooks": "./windows/hooks.nsh" }
+    },
     "createUpdaterArtifacts": false
   }
 }
