@@ -584,3 +584,150 @@ def toonity_collider_set(_doc, node: str, center: list | None = None, rx: float 
 )
 def toonity_collider_remove(_doc, node: str) -> dict:
     return service.edit("collider_remove", node=node)
+
+
+ACTION = Param("name", "string", "The action's name.", True, 128)
+
+
+@command(
+    "toonity.action_new",
+    "New Action",
+    "Make an action: a short animation with its own lanes, to insert on the timeline or to be driven by an Intelligent Bone. A relative action adds to whatever the timeline does; an absolute one takes over while it plays. One undo step.",
+    params=(ACTION, Param("length", "integer", "Optional: frames, 24 by default.", False), Param("relative", "boolean", "Optional: relative (adds to the pose) rather than absolute.", False)),
+    own_state=True,
+)
+def toonity_action_new(_doc, name: str, length: int | None = None, relative: bool | None = None) -> dict:
+    return service.edit("action_new", name=name, length=length, relative=relative)
+
+
+@command(
+    "toonity.action_set",
+    "Change an Action",
+    "Change an action's length, make it relative or absolute, or rename it (its insertions and Intelligent Bones follow). One undo step.",
+    params=(ACTION, Param("length", "integer", "Optional: frames.", False), Param("relative", "boolean", "Optional: relative or absolute.", False), Param("rename", "string", "Optional: a new name.", False, 128)),
+    own_state=True,
+)
+def toonity_action_set(_doc, name: str, length: int | None = None, relative: bool | None = None, rename: str | None = None) -> dict:
+    return service.edit("action_set", name=name, length=length, relative=relative, rename=rename)
+
+
+@command(
+    "toonity.action_remove",
+    "Remove an Action",
+    "Remove an action, its insertions and the Intelligent Bones that drive it. One undo step.",
+    params=(ACTION,),
+    own_state=True,
+)
+def toonity_action_remove(_doc, name: str) -> dict:
+    return service.edit("action_remove", name=name)
+
+
+@command(
+    "toonity.action_edit",
+    "Edit an Action",
+    "Edit an action alone: the Stage shows only it, from its frame 0, and keys go into it instead of the timeline. Leave name out to go back to the timeline.",
+    params=(Param("name", "string", "Optional: the action to edit. Leave out to stop.", False, 128),),
+    own_state=True,
+)
+def toonity_action_edit(_doc, name: str | None = None) -> dict:
+    return service.action_edit(name)
+
+
+@command(
+    "toonity.action_insert",
+    "Insert an Action",
+    "Put an action on the timeline at a frame. Linked (the default), it plays from the action itself, so editing the action changes every insertion; not linked, its keys are copied in and can be changed on their own. One undo step.",
+    params=(ACTION, FRAME, Param("linked", "boolean", "Optional: linked by reference (true, the default) or copied (false).", False)),
+    own_state=True,
+)
+def toonity_action_insert(_doc, name: str, frame: int | None = None, linked: bool | None = None) -> dict:
+    return service.edit("action_insert", name=name, frame=frame, linked=linked)
+
+
+@command(
+    "toonity.action_uninsert",
+    "Take Out an Insertion",
+    "Take a linked insertion of an action off the timeline at a frame. One undo step.",
+    params=(ACTION, FRAME),
+    own_state=True,
+)
+def toonity_action_uninsert(_doc, name: str, frame: int | None = None) -> dict:
+    return service.edit("action_uninsert", name=name, frame=frame)
+
+
+@command(
+    "toonity.action_export",
+    "Export an Action",
+    "Write an action to a .ftaction file, to use on another puppet with the same part and bone names.",
+    params=(ACTION, Param("path", "string", "The full path to write, ending .ftaction.", True, PATH_MAX)),
+    own_state=True,
+)
+def toonity_action_export(_doc, name: str, path: str) -> dict:
+    return service.action_export(name, path)
+
+
+@command(
+    "toonity.action_import",
+    "Import an Action",
+    "Read an action from a .ftaction file into this puppet. Refuses an action that keys parts or bones this puppet lacks. One undo step.",
+    params=(Param("path", "string", "The full path of the .ftaction file.", True, PATH_MAX), Param("name", "string", "Optional: a new name for it.", False, 128)),
+    own_state=True,
+)
+def toonity_action_import(_doc, path: str, name: str | None = None) -> dict:
+    return service.action_import(path, name)
+
+
+@command(
+    "toonity.action_offsets",
+    "Action Point Offsets",
+    "Key how far chosen points of a part move at a frame of an action, such as a corrective shape at half an elbow's bend. Points left out do not move. One undo step.",
+    params=(ACTION, RIG_NODE, FRAME, Param("offsets", "array", "[{point: vertex number, by: [dx, dy]}] in the part's own units.", True)),
+    own_state=True,
+)
+def toonity_action_offsets(_doc, name: str, node: str, offsets: list, frame: int | None = None) -> dict:
+    return service.edit("action_offsets", name=name, node=node, offsets=offsets, frame=frame)
+
+
+@command(
+    "toonity.intelligent_bone_make",
+    "Make an Intelligent Bone",
+    "Make a bone drive an action: as the bone turns from one angle to another (or stretches, with source stretch), the action plays from its first frame to its last. Two Intelligent Bones on one bone with opposite ranges correct both directions. With ring, a full turn plays the action round, for a 360-degree dial. A relative action named after the bone is made when none is given. One undo step.",
+    params=(
+        BONE,
+        Param("action", "string", "Optional: the action to drive. Named after the bone when left out.", False, 128),
+        Param("from", "number", "Optional: the angle (degrees) or stretch where the action is at its first frame; 0 by default.", False),
+        Param("to", "number", "Optional: where it reaches its last frame; 90 by default.", False),
+        Param("source", "string", "Optional: angle (the default) or stretch.", False, 8),
+        Param("ring", "boolean", "Optional: a full turn plays the action round.", False),
+    ),
+    own_state=True,
+)
+def toonity_intelligent_bone_make(_doc, bone: str, action: str | None = None, source: str | None = None, ring: bool | None = None, **ends) -> dict:
+    return service.edit("intelligent_bone_make", bone=bone, action=action, source=source, ring=ring, **{"from": ends.get("from"), "to": ends.get("to")})
+
+
+@command(
+    "toonity.intelligent_bone_remove",
+    "Remove an Intelligent Bone",
+    "Stop a bone driving an action (or every action it drives). The bone and the action stay. One undo step.",
+    params=(BONE, Param("action", "string", "Optional: just this action.", False, 128)),
+    own_state=True,
+)
+def toonity_intelligent_bone_remove(_doc, bone: str, action: str | None = None) -> dict:
+    return service.edit("intelligent_bone_remove", bone=bone, action=action)
+
+
+@command(
+    "toonity.control_make",
+    "Make a Dial or Lever",
+    "Make a control in one step: a bone that deforms nothing (strength 0), a relative action named after it, and the Intelligent Bone between them. A dial plays its action round a full turn (8 frames, a pose every 45 degrees); a lever plays it from 0 to 90 degrees (11 frames). Key the action's poses with toonity.action_edit. One undo step.",
+    params=(
+        Param("kind", "string", "dial or lever.", True, 8),
+        Param("name", "string", "The control's name, also its action's.", True, 128),
+        Param("layer", "string", "The puppet node it hangs from.", True, 128),
+        Param("at", "array", "Where it sits, " + POINT + ".", True),
+    ),
+    own_state=True,
+)
+def toonity_control_make(_doc, kind: str, name: str, layer: str, at: list) -> dict:
+    return service.edit("control_make", kind=kind, name=name, layer=layer, at=at)

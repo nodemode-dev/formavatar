@@ -27,6 +27,8 @@ PATHS = {
     "toonity.ftoon_new": (("path", "write"),),
     "toonity.ftoon_from_fav": (("fav", "read"), ("path", "write")),
     "toonity.cutout_folder": (("path", "read-folder"),),
+    "toonity.action_export": (("path", "write"),),
+    "toonity.action_import": (("path", "read"),),
 }
 OPENS = ("character.open", "project.open", "toonity.ftoon_open")
 USES_SOURCE = ("rig.again", "rig.open_in_formvis")
