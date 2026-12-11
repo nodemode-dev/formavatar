@@ -202,7 +202,7 @@ export class Stage {
     return this.player?.toonity && this.toonityDoc ? this.player.toonityPivots() : [];
   }
 
-  toonityBones(): Array<{ head: [number, number]; tail: [number, number] }> {
+  toonityBones(): Array<{ head: [number, number]; tail: [number, number]; live: boolean }> {
     return this.player?.toonity && this.toonityDoc ? this.player.toonityBones() : [];
   }
 

@@ -148,6 +148,7 @@ export class ToonityTools {
     const posed = this.stage.toonityBones();
     const out: ScreenBone[] = [];
     list.forEach((b, i) => {
+      if (posed[i] && !posed[i].live) return;
       const worldHead = posed[i]?.head ?? b.head;
       const worldTail = posed[i]?.tail ?? b.tail;
       const head = this.stage.overlayPoint(worldHead);
