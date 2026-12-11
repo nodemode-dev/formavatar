@@ -93,6 +93,36 @@ export class ToonityOverlay {
     }
   }
 
+  private colliders = new Map<string, SVGEllipseElement>();
+
+  drawColliders(shapes: Array<{ node: string; center: [number, number]; rx: number; ry: number; angle: number }>): void {
+    const keep = new Set<string>();
+    for (const s of shapes) {
+      keep.add(s.node);
+      let e = this.colliders.get(s.node);
+      if (!e) {
+        e = document.createElementNS(SVG, 'ellipse');
+        e.setAttribute('class', 'tn-collider');
+        this.bonesLayer.before(e);
+        this.colliders.set(s.node, e);
+      }
+      const vals: Array<[string, string]> = [
+        ['cx', s.center[0].toFixed(1)],
+        ['cy', s.center[1].toFixed(1)],
+        ['rx', s.rx.toFixed(1)],
+        ['ry', s.ry.toFixed(1)],
+        ['transform', `rotate(${s.angle.toFixed(1)} ${s.center[0].toFixed(1)} ${s.center[1].toFixed(1)})`],
+      ];
+      for (const [k, v] of vals) if (e.getAttribute(k) !== v) e.setAttribute(k, v);
+    }
+    for (const [node, e] of this.colliders) {
+      if (!keep.has(node)) {
+        e.remove();
+        this.colliders.delete(node);
+      }
+    }
+  }
+
   sketch(points: Array<[number, number]> | null): void {
     const line = q<SVGPolylineElement>(this.root, '.tn-sketch');
     if (!points || points.length < 2) {

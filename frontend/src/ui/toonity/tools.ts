@@ -160,6 +160,26 @@ export class ToonityTools {
     return out;
   }
 
+  private collidersOnScreen(): Array<{ node: string; center: [number, number]; rx: number; ry: number; angle: number }> {
+    const list = nodes();
+    const pivots = this.stage.toonityPivots();
+    const out: Array<{ node: string; center: [number, number]; rx: number; ry: number; angle: number }> = [];
+    for (const c of current().doc?.rig?.colliders ?? []) {
+      const i = list.findIndex((n) => n.node === c.node);
+      const rest = list[i]?.pivot;
+      const now = pivots[i];
+      const shift: [number, number] = rest && now ? [now[0] - rest[0], now[1] - rest[1]] : [0, 0];
+      const center = this.stage.overlayPoint([c.center[0] + shift[0], c.center[1] + shift[1]]);
+      const edgeX = this.stage.overlayPoint([c.center[0] + shift[0] + c.rx, c.center[1] + shift[1]]);
+      const edgeY = this.stage.overlayPoint([c.center[0] + shift[0], c.center[1] + shift[1] + c.ry]);
+      if (!center || !edgeX || !edgeY) continue;
+      const rx = Math.hypot(edgeX[0] - center[0], edgeX[1] - center[1]);
+      const ry = Math.hypot(edgeY[0] - center[0], edgeY[1] - center[1]);
+      out.push({ node: c.node, center, rx, ry, angle: (-(c.angle ?? 0) * 180) / Math.PI });
+    }
+    return out;
+  }
+
   private nearestBone(at: [number, number]): ScreenBone | null {
     let best: { b: ScreenBone; d: number } | null = null;
     for (const b of this.bonesOnScreen()) {
@@ -184,6 +204,7 @@ export class ToonityTools {
     const rig = current().mode === 'rig';
     const chosen = selection();
     const strength = this.tool === 'strength';
+    this.overlay.drawColliders(rig ? this.collidersOnScreen() : []);
     this.overlay.drawBones(
       this.bonesOnScreen().map((b) => ({
         bone: b.bone,
