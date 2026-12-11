@@ -182,6 +182,8 @@ export interface WasmToonityStage extends WasmOwned {
   showFrame(frame: number, pose?: string): string[];
   /** Each rig node's pivot after the last showFrame, in world units, as x and y pairs in rig order. */
   pivots(): Float32Array | number[];
+  /** Each bone's posed head and tail after the last showFrame, in world units, four numbers per bone. */
+  bones(): Float32Array | number[];
   /** The document's length in frames and its frame rate, or undefined with none set. */
   docLength(): Float32Array | number[] | undefined;
 }
