@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Rig Again rebuilds the open character in its own tab and keeps its clips · 0.17.0 (character/service.py, rig/service.py)
+
+The wiki promised that Rig Again keeps the clips, but `open_rigged` always opened the new rig in a fresh tab with none, so an animator who fixed a layer in FormVis lost every clip. `rig_again` now passes `again=True` through `rig_formvis`, `rig_psd`, `rig_folder` and `_rig`, and `open_rigged` then swaps the character inside the open tab: the native `carry_clips` brings the clips across (param lanes renamed through the alias table, unplayable lanes left out), the tab keeps its path, project and manifest with the new source, the history starts empty, and the result is marked unsaved so the rebuilt character is not lost to a close. The answer carries `carried` (clips, renamed pairs, dropped lanes) for the window and for agents. A first rig still opens a new tab, as before.
+
 ## Small fixes met on the way · 0.16.0 (app/services/agent_programs.py, app/services/terminal.py, ../setup/agent_launch.py, the harness skill)
 
 A prompt sent to a Claude Code tab that was already running was typed as keystrokes with its line breaks as `\n`, so a prompt of several lines could be sent at its first line; it now arrives as one bracketed paste, then Enter, as a first prompt typed when the tab is ready does. A new shell tab was numbered by counting every shell-kind tab, Install tabs included, so the first terminal after an install was "Terminal 2"; only tabs named Terminal count now. The launcher's note to Claude Code and Codex still said the tools act on "the notes open in its window", the template's words from before 0.11.0; it says characters. The harness skill still described the MCP smoke script as adding and undoing a note and listed a `notes.json` in the data folder; it now says what the script does (open a sample, rename a part, undo, a second tab) and lists `library.json`, `preferences.json` and `agent-tabs/`.

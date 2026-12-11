@@ -181,14 +181,25 @@ def source() -> dict:
         return dict(found) if isinstance(found, dict) else {}
 
 
-def open_rigged(character, name: str, source: dict) -> dict:
-    size = len(native_call(character.save))
+def open_rigged(character, name: str, source: dict, again: bool = False) -> dict:
+    carried = None
     with _lock:
-        _fresh_tab()
-        _open.update(character=character, path=None, name=name, bytes=size, saved=-1, project=None, manifest={"name": name, "source": source})
+        if again and _open["character"] is not None:
+            clips, renamed, dropped = native_call(character.carry_clips, _open["character"])
+            carried = {"clips": clips, "renamed": [list(p) for p in renamed], "dropped": [list(p) for p in dropped]}
+            manifest = dict(_open["manifest"] or {}, source=source)
+            size = len(native_call(character.save))
+            _open.update(character=character, bytes=size, saved=-1, manifest=manifest, dirty=False)
+        else:
+            size = len(native_call(character.save))
+            _fresh_tab()
+            _open.update(character=character, path=None, name=name, bytes=size, saved=-1, project=None, manifest={"name": name, "source": source})
         _forget_steps()
-    changed("opened")
-    return state()
+    if carried is None:
+        changed("opened")
+        return state()
+    changed("opened", rigged_again=True)
+    return {**state(), "carried": carried}
 
 
 def open_path(path: str) -> dict:

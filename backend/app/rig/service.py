@@ -26,7 +26,7 @@ def _refuse_problems(read: dict) -> None:
     raise CommandError("%s cannot be rigged yet: %s%s. Fix these in FormVis, save, and rig again." % (Path(read["path"]).name, first, more))
 
 
-def _rig(kind: str, name: str, source: dict, build) -> dict:
+def _rig(kind: str, name: str, source: dict, build, again: bool = False) -> dict:
     if not _busy.acquire(blocking=False):
         raise CommandError("A character is already being rigged. Wait for it to finish, then try again.")
     try:
@@ -39,12 +39,12 @@ def _rig(kind: str, name: str, source: dict, build) -> dict:
             raise
         seconds = round(time.monotonic() - began, 1)
         events.publish({"type": "rig", "change": "finished", "kind": kind, "name": name, "seconds": seconds})
-        return {**character.open_rigged(built, name, source), "seconds": seconds}
+        return {**character.open_rigged(built, name, source, again), "seconds": seconds}
     finally:
         _busy.release()
 
 
-def rig_psd(path: str, mouth_sheet: str | None = None, closed_eyes: str | None = None) -> dict:
+def rig_psd(path: str, mouth_sheet: str | None = None, closed_eyes: str | None = None, again: bool = False) -> dict:
     file = Path(path).expanduser()
     if not file.is_absolute():
         raise CommandError("Give the PSD's full path, such as /Users/you/art/lan.psd.")
@@ -57,10 +57,10 @@ def rig_psd(path: str, mouth_sheet: str | None = None, closed_eyes: str | None =
     data = file.read_bytes()
     mouths, eyes, kept = _art(mouth_sheet, closed_eyes)
     native = character._native()
-    return _rig("psd", file.stem, {"formvis": None, "psd": str(file), **kept}, lambda: native.rig_psd(data, None, mouths, eyes))
+    return _rig("psd", file.stem, {"formvis": None, "psd": str(file), **kept}, lambda: native.rig_psd(data, None, mouths, eyes), again)
 
 
-def rig_folder(path: str, mouth_sheet: str | None = None, closed_eyes: str | None = None) -> dict:
+def rig_folder(path: str, mouth_sheet: str | None = None, closed_eyes: str | None = None, again: bool = False) -> dict:
     folder = Path(path).expanduser()
     if not folder.is_absolute():
         raise CommandError("Give the layer folder's full path.")
@@ -80,12 +80,12 @@ def rig_folder(path: str, mouth_sheet: str | None = None, closed_eyes: str | Non
         images[name] = png.read_bytes()
     mouths, eyes, kept = _art(mouth_sheet, closed_eyes)
     native = character._native()
-    return _rig("folder", folder.name, {"formvis": None, "folder": str(folder), **kept}, lambda: native.rig_layers(info, images, None, mouths, eyes))
+    return _rig("folder", folder.name, {"formvis": None, "folder": str(folder), **kept}, lambda: native.rig_layers(info, images, None, mouths, eyes), again)
 
 
 def rig_again() -> dict:
     src = character.source()
-    art = {"mouth_sheet": src.get("mouth_sheet"), "closed_eyes": src.get("closed_eyes")}
+    art = {"mouth_sheet": src.get("mouth_sheet"), "closed_eyes": src.get("closed_eyes"), "again": True}
     if src.get("formvis"):
         return rig_formvis(src["formvis"], src.get("drawing"), **art)
     if src.get("psd"):
@@ -159,7 +159,7 @@ def _art(mouth_sheet: str | None, closed_eyes: str | None) -> tuple:
     return mouths, eyes, kept
 
 
-def rig_formvis(path: str, drawing: str | None = None, mouth_sheet: str | None = None, closed_eyes: str | None = None) -> dict:
+def rig_formvis(path: str, drawing: str | None = None, mouth_sheet: str | None = None, closed_eyes: str | None = None, again: bool = False) -> dict:
     read = formvis.read(path)
     _refuse_problems(read)
     if not read["parts"]:
@@ -168,4 +168,4 @@ def rig_formvis(path: str, drawing: str | None = None, mouth_sheet: str | None =
     mouths, eyes, kept = _art(mouth_sheet, closed_eyes)
     native = character._native()
     source = {"formvis": read["path"], **({"drawing": str(Path(drawing).expanduser())} if drawing else {}), **kept}
-    return {**_rig("formvis", read["name"], source, lambda: native.rig_layers(read["info"], read["images"], picture, mouths, eyes)), "skipped": read["skipped"], "notes": read["notes"]}
+    return {**_rig("formvis", read["name"], source, lambda: native.rig_layers(read["info"], read["images"], picture, mouths, eyes), again), "skipped": read["skipped"], "notes": read["notes"]}
