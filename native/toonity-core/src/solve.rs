@@ -13,6 +13,8 @@ pub struct NodeTransform {
     pub matrix: Affine,
     pub opacity: f32,
     pub z: f32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub z_like: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -165,6 +167,7 @@ fn solve_sampled(
     let mut alphas = Vec::with_capacity(rig.nodes.len());
     let mut zs = Vec::with_capacity(rig.nodes.len());
     let mut hidden: Vec<&str> = Vec::new();
+    let mut fronts: Vec<(&str, usize)> = Vec::new();
     let mut anims: Vec<(Xf, [f32; 2])> = Vec::with_capacity(rig.nodes.len());
     for (i, n) in rig.nodes.iter().enumerate() {
         let mut anim = sampled.xf(&n.node);
@@ -180,6 +183,9 @@ fn solve_sampled(
                 if Some(d.as_str()) != shown {
                     hidden.push(d.as_str());
                 }
+            }
+            if let Some(s) = shown.filter(|s| *s != n.node) {
+                fronts.push((s, i));
             }
             shown
         } else {
@@ -214,6 +220,7 @@ fn solve_sampled(
                 worlds.opacity.get(i).copied().unwrap_or(1.0)
             },
             z: zs.get(i).copied().unwrap_or(0.0),
+            z_like: None,
         });
     }
     for d in hidden {
@@ -223,7 +230,25 @@ fn solve_sampled(
                 matrix: Affine::IDENTITY,
                 opacity: 0.0,
                 z: 0.0,
+                z_like: None,
             });
+        }
+    }
+    for (d, sw) in fronts {
+        let switch = &rig.nodes[sw];
+        let z = zs.get(sw).copied().unwrap_or(0.0);
+        match out.transforms.iter_mut().find(|t| t.node == d) {
+            Some(t) => {
+                t.z = z;
+                t.z_like = Some(switch.node.clone());
+            }
+            None => out.transforms.push(NodeTransform {
+                node: d.to_string(),
+                matrix: worlds.world.get(sw).copied().unwrap_or(Affine::IDENTITY),
+                opacity: worlds.opacity.get(sw).copied().unwrap_or(1.0),
+                z,
+                z_like: Some(switch.node.clone()),
+            }),
         }
     }
     out.offsets.clone_from(&sampled.offsets);
@@ -430,6 +455,7 @@ pub fn rigged(doc: &Doc, sampled: &Sampled, out: &mut Output) {
                 matrix: fallback,
                 opacity: 1.0,
                 z: 0.0,
+                z_like: None,
             });
         }
     }
