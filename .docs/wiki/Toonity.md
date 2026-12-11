@@ -2,6 +2,18 @@
 
 Toonity is FormAvatar's fifth workspace: cut-out puppet rigging and animation. A layered character is rigged as a puppet (hierarchy, pivots, bones, Intelligent Bones, Vitruvian Bones, Liquid Shapes, IK, deformers and controllers), animated in scenes with a camera, and saved as a Toonity project (`.ftoon`). It arrives over several versions; this page says what each one adds.
 
+## 0.25.0 · the node view
+
+See and wire the whole rig as a graph.
+
+- **The Rig Graph** (beside the Timeline): parts, bones, IK and springs, actions, and controllers and deformers in five columns, with wires for what joins them. Click a node to select it everywhere; selecting elsewhere scrolls the graph to it. Show all wires, only the hierarchy and bindings, or only IK, springs and drivers.
+- **Wiring**: drag from a bone's port onto an action to make an Intelligent Bone, or onto the bone that hangs from it to make an IK chain. Pick an IK, spring, independent-angle, driver or binding wire and press Delete to remove it. Every wire is one undo step, the same as doing it in the panels.
+- **Stretch**: an IK chain can stretch to reach a target beyond its length (Stretch in the IK and Springs panel).
+- **Independent Angle**: a bone keeps its rest angle whatever it hangs from, as a head that stays upright while the body leans; its own keys still turn it.
+- `toonity.graph_get` returns the graph for agents.
+
+Documents with stretching chains or independent bones are format 8, which 0.24.0 declines. Still to come from the plan's constraints: squash and stretch on bones without IK, control bones, two-point stretch, gates, follow path, animated parenting, holds.
+
 ## 0.24.0 · pose controllers and curve deformers
 
 Drive many poses from one handle, and bend parts along curves.
@@ -151,6 +163,7 @@ Try it on Lan: open her from Home, press Alt+5, and ask an agent to run `toonity
 | `toonity.spring_set`, `pose_get` | Springs on bones; where every bone, IK end and curve point is at a frame |
 | `toonity.controller_add`, `controller_remove`, `controller_set`, `controller_pose_save`, `controller_bake` | Pose controllers |
 | `toonity.deformer_add`, `deformer_remove`, `deformer_point_set` | Curve deformers |
+| `toonity.graph_get`, `level_set` | The rig as a graph; independent angles |
 
 Points are `[x, y]` in world units, Y up, as on the Stage. Angles in commands are degrees.
 
