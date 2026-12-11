@@ -2,6 +2,12 @@
 
 Why Toonity's solver is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## Doc, and solving the whole tree at a frame to world matrices · 0.18.0 (src/doc.rs, src/solve.rs)
+
+`Doc` is what a Toonity character carries: the format number, the rig and the timeline. It reads from JSON or a JSON value (the extension's payload) with unknown fields refused, a format newer than this build refused rather than misread, and a 32 MB ceiling.
+
+`solve.rs` was rewritten whole in this change, declared here as SEDO asks: its 0.17.0 output (a turn, move and scale about a pivot, per node) could not express a node moving with a parent, so every function in it changed shape. `solve_at` now builds each node's local map (its rest transform about its pivot, then its animation about its pivot, with a switch using its exposed drawing's pivot), lets `Worlds` compose the tree, and gives each node of the character its world matrix in the rest pose's space, its world opacity and its draw-order nudge. A switch's drawings that are not exposed come out with opacity 0. An agent's `Pose` (seconds) overrides the timeline for the nodes it names, so `toonity.apply` still works on top of an animation. `solve_doc` is the timeline at a frame; `solve(rig, pose, time)` keeps 0.17.0's call for one-off poses, adding a flat rig entry for any node the pose names that the rig lacks, and leaving out nodes it did not move.
+
 ## The timeline: transform lanes and exposure lanes, keyed in frames · 0.18.0 (src/timeline.rs, src/pose.rs)
 
 A Toonity animation is keyed in whole frames at a frame rate (24 by default, 1 to 240), as a cut-out animator thinks, where a `Pose` from 0.17.0 is keyed in seconds for agents' one-off poses; both stay. A transform lane is one channel of one node: the five of 0.17.0 plus skew, opacity and a draw-order nudge (`Channel::ALL` lists them, `set` and `get` reach into an `Xf`). Each key says how it leaves for the next: linear, step (hold, the cut-out default for snappy timing) or ease (smoothstep). Before the first key a lane gives the first key's value and after the last the last's, so a single key holds a pose for the whole shot. An exposure lane picks which of a switch's drawings shows from each key on, with the first key's drawing before it, which is how a mouth or a hand is swapped.
