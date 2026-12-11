@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use serde::{Deserialize, Serialize};
 
 use crate::actions::Sampled;
@@ -368,7 +370,7 @@ fn held_angles(
     held
 }
 
-pub fn rigged(doc: &Doc, sampled: &Sampled, out: &mut Output) {
+pub fn rigged(doc: &Doc, sampled: &Sampled, out: &mut Output, springs: &HashMap<String, f32>) {
     if doc.skeleton.is_empty() {
         return;
     }
@@ -379,10 +381,18 @@ pub fn rigged(doc: &Doc, sampled: &Sampled, out: &mut Output) {
             .and_then(|i| base.get(i).copied())
             .unwrap_or(Affine::IDENTITY)
     };
+    let mut angles: HashMap<String, f32> = springs
+        .iter()
+        .map(|(b, off)| (b.clone(), sampled.xf(b).angle + off))
+        .collect();
+    crate::ik::solve(doc, sampled, &mut angles, layer);
     let held = held_angles(doc, sampled, &base, layer);
     let bones = doc.skeleton.pose(
         |b| {
             let mut xf = sampled.xf(b);
+            if let Some(a) = angles.get(b) {
+                xf.angle = *a;
+            }
             if let Some(a) = held.get(b) {
                 xf.angle = *a;
             }
@@ -484,7 +494,8 @@ pub fn solve_posed(
     let mut sampled = crate::actions::sample(doc, frame);
     crate::vitruvian::choose(doc, &mut sampled);
     let mut out = solve_sampled(&doc.rig, &sampled, pose, worlds)?;
-    rigged(doc, &sampled, &mut out);
+    let springs = crate::ik::spring_offsets(doc, frame);
+    rigged(doc, &sampled, &mut out, &springs);
     shaped(doc, &sampled, &mut out);
     Ok(out)
 }
