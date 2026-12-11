@@ -10,21 +10,21 @@ use serde_json::{Value, json};
 
 use crate::error::refused;
 
-fn said(why: Refused) -> pyo3::PyErr {
+pub(crate) fn said(why: Refused) -> pyo3::PyErr {
     refused(why.code, why.why)
 }
 
-fn text<'a>(args: &'a Value, key: &str) -> PyResult<&'a str> {
+pub(crate) fn text<'a>(args: &'a Value, key: &str) -> PyResult<&'a str> {
     args.get(key)
         .and_then(Value::as_str)
         .ok_or_else(|| refused("missing", format!("give {key}")))
 }
 
-fn opt_text<'a>(args: &'a Value, key: &str) -> Option<&'a str> {
+pub(crate) fn opt_text<'a>(args: &'a Value, key: &str) -> Option<&'a str> {
     args.get(key).and_then(Value::as_str)
 }
 
-fn num(args: &Value, key: &str) -> PyResult<Option<f32>> {
+pub(crate) fn num(args: &Value, key: &str) -> PyResult<Option<f32>> {
     match args.get(key) {
         None | Some(Value::Null) => Ok(None),
         Some(v) => {
@@ -41,7 +41,7 @@ fn num(args: &Value, key: &str) -> PyResult<Option<f32>> {
     }
 }
 
-fn point(args: &Value, key: &str) -> PyResult<Option<[f32; 2]>> {
+pub(crate) fn point(args: &Value, key: &str) -> PyResult<Option<[f32; 2]>> {
     match args.get(key) {
         None | Some(Value::Null) => Ok(None),
         Some(Value::Array(a)) if a.len() == 2 => {
@@ -59,7 +59,7 @@ fn point(args: &Value, key: &str) -> PyResult<Option<[f32; 2]>> {
     }
 }
 
-fn frame(args: &Value) -> PyResult<u32> {
+pub(crate) fn frame(args: &Value) -> PyResult<u32> {
     let f = num(args, "frame")?.unwrap_or(0.0);
     if !(0.0..100_000.0).contains(&f) {
         return Err(refused("bad_frame", "the frame is 0 to 99,999"));
@@ -67,7 +67,7 @@ fn frame(args: &Value) -> PyResult<u32> {
     Ok(f.round() as u32)
 }
 
-fn interp(args: &Value) -> PyResult<Interp> {
+pub(crate) fn interp(args: &Value) -> PyResult<Interp> {
     match opt_text(args, "interp") {
         None | Some("linear") => Ok(Interp::Linear),
         Some("step") => Ok(Interp::Step),
@@ -79,7 +79,7 @@ fn interp(args: &Value) -> PyResult<Interp> {
     }
 }
 
-fn rig_mode(args: &Value) -> PyResult<bool> {
+pub(crate) fn rig_mode(args: &Value) -> PyResult<bool> {
     match opt_text(args, "mode") {
         None | Some("animate") => Ok(false),
         Some("rig") => Ok(true),
@@ -505,9 +505,6 @@ pub fn edit(
             }
             Ok(json!({"added": added.len(), "nodes": doc.rig.nodes.len()}))
         }
-        other => Err(refused(
-            "unknown_op",
-            format!("Toonity has no edit {other}"),
-        )),
+        other => crate::toonity_bones::edit(model, doc, other, args),
     }
 }

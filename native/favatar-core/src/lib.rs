@@ -11,6 +11,7 @@ mod render;
 mod rig;
 mod swap;
 mod toonity;
+mod toonity_bones;
 mod toonity_edit;
 mod voice;
 
