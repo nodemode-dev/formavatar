@@ -105,7 +105,7 @@ def edit(op: str, **args) -> dict:
     return {"did": result, "missing": missing, **view()}
 
 
-KEYED = ("transform_set", "key_transform", "key_remove", "key_exposure", "swap_drawing", "pose_bone", "pose_reset", "timeline_set", "key_vitruvian", "exposure_keys")
+KEYED = ("transform_set", "key_transform", "key_remove", "key_exposure", "swap_drawing", "pose_bone", "pose_reset", "timeline_set", "key_vitruvian", "exposure_keys", "key_shape")
 
 
 def switch_bake_voice(node: str, take_id: str, open_drawing: str, closed_drawing: str, threshold: float = 0.08, at: int = 0) -> dict:
