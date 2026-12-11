@@ -136,7 +136,8 @@ onCharacterView(({ dock }) => {
     setDisabled(colliderBtn, !picked);
     setText(colliderBtn, picked && (_s.doc?.rig?.colliders ?? []).some((c) => c.node === picked.node) ? 'Remove Collider' : 'Add Collider');
     const b = target ? bindings().find((x) => x.node === target) : undefined;
-    setText(bound, target ? (b ? `${target}: ${b.mode} to ${b.bones.join(', ')}` : `${target}: not bound. Tick bones, then bind.`) : 'Pick a part in the Puppet panel, tick bones here, then bind.');
+    const kept = b?.mode === 'painted' ? ' Binding it again replaces its painted weights; Undo brings them back.' : '';
+    setText(bound, target ? (b ? `${target}: ${b.mode} to ${b.bones.join(', ')}.${kept}` : `${target}: not bound. Tick bones, then bind.`) : 'Pick a part in the Puppet panel, tick bones here, then bind.');
     for (const btn of root.querySelectorAll<HTMLButtonElement>('[data-bind]')) {
       const mode = btn.dataset.bind;
       const need = mode === 'unbind' ? 0 : mode === 'patch' ? 2 : 1;
