@@ -46,7 +46,7 @@ def view() -> dict:
         if found is None or found["character"] is not c:
             found = {"character": c, "mode": "animate", "frame": 0, "action": None}
             _view[tab] = found
-        return {"mode": found["mode"], "frame": found["frame"], "action": found.get("action")}
+        return {"mode": found["mode"], "frame": found["frame"], "action": found.get("action"), "camera": bool(found.get("camera"))}
 
 
 def _set_view(**changes) -> None:
@@ -92,7 +92,7 @@ def show(frame: float | None = None) -> list:
     now = view()
     at = float(now["frame"] if frame is None else frame)
     with character._lock:
-        _posed, missing = character.native_call(c.toonity_show, at, None, now["action"])
+        _posed, missing = character.native_call(c.toonity_show, at, None, now["action"], now["camera"])
     with _lock:
         _held.pop(tab, None)
     return list(missing)
@@ -214,6 +214,13 @@ def frame_set(frame: float) -> dict:
     _set_view(frame=frame)
     missing = show(frame)
     _publish("frame")
+    return {**view(), "missing": missing}
+
+
+def camera_view(on: bool) -> dict:
+    _set_view(camera=bool(on))
+    missing = show()
+    _publish("camera")
     return {**view(), "missing": missing}
 
 
