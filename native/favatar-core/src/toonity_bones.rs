@@ -1,6 +1,9 @@
 use catchlight_core::{Model, NodeId};
 use favatar_catchlight::toonity_core::affine::Affine;
-use favatar_catchlight::toonity_core::{Binding, Bone, Channel, Doc, Mode, Region, Xf};
+use favatar_catchlight::toonity_core::restrain::{check_limit, clamp};
+use favatar_catchlight::toonity_core::{
+    Binding, Bone, Channel, Collider, Doc, Mode, Region, Shape, Xf,
+};
 use pyo3::PyResult;
 use serde_json::{Value, json};
 
@@ -124,6 +127,11 @@ fn pose_animate(doc: &mut Doc, bone: &str, args: &Value) -> PyResult<Value> {
     if touched.is_empty() {
         return Err(refused("nothing", "give turn, angle, move or stretch"));
     }
+    let asked = xf.angle;
+    if let Some(b) = doc.skeleton.get(bone) {
+        xf.angle = clamp(xf.angle, b.limit);
+    }
+    let limited = (asked - xf.angle).abs() > 1e-6;
     xf.check().map_err(said)?;
     let how = interp(args)?;
     touched.dedup();
@@ -132,7 +140,9 @@ fn pose_animate(doc: &mut Doc, bone: &str, args: &Value) -> PyResult<Value> {
             .set_key(bone, *c, at, c.get(&xf), how)
             .map_err(said)?;
     }
-    Ok(json!({"bone": bone, "frame": at, "keyed": touched.len(), "angle": xf.angle.to_degrees()}))
+    Ok(
+        json!({"bone": bone, "frame": at, "keyed": touched.len(), "angle": xf.angle.to_degrees(), "limited": limited}),
+    )
 }
 
 fn bind(doc: &mut Doc, binding: Binding) -> PyResult<Value> {
@@ -215,6 +225,7 @@ pub fn edit(model: &Model, doc: &mut Doc, op: &str, args: &Value) -> PyResult<Va
                 pin,
                 strength,
                 region: None,
+                limit: None,
             };
             let out = bone_json(&b);
             doc.skeleton.add(b).map_err(said)?;
@@ -256,6 +267,7 @@ pub fn edit(model: &Model, doc: &mut Doc, op: &str, args: &Value) -> PyResult<Va
                         pin: false,
                         strength: strength_for(pair[0], pair[1]),
                         region: None,
+                        limit: None,
                     })
                     .map_err(said)?;
                 up = Some(bone.clone());
@@ -393,6 +405,87 @@ pub fn edit(model: &Model, doc: &mut Doc, op: &str, args: &Value) -> PyResult<Va
             } else {
                 pose_animate(doc, &bone, args)
             }
+        }
+        "limit_set" => {
+            let id = text(args, "node")?;
+            let limit = if args.get("clear").and_then(Value::as_bool) == Some(true) {
+                None
+            } else {
+                let lo = num(args, "min")?.ok_or_else(|| refused("missing", "give min"))?;
+                let hi = num(args, "max")?.ok_or_else(|| refused("missing", "give max"))?;
+                Some([lo.to_radians(), hi.to_radians()])
+            };
+            check_limit(limit).map_err(said)?;
+            if let Some(i) = doc.skeleton.index(id) {
+                doc.skeleton.bones[i].limit = limit;
+            } else if let Some(i) = doc.rig.index(id) {
+                doc.rig.nodes[i].limit = limit;
+            } else {
+                return Err(refused(
+                    "no_node",
+                    format!("{id} is neither a puppet node nor a bone"),
+                ));
+            }
+            Ok(json!({"node": id, "limit": limit.map(|[a, b]| [a.to_degrees(), b.to_degrees()])}))
+        }
+        "tip_set" => {
+            let node = text(args, "node")?;
+            let i = doc
+                .rig
+                .index(node)
+                .ok_or_else(|| refused("no_node", format!("the rig has no {node}")))?;
+            let tip = if args.get("clear").and_then(Value::as_bool) == Some(true) {
+                None
+            } else {
+                Some(point(args, "at")?.ok_or_else(|| refused("missing", "give at: [x, y]"))?)
+            };
+            doc.rig.nodes[i].tip = tip;
+            Ok(json!({"node": node, "tip": tip}))
+        }
+        "collider_set" => {
+            let node = text(args, "node")?;
+            if doc.rig.index(node).is_none() {
+                return Err(refused(
+                    "no_node",
+                    format!("the rig has no {node}; add it to the puppet first"),
+                ));
+            }
+            let was = doc
+                .rig
+                .colliders
+                .iter()
+                .find(|c| c.node == node)
+                .map(|c| c.shape);
+            let shape = Shape {
+                center: match point(args, "center")? {
+                    Some(c) => c,
+                    None => was
+                        .map(|s| s.center)
+                        .ok_or_else(|| refused("missing", "give center: [x, y]"))?,
+                },
+                rx: num(args, "rx")?
+                    .or(was.map(|s| s.rx))
+                    .ok_or_else(|| refused("missing", "give rx"))?,
+                ry: num(args, "ry")?
+                    .or(was.map(|s| s.ry))
+                    .ok_or_else(|| refused("missing", "give ry"))?,
+                angle: num(args, "angle")?.map_or(was.map_or(0.0, |s| s.angle), f32::to_radians),
+            };
+            let made = Collider {
+                node: node.to_string(),
+                shape,
+            };
+            made.check().map_err(said)?;
+            doc.rig.colliders.retain(|c| c.node != node);
+            doc.rig.colliders.push(made);
+            doc.rig.check().map_err(said)?;
+            Ok(json!({"node": node, "collider": shape}))
+        }
+        "collider_remove" => {
+            let node = text(args, "node")?;
+            let before = doc.rig.colliders.len();
+            doc.rig.colliders.retain(|c| c.node != node);
+            Ok(json!({"node": node, "removed": before != doc.rig.colliders.len()}))
         }
         "pose_reset" => {
             let at = frame(args)?;

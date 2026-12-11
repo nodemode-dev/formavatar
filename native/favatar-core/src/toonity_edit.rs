@@ -192,6 +192,9 @@ fn transform_set(doc: &mut Doc, args: &Value) -> PyResult<Value> {
             "give at least one of x, y, angle, sx, sy, skew, opacity, z, move or turn",
         ));
     }
+    if !rig && let Some(n) = doc.rig.node(node) {
+        xf.angle = favatar_catchlight::toonity_core::restrain::clamp(xf.angle, n.limit);
+    }
     xf.check().map_err(said)?;
     touched.sort_by_key(|c| *c as u8);
     touched.dedup();
