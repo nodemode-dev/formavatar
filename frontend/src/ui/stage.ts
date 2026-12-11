@@ -21,8 +21,20 @@ const VIEW = `<div class="ui-stage" aria-label="Stage"><div class="ui-stage-canv
 <p class="ui-stage-note" role="status" hidden></p></div>`;
 
 interface ParamRow { id: string; default: number; value: number }
-interface ToonityDoc { rig?: { nodes?: unknown[] }; timeline?: { lanes?: unknown[]; exposures?: unknown[] } }
-interface ToonityState { rig?: object | null; pose?: object | null; time?: number | null; doc?: ToonityDoc | null; frame?: number | null }
+interface ToonityAction { name: string; relative?: boolean; timeline?: { length?: number; fps?: number } }
+interface ToonityDoc { rig?: { nodes?: unknown[] }; timeline?: { fps?: number; lanes?: unknown[]; exposures?: unknown[] }; actions?: ToonityAction[]; inserts?: unknown[] }
+interface ToonityState { rig?: object | null; pose?: object | null; time?: number | null; doc?: ToonityDoc | null; frame?: number | null; action?: string | null }
+
+function previewing(doc: ToonityDoc, action: string | null | undefined): ToonityDoc {
+  const found = action ? doc.actions?.find((a) => a.name === action) : undefined;
+  if (!found) return doc;
+  return {
+    ...doc,
+    timeline: { fps: doc.timeline?.fps ?? 24, lanes: [], exposures: [], length: Math.max(1, found.timeline?.length ?? 24) } as ToonityDoc['timeline'],
+    actions: doc.actions?.map((a) => (a.name === action ? { ...a, relative: false } : a)),
+    inserts: [{ action, at: 0 }],
+  };
+}
 interface Camera { center: [number, number]; height: number }
 interface Wire { points: [number, number][]; triangles: [number, number, number][] }
 export interface Draft { vertices: [number, number][]; triangles: [number, number, number][]; edges: [number, number][] }
@@ -154,7 +166,7 @@ export class Stage {
     try {
       const doc = state.doc;
       if (doc && (doc.rig?.nodes?.length ?? 0) > 0) {
-        const text = JSON.stringify(doc);
+        const text = JSON.stringify(previewing(doc, state.action));
         if (text !== this.toonityDoc) {
           player.toonitySetDoc(text);
           this.toonityDoc = text;
