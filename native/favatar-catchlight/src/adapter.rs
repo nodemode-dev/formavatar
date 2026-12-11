@@ -1,7 +1,11 @@
-use catchlight_core::formats::clm::ClmTransform;
-use catchlight_core::{Model, NodeId, Puppet, ScratchTransform};
-use glam::{Vec2, Vec3};
-use toonity_core::{NodeTransform, Output};
+use std::collections::HashMap;
+
+use catchlight_core::model::ModelNodeKind;
+use catchlight_core::{Model, NodeId, NodeIdx, Puppet, ScratchTransform, Transform};
+use glam::{Mat4, Vec2, Vec3, Vec4};
+use toonity_core::{Affine, NodeTransform, Output};
+
+const SHEAR_EPS: f32 = 1e-4;
 
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Applied {
@@ -9,43 +13,233 @@ pub struct Applied {
     pub missing: Vec<String>,
 }
 
-fn turn(v: Vec2, angle: f32) -> Vec2 {
-    let (s, c) = angle.sin_cos();
-    Vec2::new(c * v.x - s * v.y, s * v.x + c * v.y)
+#[must_use]
+pub fn mat4(m: Affine) -> Mat4 {
+    let [a, b, c, d, e, f] = m.0;
+    Mat4::from_cols(
+        Vec4::new(a, b, 0.0, 0.0),
+        Vec4::new(c, d, 0.0, 0.0),
+        Vec4::new(0.0, 0.0, 1.0, 0.0),
+        Vec4::new(e, f, 0.0, 1.0),
+    )
 }
 
-#[must_use]
-pub fn scratch_for(rest: &ClmTransform, t: &NodeTransform) -> ScratchTransform {
-    let t0 = Vec2::new(rest.translation[0], rest.translation[1]);
-    let r0 = rest.rotation[2];
-    let s0 = Vec2::new(rest.scale[0], rest.scale[1]);
-    let p = Vec2::from(t.pivot);
-    let k = Vec2::from(t.scale);
-    let pivot = t0 + turn(s0 * p, r0);
-    let scaled = t0 + turn(s0 * (p - k * p), r0);
-    let moved = pivot + turn(scaled - pivot, t.angle) + Vec2::from(t.translate);
-    ScratchTransform {
-        translation: Some(Vec3::new(moved.x, moved.y, rest.translation[2])),
-        rotation: Some(Vec3::new(rest.rotation[0], rest.rotation[1], r0 + t.angle)),
-        scale: Some(s0 * k),
-        z_order: None,
-        opacity: None,
+fn depth(model: &Model, id: &NodeId) -> usize {
+    let mut n = 0;
+    let mut at = model.node(id).and_then(|m| m.parent().cloned());
+    while let Some(p) = at {
+        n += 1;
+        if n > 4096 {
+            break;
+        }
+        at = model.node(&p).and_then(|m| m.parent().cloned());
+    }
+    n
+}
+
+fn carries_opacity(model: &Model, id: &NodeId) -> Option<f32> {
+    match &model.node(id)?.kind {
+        ModelNodeKind::Part(p) => Some(p.opacity),
+        ModelNodeKind::Composite(c) => Some(c.opacity),
+        _ => None,
+    }
+}
+
+struct Frames<'a> {
+    model: &'a Model,
+    base: &'a Puppet,
+    puppet: &'a Puppet,
+    actual: HashMap<NodeIdx, Mat4>,
+}
+
+impl Frames<'_> {
+    fn baseline(&self, idx: NodeIdx) -> Mat4 {
+        self.base.transforms().get(idx)
+    }
+
+    fn parent_actual(&self, id: &NodeId) -> Mat4 {
+        let Some(parent) = self.model.node(id).and_then(|m| m.parent().cloned()) else {
+            return Mat4::IDENTITY;
+        };
+        let Some(pidx) = self.puppet.node_idx(&parent) else {
+            return Mat4::IDENTITY;
+        };
+        let mut at = Some(parent);
+        while let Some(a) = at {
+            if let Some(aidx) = self.puppet.node_idx(&a)
+                && let Some(moved) = self.actual.get(&aidx)
+            {
+                return *moved * self.baseline(aidx).inverse() * self.baseline(pidx);
+            }
+            at = self.model.node(&a).and_then(|m| m.parent().cloned());
+        }
+        self.baseline(pidx)
+    }
+
+    fn has_moved_ancestor(&self, id: &NodeId) -> bool {
+        let mut at = self.model.node(id).and_then(|m| m.parent().cloned());
+        while let Some(a) = at {
+            if self
+                .puppet
+                .node_idx(&a)
+                .is_some_and(|i| self.actual.contains_key(&i))
+            {
+                return true;
+            }
+            at = self.model.node(&a).and_then(|m| m.parent().cloned());
+        }
+        false
+    }
+}
+
+fn shear_offsets(model: &Model, id: &NodeId, shear: f32, sx: f32) -> Option<Vec<Vec2>> {
+    if shear.abs() < SHEAR_EPS || sx.abs() < 1e-9 {
+        return None;
+    }
+    let mesh = model.node(id)?.mesh()?;
+    let k = shear / sx;
+    Some(
+        mesh.verts
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|v| Vec2::new(k * v[1], 0.0))
+            .collect(),
+    )
+}
+
+fn place(
+    frames: &mut Frames<'_>,
+    id: &NodeId,
+    idx: NodeIdx,
+    t: &NodeTransform,
+) -> (ScratchTransform, Option<Vec<Vec2>>) {
+    let model = frames.model;
+    let rest = model.node(id).map(|m| m.properties.transform);
+    let rest_z = model.node(id).map_or(0.0, |m| m.properties.z_order);
+    let rx = rest.map_or(0.0, |r| r.rotation[0]);
+    let ry = rest.map_or(0.0, |r| r.rotation[1]);
+    let desired = mat4(t.matrix) * frames.baseline(idx);
+    let parent = frames.parent_actual(id);
+    let local = parent.inverse() * desired;
+    let parts = Affine([
+        local.x_axis.x,
+        local.x_axis.y,
+        local.y_axis.x,
+        local.y_axis.y,
+        local.w_axis.x,
+        local.w_axis.y,
+    ])
+    .parts();
+    let scratch = ScratchTransform {
+        translation: Some(Vec3::new(parts.x, parts.y, local.w_axis.z)),
+        rotation: Some(Vec3::new(rx, ry, parts.angle)),
+        scale: Some(Vec2::new(parts.sx, parts.sy)),
+        z_order: (t.z != 0.0).then_some(rest_z + t.z),
+        opacity: carries_opacity(model, id).map(|o| o * t.opacity.clamp(0.0, 1.0)),
+    };
+    let placed = Transform {
+        translation: Vec3::new(parts.x, parts.y, local.w_axis.z),
+        rotation: Vec3::new(rx, ry, parts.angle),
+        scale: Vec2::new(parts.sx, parts.sy),
+    }
+    .to_matrix();
+    frames.actual.insert(idx, parent * placed);
+    (scratch, shear_offsets(model, id, parts.shear, parts.sx))
+}
+
+fn fade(
+    model: &Model,
+    puppet: &mut Puppet,
+    id: &NodeId,
+    alpha: f32,
+    named: &[String],
+    done: &mut Applied,
+) {
+    let Some(node) = model.node(id) else {
+        return;
+    };
+    for child in node.children() {
+        if named.iter().any(|n| n == child.as_str()) {
+            continue;
+        }
+        if let (Some(o), Some(idx)) = (carries_opacity(model, child), puppet.node_idx(child)) {
+            let scratch = ScratchTransform {
+                opacity: Some(o * alpha),
+                ..ScratchTransform::default()
+            };
+            if puppet.set_scratch_transform(idx, scratch) {
+                done.nodes.push(child.as_str().to_string());
+            }
+        }
+        fade(model, puppet, child, alpha, named, done);
     }
 }
 
 pub fn apply(model: &Model, puppet: &mut Puppet, out: &Output) -> Applied {
     let mut done = Applied::default();
+    let mut base = puppet.clone();
+    base.tick(model, 0.0);
+    let mut found: Vec<(usize, NodeId, NodeIdx, &NodeTransform)> = Vec::new();
     for t in &out.transforms {
-        let found = NodeId::new(&t.node).ok().and_then(|id| {
-            let rest = model.node(&id)?.properties.transform;
-            Some((puppet.node_idx(&id)?, rest))
-        });
-        match found {
-            Some((idx, rest)) if puppet.set_scratch_transform(idx, scratch_for(&rest, t)) => {
-                done.nodes.push(t.node.clone());
-            }
-            _ => done.missing.push(t.node.clone()),
+        match NodeId::new(&t.node)
+            .ok()
+            .and_then(|id| puppet.node_idx(&id).map(|idx| (id, idx)))
+        {
+            Some((id, idx)) => found.push((depth(model, &id), id, idx, t)),
+            None => done.missing.push(t.node.clone()),
         }
+    }
+    found.sort_by_key(|f| f.0);
+    let named: Vec<String> = found.iter().map(|f| f.1.as_str().to_string()).collect();
+    let mut writes: Vec<(NodeIdx, String, ScratchTransform, Option<Vec<Vec2>>)> = Vec::new();
+    let mut fades: Vec<(NodeId, f32)> = Vec::new();
+    {
+        let snapshot = puppet.clone();
+        let mut frames = Frames {
+            model,
+            base: &base,
+            puppet: &snapshot,
+            actual: HashMap::new(),
+        };
+        for (_, id, idx, t) in &found {
+            let still = t.matrix.is_identity(1e-6) && t.z == 0.0 && !frames.has_moved_ancestor(id);
+            if still && t.opacity >= 1.0 {
+                continue;
+            }
+            let (scratch, shear) = if still {
+                (
+                    ScratchTransform {
+                        opacity: carries_opacity(model, id).map(|o| o * t.opacity.clamp(0.0, 1.0)),
+                        ..ScratchTransform::default()
+                    },
+                    None,
+                )
+            } else {
+                place(&mut frames, id, *idx, t)
+            };
+            if t.opacity < 1.0 && carries_opacity(model, id).is_none() {
+                fades.push((id.clone(), t.opacity.clamp(0.0, 1.0)));
+            }
+            writes.push((*idx, id.as_str().to_string(), scratch, shear));
+        }
+    }
+    let mut deformed = false;
+    for (idx, node, scratch, shear) in writes {
+        if puppet.set_scratch_transform(idx, scratch) {
+            if let Some(offsets) = shear {
+                deformed |= puppet.set_scratch_deform(idx, &offsets);
+            }
+            done.nodes.push(node);
+        } else {
+            done.missing.push(node);
+        }
+    }
+    for (id, alpha) in fades {
+        fade(model, puppet, &id, alpha, &named, &mut done);
+    }
+    if deformed {
+        puppet.combine_deforms();
     }
     for o in &out.offsets {
         let idx = NodeId::new(&o.node)

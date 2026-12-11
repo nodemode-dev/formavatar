@@ -2,6 +2,15 @@
 
 Why the adapter between Toonity and catchlight is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## World matrices become scratch transforms through the character's own tree · 0.18.0 (src/adapter.rs, src/lib.rs)
+
+From 0.18.0 the solver gives each node a world matrix in the rest pose's space, the motion Toonity wants it to make, and its own tree need not match the character's. The adapter places each node so that its world in catchlight is that motion applied to where the art sits now: `desired = D * B`, where `B` is the node's world on a clone of the puppet ticked with no Toonity scratch (the baseline, which still includes every param binding, so a Toonity pose rides on the character's own breathing and looks). The scratch transform is the node's local in its catchlight parent's actual frame, `parent^-1 * desired`, split by `Affine::parts` into translate, turn and scales; the parent's actual frame is its own placed matrix when Toonity placed it, or its baseline carried by the nearest placed ancestor. Nodes are placed shallowest first so a parent's frame is known before its children. This replaces 0.17.0's `scratch_for`, which composed a turn about a pivot with the rest transform and could not follow a parent.
+
+A node Toonity leaves at rest is written only when a placed catchlight ancestor would otherwise drag it along, so a part reparented in Toonity stays where Toonity says. catchlight has no shear, so a sheared node's remainder `[[1, k/sx], [0, 1]]` goes on its mesh as vertex offsets (parts and mesh groups only). Opacity is the node's own opacity times Toonity's; catchlight keeps opacity only on parts and composites, so a group or a switch drawing that is a group fades by writing opacity to every part under it that Toonity does not place itself. A draw-order nudge is added to the node's own z. The rest x and y tilts are kept.
+
+## World matrices become scratch transforms · removed 0.17.0 code
+`scratch_for(rest, t)` and its private `turn` helper are gone with the pivot-and-turn output they served.
+
 ## local_point turns a point on the screen into a node's own frame · 0.17.0 (src/adapter.rs)
 
 Pivots are kept in the node's own frame, but a person (or an agent reading the mesh, which comes back in world units) points at a joint in world units. `local_point` ticks a clone of the puppet, takes the node's world matrix from `Puppet::transforms`, and maps the point back through its inverse, refusing a matrix with no inverse (a node scaled to nothing). The clone keeps the live puppet's fold untouched, as `favatar-core`'s mesh readout does.
