@@ -212,9 +212,7 @@ pub fn solve(
         if ik.stretch && total > 1e-6 && reach > total {
             let grow = 1.0 + (reach / total - 1.0) * weight;
             lengths.iter_mut().for_each(|l| *l *= grow);
-            for &i in &idx {
-                scales.insert(doc.skeleton.bones[i].bone.clone(), grow);
-            }
+            scales.insert(doc.skeleton.bones[idx[0]].bone.clone(), grow);
         }
         let wanted = if idx.len() == 2 {
             two_bone(&joints, &lengths, target, ik.bend)
@@ -333,7 +331,7 @@ pub fn level(
             layer,
         );
         let bone = &doc.skeleton.bones[i];
-        let rest = dir(bone.head, bone.tail) + layer(&bone.layer).parts().angle;
+        let rest = dir(bone.head, bone.tail);
         let now = dir(after[i].apply(bone.head), after[i].apply(bone.tail));
         let own = sampled.xf(keep).angle;
         let base = angles.get(keep).copied().unwrap_or(own);
