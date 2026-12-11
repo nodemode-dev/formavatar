@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Rig Again says how many clips it kept, and which lanes it left out · 0.17.0 (src/ui/character-view.ts)
+
+The Rig Again button calls `rig.again` through `api.run` rather than `runCommand`, since it wants the reply: the engine's `carried` names the clips kept and any lanes dropped because the new rig has no param for them. One notice reports the count, and the first three dropped lanes as clip and target, in the info tone when something was lost and the ok tone when nothing was. The button's tooltip now says the clips are kept. A refusal still goes to `noticeError`, as through `runCommand`.
+
 ## The Home side panel names FormAvatar by nodemode.ai · 0.16.0 (src/ui/home.ts, src/styles/home.css)
 
 The side panel opens with FormDeck's header (`fd-home-brand`): the app's tile at 26 px, FormAvatar, and "by nodemode.ai" in the muted colour, 36 px tall with 14 px below, as FormDeck measures it; the name is the token size nearest FormDeck's 15 px (`--fs-14`). Its classes are `ui-home-nav-brand` and `ui-home-nav-mark`, because `ui-home-brand` is already the Start page's large header. The words stay on one line and the second part shortens with an ellipsis in a narrow panel. Help, About FormAvatar already shows the version from `version.ts`.

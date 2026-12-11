@@ -59,7 +59,7 @@ def rig_folder(_doc, path: str, mouth_sheet: str | None = None, closed_eyes: str
 @command(
     "rig.again",
     "Rig Again from the Source",
-    "Rig the open character again from the FormVis document (or the PSD or layer folder) it was rigged from, after the person changed it there. Edits made here since are not kept.",
+    "Rig the open character again from the FormVis document (or the PSD or layer folder) it was rigged from, after the person changed it there, in the same tab. Its clips are kept: carried names them, with any param lane renamed or left out because the new rig lacks it. Other edits made here since are not kept.",
     own_state=True,
 )
 def rig_again(_doc) -> dict:

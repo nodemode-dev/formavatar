@@ -7,11 +7,13 @@ import { PANELS_RESET } from './preferences';
 import { icon } from './icons';
 import { thumbRow, thumbsFor, watchThumbs } from './layer-thumbs';
 import { runCommand } from './run';
+import { api } from '../io/api';
+import { notice, noticeError } from './notice';
 import { Dock, WORKSPACES } from './panel-dock';
 import { Stage } from './stage';
 
 const VIEW = `<div class="ui-char-head"><h1 class="ui-char-title">No character</h1><span class="ui-char-where"></span>
-<div class="ui-char-tools"><button class="ui-btn ui-btn-ghost ui-char-formvis" type="button" title="Open the FormVis document this character was rigged from, to change its parts" hidden>${icon('layers')}<span>Open in FormVis</span></button><button class="ui-btn ui-btn-ghost ui-char-again" type="button" title="Rig again from the source, after changing it; edits made here since are not kept" hidden><span>Rig Again</span></button><button class="ui-btn ui-btn-ghost ui-char-export" type="button" title="Send to FormVFX or FormCut, or export a video, frames, a still, a .clm file or a web page" hidden>${icon('export')}<span>Export</span></button><button class="ui-icon-btn ui-char-undo" type="button" title="Undo the last character edit" aria-label="Undo the last character edit" disabled>${icon('undo')}</button><button class="ui-icon-btn ui-char-redo" type="button" title="Redo the character edit" aria-label="Redo the character edit" disabled>${icon('redo')}</button></div></div>
+<div class="ui-char-tools"><button class="ui-btn ui-btn-ghost ui-char-formvis" type="button" title="Open the FormVis document this character was rigged from, to change its parts" hidden>${icon('layers')}<span>Open in FormVis</span></button><button class="ui-btn ui-btn-ghost ui-char-again" type="button" title="Rig again from the source, after changing it; the clips are kept, other edits made here since are not" hidden><span>Rig Again</span></button><button class="ui-btn ui-btn-ghost ui-char-export" type="button" title="Send to FormVFX or FormCut, or export a video, frames, a still, a .clm file or a web page" hidden>${icon('export')}<span>Export</span></button><button class="ui-icon-btn ui-char-undo" type="button" title="Undo the last character edit" aria-label="Undo the last character edit" disabled>${icon('undo')}</button><button class="ui-icon-btn ui-char-redo" type="button" title="Redo the character edit" aria-label="Redo the character edit" disabled>${icon('redo')}</button></div></div>
 <div class="ui-char-work ui-char-dock-host"></div>`;
 
 const LAYERS = `<div class="ui-panel-layers"><div class="ui-char-scroll" hidden><ol class="ui-char-tree" aria-label="Layers, in drawing order"></ol></div></div>`;
@@ -65,7 +67,14 @@ onShellMounted(({ hosts }) => {
   const formvis = q<HTMLButtonElement>(main, '.ui-char-formvis');
   const again = q<HTMLButtonElement>(main, '.ui-char-again');
   formvis.addEventListener('click', () => { void runCommand('rig.open_in_formvis'); });
-  again.addEventListener('click', () => { void runCommand('rig.again'); });
+  again.addEventListener('click', () => {
+    void api.run('rig.again', {}).then((reply) => {
+      const carried = (reply as { carried?: { clips: string[]; dropped: string[][] } }).carried;
+      if (!carried) return;
+      const lost = carried.dropped.length;
+      notice(`Rigged again with ${carried.clips.length} clip${carried.clips.length === 1 ? '' : 's'} kept` + (lost ? `; ${lost} lane${lost === 1 ? '' : 's'} the new rig has no param for ${lost === 1 ? 'was' : 'were'} left out (${carried.dropped.slice(0, 3).map(([c, t]) => `${c}: ${t}`).join(', ')}${lost > 3 ? ', ...' : ''}).` : '.'), lost ? 'info' : 'ok');
+    }, noticeError);
+  });
   const exporting = q<HTMLButtonElement>(main, '.ui-char-export');
   exporting.addEventListener('click', openExport);
   const titleTools = document.querySelector<HTMLElement>('.ui-topbar-tools');
