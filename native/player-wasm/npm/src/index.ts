@@ -1,4 +1,10 @@
-/** `@catchlight/player`: loads and plays a Catchlight character on a canvas. */
+/**
+ * `@formavatar/player`: loads and plays a Catchlight character on a canvas,
+ * and poses it with Toonity.
+ *
+ * Modified by FormAvatar from catchlight 0.11.0 (packages/player/src/index.ts):
+ * exports WasmToonityStage. Licensed under the Apache License 2.0.
+ */
 
 export { Player } from "./player.js";
 export type { Background, FrameOptions, PlayerOptions, Rect, SnapshotOptions } from "./player.js";
@@ -26,5 +32,6 @@ export type {
   WasmHitTester,
   WasmOwned,
   WasmPlayer,
+  WasmToonityStage,
   WasmViewport,
 } from "./wasm.js";

@@ -1,0 +1,25 @@
+{
+  "name": "@formavatar/player",
+  "version": "0.16.0",
+  "description": "FormAvatar's web player: catchlight's player with Toonity's solver in it",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./wasm": {
+      "types": "./dist/wasm/player.d.ts",
+      "import": "./dist/wasm/player.js",
+      "default": "./dist/wasm/player.js"
+    },
+    "./wasm/player_bg.wasm": "./dist/wasm/player_bg.wasm"
+  },
+  "files": ["dist", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "THIRD-PARTY-NOTICES.md"],
+  "sideEffects": ["dist/wasm/**/*.js"]
+}

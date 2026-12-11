@@ -2,6 +2,12 @@
 
 Why FormAvatar's web player is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## @formavatar/player: catchlight's TypeScript, three files changed, Toonity on the Player · 0.16.0 (npm/)
+
+The JavaScript half is catchlight's `packages/player/src` at 0.11.0, copied in one commit unchanged and changed in the next, so the diff shows exactly what FormAvatar altered. Tests and fakes are left out. `wasm.ts` declares an optional `ToonityStage` on the module and its `WasmToonityStage` handle; `player.ts` builds the puppet through `ToonityStage` when the module has one (and through `Player` otherwise, so catchlight's own module still works), keeps the stage beside the player, frees it on `dispose`, and adds `toonity`, `toonityApply`, `toonityClear`, `toonityPosed` and `toonityExtension`, each of which asks for a redraw with `invalidate` as every other pose call does; `index.ts` exports the new type. Each changed file says at its top that FormAvatar modified it, as Apache-2.0 section 4(b) asks, and catchlight's licence texts and third-party notices sit beside them unchanged. The compiler settings are catchlight's base ones, with no test runner types.
+
+The package is private and versioned with FormAvatar. The module is emitted as `dist/wasm/player.js` and `player_bg.wasm`, not catchlight's names, so nothing that looks for `@catchlight/player` finds ours by accident.
+
 ## Our own web player: catchlight's, with a ToonityStage beside it · 0.16.0 (Cargo.toml, src/lib.rs, src/stage.rs, rust-toolchain.toml)
 
 `@catchlight/player` hides the puppet's scratch hooks in every version up to 0.11.0, so the Stage and an exported web page could never show a Toonity pose through it. Its Rust half, `catchlight-player-wasm`, is not on crates.io (`publish = false`), so this crate takes it, and `catchlight-player`, from git at the 0.11.0 commit, `d6aab4a4d6c6b1488ed8b59954f2b5dd59b3efd2`, until nodemode-dev's mirror exists (owner, 10 December 2026). Because those crates reach `catchlight-core` by git while `favatar-catchlight` names it on crates.io, `[patch.crates-io]` points `catchlight-core` at the same commit, so the lock holds one `catchlight-core` and a `Puppet` from the player is the `Puppet` the adapter writes to. The 0.11.0 tag and the crates.io 0.11.0 release are the same source.

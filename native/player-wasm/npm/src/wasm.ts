@@ -1,6 +1,9 @@
 /**
  * The wasm module's JS surface, declared structurally so the host injects the
  * module and tests can supply a fake. The editor's module has all of it too.
+ *
+ * Modified by FormAvatar from catchlight 0.11.0 (packages/player/src/wasm.ts):
+ * adds ToonityStage. Licensed under the Apache License 2.0.
  */
 
 import type { ShapeReader } from "./playback.js";
@@ -161,4 +164,16 @@ export interface PlayerModule {
   ) => WasmViewport;
   /** `threshold` is 1..255; `detail` is texture texels per one kept, per axis. */
   HitTester: new (player: WasmPlayer, threshold: number, detail: number) => WasmHitTester;
+  /** FormAvatar's module only: a player whose puppet Toonity can pose. */
+  ToonityStage?: new (clm: Uint8Array) => WasmToonityStage;
+}
+
+/** One puppet, with a Toonity pose laid over it until cleared. */
+export interface WasmToonityStage extends WasmOwned {
+  player(): WasmPlayer;
+  /** Rig and pose as JSON; gives back the nodes the model lacks. Throws a string when either cannot be read. */
+  apply(rig: string, pose: string, time: number): string[];
+  clear(): number;
+  posed(): string[];
+  extensionVersion(): number | undefined;
 }

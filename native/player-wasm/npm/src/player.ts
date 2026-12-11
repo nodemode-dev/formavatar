@@ -1,4 +1,10 @@
-/** A `.clm` file playing on a canvas. */
+/**
+ * A `.clm` file playing on a canvas.
+ *
+ * Modified by FormAvatar from catchlight 0.11.0 (packages/player/src/player.ts):
+ * a player made from a module with ToonityStage can take a Toonity pose.
+ * Licensed under the Apache License 2.0.
+ */
 
 import { fitCamera, placeCamera } from "./camera.js";
 import { HitTester, prepare, resolveOptions } from "./hit.js";
@@ -7,7 +13,7 @@ import type { Bounds, Camera } from "./camera.js";
 import { boundsOf, Playback } from "./playback.js";
 import type { Param } from "./playback.js";
 import { Viewport } from "./viewport.js";
-import type { PlayerModule, WasmGpu, WasmPlayer, WasmViewport } from "./wasm.js";
+import type { PlayerModule, WasmGpu, WasmPlayer, WasmToonityStage, WasmViewport } from "./wasm.js";
 
 /**
  * An opaque sRGB colour, each channel 0..1, or `"transparent"` to show the
@@ -62,6 +68,7 @@ export class Player extends Playback {
   /** Fits the camera again when the canvas changes shape. */
   #refit: (() => boolean) | undefined;
   #closed = false;
+  #stage: WasmToonityStage | undefined;
 
   private constructor(
     wasm: PlayerModule,
@@ -70,8 +77,10 @@ export class Player extends Playback {
     viewport: Viewport,
     view: WasmViewport,
     canvas: HTMLCanvasElement,
+    stage?: WasmToonityStage,
   ) {
     super(player);
+    this.#stage = stage;
     this.#wasm = wasm;
     this.#view = view;
     this.#canvas = canvas;
@@ -95,7 +104,9 @@ export class Player extends Playback {
     clm: Uint8Array | ArrayBuffer,
     { background }: PlayerOptions = {},
   ): Promise<Player> {
-    const model = asError(() => new wasm.Player(new Uint8Array(clm)));
+    const Stage = wasm.ToonityStage;
+    const stage = Stage ? asError(() => new Stage(new Uint8Array(clm))) : undefined;
+    const model = stage ? stage.player() : asError(() => new wasm.Player(new Uint8Array(clm)));
     let gpu: WasmGpu | undefined;
     try {
       gpu = await wasm.Gpu.acquire(canvas);
@@ -103,15 +114,58 @@ export class Player extends Playback {
       const view = asError(() => new wasm.Viewport(device, model, canvas));
       const viewport = new Viewport(view, canvas, undefined, device.maxSize());
       if (background) setBackground(viewport, background);
-      const player = new Player(wasm, model, device, viewport, view, canvas);
+      const player = new Player(wasm, model, device, viewport, view, canvas, stage);
       viewport.start();
       player.frame();
       return player;
     } catch (cause) {
       gpu?.free();
       model.free();
+      stage?.free();
       throw cause instanceof Error ? cause : new Error(String(cause));
     }
+  }
+
+  /** Whether this player can take a Toonity pose: made from FormAvatar's module. */
+  get toonity(): boolean {
+    return this.#stage !== undefined && !this.#closed;
+  }
+
+  /**
+   * Solves a Toonity rig and pose at `time` seconds and lays the result over
+   * the puppet, in place of the last one. Gives back the nodes the model
+   * lacks. Throws when the module has no Toonity or either cannot be read.
+   */
+  toonityApply(rig: object | string, pose: object | string, time = 0): string[] {
+    const stage = this.#toonityStage();
+    const text = (value: object | string): string => (typeof value === "string" ? value : JSON.stringify(value));
+    const missing = asError(() => stage.apply(text(rig), text(pose), time));
+    this.invalidate();
+    return missing;
+  }
+
+  /** Lets go of the Toonity pose; gives back how many nodes it held. */
+  toonityClear(): number {
+    if (!this.#stage || this.#closed) return 0;
+    const released = this.#stage.clear();
+    this.invalidate();
+    return released;
+  }
+
+  /** The nodes the Toonity pose holds now. */
+  toonityPosed(): string[] {
+    return this.#stage && !this.#closed ? this.#stage.posed() : [];
+  }
+
+  /** The `nodemode.toonity` extension's version in the model, or `undefined`. */
+  toonityExtension(): number | undefined {
+    return this.#stage && !this.#closed ? this.#stage.extensionVersion() : undefined;
+  }
+
+  #toonityStage(): WasmToonityStage {
+    if (this.#closed) throw new Error("this player is disposed");
+    if (!this.#stage) throw new Error("this player was made without FormAvatar's module, so it has no Toonity");
+    return this.#stage;
   }
 
   /**
@@ -302,6 +356,7 @@ export class Player extends Playback {
     for (const tester of [...this.#testers]) tester.dispose();
     this.#viewport.dispose();
     this.player.free();
+    this.#stage?.free();
     this.#gpu.free();
   }
 
