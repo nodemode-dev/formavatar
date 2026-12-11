@@ -4,6 +4,8 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use catchlight_auto_rig::see_through::{Export, SeeThrough};
 use catchlight_auto_rig::{ExpressionArt, Options, build_model};
 use catchlight_core::Model;
+use favatar_catchlight::cutout::{self, CutPart};
+use favatar_catchlight::extension;
 use pyo3::prelude::*;
 
 use crate::character::Character;
@@ -74,5 +76,33 @@ pub fn rig_psd(
         closed_eyes,
     };
     let model = py.detach(move || run(source, art))?;
+    Ok(Character::from_model(model))
+}
+
+/// Builds a cut-out puppet with no auto-rig: `parts` are (name, PNG, left, top, z)
+/// in pixels of a `width` by `height` frame. The Toonity extension is added.
+#[pyfunction]
+pub fn rig_cutout(
+    py: Python<'_>,
+    parts: Vec<(String, Vec<u8>, f32, f32, f32)>,
+    width: f32,
+    height: f32,
+) -> PyResult<Character> {
+    let parts: Vec<CutPart> = parts
+        .into_iter()
+        .map(|(name, png, left, top, z)| CutPart {
+            name,
+            png,
+            left,
+            top,
+            z,
+        })
+        .collect();
+    let model = py.detach(move || -> PyResult<Model> {
+        let mut model =
+            cutout::build(&parts, [width, height]).map_err(|why| refused("rig_failed", why))?;
+        extension::mark(&mut model).map_err(|why| refused("extension", why))?;
+        Ok(model)
+    })?;
     Ok(Character::from_model(model))
 }
