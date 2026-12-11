@@ -18,7 +18,7 @@ For developers:
 
 - `toonity-core` gains `skeleton.rs` (bones posed about their heads along their own axis), `skin.rs` (bindings and the per-vertex skin with the smooth-joint fold fix) and `restrain.rs` (limits, colliders and back-off by bisection). Documents with any of them are format 2.
 - The adapter writes skins as vertex offsets against where each part was actually placed; `favatar-catchlight` gains `cutout.rs`, which builds a model from part pictures.
-- Native `rig_cutout`; 22 new commands, from `toonity.cutout_folder` and `bone_add` to `bind`, `limit_set` and `collider_set`.
+- Native `rig_cutout`; 18 new commands, from `toonity.cutout_folder` and `bone_add` to `bind`, `limit_set` and `collider_set`.
 - `Player.toonityBones` gives each bone's posed ends.
 
 ## 0.18.0
