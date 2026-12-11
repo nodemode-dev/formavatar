@@ -2,6 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::affine::Affine;
 use crate::hierarchy::{Kind, Worlds, Xf};
+use crate::restrain::{Collider, back_off, clamp, hits};
 use crate::skin::{Mode, Skin, SkinBone};
 use crate::{Doc, Pose, Refused, Rig, Timeline};
 
@@ -65,6 +66,64 @@ fn posed(rig: &Rig, pose: Option<(&Pose, f32)>) -> Vec<Option<Xf>> {
     out
 }
 
+fn local_of(rest: Xf, anim: Xf, pivot: [f32; 2]) -> Affine {
+    rest.matrix()
+        .about(pivot)
+        .compose(anim.matrix().about(pivot))
+}
+
+fn limb_points(pivot: [f32; 2], tip: [f32; 2]) -> [[f32; 2]; 2] {
+    [
+        tip,
+        [
+            pivot[0] + (tip[0] - pivot[0]) * 0.6,
+            pivot[1] + (tip[1] - pivot[1]) * 0.6,
+        ],
+    ]
+}
+
+fn collide_nodes(
+    rig: &Rig,
+    anims: &[(Xf, [f32; 2])],
+    locals: &mut [Affine],
+    alphas: &[f32],
+    worlds: &mut Worlds,
+) {
+    for i in rig.order() {
+        let n = &rig.nodes[i];
+        let (Some(tip), Some(&(anim, pivot))) = (n.tip, anims.get(i)) else {
+            continue;
+        };
+        if anim.angle == 0.0 {
+            continue;
+        }
+        let pts = limb_points(pivot, tip);
+        let live: Vec<(&Collider, usize)> = rig
+            .colliders
+            .iter()
+            .filter_map(|c| {
+                let at = rig.index(&c.node)?;
+                let own = at == i || rig.ancestors(&c.node).contains(&i);
+                let resting = pts.iter().any(|p| c.shape.holds(*p));
+                (!own && !resting).then_some((c, at))
+            })
+            .collect();
+        if live.is_empty() {
+            continue;
+        }
+        let mut blocked = |angle: f32| {
+            locals[i] = local_of(n.rest, Xf { angle, ..anim }, pivot);
+            worlds.update(rig, locals, alphas);
+            let moved: Vec<[f32; 2]> = pts.iter().map(|p| worlds.world[i].apply(*p)).collect();
+            let posed: Vec<(&Collider, Affine)> =
+                live.iter().map(|(c, at)| (*c, worlds.world[*at])).collect();
+            hits(&posed, &moved)
+        };
+        let got = back_off(anim.angle, &mut blocked);
+        blocked(got);
+    }
+}
+
 pub fn solve_at(
     rig: &Rig,
     timeline: &Timeline,
@@ -80,6 +139,7 @@ pub fn solve_at(
     let mut alphas = Vec::with_capacity(rig.nodes.len());
     let mut zs = Vec::with_capacity(rig.nodes.len());
     let mut hidden: Vec<&str> = Vec::new();
+    let mut anims: Vec<(Xf, [f32; 2])> = Vec::with_capacity(rig.nodes.len());
     for (i, n) in rig.nodes.iter().enumerate() {
         let mut anim = timeline.xf(&n.node, frame);
         if let Some(over) = extra.get(i).copied().flatten() {
@@ -100,16 +160,16 @@ pub fn solve_at(
             None
         };
         let pivot = rig.pivot_for(i, drawing);
-        locals.push(
-            n.rest
-                .matrix()
-                .about(pivot)
-                .compose(anim.matrix().about(pivot)),
-        );
+        anim.angle = clamp(anim.angle, n.limit);
+        locals.push(local_of(n.rest, anim, pivot));
+        anims.push((anim, pivot));
         alphas.push(n.rest.opacity * anim.opacity);
         zs.push(n.rest.z + anim.z);
     }
     worlds.update(rig, &locals, &alphas);
+    if !rig.colliders.is_empty() {
+        collide_nodes(rig, &anims, &mut locals, &alphas, worlds);
+    }
     let mut out = Output {
         worlds: worlds.world.clone(),
         ..Output::default()
@@ -197,6 +257,58 @@ fn correction(
     }
 }
 
+fn held_angles(
+    doc: &Doc,
+    frame: f32,
+    base: &[Affine],
+    layer: impl Fn(&str) -> Affine + Copy,
+) -> std::collections::HashMap<String, f32> {
+    let mut held = std::collections::HashMap::new();
+    if doc.rig.colliders.is_empty() {
+        return held;
+    }
+    let posed: Vec<(&Collider, Affine)> = doc
+        .rig
+        .colliders
+        .iter()
+        .filter_map(|c| Some((c, *base.get(doc.rig.index(&c.node)?)?)))
+        .collect();
+    for i in doc.skeleton.order() {
+        let b = &doc.skeleton.bones[i];
+        let want = clamp(doc.timeline.xf(&b.bone, frame).angle, b.limit);
+        if want == 0.0 || b.pin {
+            continue;
+        }
+        let pts = limb_points(b.head, b.tail);
+        let live: Vec<(&Collider, Affine)> = posed
+            .iter()
+            .filter(|(c, _)| c.node != b.layer && !pts.iter().any(|p| c.shape.holds(*p)))
+            .copied()
+            .collect();
+        if live.is_empty() {
+            continue;
+        }
+        let got = back_off(want, |angle| {
+            let mut trial = held.clone();
+            trial.insert(b.bone.clone(), angle);
+            let ds = doc.skeleton.pose(
+                |x| {
+                    let mut xf = doc.timeline.xf(x, frame);
+                    if let Some(a) = trial.get(x) {
+                        xf.angle = *a;
+                    }
+                    xf
+                },
+                layer,
+            );
+            let moved: Vec<[f32; 2]> = pts.iter().map(|p| ds[i].apply(*p)).collect();
+            hits(&live, &moved)
+        });
+        held.insert(b.bone.clone(), got);
+    }
+    held
+}
+
 pub fn rigged(doc: &Doc, frame: f32, out: &mut Output) {
     if doc.skeleton.is_empty() {
         return;
@@ -208,7 +320,17 @@ pub fn rigged(doc: &Doc, frame: f32, out: &mut Output) {
             .and_then(|i| base.get(i).copied())
             .unwrap_or(Affine::IDENTITY)
     };
-    let bones = doc.skeleton.pose(|b| doc.timeline.xf(b, frame), layer);
+    let held = held_angles(doc, frame, &base, layer);
+    let bones = doc.skeleton.pose(
+        |b| {
+            let mut xf = doc.timeline.xf(b, frame);
+            if let Some(a) = held.get(b) {
+                xf.angle = *a;
+            }
+            xf
+        },
+        layer,
+    );
     for (b, d) in doc.skeleton.bones.iter().zip(&bones) {
         out.bones.push(BoneOut {
             bone: b.bone.clone(),

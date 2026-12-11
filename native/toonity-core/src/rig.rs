@@ -2,6 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::Refused;
 use crate::hierarchy::{DrawingPivot, Kind, Xf};
+use crate::restrain::{Collider, MAX_COLLIDERS, check_limit};
 
 pub const MAX_NODES: usize = 4096;
 pub const MAX_KEY: usize = 128;
@@ -11,6 +12,8 @@ pub const MAX_KEY: usize = 128;
 pub struct Rig {
     #[serde(default)]
     pub nodes: Vec<RigNode>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub colliders: Vec<Collider>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -31,6 +34,10 @@ pub struct RigNode {
     pub drawing: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub drawing_pivots: Vec<DrawingPivot>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub limit: Option<[f32; 2]>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tip: Option<[f32; 2]>,
 }
 
 pub fn check_key(key: &str) -> Result<(), Refused> {
@@ -86,6 +93,25 @@ impl Rig {
                 return Err(Refused::new(
                     "duplicate_node",
                     format!("the rig names {} twice", n.node),
+                ));
+            }
+            check_limit(n.limit)?;
+            if let Some(t) = n.tip {
+                finite(&t, "a tip")?;
+            }
+        }
+        if self.colliders.len() > MAX_COLLIDERS {
+            return Err(Refused::new(
+                "too_many_colliders",
+                format!("a rig holds at most {MAX_COLLIDERS} colliders"),
+            ));
+        }
+        for c in &self.colliders {
+            c.check()?;
+            if !self.nodes.iter().any(|n| n.node == c.node) {
+                return Err(Refused::new(
+                    "no_node",
+                    format!("a collider hangs on {}, which is not in the rig", c.node),
                 ));
             }
         }

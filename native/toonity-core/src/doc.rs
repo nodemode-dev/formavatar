@@ -59,7 +59,13 @@ impl Doc {
 
     #[must_use]
     pub fn needed_format(&self) -> u32 {
-        if self.skeleton.is_empty() && self.bindings.is_empty() {
+        let restrained = !self.rig.colliders.is_empty()
+            || self
+                .rig
+                .nodes
+                .iter()
+                .any(|n| n.limit.is_some() || n.tip.is_some());
+        if self.skeleton.is_empty() && self.bindings.is_empty() && !restrained {
             1
         } else {
             2

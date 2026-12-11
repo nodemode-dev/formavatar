@@ -95,6 +95,8 @@ pub struct Bone {
     pub strength: f32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub region: Option<Region>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub limit: Option<[f32; 2]>,
 }
 
 impl Bone {
@@ -183,6 +185,7 @@ impl Bone {
         if let Some(r) = &self.region {
             r.check()?;
         }
+        crate::restrain::check_limit(self.limit)?;
         Ok(())
     }
 }
@@ -390,7 +393,9 @@ impl Skeleton {
             let above = self
                 .up_index(i)
                 .map_or_else(|| layer_of(&b.layer), |u| out[u]);
-            out[i] = above.compose(b.local(&xf_of(&b.bone)));
+            let mut xf = xf_of(&b.bone);
+            xf.angle = crate::restrain::clamp(xf.angle, b.limit);
+            out[i] = above.compose(b.local(&xf));
         }
         out
     }

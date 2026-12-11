@@ -187,6 +187,7 @@ impl Rig {
             .ok_or_else(|| Refused::new("no_node", format!("the rig has no {key}")))?;
         let parent = self.nodes[i].parent.clone();
         self.nodes.remove(i);
+        self.colliders.retain(|c| c.node != key);
         for n in &mut self.nodes {
             if n.parent.as_deref() == Some(key) {
                 n.parent.clone_from(&parent);
