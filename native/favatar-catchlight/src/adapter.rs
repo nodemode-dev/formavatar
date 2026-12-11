@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use catchlight_core::model::ModelNodeKind;
 use catchlight_core::{Model, NodeId, NodeIdx, Puppet, ScratchTransform, Transform};
 use glam::{Mat4, Vec2, Vec3, Vec4};
-use toonity_core::{Affine, NodeTransform, Output};
+use toonity_core::{Affine, NodeTransform, Output, Skin};
 
 const SHEAR_EPS: f32 = 1e-4;
 
@@ -176,6 +176,38 @@ fn fade(
     }
 }
 
+fn skin_offsets(
+    model: &Model,
+    base: &Puppet,
+    actual: &HashMap<NodeIdx, Mat4>,
+    puppet: &Puppet,
+    skin: &Skin,
+) -> Option<(NodeIdx, Vec<Vec2>, String)> {
+    let id = NodeId::new(&skin.node).ok()?;
+    let idx = puppet.node_idx(&id)?;
+    let mesh = model.node(&id)?.mesh()?;
+    let rest = base.transforms().get(idx);
+    let placed = actual.get(&idx).copied().unwrap_or(rest);
+    if placed.determinant().abs() < f32::EPSILON {
+        return None;
+    }
+    let back = placed.inverse();
+    let offsets = mesh
+        .verts
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .enumerate()
+        .map(|(i, v)| {
+            let w = rest.transform_point3(Vec3::new(v[0], v[1], 0.0));
+            let moved = skin.deform(i, [w.x, w.y]);
+            let local = back.transform_point3(Vec3::new(moved[0], moved[1], w.z));
+            Vec2::new(local.x - v[0], local.y - v[1])
+        })
+        .collect();
+    Some((idx, offsets, skin.node.clone()))
+}
+
 pub fn apply(model: &Model, puppet: &mut Puppet, out: &Output) -> Applied {
     let mut done = Applied::default();
     let mut base = puppet.clone();
@@ -194,6 +226,7 @@ pub fn apply(model: &Model, puppet: &mut Puppet, out: &Output) -> Applied {
     let named: Vec<String> = found.iter().map(|f| f.1.as_str().to_string()).collect();
     let mut writes: Vec<(NodeIdx, String, ScratchTransform, Option<Vec<Vec2>>)> = Vec::new();
     let mut fades: Vec<(NodeId, f32)> = Vec::new();
+    let actual;
     {
         let snapshot = puppet.clone();
         let mut frames = Frames {
@@ -223,16 +256,30 @@ pub fn apply(model: &Model, puppet: &mut Puppet, out: &Output) -> Applied {
             }
             writes.push((*idx, id.as_str().to_string(), scratch, shear));
         }
+        actual = std::mem::take(&mut frames.actual);
     }
+    let skinned: Vec<(NodeIdx, Vec<Vec2>, String)> = out
+        .skins
+        .iter()
+        .filter_map(|s| skin_offsets(model, &base, &actual, puppet, s))
+        .collect();
     let mut deformed = false;
     for (idx, node, scratch, shear) in writes {
         if puppet.set_scratch_transform(idx, scratch) {
-            if let Some(offsets) = shear {
+            if let Some(offsets) = shear
+                && !skinned.iter().any(|s| s.0 == idx)
+            {
                 deformed |= puppet.set_scratch_deform(idx, &offsets);
             }
             done.nodes.push(node);
         } else {
             done.missing.push(node);
+        }
+    }
+    for (idx, offsets, node) in &skinned {
+        deformed |= puppet.set_scratch_deform(*idx, offsets);
+        if !done.nodes.contains(node) {
+            done.nodes.push(node.clone());
         }
     }
     for (id, alpha) in fades {
