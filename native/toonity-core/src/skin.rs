@@ -19,22 +19,28 @@ pub enum Mode {
     Region,
     Follow,
     Patch,
+    Painted,
 }
 
 impl Mode {
     #[must_use]
     pub const fn moves_mesh(self) -> bool {
-        matches!(self, Self::Points | Self::Flexible | Self::Region)
+        matches!(
+            self,
+            Self::Points | Self::Flexible | Self::Region | Self::Painted
+        )
     }
 
     const fn bones(self) -> (usize, usize) {
         match self {
             Self::Layer | Self::Points | Self::Follow => (1, 1),
             Self::Patch => (2, 2),
-            Self::Flexible | Self::Region => (1, MAX_BOUND_BONES),
+            Self::Flexible | Self::Region | Self::Painted => (1, MAX_BOUND_BONES),
         }
     }
 }
+
+pub const FULL: u16 = u16::MAX;
 
 const fn yes() -> bool {
     true
@@ -62,9 +68,16 @@ pub struct Binding {
     pub smooth: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub vset: Option<crate::vitruvian::VRef>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub weights: Vec<u16>,
 }
 
 impl Binding {
+    #[must_use]
+    pub fn vertex_count(&self) -> usize {
+        self.weights.len() / self.bones.len().max(1)
+    }
+
     pub fn check(&self, skeleton: &Skeleton) -> Result<(), Refused> {
         check_key(&self.node)?;
         let (lo, hi) = self.mode.bones();
@@ -97,6 +110,15 @@ impl Binding {
         }
         if self.mode == Mode::Points && self.points.is_empty() {
             return Err(Refused::new("bad_binding", "give the points to bind"));
+        }
+        if (self.mode == Mode::Painted) == self.weights.is_empty()
+            || !self.weights.len().is_multiple_of(self.bones.len().max(1))
+            || self.vertex_count() > MAX_POINTS
+        {
+            return Err(Refused::new(
+                "bad_weights",
+                "painted weights give every vertex one weight per bone, and only a painted binding has them",
+            ));
         }
         if self.points.windows(2).any(|w| w[0] >= w[1]) {
             return Err(Refused::new(
@@ -199,6 +221,8 @@ pub struct Skin {
     pub points: Vec<u32>,
     pub smooth: bool,
     pub fallback: Affine,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub painted: Vec<u16>,
 }
 
 fn wrap(a: f32) -> f32 {
@@ -211,6 +235,20 @@ fn linear(m: Affine) -> Affine {
 }
 
 impl Skin {
+    #[must_use]
+    pub fn weights_at(&self, index: usize, p: [f32; 2]) -> Vec<f32> {
+        let n = self.bones.len();
+        if self.mode == Mode::Painted
+            && let Some(row) = self.painted.get(index * n..index * n + n)
+        {
+            let total: u32 = row.iter().map(|&v| u32::from(v)).sum();
+            if total > 0 {
+                return row.iter().map(|&v| f32::from(v) / total as f32).collect();
+            }
+        }
+        self.weights(p)
+    }
+
     #[must_use]
     pub fn weights(&self, p: [f32; 2]) -> Vec<f32> {
         let mut w: Vec<f32> = self
@@ -262,7 +300,7 @@ impl Skin {
                 _ => self.fallback.apply(p),
             };
         }
-        let w = self.weights(p);
+        let w = self.weights_at(index, p);
         let mut carried: Vec<(usize, f32)> = w
             .iter()
             .copied()

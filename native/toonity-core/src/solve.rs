@@ -458,6 +458,7 @@ pub fn rigged(doc: &Doc, sampled: &Sampled, out: &mut Output) {
             points: b.points.clone(),
             smooth: b.smooth,
             fallback,
+            painted: b.weights.clone(),
         });
         if !out.transforms.iter().any(|t| t.node == b.node) {
             out.transforms.push(NodeTransform {
@@ -509,6 +510,7 @@ fn shaped(doc: &Doc, sampled: &Sampled, out: &mut Output) {
             points: Vec::new(),
             smooth: false,
             fallback,
+            painted: Vec::new(),
         });
         if !out.transforms.iter().any(|t| t.node == layer.node) {
             out.transforms.push(NodeTransform {
