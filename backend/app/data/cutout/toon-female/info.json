@@ -80,6 +80,18 @@
     660
    ],
    "depth_median": 0.1
+  },
+  "head-focus": {
+   "xyxy": [184, 260, 608, 660],
+   "depth_median": 0.95
+  },
+  "head-shock": {
+   "xyxy": [184, 260, 608, 660],
+   "depth_median": 0.95
+  },
+  "head-back": {
+   "xyxy": [172, 224, 620, 660],
+   "depth_median": 0.95
   }
  },
  "frame_size": [
