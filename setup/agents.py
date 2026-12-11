@@ -33,7 +33,8 @@ REFERENCE = os.path.join(ROOT, *REFERENCE_REL.split("/"))
 DOCK_DIR = os.path.join(ROOT, "frontend", "src", "dock")
 DOCK_DIR_REL = "frontend/src/dock"
 DOCK_MANIFEST = os.path.join(DOCK_DIR, "MANIFEST.json")
-DOCK = {"positions": ["bottom", "right"], "tabs": ["terminal", "chat", "claude-code", "codex", "cursor", "antigravity", "outside-agents"]}
+DOCK = {"positions": ["bottom", "right"], "tabs": ["terminal", "chat", "claude-code", "codex", "cursor", "antigravity", "grok", "outside-agents"]}
+DOCK_VERSION = "2.3.0"
 LOOKUP_REL = "backend/app/services/agent_lookup.py"
 LOOKUP_HASHES = {"1.0.0": "252ea9bb9419d4990f174f91914f09800497bc69e98f849f5643bbf4217cc3f3", "1.0.1": "62667f9b68b7d101e1896ce617240424e33b7e498c560bc79d45f0ab26c77d51", "1.0.2": "040401c31053eb1a71c7545b047776af5b61b28f3e671221bd8300989bf1f01e", "1.1.0": "313fcd40541199c920314516026a0b225aeb4915e9a5dc26bf51d1ba05f1da8e", "1.2.0": "83cce4f6826747d70ade7f0340e69602187ca27b8e386e0f913ac06b5bfd911b"}
 EXTENSIONS = None
@@ -257,10 +258,13 @@ def check_dock(problems):
         return
     try:
         with open(DOCK_MANIFEST, encoding="utf-8") as f:
-            kept = json.load(f).get("files", {})
+            listed = json.load(f)
+        kept = listed.get("files", {})
     except (OSError, ValueError, AttributeError):
         problems.append(f"{DOCK_DIR_REL}/MANIFEST.json: missing or not JSON")
         return
+    if listed.get("version") != DOCK_VERSION:
+        problems.append(f"{DOCK_DIR_REL}/MANIFEST.json: module version {listed.get('version')}, this app is written for {DOCK_VERSION}")
     now = {rel: hashlib.sha256(read_bytes(full)).hexdigest() for rel, full in files_under(DOCK_DIR).items() if rel != "MANIFEST.json"}
     for name in sorted(set(kept) | set(now)):
         if kept.get(name) != now.get(name):

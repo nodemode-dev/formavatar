@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The shared dock 2.3.0 · 0.16.0 (src/dock/)
+
+The dock folder is the family's module 2.3.0, copied whole with its `MANIFEST.json` and `CONTRACT.md`: the Grok tab, an Install button for a program that is not on the computer (when the adapter gives `install`), and Claude Code as the tab the dock opens on when it has no tab and Chat was not the last one shown. `setup/agents.py` records 2.3.0 (`DOCK_VERSION`) and fails `agents check` when the manifest names another version; `grok` joins the recorded tab list in `agents/manifest.json`. The adapter written for 2.2.1 compiles unchanged; Grok and Install are wired in their own commits.
+
 ## The window claims its key from the launcher's address; the dev server holds none · after 0.15.0 (src/io/api.ts, src/main.ts, src/io/outside-agents.ts, vite.config.ts)
 
 `claimKey()` reads a one-time code from the address's fragment (`#claim=`, never sent to a server or logged), removes it from the address, and trades it once at `POST /api/window/key` for the window key, kept in session storage as before; the app starts after it. Vite no longer reads a key file, injects a meta tag or stamps the proxy, because a dev server that holds the key gives it to whatever loads its page or calls its proxy first; `token()` no longer looks for a key in the page. Questions offer Always only when the engine says so (`always`), with a note that it allows that tool only; forgetting an agent sets the choice back to ask, as the engine no longer remembers agents by name.
