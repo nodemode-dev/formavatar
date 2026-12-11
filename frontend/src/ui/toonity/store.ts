@@ -49,7 +49,13 @@ export interface ShapeLayer { node: string; color: [number, number, number, numb
 export interface IkChain { name: string; bones: string[]; target: [number, number]; bend?: number; nailed?: boolean; keep?: string }
 export interface BoneSpring { bone: string; stiffness: number; damping: number }
 
+export interface ControlCell { at: [number, number]; action: string }
+export interface PoseController { name: string; kind: 'slider' | 'grid' | 'points'; cells: ControlCell[] }
+export interface CurveDeformer { name: string; node: string; points: Array<[number, number]> }
+
 export interface Doc {
+  controllers?: PoseController[];
+  deformers?: CurveDeformer[];
   iks?: IkChain[];
   springs?: BoneSpring[];
   vgroups?: VGroup[];
