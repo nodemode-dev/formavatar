@@ -1,5 +1,7 @@
 use catchlight_core::{Model, Puppet};
-use favatar_catchlight::toonity_core::{Doc, Output, Pose, Refused, Rig, Worlds, solve, solve_at};
+use favatar_catchlight::toonity_core::{
+    Doc, Output, Pose, Refused, Rig, Worlds, solve, solve_posed,
+};
 use favatar_catchlight::{Applied, apply, clear, extension};
 use pyo3::PyResult;
 
@@ -67,9 +69,8 @@ pub fn show(
     let doc = doc(model)?;
     let pose = pose.map(Pose::from_json).transpose().map_err(said)?;
     let seconds = frame / doc.timeline.fps;
-    let output = solve_at(
-        &doc.rig,
-        &doc.timeline,
+    let output = solve_posed(
+        &doc,
         frame,
         pose.as_ref().map(|p| (p, seconds)),
         &mut Worlds::default(),
