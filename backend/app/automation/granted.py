@@ -24,6 +24,8 @@ PATHS = {
     "export.web": (("path", "write"),),
     "toonity.ftoon_open": (("path", "read"),),
     "toonity.ftoon_save": (("path", "write"),),
+    "toonity.ftoon_new": (("path", "write"),),
+    "toonity.ftoon_from_fav": (("fav", "read"), ("path", "write")),
 }
 OPENS = ("character.open", "project.open", "toonity.ftoon_open")
 USES_SOURCE = ("rig.again", "rig.open_in_formvis")

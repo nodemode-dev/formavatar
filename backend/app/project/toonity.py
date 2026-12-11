@@ -87,6 +87,25 @@ def open_path(path: str) -> dict:
     return {**character.state(), "toonity_project": {"characters": 1, "scene": scene}}
 
 
+def new_path(path: str) -> dict:
+    file = _file(path, "make")
+    if file.exists():
+        raise CommandError("%s already exists, so no new project was made there. Choose another name, or open it." % file)
+    if (character.state().get("project") or "").lower().endswith(SUFFIX):
+        raise CommandError("The open character is already a Toonity project; use Save As to copy it.")
+    return {**save_path(str(file)), "new": True}
+
+
+def from_fav(fav: str, path: str) -> dict:
+    from app.project import service as fav_project
+
+    target = _file(path, "save to")
+    if target.exists():
+        raise CommandError("%s already exists, so it was not replaced. Choose another name." % target)
+    fav_project.open_path(fav)
+    return {**save_path(str(target)), "from": fav}
+
+
 def save_path(path: str) -> dict:
     file = _file(path, "save to")
     if not file.parent.is_dir():
