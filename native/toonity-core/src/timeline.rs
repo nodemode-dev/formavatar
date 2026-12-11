@@ -15,6 +15,55 @@ pub enum Interp {
     Linear,
     Step,
     Ease,
+    EaseIn,
+    EaseOut,
+    Bounce,
+    Elastic,
+}
+
+impl Interp {
+    #[must_use]
+    pub fn shape(self, t: f32) -> f32 {
+        match self {
+            Self::Linear => t,
+            Self::Step => 0.0,
+            Self::Ease => t * t * (3.0 - 2.0 * t),
+            Self::EaseIn => t * t,
+            Self::EaseOut => 1.0 - (1.0 - t) * (1.0 - t),
+            Self::Bounce => {
+                let u = 1.0 - t;
+                let b = if u < 1.0 / 2.75 {
+                    7.5625 * u * u
+                } else if u < 2.0 / 2.75 {
+                    let v = u - 1.5 / 2.75;
+                    7.5625 * v * v + 0.75
+                } else if u < 2.5 / 2.75 {
+                    let v = u - 2.25 / 2.75;
+                    7.5625 * v * v + 0.9375
+                } else {
+                    let v = u - 2.625 / 2.75;
+                    7.5625 * v * v + 0.984_375
+                };
+                1.0 - b
+            }
+            Self::Elastic => {
+                if t <= 0.0 || t >= 1.0 {
+                    t
+                } else {
+                    let p = 0.3;
+                    1.0 + 2f32.powf(-10.0 * t) * ((t - p / 4.0) * std::f32::consts::TAU / p).sin()
+                }
+            }
+        }
+    }
+}
+
+const fn is_zero_u32(v: &u32) -> bool {
+    *v <= 1
+}
+
+const fn is_false(b: &bool) -> bool {
+    !*b
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
@@ -36,6 +85,10 @@ pub struct Lane {
     pub node: String,
     pub channel: Channel,
     pub keys: Vec<FrameKey>,
+    #[serde(default, skip_serializing_if = "is_zero_u32")]
+    pub every: u32,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub muted: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -87,6 +140,14 @@ impl Default for Timeline {
 impl Lane {
     #[must_use]
     pub fn sample(&self, frame: f32) -> Option<f32> {
+        if self.muted {
+            return None;
+        }
+        let frame = if self.every > 1 {
+            (frame / self.every as f32).floor() * self.every as f32
+        } else {
+            frame
+        };
         let first = self.keys.first()?;
         if frame <= first.frame as f32 {
             return Some(first.value);
@@ -96,11 +157,7 @@ impl Lane {
             if frame < b.frame as f32 {
                 let span = (b.frame - a.frame) as f32;
                 let t = (frame - a.frame as f32) / span;
-                let t = match a.interp {
-                    Interp::Linear => t,
-                    Interp::Step => 0.0,
-                    Interp::Ease => t * t * (3.0 - 2.0 * t),
-                };
+                let t = a.interp.shape(t);
                 return Some(a.value + (b.value - a.value) * t);
             }
         }
@@ -235,6 +292,8 @@ impl Timeline {
                     node: node.to_string(),
                     channel,
                     keys: Vec::new(),
+                    every: 1,
+                    muted: false,
                 });
                 self.lanes.len() - 1
             }
