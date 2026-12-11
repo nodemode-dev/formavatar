@@ -109,9 +109,9 @@
 
 <table>
   <tr>
-    <td width="33%" valign="top"><h4>Make</h4>Rig from FormVis · Layered PSD · Layer folder · Mouth sheet and closed-eyes drawing · Mesh editing · Arms and legs that bend · Hand poses and part swaps · Looks and proportions · Layer blend, opacity and tint · Physics for hair and cloth</td>
+    <td width="33%" valign="top"><h4>Make</h4>Rig from FormVis · Layered PSD · Layer folder · Mouth sheet and closed-eyes drawing · Mesh editing · Arms and legs that bend · Hand poses and part swaps · Looks and proportions · Layer blend, opacity and tint · Physics for hair and cloth · Toonity workspace for cut-out puppets (foundation in 0.16.0)</td>
     <td width="33%" valign="top"><h4>Animate and speak</h4>Pose controls · Expressions · Timeline with keys, loop and snapping · Ease per key · Graph editor · Take recording · Motions (idle, nod, wave, shrug and more) · Local voice (Kokoro) · Voice server · Lip sync and Bake · Mouth chart</td>
-    <td width="33%" valign="top"><h4>Formats</h4>Opens: <code>.clm</code> · FormVis documents · PSD · layer folders · WAV takes · Saves: <code>.fav</code> projects · <code>.clm</code> · Exports: MP4 · WebM and MOV with alpha · GIF · PNG frames · stills · web page · to FormVFX and FormCut</td>
+    <td width="33%" valign="top"><h4>Formats</h4>Opens: <code>.clm</code> · FormVis documents · PSD · layer folders · WAV takes · Saves: <code>.fav</code> projects · <code>.ftoon</code> Toonity projects · <code>.clm</code> · Exports: MP4 · WebM and MOV with alpha · GIF · PNG frames · stills · web page · to FormVFX and FormCut</td>
   </tr>
 </table>
 
@@ -150,11 +150,12 @@ FormAvatar does not host Form extensions yet: it has no Extensions menu or panel
 - **Window:** vanilla TypeScript and Vite, no framework, with FormVFX's dock, FormDeck's icons and the Form family's 26 appearances (FORM-DARK by default); colours, spacing and layers come from one tokens file, and the appearance is on the page before its first frame.
 - **Engine:** Python and FastAPI bound to 127.0.0.1; every route that changes something needs the window's key. Commands are modules that register themselves in `backend/app/cmd/`.
 - **Characters:** `native/favatar-core`, a Rust module built with maturin over [catchlight](https://github.com/hyperlogue/catchlight)'s runtime, its humanoid, expressions and animations extensions and its editor core's undo history; the auto-rigger and the headless wgpu renderer for export run there too.
-- **Stage:** catchlight's player in the window (WebAssembly, WebGPU or WebGL2), redrawn behind the current frame so nothing flashes.
+- **Stage:** `@formavatar/player`, catchlight's player with Toonity's solver built in (WebAssembly, WebGPU or WebGL2), redrawn behind the current frame so nothing flashes; exported web pages carry the same player.
+- **Toonity:** `native/toonity-core`, a Rust solver with no character runtime in it, and `native/favatar-catchlight`, the one crate that writes its answers onto catchlight's puppet, linked into both the engine and the web player so a pose is the same on the Stage, in a render and in a page.
 - **Voice:** Kokoro-82M and kokoro-onnx in a separate voice runtime (with eSpeak NG, GPL-3.0, never bundled), or an OpenAI-compatible voice server on 127.0.0.1 only. Lip sync is catchlight's reader both live and in Bake.
 - **Export:** frames drawn by the GPU on this computer, video encoded by the FFmpeg you have (never bundled), the placed takes mixed in.
 - **Desktop:** a Tauri 2 shell that starts the frozen engine beside the window.
-- **Size:** about 11,400 lines of TypeScript, 1,300 of CSS, 10,000 of Python and 3,300 of Rust (product code, the offline demos excluded; counted with `git ls-files` and `wc -l`).
+- **Size:** about 11,500 lines of TypeScript, 1,300 of CSS, 10,300 of Python and 4,200 of Rust (product code, the offline demos and the web player's copy of catchlight's TypeScript excluded; counted with `git ls-files` and `wc -l`).
 - **Network:** nothing on its own: no account, no telemetry, no update check. The one download is the local voice, only when you ask for it, each file checked against its pinned SHA-256.
 
 ## Download
