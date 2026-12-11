@@ -38,7 +38,17 @@ export interface Action { name: string; relative?: boolean; timeline?: { length?
 export interface Driver { bone: string; action: string; source?: string; lo: number; hi: number; ring?: boolean }
 export interface Insert { action: string; at: number }
 
+export interface Shown { node: string; drawing: string }
+export interface VSet { name: string; shows?: Shown[] }
+export interface VGroup { name: string; sets: VSet[] }
+export type PrimKind = 'ellipse' | 'rect' | 'polygon';
+export type PrimOp = 'union' | 'subtract' | 'intersect' | 'blend';
+export interface Prim { id: string; kind: PrimKind; center: [number, number]; size: [number, number]; angle?: number; points?: Array<[number, number]>; op?: PrimOp; soft?: number }
+export interface ShapeLayer { node: string; color: [number, number, number, number]; prims: Prim[] }
+
 export interface Doc {
+  vgroups?: VGroup[];
+  shapes?: ShapeLayer[];
   rig?: { nodes?: RigNode[]; colliders?: Collider[] };
   timeline?: { fps?: number; length?: number; lanes?: Lane[]; exposures?: Exposure[] };
   skeleton?: { bones?: Bone[] };
