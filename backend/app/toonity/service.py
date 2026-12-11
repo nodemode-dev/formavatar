@@ -96,7 +96,7 @@ def edit(op: str, **args) -> dict:
     if args.get("action") is None and now["action"] and op in KEYED:
         args["action"] = now["action"]
     clean = {k: v for k, v in args.items() if v is not None}
-    did = character.edit("toonity", "toonity_edit", op, _text(clean, "edit"))
+    did = character.edit("shaped" if op in ("shape_add", "shape_style_set") else "toonity", "toonity_edit", op, _text(clean, "edit"))
     result = json.loads(did) if isinstance(did, str) else did
     if now["action"] and not any(a.get("name") == now["action"] for a in doc().get("actions", [])):
         _set_view(action=None)
