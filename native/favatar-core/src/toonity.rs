@@ -9,6 +9,7 @@ use crate::error::refused;
 pub struct Held {
     output: Output,
     nodes: Vec<String>,
+    frame: Option<f32>,
 }
 
 fn said(why: Refused) -> pyo3::PyErr {
@@ -34,6 +35,7 @@ pub fn run(
         *held = Some(Held {
             output,
             nodes: applied.nodes.clone(),
+            frame: None,
         });
     }
     Ok(applied)
@@ -81,6 +83,7 @@ pub fn show(
         *held = Some(Held {
             output,
             nodes: applied.nodes.clone(),
+            frame: pose.is_none().then_some(frame),
         });
     }
     Ok(applied)
@@ -94,6 +97,17 @@ pub fn again(model: &Model, puppet: &mut Puppet, held: &mut Option<Held>) {
     let Some(h) = held.as_mut() else {
         return;
     };
+    if let Some(frame) = h.frame {
+        let nodes = std::mem::take(&mut h.nodes);
+        let mut base = puppet.clone();
+        clear(&mut base, &nodes);
+        *held = None;
+        *puppet = base;
+        if show(model, puppet, held, frame, None).is_err() {
+            *held = None;
+        }
+        return;
+    }
     let applied = apply(model, puppet, &h.output);
     if applied.nodes.is_empty() {
         *held = None;
