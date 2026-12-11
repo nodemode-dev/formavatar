@@ -23,7 +23,12 @@
 .tn-field input { width: 5.5em; }
 .tn-tick-bone { margin: 0 var(--space-1) 0 0; }
 .tn-bound { margin: 0; font-size: var(--fs-12); color: var(--text-muted); min-height: 1.4em; }
-.tn-sets > :not(.tn-tree), .tn-shapes > :not(.tn-tree) { flex-shrink: 0; }
+.tn-sets > :not(.tn-tree), .tn-shapes > :not(.tn-tree), .tn-weights > * { flex-shrink: 0; }
+.tn-overlay[data-tool="weight"] { cursor: crosshair; }
+.tn-weight-dot { fill: var(--accent-color); stroke: none; }
+.tn-weight-table { border-collapse: collapse; font-size: var(--fs-12); width: 100%; }
+.tn-weight-table th, .tn-weight-table td { text-align: left; padding: var(--space-1) var(--space-2); border-bottom: var(--line-w) solid var(--line-2); font-weight: normal; }
+.tn-weight-table td { font-variant-numeric: tabular-nums; }
 .tn-sets .tn-tree, .tn-shapes .tn-tree { min-height: 4.5em; }
 .tn-overlay[data-tool="bone"], .tn-overlay[data-tool="sketch"], .tn-overlay[data-tool="strength"], .tn-overlay[data-tool="bind"], .tn-overlay[data-tool="intelligent"], .tn-overlay[data-tool="shape"] { cursor: crosshair; }
 .tn-node[data-editing="true"] .tn-name { color: var(--warn); }
