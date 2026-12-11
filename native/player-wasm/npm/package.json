@@ -1,6 +1,6 @@
 {
   "name": "@formavatar/player",
-  "version": "0.22.0",
+  "version": "0.23.0",
   "description": "FormAvatar's web player: catchlight's player with Toonity's solver in it",
   "license": "Apache-2.0",
   "private": true,
