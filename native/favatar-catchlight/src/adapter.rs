@@ -237,7 +237,7 @@ fn skin_offsets(
         .zip(&world)
         .enumerate()
         .map(|(i, (v, w))| {
-            let moved = skin.deform(i, at[i]);
+            let moved = skin.view.apply(skin.deform(i, at[i]));
             let local = back.transform_point3(Vec3::new(moved[0], moved[1], w.z));
             Vec2::new(local.x - v[0], local.y - v[1])
         })
