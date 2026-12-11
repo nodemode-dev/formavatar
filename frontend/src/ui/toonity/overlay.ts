@@ -9,7 +9,7 @@ const VIEW = `<div class="tn-overlay" aria-hidden="true" data-mode="animate" hid
 
 const SVG = 'http://www.w3.org/2000/svg';
 
-export type ToonityTool = 'transform' | 'pivot' | 'bone' | 'sketch' | 'bind' | 'strength' | 'intelligent';
+export type ToonityTool = 'transform' | 'pivot' | 'bone' | 'sketch' | 'bind' | 'strength' | 'intelligent' | 'shape';
 
 export interface BoneMark {
   bone: string;

@@ -94,9 +94,9 @@ export class ToonityTools {
     } else if (e.key === 'j' || e.key === 'J') {
       e.preventDefault();
       this.setTool('bind');
-    } else if ((e.key === 's' || e.key === 'S') && e.shiftKey) {
+    } else if (e.key === 's' || e.key === 'S') {
       e.preventDefault();
-      this.setTool('strength');
+      this.setTool(e.shiftKey ? 'strength' : 'shape');
     } else if ((e.key === 'd' || e.key === 'D') && e.shiftKey) {
       e.preventDefault();
       this.setTool('intelligent');
@@ -250,6 +250,11 @@ export class ToonityTools {
       void runCommand('toonity.intelligent_bone_make', { bone: hit.bone, from: 0, to: 90 });
       return;
     }
+    if (this.tool === 'shape') {
+      e.preventDefault();
+      this.dropShape(world, e.shiftKey);
+      return;
+    }
     if (this.tool === 'bone' || this.tool === 'sketch' || this.tool === 'strength' || this.tool === 'bind') {
       this.downOnBones(e, at, world);
       return;
@@ -281,6 +286,23 @@ export class ToonityTools {
       pivotWorld: pivot,
       how: e.ctrlKey || e.metaKey ? 'turn-about' : e.shiftKey ? 'turn' : 'move',
     };
+  }
+
+  private dropShape(world: [number, number], blend: boolean): void {
+    const layers = current().doc?.shapes ?? [];
+    const chosen = selection();
+    const layer = layers.find((l) => l.node === chosen);
+    const prim = { kind: 'ellipse', center: world, size: [40, 40], op: blend ? 'blend' : 'union', soft: blend ? 24 : 0 };
+    if (layer) {
+      const id = freshName('e', new Set(layer.prims.map((p) => p.id)));
+      void runCommand('toonity.shape_prim_add', { node: layer.node, prim: { id, ...prim } });
+      return;
+    }
+    const taken = new Set([...nodes().map((n) => n.node), ...bones().map((b) => b.bone)]);
+    const node = freshName('shape', taken);
+    void runCommand('toonity.shape_add', { node, color: [0.98, 0.45, 0.09], z: 0.97, prims: [{ id: 'e-1', ...prim, op: 'union', soft: 0 }] }).then((ok) => {
+      if (ok) select(node);
+    });
   }
 
   private downOnBones(e: PointerEvent, at: [number, number], world: [number, number]): void {
