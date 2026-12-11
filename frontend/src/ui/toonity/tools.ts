@@ -78,6 +78,7 @@ export class ToonityTools {
     listen((s) => {
       overlay.setMode(s.mode ?? 'animate');
       overlay.setAction(s.action ?? null);
+      overlay.setFilming(!!s.camera);
       if (this.tool === 'deform') void this.refreshCurves();
     });
     document.addEventListener('keydown', (e) => this.key(e));
@@ -274,7 +275,7 @@ export class ToonityTools {
   }
 
   private down(e: PointerEvent): void {
-    if (!this.tool || e.button !== 0) return;
+    if (!this.tool || e.button !== 0 || this.overlay.root.dataset.camera === 'true') return;
     const at = this.local(e);
     const world = this.stage.worldPoint(e.clientX, e.clientY);
     if (!world) return;

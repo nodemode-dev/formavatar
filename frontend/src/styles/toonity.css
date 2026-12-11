@@ -4,6 +4,8 @@
 .tn-overlay[data-mode="rig"] { box-shadow: inset 0 0 0 2px var(--danger); }
 .tn-overlay[data-mode="animate"] { box-shadow: inset 0 0 0 2px var(--ok); }
 .tn-overlay[data-action] { box-shadow: inset 0 0 0 3px var(--warn); }
+.tn-overlay[data-camera="true"] { box-shadow: inset 0 0 0 3px var(--accent); cursor: default; }
+.tn-overlay[data-camera="true"] .tn-overlay-art { visibility: hidden; }
 .tn-overlay[data-tool] { pointer-events: auto; }
 .tn-overlay[data-tool="transform"] { cursor: move; }
 .tn-overlay[data-tool="pivot"] { cursor: crosshair; }

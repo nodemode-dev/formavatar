@@ -54,6 +54,10 @@ export class ToonityOverlay {
     setAttr(this.root, 'data-mode', mode);
   }
 
+  setFilming(on: boolean): void {
+    setAttr(this.root, 'data-camera', String(on));
+  }
+
   setAction(action: string | null): void {
     if (action) setAttr(this.root, 'data-action', action);
     else if (this.root.hasAttribute('data-action')) this.root.removeAttribute('data-action');
