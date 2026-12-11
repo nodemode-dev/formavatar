@@ -137,6 +137,7 @@ def toonity_debug_turn(_doc, node: str, degrees: float, x: float | None = None, 
 
 RIG_NODE = Param("node", "string", "A rig node: a character node id as character.tree lists it, or a peg's name.", True, 128)
 FRAME = Param("frame", "integer", "Optional: the frame. The current frame when left out.", False)
+MODES = "linear, step, ease, ease_in, ease_out, bounce or elastic"
 POINT = "[x, y] in world units, Y up, as mesh readouts and the Stage give them"
 
 
@@ -286,7 +287,7 @@ def toonity_timeline_set(_doc, fps: float | None = None, length: int | None = No
         Param("move", "array", "Optional: a drag, [dx, dy] in world units.", False),
         Param("turn", "number", "Optional: turn by this many degrees.", False),
         Param("about", "array", "Optional: the point to turn about, " + POINT + ".", False),
-        Param("interp", "string", "Optional: how the key leaves for the next: linear, step or ease.", False, 8),
+        Param("interp", "string", "Optional: how the key leaves for the next: linear, step, ease, ease_in, ease_out, bounce or elastic.", False, 8),
         FRAME,
         Param("mode", "string", "Optional: rig or animate, for this call only.", False, 8),
     ),
@@ -300,7 +301,7 @@ def toonity_transform_set(_doc, node: str, x=None, y=None, angle=None, sx=None, 
     "toonity.key_transform",
     "Key a Puppet Node",
     "Key every transform channel of a puppet node at the frame, holding its current pose there. One undo step.",
-    params=(RIG_NODE, FRAME, Param("interp", "string", "Optional: linear, step or ease.", False, 8)),
+    params=(RIG_NODE, FRAME, Param("interp", "string", "Optional: linear, step, ease, ease_in, ease_out, bounce or elastic.", False, 8)),
     own_state=True,
 )
 def toonity_key_transform(_doc, node: str, frame: int | None = None, interp: str | None = None) -> dict:
@@ -514,7 +515,7 @@ def toonity_joint_patch(_doc, node: str, bones: list) -> dict:
         Param("angle", "number", "Optional, in Animate mode: the angle to key, in degrees from rest.", False),
         Param("move", "array", "Optional: [dx, dy] in world units.", False),
         Param("stretch", "number", "Optional: its length as a share of rest, 1 for rest.", False),
-        Param("interp", "string", "Optional: linear, step or ease.", False, 8),
+        Param("interp", "string", "Optional: " + MODES + ".", False, 8),
         FRAME,
     ),
     own_state=True,
@@ -896,7 +897,7 @@ def toonity_controller_remove(_doc, name: str) -> dict:
     "toonity.controller_set",
     "Move a Controller's Handle",
     "Key where a controller's handle sits at a frame, [u, v] each -1 to 1; the pose is the mix of its saved poses there. Goes into the action being edited, if any. One undo step.",
-    params=(CONTROLLER, Param("at", "array", "The handle, [u, v].", True), Param("interp", "string", "Optional: linear, step or ease.", False, 8), FRAME),
+    params=(CONTROLLER, Param("at", "array", "The handle, [u, v].", True), Param("interp", "string", "Optional: " + MODES + ".", False, 8), FRAME),
     own_state=True,
 )
 def toonity_controller_set(_doc, name: str, at: list, interp=None, frame=None) -> dict:
@@ -950,7 +951,7 @@ def toonity_deformer_remove(_doc, name: str) -> dict:
     "toonity.deformer_point_set",
     "Move a Curve Point",
     "Move one of a curve deformer's points: in Rig mode its rest place, in Animate mode a key at the frame. One undo step.",
-    params=(DEFORMER, Param("index", "integer", "The point's number, from 0.", True), Param("at", "array", "The point, " + POINT + ".", True), Param("interp", "string", "Optional: linear, step or ease.", False, 8), FRAME, Param("mode", "string", "Optional: rig or animate, for this call only.", False, 8)),
+    params=(DEFORMER, Param("index", "integer", "The point's number, from 0.", True), Param("at", "array", "The point, " + POINT + ".", True), Param("interp", "string", "Optional: " + MODES + ".", False, 8), FRAME, Param("mode", "string", "Optional: rig or animate, for this call only.", False, 8)),
     own_state=True,
 )
 def toonity_deformer_point_set(_doc, name: str, index: int, at: list, interp=None, frame=None, mode=None) -> dict:
@@ -1017,9 +1018,6 @@ def toonity_level_set(_doc, bone: str, on=None) -> dict:
     return service.edit("level_set", bone=bone, on=on)
 
 
-MODES = "linear, step, ease, ease_in, ease_out, bounce or elastic"
-
-
 @command(
     "toonity.camera_set",
     "Key the Camera",
@@ -1058,7 +1056,7 @@ def toonity_lane_set(_doc, node: str, channel=None, every=None, muted=None) -> d
     "toonity.ik_target_set",
     "Move an IK Target",
     "Put a chain's target at a point: in Rig mode (or when nailed) its rest target, in Animate mode a key at the frame. Keys go into the action being edited, if any. To plant a foot, key the same point where it lands and where it lifts. One undo step.",
-    params=(IK_NAME, Param("at", "array", "The point, " + POINT + ".", True), Param("interp", "string", "Optional: linear, step or ease.", False, 8), FRAME, Param("mode", "string", "Optional: rig or animate, for this call only.", False, 8)),
+    params=(IK_NAME, Param("at", "array", "The point, " + POINT + ".", True), Param("interp", "string", "Optional: " + MODES + ".", False, 8), FRAME, Param("mode", "string", "Optional: rig or animate, for this call only.", False, 8)),
     own_state=True,
 )
 def toonity_ik_target_set(_doc, name: str, at: list, interp=None, frame=None, mode=None) -> dict:
@@ -1069,7 +1067,7 @@ def toonity_ik_target_set(_doc, name: str, at: list, interp=None, frame=None, mo
     "toonity.ik_weight_set",
     "Key IK Weight",
     "Key how much a chain follows its target, 0 (keys only) to 1 (target only), to blend between keyed and IK posing. One undo step.",
-    params=(IK_NAME, Param("weight", "number", "0 to 1.", True), Param("interp", "string", "Optional: linear, step or ease.", False, 8), FRAME),
+    params=(IK_NAME, Param("weight", "number", "0 to 1.", True), Param("interp", "string", "Optional: " + MODES + ".", False, 8), FRAME),
     own_state=True,
 )
 def toonity_ik_weight_set(_doc, name: str, weight: float, interp=None, frame=None) -> dict:
@@ -1285,7 +1283,7 @@ def toonity_shape_style_set(_doc, node: str, color: list) -> dict:
         Param("angle", "number", "Optional: turn in degrees.", False),
         Param("sx", "number", "Optional: scale across.", False),
         Param("sy", "number", "Optional: scale up.", False),
-        Param("interp", "string", "Optional: linear, step or ease.", False, 8),
+        Param("interp", "string", "Optional: " + MODES + ".", False, 8),
         FRAME,
     ),
     own_state=True,
