@@ -134,6 +134,9 @@ fn dist(a: [f32; 2], b: [f32; 2]) -> f32 {
 }
 
 fn world_target(ik: &Ik, sampled: &Sampled) -> ([f32; 2], f32) {
+    if ik.nailed {
+        return (ik.target, 1.0);
+    }
     let xf = sampled.xf(&lane_id(&ik.name));
     (
         [ik.target[0] + xf.x, ik.target[1] + xf.y],
