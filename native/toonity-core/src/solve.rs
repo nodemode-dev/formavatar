@@ -39,6 +39,8 @@ pub struct Output {
     pub worlds: Vec<Affine>,
     #[serde(skip)]
     pub fields: Vec<crate::shapes::Field>,
+    #[serde(skip)]
+    pub curves: Vec<crate::deformers::Curve>,
 }
 
 impl Output {
@@ -501,21 +503,28 @@ pub fn solve_posed(
 }
 
 fn shaped(doc: &Doc, sampled: &Sampled, out: &mut Output) {
-    if doc.shapes.is_empty() {
+    if doc.shapes.is_empty() && doc.deformers.is_empty() {
         return;
     }
     out.fields = crate::shapes::fields(doc, sampled);
-    for layer in &doc.shapes {
-        if out.skins.iter().any(|s| s.node == layer.node) {
+    out.curves = crate::deformers::curves(doc, sampled);
+    let nodes: Vec<&String> = doc
+        .shapes
+        .iter()
+        .map(|l| &l.node)
+        .chain(doc.deformers.iter().map(|d| &d.node))
+        .collect();
+    for node in nodes {
+        if out.skins.iter().any(|s| s.node == *node) {
             continue;
         }
         let fallback = doc
             .rig
-            .index(&layer.node)
+            .index(node)
             .and_then(|i| out.worlds.get(i).copied())
             .unwrap_or(Affine::IDENTITY);
         out.skins.push(Skin {
-            node: layer.node.clone(),
+            node: node.clone(),
             mode: Mode::Points,
             bones: Vec::new(),
             points: Vec::new(),
@@ -523,9 +532,9 @@ fn shaped(doc: &Doc, sampled: &Sampled, out: &mut Output) {
             fallback,
             painted: Vec::new(),
         });
-        if !out.transforms.iter().any(|t| t.node == layer.node) {
+        if !out.transforms.iter().any(|t| t.node == *node) {
             out.transforms.push(NodeTransform {
-                node: layer.node.clone(),
+                node: node.clone(),
                 matrix: fallback,
                 opacity: 1.0,
                 z: 0.0,

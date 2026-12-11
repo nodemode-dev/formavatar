@@ -3,6 +3,7 @@ use std::collections::HashMap;
 use catchlight_core::model::ModelNodeKind;
 use catchlight_core::{Model, NodeId, NodeIdx, Puppet, ScratchTransform, Transform};
 use glam::{Mat4, Vec2, Vec3, Vec4};
+use toonity_core::deformers::Curve;
 use toonity_core::{Affine, Field, NodeTransform, Output, Skin};
 
 const SHEAR_EPS: f32 = 1e-4;
@@ -188,6 +189,7 @@ fn skin_offsets(
     puppet: &Puppet,
     skin: &Skin,
     field: Option<&Field>,
+    curve: Option<&Curve>,
 ) -> Option<(NodeIdx, Vec<Vec2>, String)> {
     let id = NodeId::new(&skin.node).ok()?;
     let idx = puppet.node_idx(&id)?;
@@ -223,6 +225,11 @@ fn skin_offsets(
             } else {
                 cell.copy_from_slice(&snapped);
             }
+        }
+    }
+    if let Some(c) = curve {
+        for p in &mut at {
+            *p = c.map(*p);
         }
     }
     let offsets = verts
@@ -296,7 +303,8 @@ pub fn apply(model: &Model, puppet: &mut Puppet, out: &Output) -> Applied {
         .iter()
         .filter_map(|s| {
             let field = out.fields.iter().find(|f| f.node == s.node);
-            skin_offsets(model, &base, &actual, puppet, s, field)
+            let curve = out.curves.iter().find(|c| c.node == s.node);
+            skin_offsets(model, &base, &actual, puppet, s, field, curve)
         })
         .collect();
     for (_, offsets, node) in &mut skinned {
