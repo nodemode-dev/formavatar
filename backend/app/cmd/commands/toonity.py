@@ -855,6 +855,108 @@ def toonity_switch_bake_voice(_doc, node: str, take: str, threshold: float | Non
     return service.switch_bake_voice(node, take, drawings["open"], drawings["closed"], 0.08 if threshold is None else threshold, frame or 0)
 
 
+IK_NAME = Param("name", "string", "The IK chain's name.", True, 128)
+
+
+@command(
+    "toonity.ik_add",
+    "Add an IK Chain",
+    "Make bones an IK chain: the end of the last bone reaches for a target and the chain bends to get there. Two bones are solved exactly, bending to the side bend gives (1 or -1); longer chains are solved by FABRIK. The target starts at the end's rest position. One undo step.",
+    params=(
+        IK_NAME,
+        Param("bones", "array", "The chain, root first, each hanging from the one before.", True),
+        Param("bend", "number", "Optional: 1 or -1, which way a two-bone chain bends.", False),
+        Param("target", "array", "Optional: the rest target, " + POINT + ".", False),
+        Param("keep", "string", "Optional: a bone hanging from the chain's last bone that keeps its rest angle, so a foot stays flat or a hand level.", False, 128),
+    ),
+    own_state=True,
+)
+def toonity_ik_add(_doc, name: str, bones: list, bend=None, target=None, keep=None) -> dict:
+    return service.edit("ik_add", name=name, bones=bones, bend=bend, target=target, keep=keep)
+
+
+@command(
+    "toonity.pose_get",
+    "Posed Bones",
+    "Where every bone's head and tail are at a frame, in world units, and where each IK chain's end lands: to check that a foot stays planted or a hand reaches its target.",
+    params=(Param("frame", "number", "Optional: the frame, the current one when left out.", False),),
+    read_only=True,
+    own_state=True,
+)
+def toonity_pose_get(_doc, frame=None) -> dict:
+    return service.posed(float(service.view()["frame"] if frame is None else frame))
+
+
+@command("toonity.ik_remove", "Remove an IK Chain", "Remove an IK chain and its keys. One undo step.", params=(IK_NAME,), own_state=True)
+def toonity_ik_remove(_doc, name: str) -> dict:
+    return service.edit("ik_remove", name=name)
+
+
+@command(
+    "toonity.ik_set",
+    "IK Chain Settings",
+    "Change which way a chain bends, or nail or free it. One undo step.",
+    params=(IK_NAME, Param("bend", "number", "Optional: 1 or -1.", False), Param("nailed", "boolean", "Optional: hold the end on the rest target whatever is keyed.", False)),
+    own_state=True,
+)
+def toonity_ik_set(_doc, name: str, bend=None, nailed=None) -> dict:
+    return service.edit("ik_set", name=name, bend=bend, nailed=nailed)
+
+
+@command(
+    "toonity.ik_target_set",
+    "Move an IK Target",
+    "Put a chain's target at a point: in Rig mode (or when nailed) its rest target, in Animate mode a key at the frame. Keys go into the action being edited, if any. To plant a foot, key the same point where it lands and where it lifts. One undo step.",
+    params=(IK_NAME, Param("at", "array", "The point, " + POINT + ".", True), Param("interp", "string", "Optional: linear, step or ease.", False, 8), FRAME, Param("mode", "string", "Optional: rig or animate, for this call only.", False, 8)),
+    own_state=True,
+)
+def toonity_ik_target_set(_doc, name: str, at: list, interp=None, frame=None, mode=None) -> dict:
+    return service.edit("ik_target_set", name=name, at=at, interp=interp, frame=frame, mode=mode)
+
+
+@command(
+    "toonity.ik_weight_set",
+    "Key IK Weight",
+    "Key how much a chain follows its target, 0 (keys only) to 1 (target only), to blend between keyed and IK posing. One undo step.",
+    params=(IK_NAME, Param("weight", "number", "0 to 1.", True), Param("interp", "string", "Optional: linear, step or ease.", False, 8), FRAME),
+    own_state=True,
+)
+def toonity_ik_weight_set(_doc, name: str, weight: float, interp=None, frame=None) -> dict:
+    return service.edit("ik_weight_set", name=name, weight=weight, interp=interp, frame=frame)
+
+
+@command(
+    "toonity.nail",
+    "Nail an IK Chain",
+    "Hold a chain's end where it is at a frame (or at a point), whatever its keys say, until it is unnailed. One undo step.",
+    params=(IK_NAME, Param("at", "array", "Optional: the point to nail it to.", False), FRAME),
+    own_state=True,
+)
+def toonity_nail(_doc, name: str, at=None, frame=None) -> dict:
+    return service.edit("nail", name=name, at=at, frame=frame)
+
+
+@command("toonity.unnail", "Unnail an IK Chain", "Let a nailed chain follow its keyed target again. One undo step.", params=(IK_NAME,), own_state=True)
+def toonity_unnail(_doc, name: str) -> dict:
+    return service.edit("unnail", name=name)
+
+
+@command(
+    "toonity.spring_set",
+    "Bone Spring",
+    "Give a bone a spring, so it lags behind and swings after the motion of what it hangs from, as hair and ears do; or take it away. Stiffness is how fast it catches up, damping how quickly the swing dies. One undo step.",
+    params=(
+        BONE,
+        Param("stiffness", "number", "Optional: above 0 up to 10000, 120 by default.", False),
+        Param("damping", "number", "Optional: 0 to 1000, 8 by default.", False),
+        Param("clear", "boolean", "Optional: take the spring away.", False),
+    ),
+    own_state=True,
+)
+def toonity_spring_set(_doc, bone: str, stiffness=None, damping=None, clear=None) -> dict:
+    return service.edit("spring_set", bone=bone, stiffness=stiffness, damping=damping, clear=clear)
+
+
 BOUND = Param("node", "string", "The bound part, as the puppet lists it.", True, 128)
 IN_SET = Param("set", "string", "Optional: the Vitruvian Bones set of the binding, as group/set.", False, 257)
 WEIGHT_BONE = Param("bone", "string", "The bone whose weight changes; the part must be bound to it.", True, 128)
