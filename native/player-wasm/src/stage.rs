@@ -62,6 +62,24 @@ impl ToonityStage {
         self.lay(&output)
     }
 
+    /// Where each rig node's pivot is on screen after the last showFrame, in world units: x and y pairs in rig order.
+    #[must_use]
+    pub fn pivots(&self) -> Vec<f32> {
+        let Some(doc) = self.doc.as_ref() else {
+            return Vec::new();
+        };
+        let mut out = Vec::with_capacity(doc.rig.nodes.len() * 2);
+        for (i, n) in doc.rig.nodes.iter().enumerate() {
+            let p = self
+                .worlds
+                .world
+                .get(i)
+                .map_or(n.pivot, |w| w.apply(n.pivot));
+            out.extend(p);
+        }
+        out
+    }
+
     #[must_use]
     #[wasm_bindgen(js_name = docLength)]
     pub fn doc_length(&self) -> Option<Vec<f32>> {

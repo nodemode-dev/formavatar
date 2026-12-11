@@ -159,6 +159,15 @@ export class Player extends Playback {
     return missing;
   }
 
+  /** Each rig node's pivot after the last toonityShow, in world units, in rig order. */
+  toonityPivots(): Array<[number, number]> {
+    if (!this.#stage || this.#closed) return [];
+    const flat = this.#stage.pivots();
+    const out: Array<[number, number]> = [];
+    for (let i = 0; i + 1 < flat.length; i += 2) out.push([Number(flat[i]), Number(flat[i + 1])]);
+    return out;
+  }
+
   /** The kept document's length in frames and frame rate, or undefined. */
   toonityLength(): { frames: number; fps: number } | undefined {
     if (!this.#stage || this.#closed) return undefined;

@@ -69,6 +69,8 @@ export declare class Player extends Playback {
     toonitySetDoc(doc: object | string): void;
     /** Shows the kept document at a frame (fractional frames interpolate), an optional pose over it. */
     toonityShow(frame: number, pose?: object | string): string[];
+    /** Each rig node's pivot after the last toonityShow, in world units, in rig order. */
+    toonityPivots(): Array<[number, number]>;
     /** The kept document's length in frames and frame rate, or undefined. */
     toonityLength(): {
         frames: number;

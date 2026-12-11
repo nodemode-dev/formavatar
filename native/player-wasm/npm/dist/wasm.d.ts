@@ -155,6 +155,8 @@ export interface WasmToonityStage extends WasmOwned {
     setDoc(doc: string): void;
     /** Solves the document at a frame, an optional pose over it; gives back the nodes the model lacks. */
     showFrame(frame: number, pose?: string): string[];
+    /** Each rig node's pivot after the last showFrame, in world units, as x and y pairs in rig order. */
+    pivots(): Float32Array | number[];
     /** The document's length in frames and its frame rate, or undefined with none set. */
     docLength(): Float32Array | number[] | undefined;
 }

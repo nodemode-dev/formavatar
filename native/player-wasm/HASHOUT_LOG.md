@@ -2,6 +2,10 @@
 
 Why FormAvatar's web player is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## Pivots on screen, for the Stage's handles · 0.18.0 (src/stage.rs, npm/src/player.ts, npm/src/wasm.ts, npm/dist/)
+
+The Stage draws each node's pivot where it is now, which depends on every parent's motion. The stage already holds the world maps from the last `showFrame`, so `pivots()` maps each node's pivot through its own (a turn about a pivot leaves it fixed, a move carries it), giving world points in rig order with no second solve; `Player.toonityPivots` pairs them up. The handles are drawn by the window, never by the renderer.
+
 ## The Player keeps a document and shows it at any frame · 0.18.0 (npm/src/player.ts, npm/src/wasm.ts, npm/dist/)
 
 `Player` gains `toonitySetDoc`, `toonityShow(frame, pose)` and `toonityLength`, over the stage's `setDoc`, `showFrame` and `docLength`, each marked in `wasm.ts` as FormAvatar's. `toonityShow` asks for a redraw as every pose call does. The built `dist/` is rebuilt with `./formavatar build-player` in the same change, so the committed player always matches its source; the module grew to 3.7 MB with the hierarchy and timeline.
