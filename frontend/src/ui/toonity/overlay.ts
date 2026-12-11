@@ -54,6 +54,11 @@ export class ToonityOverlay {
     setAttr(this.root, 'data-mode', mode);
   }
 
+  setAction(action: string | null): void {
+    if (action) setAttr(this.root, 'data-action', action);
+    else if (this.root.hasAttribute('data-action')) this.root.removeAttribute('data-action');
+  }
+
   drawBones(marks: BoneMark[]): void {
     const keep = new Set<string>();
     for (const m of marks) {

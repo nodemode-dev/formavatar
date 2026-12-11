@@ -68,7 +68,10 @@ export class ToonityTools {
     root.addEventListener('pointermove', (e) => this.move(e));
     root.addEventListener('pointerup', (e) => this.up(e));
     root.addEventListener('pointercancel', () => this.cancel());
-    listen((s) => overlay.setMode(s.mode ?? 'animate'));
+    listen((s) => {
+      overlay.setMode(s.mode ?? 'animate');
+      overlay.setAction(s.action ?? null);
+    });
     document.addEventListener('keydown', (e) => this.key(e));
   }
 

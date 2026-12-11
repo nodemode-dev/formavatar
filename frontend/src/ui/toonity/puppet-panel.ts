@@ -83,7 +83,11 @@ onCharacterView(({ dock, stage, tree }) => {
   let playing = 0;
   let shown = 0;
 
-  const length = (): number => Math.max(1, current().doc?.timeline?.length ?? 24);
+  const length = (): number => {
+    const s = current();
+    const editing = s.action ? s.doc?.actions?.find((a) => a.name === s.action) : undefined;
+    return Math.max(1, (editing ? editing.timeline?.length : s.doc?.timeline?.length) ?? 24);
+  };
   const fps = (): number => current().doc?.timeline?.fps ?? 24;
 
   const paintTicks = (lane: HTMLElement, frames: number[]): void => {
@@ -136,8 +140,10 @@ onCharacterView(({ dock, stage, tree }) => {
     for (const [node, row] of rows) if (!keep.has(node)) { row.remove(); rows.delete(node); }
     empty.toggleAttribute('hidden', all.length > 0);
     if (!playing) paintFrame(s.frame ?? 0);
-    const lanes = s.doc?.timeline?.lanes ?? [];
-    const exposures = s.doc?.timeline?.exposures ?? [];
+    const editing = s.action ? s.doc?.actions?.find((a) => a.name === s.action) : undefined;
+    const shownTimeline = editing ? editing.timeline : s.doc?.timeline;
+    const lanes = shownTimeline?.lanes ?? [];
+    const exposures = shownTimeline?.exposures ?? [];
     paintTicks(moves, chosen ? [...new Set(lanes.filter((l) => l.node === chosen).flatMap((l) => l.keys.map((k) => k.frame)))] : []);
     paintTicks(swaps, chosen ? exposures.filter((x) => x.node === chosen).flatMap((x) => x.keys.map((k) => k.frame)) : []);
     const node = all.find((n) => n.node === chosen);

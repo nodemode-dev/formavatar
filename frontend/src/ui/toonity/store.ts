@@ -34,12 +34,18 @@ export interface Bone {
   limit?: [number, number];
 }
 export interface Binding { node: string; mode: string; bones: string[]; points?: number[]; at?: number; smooth?: boolean }
+export interface Action { name: string; relative?: boolean; timeline?: { length?: number; lanes?: Lane[]; exposures?: Exposure[] } }
+export interface Driver { bone: string; action: string; source?: string; lo: number; hi: number; ring?: boolean }
+export interface Insert { action: string; at: number }
 
 export interface Doc {
   rig?: { nodes?: RigNode[]; colliders?: Collider[] };
   timeline?: { fps?: number; length?: number; lanes?: Lane[]; exposures?: Exposure[] };
   skeleton?: { bones?: Bone[] };
   bindings?: Binding[];
+  actions?: Action[];
+  drivers?: Driver[];
+  inserts?: Insert[];
 }
 
 export interface ToonityState {
@@ -48,6 +54,7 @@ export interface ToonityState {
   doc?: Doc | null;
   mode?: Mode;
   frame?: number;
+  action?: string | null;
   rig?: object | null;
   pose?: object | null;
 }
