@@ -2,6 +2,10 @@
 
 Why the native character module is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## Vitruvian Bones and shape edits, and edits that change the model · 0.21.0 (src/toonity_sets.rs, src/toonity_shapes.rs, src/character.rs, src/toonity_actions.rs)
+
+The edit chain continues `toonity_edit`, `toonity_bones`, `toonity_actions`, `toonity_sets`, `toonity_shapes`; each module answers its own operations and passes others on, ending in `unknown_op`. `shape_add` and `shape_style_set` are the first Toonity edits that change the model as well as the document (a new part and its texture, or a new texture), so `toonity_edit` clones the model first, lets them edit the clone, writes the document into it and commits both as one undo step. A recolour adds a new texture rather than replacing one, because the model has no texture removal; the serial in the id keeps them distinct. Shape angles are given in degrees and stored in radians, like every other angle at this boundary. `key_shape` keys a shape's lane and is in `KEYED`, so it goes into an action being edited.
+
 ## After an edit, undo or redo the timeline is solved again, not replayed · 0.18.0 (src/toonity.rs)
 
 `again` used to lay the last solver output back on the rebuilt puppet. That is right for an agent's one-off pose, but wrong for the timeline: an undo of a Toonity edit changes the document, and replaying the old output would show the pose the undo just took back. The held record now remembers the frame when it came from `toonity_show` (with no agent pose over it), and `again` solves the document at that frame from the model as it now is. A pose from `toonity_apply` or with an agent override is still replayed as it was.

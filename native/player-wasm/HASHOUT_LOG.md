@@ -2,6 +2,10 @@
 
 Why FormAvatar's web player is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## Bones say whether their set is live · 0.21.0 (src/stage.rs, npm/src/player.ts, npm/dist/)
+
+`bones()` returns five numbers a bone, the fifth 1 or 0 for whether its Vitruvian Bones set is live, so the window can hide bones of other sets without asking the engine every frame. A flat array stays, rather than objects, to keep the call cheap across the WebAssembly boundary.
+
 ## Pivots on screen, for the Stage's handles · 0.18.0 (src/stage.rs, npm/src/player.ts, npm/src/wasm.ts, npm/dist/)
 
 The Stage draws each node's pivot where it is now, which depends on every parent's motion. The stage already holds the world maps from the last `showFrame`, so `pivots()` maps each node's pivot through its own (a turn about a pivot leaves it fixed, a move carries it), giving world points in rig order with no second solve; `Player.toonityPivots` pairs them up. The handles are drawn by the window, never by the renderer.
