@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Action edit mode, .ftaction files, and the cut-out import · 0.19.0 and 0.20.0 (toonity/service.py, rig/service.py, cmd/commands/toonity.py, data/cutout/)
+
+The tab's Toonity view carries the action being edited next to the mode and frame, and `edit` adds it to the keying operations (the list `KEYED`, the same as the native one) so every tool and command keys into the action with no new commands; anything else (adding bones, binding) still edits the puppet. The view drops the action when it no longer exists, so an undo past `action_new` cannot leave the window keying into nothing. `.ftaction` files are JSON with a format name and version 1, written through a `.part` file and `os.replace` like `.ftoon`, read with a 16 MB cap; importing refuses an action that keys parts or bones the puppet lacks, rather than carrying dead lanes. `intelligent_bone_make` takes `from` and `to` as parameter names because they read naturally in the catalogue; Python receives them through `**ends`. The cut-out import (`toonity.cutout_folder`) reads the same `info.json` shape as the avatar layer folder (boxes and `depth_median`, or a `z`, and `frame_size` as height then width) so one folder can be tried either way; `depth_median` is negated into draw order because smaller depth is nearer. The samples' alternate heads sit at depth 0.95, behind everything, so the characters look the same in the four avatar workspaces and appear only when a Toonity switch shows them.
+
 ## A web page export plays the puppet's timeline · 0.18.0 (export/files.py, data/embed/index.html)
 
 When the character has a Toonity rig, the page carries the document and the current frame inline, beside any agent pose, with `</` escaped as before. The page keeps the document in its player, shows the frame first, and when the timeline has keys plays it on a loop at its own frame rate from the page's clock, so the exported page moves as the Stage does. A character with no rig exports exactly as in 0.17.0.
