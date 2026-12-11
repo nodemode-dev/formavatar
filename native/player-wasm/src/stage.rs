@@ -2,7 +2,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use catchlight_player_wasm::{Drawn, Player, SharedScene};
-use favatar_catchlight::toonity_core::{Doc, Output, Pose, Rig, Worlds, solve, solve_at};
+use favatar_catchlight::toonity_core::{Doc, Output, Pose, Rig, Worlds, solve, solve_posed};
 use favatar_catchlight::{apply, clear, extension};
 use wasm_bindgen::prelude::*;
 
@@ -14,6 +14,7 @@ pub struct ToonityStage {
     posed: Vec<String>,
     doc: Option<Doc>,
     worlds: Worlds,
+    last: Output,
 }
 
 fn thrown(why: impl std::fmt::Display) -> JsValue {
@@ -30,6 +31,7 @@ impl ToonityStage {
             posed: Vec::new(),
             doc: None,
             worlds: Worlds::default(),
+            last: Output::default(),
         })
     }
 
@@ -51,15 +53,26 @@ impl ToonityStage {
             .transpose()
             .map_err(thrown)?;
         let seconds = frame / doc.timeline.fps;
-        let output = solve_at(
-            &doc.rig,
-            &doc.timeline,
+        let output = solve_posed(
+            doc,
             frame,
             pose.as_ref().map(|p| (p, seconds)),
             &mut self.worlds,
         )
         .map_err(thrown)?;
-        self.lay(&output)
+        let missing = self.lay(&output);
+        self.last = output;
+        missing
+    }
+
+    /// Where each bone is after the last showFrame, in world units: head x, head y, tail x, tail y per bone, in skeleton order.
+    #[must_use]
+    pub fn bones(&self) -> Vec<f32> {
+        self.last
+            .bones
+            .iter()
+            .flat_map(|b| [b.head[0], b.head[1], b.tail[0], b.tail[1]])
+            .collect()
     }
 
     /// Where each rig node's pivot is on screen after the last showFrame, in world units: x and y pairs in rig order.
@@ -71,8 +84,8 @@ impl ToonityStage {
         let mut out = Vec::with_capacity(doc.rig.nodes.len() * 2);
         for (i, n) in doc.rig.nodes.iter().enumerate() {
             let p = self
+                .last
                 .worlds
-                .world
                 .get(i)
                 .map_or(n.pivot, |w| w.apply(n.pivot));
             out.extend(p);
