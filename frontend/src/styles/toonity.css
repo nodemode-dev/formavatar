@@ -24,7 +24,15 @@
 .tn-tick-bone { margin: 0 var(--space-1) 0 0; }
 .tn-bound { margin: 0; font-size: var(--fs-12); color: var(--text-muted); min-height: 1.4em; }
 .tn-sets > :not(.tn-tree), .tn-shapes > :not(.tn-tree), .tn-weights > * { flex-shrink: 0; }
-.tn-overlay[data-tool="weight"], .tn-overlay[data-tool="ik"] { cursor: crosshair; }
+.tn-overlay[data-tool="weight"], .tn-overlay[data-tool="ik"], .tn-overlay[data-tool="deform"] { cursor: crosshair; }
+.tn-curve { fill: none; stroke: var(--accent-color); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.tn-curve-point { fill: var(--accent-color); stroke: none; }
+.tn-controllers > :not(.tn-tree) { flex-shrink: 0; }
+.tn-controllers .tn-tree { min-height: 3.5em; }
+.tn-pad { display: block; touch-action: none; cursor: crosshair; }
+.tn-pad-frame { fill: none; stroke: var(--line-2); stroke-width: var(--line-w); }
+.tn-pad-cell { fill: var(--text-muted); }
+.tn-pad-handle { fill: var(--accent-color); }
 .tn-ik .tn-tree { min-height: 4.5em; }
 .tn-ik > :not(.tn-tree) { flex-shrink: 0; }
 .tn-ik-end { fill: none; stroke: var(--accent-color); stroke-width: 2; }
