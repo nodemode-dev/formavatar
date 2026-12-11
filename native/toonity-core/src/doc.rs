@@ -35,6 +35,8 @@ pub struct Doc {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub springs: Vec<crate::ik::Spring>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub levels: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub controllers: Vec<crate::controllers::Controller>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub deformers: Vec<crate::deformers::Deformer>,
@@ -59,6 +61,7 @@ impl Default for Doc {
             shapes: Vec::new(),
             iks: Vec::new(),
             springs: Vec::new(),
+            levels: Vec::new(),
             controllers: Vec::new(),
             deformers: Vec::new(),
         }
@@ -88,6 +91,9 @@ impl Doc {
 
     #[must_use]
     pub fn needed_format(&self) -> u32 {
+        if !self.levels.is_empty() || self.iks.iter().any(|ik| ik.stretch) {
+            return 8;
+        }
         if !self.controllers.is_empty() || !self.deformers.is_empty() {
             return 7;
         }
@@ -216,6 +222,7 @@ impl Doc {
         }
         self.iks.retain(|ik| !ik.bones.iter().any(|b| b == bone));
         self.springs.retain(|s| s.bone != bone);
+        self.levels.retain(|b| b != bone);
         Ok(())
     }
 
