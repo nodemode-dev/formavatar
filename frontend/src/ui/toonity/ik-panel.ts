@@ -18,6 +18,10 @@ const VIEW = `<div class="tn-puppet tn-ik">
 <button class="ui-btn ui-btn-ghost" type="button" data-act="flip" title="Bend the picked chain the other way">Flip Bend</button>
 <button class="ui-btn ui-btn-ghost" type="button" data-act="nail" title="Nail the picked chain's end where it is now, or free it (N)">Nail</button>
 <button class="ui-btn ui-btn-ghost" type="button" data-act="remove" title="Remove the picked chain">Remove</button>
+<button class="ui-btn ui-btn-ghost" type="button" data-act="stretch" title="Let the picked chain stretch to reach a target beyond its length, or not">Stretch</button>
+</div>
+<div class="tn-row">
+<button class="ui-btn ui-btn-ghost" type="button" data-act="level" title="Make the selected bone keep its rest angle whatever it hangs from, or follow again">Independent Angle</button>
 </div>
 <p class="tn-bound tn-spring-line"></p>
 <div class="tn-row">
@@ -63,8 +67,12 @@ onCharacterView(({ dock }) => {
     for (const [name, row] of rows) if (!keep.has(name)) { row.remove(); rows.delete(name); }
     empty.toggleAttribute('hidden', chains.length > 0);
     const chain = chains.find((c) => c.name === picked);
-    for (const act of ['flip', 'nail', 'remove']) setDisabled(q<HTMLButtonElement>(root, `[data-act="${act}"]`), !chain);
+    for (const act of ['flip', 'nail', 'remove', 'stretch']) setDisabled(q<HTMLButtonElement>(root, `[data-act="${act}"]`), !chain);
     setText(q(root, '[data-act="nail"]'), chain?.nailed ? 'Free' : 'Nail');
+    setText(q(root, '[data-act="stretch"]'), chain?.stretch ? 'No Stretch' : 'Stretch');
+    const level = !!sel && (s.doc?.levels ?? []).includes(sel);
+    setDisabled(q<HTMLButtonElement>(root, '[data-act="level"]'), !isBone(sel));
+    setText(q(root, '[data-act="level"]'), level ? 'Follow Parent' : 'Independent Angle');
     const boneSel = isBone(sel) ? sel : null;
     const up = boneSel ? s.doc?.skeleton?.bones?.find((b) => b.bone === boneSel)?.up : undefined;
     setDisabled(q<HTMLButtonElement>(root, '[data-act="make"]'), !boneSel || !up);
@@ -96,10 +104,12 @@ onCharacterView(({ dock }) => {
       return;
     }
     if (act === 'unspring' && sel) { void runCommand('toonity.spring_set', { bone: sel, clear: true }); return; }
+    if (act === 'level' && sel) { void runCommand('toonity.level_set', { bone: sel, on: !(current().doc?.levels ?? []).includes(sel) }); return; }
     if (!chain) return;
     if (act === 'flip') void runCommand('toonity.ik_set', { name: chain.name, bend: (chain.bend ?? 1) < 0 ? 1 : -1 });
     if (act === 'nail') void runCommand(chain.nailed ? 'toonity.unnail' : 'toonity.nail', { name: chain.name, frame: Math.round(current().frame ?? 0) });
     if (act === 'remove') void runCommand('toonity.ik_remove', { name: chain.name });
+    if (act === 'stretch') void runCommand('toonity.ik_set', { name: chain.name, stretch: !chain.stretch });
   });
 
   listen((s) => paint(s));
