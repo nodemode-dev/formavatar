@@ -2,6 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::affine::Affine;
 use crate::hierarchy::{Kind, Worlds, Xf};
+use crate::skin::{Mode, Skin, SkinBone};
 use crate::{Doc, Pose, Refused, Rig, Timeline};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -12,10 +13,23 @@ pub struct NodeTransform {
     pub z: f32,
 }
 
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct BoneOut {
+    pub bone: String,
+    pub head: [f32; 2],
+    pub tail: [f32; 2],
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 pub struct Output {
     pub transforms: Vec<NodeTransform>,
     pub offsets: Vec<crate::Offsets>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub bones: Vec<BoneOut>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub skins: Vec<Skin>,
+    #[serde(skip)]
+    pub worlds: Vec<Affine>,
 }
 
 impl Output {
@@ -96,7 +110,10 @@ pub fn solve_at(
         zs.push(n.rest.z + anim.z);
     }
     worlds.update(rig, &locals, &alphas);
-    let mut out = Output::default();
+    let mut out = Output {
+        worlds: worlds.world.clone(),
+        ..Output::default()
+    };
     for (i, n) in rig.nodes.iter().enumerate() {
         if !n.kind.in_character() {
             continue;
@@ -129,8 +146,156 @@ pub fn solve_at(
     Ok(out)
 }
 
+fn angle_of(m: Affine) -> f32 {
+    m.parts().angle
+}
+
+fn correction(
+    doc: &Doc,
+    bones: &[Affine],
+    layer: &dyn Fn(&str) -> Affine,
+    i: usize,
+) -> Option<Affine> {
+    let node = &doc.rig.nodes.get(i)?.node;
+    let b = doc.bindings.iter().find(|b| &b.node == node)?;
+    let bone_at = |k: usize| {
+        let j = doc.skeleton.index(b.bones.get(k)?)?;
+        Some((&doc.skeleton.bones[j], bones[j]))
+    };
+    let (bone, d) = bone_at(0)?;
+    let base = layer(&bone.layer);
+    match b.mode {
+        Mode::Layer => Some(d.compose(base.inverse()?)),
+        Mode::Follow => {
+            let p = bone.point_at(b.at);
+            let now = d.apply(p);
+            let was = base.apply(p);
+            Some(Affine::translate(now[0] - was[0], now[1] - was[1]))
+        }
+        Mode::Patch => {
+            let (other, e) = bone_at(1)?;
+            let joint = if other.up.as_deref() == Some(bone.bone.as_str()) {
+                other.head
+            } else {
+                bone.tail
+            };
+            let inv = base.inverse()?;
+            let ta = angle_of(d.compose(inv));
+            let tb = ta
+                + (angle_of(e.compose(inv)) - ta + std::f32::consts::PI)
+                    .rem_euclid(std::f32::consts::TAU)
+                - std::f32::consts::PI;
+            let now = d.apply(joint);
+            let was = base.apply(joint);
+            Some(
+                Affine::translate(now[0], now[1])
+                    .compose(Affine::rotate((ta + tb) / 2.0))
+                    .compose(Affine::translate(-was[0], -was[1])),
+            )
+        }
+        _ => None,
+    }
+}
+
+pub fn rigged(doc: &Doc, frame: f32, out: &mut Output) {
+    if doc.skeleton.is_empty() {
+        return;
+    }
+    let base = out.worlds.clone();
+    let layer = |node: &str| {
+        doc.rig
+            .index(node)
+            .and_then(|i| base.get(i).copied())
+            .unwrap_or(Affine::IDENTITY)
+    };
+    let bones = doc.skeleton.pose(|b| doc.timeline.xf(b, frame), layer);
+    for (b, d) in doc.skeleton.bones.iter().zip(&bones) {
+        out.bones.push(BoneOut {
+            bone: b.bone.clone(),
+            head: d.apply(b.head),
+            tail: d.apply(b.tail),
+        });
+    }
+    let mut fixes: Vec<Option<Affine>> = vec![None; doc.rig.nodes.len()];
+    for i in doc.rig.order() {
+        let own = correction(doc, &bones, &layer, i);
+        let inherited = doc.rig.nodes[i]
+            .parent
+            .as_deref()
+            .and_then(|p| doc.rig.index(p))
+            .and_then(|p| fixes[p]);
+        fixes[i] = own.or(inherited);
+    }
+    for (i, fix) in fixes.iter().enumerate() {
+        let Some(c) = fix else { continue };
+        if let Some(w) = out.worlds.get_mut(i) {
+            *w = c.compose(*w);
+        }
+        let node = &doc.rig.nodes[i].node;
+        if let Some(t) = out.transforms.iter_mut().find(|t| &t.node == node) {
+            t.matrix = c.compose(t.matrix);
+        }
+    }
+    for b in doc.bindings.iter().filter(|b| b.mode.moves_mesh()) {
+        let picked: Vec<usize> = b
+            .bones
+            .iter()
+            .filter_map(|x| doc.skeleton.index(x))
+            .collect();
+        let skin_bones = picked
+            .iter()
+            .map(|&j| {
+                let bone = &doc.skeleton.bones[j];
+                SkinBone {
+                    head: bone.head,
+                    tail: bone.tail,
+                    matrix: bones[j],
+                    strength: bone.strength,
+                    region: bone.region,
+                    up: doc
+                        .skeleton
+                        .up_index(j)
+                        .and_then(|u| picked.iter().position(|&k| k == u)),
+                }
+            })
+            .collect();
+        let fallback = doc
+            .rig
+            .index(&b.node)
+            .and_then(|i| out.worlds.get(i).copied())
+            .unwrap_or(Affine::IDENTITY);
+        out.skins.push(Skin {
+            node: b.node.clone(),
+            mode: b.mode,
+            bones: skin_bones,
+            points: b.points.clone(),
+            smooth: b.smooth,
+            fallback,
+        });
+        if !out.transforms.iter().any(|t| t.node == b.node) {
+            out.transforms.push(NodeTransform {
+                node: b.node.clone(),
+                matrix: fallback,
+                opacity: 1.0,
+                z: 0.0,
+            });
+        }
+    }
+}
+
+pub fn solve_posed(
+    doc: &Doc,
+    frame: f32,
+    pose: Option<(&Pose, f32)>,
+    worlds: &mut Worlds,
+) -> Result<Output, Refused> {
+    let mut out = solve_at(&doc.rig, &doc.timeline, frame, pose, worlds)?;
+    rigged(doc, frame, &mut out);
+    Ok(out)
+}
+
 pub fn solve_doc(doc: &Doc, frame: f32, worlds: &mut Worlds) -> Result<Output, Refused> {
-    solve_at(&doc.rig, &doc.timeline, frame, None, worlds)
+    solve_posed(doc, frame, None, worlds)
 }
 
 pub fn solve(rig: &Rig, pose: &Pose, time: f32) -> Result<Output, Refused> {

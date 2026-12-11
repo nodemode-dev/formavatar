@@ -18,7 +18,7 @@ pub use pose::{Channel, Key, Offsets, Pose, Track};
 pub use rig::{Rig, RigNode};
 pub use skeleton::{Bone, Region, Skeleton};
 pub use skin::{Binding, Mode, Skin, SkinBone};
-pub use solve::{NodeTransform, Output, solve, solve_at, solve_doc};
+pub use solve::{BoneOut, NodeTransform, Output, solve, solve_at, solve_doc, solve_posed};
 pub use timeline::{Exposure, ExposureKey, FrameKey, Interp, Lane, Timeline};
 
 pub const FORMAT: u32 = 2;
