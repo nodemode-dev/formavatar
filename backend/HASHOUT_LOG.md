@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The rig graph · 0.25.0 (toonity/graph.py, cmd/commands/toonity.py)
+
+`graph_get` builds the node view's graph in the engine from the document, so agents and the window read one description and the graph cannot disagree with the commands that edit the rig. Five columns: parts, bones, IK and springs (with independent angles), actions, controllers and deformers. Wires: parent, layer, up, binds, ik, spring, level, drives, poses, bends. A controller's pose actions are folded into its controller node rather than listed as actions, since they are its insides. Layout is left to the window. Nothing in the graph is stored: wiring in the node view calls the same commands as the panels, which is why one Undo takes a wire back.
+
 ## Controller and deformer commands · 0.24.0 (toonity/service.py, cmd/commands/toonity.py)
 
 Eight commands map onto the native edits. `controller_bake` takes `from` as a parameter name for the catalogue; Python receives it through `**start`. Handle and curve point keys are in `KEYED`, so a controller move or a tail wag can live inside an action.
