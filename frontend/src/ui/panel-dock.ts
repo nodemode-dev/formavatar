@@ -90,7 +90,7 @@ export const WORKSPACES: Record<string, Layout> = {
     bottomH: 320,
   },
   Toonity: {
-    left: [g(['layers'])],
+    left: [g(['puppet'], 1), g(['layers'], 1)],
     center: [g(['stage'])],
     right: [g(['toonity'], 1), g(['properties'], 1)],
     bottom: [g(['timeline'])],

@@ -40,6 +40,25 @@ export class ToonityTools {
     root.addEventListener('pointerup', (e) => this.up(e));
     root.addEventListener('pointercancel', () => this.cancel());
     listen((s) => overlay.setMode(s.mode ?? 'animate'));
+    document.addEventListener('keydown', (e) => this.key(e));
+  }
+
+  private key(e: KeyboardEvent): void {
+    if (!this.visible || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('input, textarea, select, [contenteditable="true"], [role="dialog"]')) return;
+    if (e.key === 'Tab' && !e.shiftKey) {
+      e.preventDefault();
+      void runCommand('toonity.mode_set', { mode: current().mode === 'rig' ? 'animate' : 'rig' });
+    } else if (e.key === 't' || e.key === 'T') {
+      e.preventDefault();
+      this.setTool('transform');
+    } else if (e.key === 'p' || e.key === 'P') {
+      e.preventDefault();
+      this.setTool('pivot');
+    } else if (e.key === 'Escape' && this.tool) {
+      this.setTool(this.tool);
+    }
   }
 
   onTool(fn: (tool: Tool) => void): void {

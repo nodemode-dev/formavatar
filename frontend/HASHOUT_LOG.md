@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Tab, T and P in the Toonity workspace; the Puppet panel joins its layout · 0.18.0 (src/ui/toonity/tools.ts, src/ui/panel-dock.ts, src/main.ts)
+
+The two reference apps put the rig and animate split on one key and the transform and pivot tools on single letters, so in the Toonity workspace Tab switches Rig and Animate, T and P toggle the Transform and Pivot tools, and Escape puts the tool away. They are read by the tools only while the workspace shows, never with a modifier, and never from a text field or a dialog, so they cannot steal typing or the window's own shortcuts (the only single-letter one, E for ease, is untouched). Shift+Tab is left for focus. The Toonity layout puts the Puppet panel over Layers on the left; a layout people already saved for Toonity in 0.17.0 keeps its shape until Reset the Workspace.
+
 ## The Puppet panel: the rig tree, the mode, the transport and the lanes of the selected node · 0.18.0 (src/ui/toonity/puppet-panel.ts, src/styles/toonity.css)
 
 One panel carries what an animator touches most in Toonity: Rig and Animate (each pressed state in its mode's colour), the Transform and Pivot tools, a transport (previous, play, next, a frame slider and the frame count), the puppet as a tree with parents above children and each node's kind, buttons to build it (add the layer selected in Layers, a peg, the whole character tree, remove), and two lane groups for the selected node, Transforms and Exposures, whose ticks mark its keyed frames, with Key, Remove Key and the switch's previous and next drawing. The tree is keyed by node id: rows are created once, moved with `insertBefore` only when out of place, indented by a padding computed from depth, and removed when their node goes, so adding one peg adds one row. Ticks are keyed by frame the same way.
