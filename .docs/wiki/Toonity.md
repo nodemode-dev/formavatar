@@ -2,6 +2,20 @@
 
 Toonity is FormAvatar's fifth workspace: cut-out puppet rigging and animation. A layered character is rigged as a puppet (hierarchy, pivots, bones, Intelligent Bones, Vitruvian Bones, Liquid Shapes, IK, deformers and controllers), animated in scenes with a camera, and saved as a Toonity project (`.ftoon`). It arrives over several versions; this page says what each one adds.
 
+## 0.21.0 · Vitruvian Bones and Liquid Shapes
+
+Whole-character swaps, and filled shapes made from simple ones.
+
+- **Vitruvian Bones** (Vitruvian Bones panel): a group holds alternative sets, such as front and back. One set is live at a time. Bones and bindings made with `set: group/set` count only while their set is live; untagged ones always count. A set also says which drawing each switch shows, so the back set can show the back of the head and the back of the body together. **Key Set** makes the picked set live from the current frame on; keys can go into an action, which is how a 360-degree dial turns the whole character.
+- **Switches** gain `switch_make` and `switch_set`, and **Bake a Voice into a Switch** keys a mouth switch open and closed from a voice take's loudness.
+- **Liquid Shapes** (Liquid Shapes panel, S): a layer filled from ellipses, rectangles and polygons, each combined with the ones before it by union, subtract, intersect or a soft blend. With the Shape tool, a click starts a layer with a circle; with a layer selected, a click adds a circle, Shift for a blend. Each shape's move, turn and scale can be keyed, so a flame flickers or a splash grows; holes and separate pieces work. A shape layer is a part with its own rig node, so it can be parented and bound to bones, and it bends with them.
+- The Shape layer's outline is accurate to about 8 world units; very thin features can vanish. No outlines, gradients or soft edges yet.
+- The samples carry the back of each body (`body-back`).
+
+Corrected from 0.20.0: its dial demo turned only the head to the back drawing while the body stayed facing front, which no real body can do. With Vitruvian Bones the back set shows the back of the head and body together, and the head keeps a neck limit.
+
+Documents with Vitruvian Bones groups or shapes are format 4, which 0.20.0 declines. A dock layout saved before 0.21.0 does not list the two new panels; reset the Toonity workspace to bring them in.
+
 ## 0.20.0 · Intelligent Bones and actions
 
 Actions are short animations kept with the puppet; Intelligent Bones play them from a bone.
@@ -95,6 +109,9 @@ Try it on Lan: open her from Home, press Alt+5, and ask an agent to run `toonity
 | `toonity.action_export`, `action_import` | `.ftaction` files |
 | `toonity.action_offsets` | Key point offsets in an action |
 | `toonity.intelligent_bone_make`, `intelligent_bone_remove`, `control_make` | Intelligent Bones, dials and levers |
+| `toonity.vitruvian_make`, `vitruvian_add`, `vitruvian_show`, `vitruvian_remove`, `key_vitruvian` | Vitruvian Bones groups and sets, what a switch shows in a set, and keying the live set |
+| `toonity.switch_make`, `switch_set`, `key_switch`, `switch_bake_voice` | Switches, and a voice take baked into a mouth switch |
+| `toonity.shape_add`, `shape_prim_add`, `shape_prim_set`, `shape_prim_remove`, `shape_style_set`, `key_shape` | Liquid Shapes layers, their shapes and fill, and shape keys |
 
 Points are `[x, y]` in world units, Y up, as on the Stage. Angles in commands are degrees.
 
@@ -114,4 +131,4 @@ A zip, saved atomically:
 
 ## What comes next
 
-Intelligent Bones and actions, Vitruvian Bones and Liquid Shapes, painted weights, IK and constraints, deformers and pose controllers, the rig graph, scenes and the camera, standard skeletons, and finally bake, glTF export and Toonity 1.0.
+Painted weights, IK and constraints, deformers and pose controllers, the rig graph, scenes and the camera, standard skeletons, and finally bake, glTF export and Toonity 1.0.
