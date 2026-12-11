@@ -2,6 +2,12 @@
 
 Why the native character module is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## toonity_doc, toonity_edit and toonity_show: the puppet's rig and timeline live in the model, edited as undo steps · 0.18.0 (src/toonity.rs, src/toonity_edit.rs, src/character.rs, src/lib.rs)
+
+The rig and the timeline ride in the `nodemode.toonity` extension, so every Toonity edit is a model edit: `toonity_edit(op, args)` reads the document from the model, applies one operation, writes the document into a clone and commits it, which makes each edit one undo step through the same history as every other edit, saved with the `.clm` and so with the `.fav` and the `.ftoon`. The operations are `node_add` (a character node, its kind guessed from the model, or a peg; a switch takes its drawings from the arguments or the node's children), `node_parent`, `node_set`, `node_remove`, `pivot_set` (a point on the screen at a frame, mapped into the parent's frame, as the node's pivot or a drawing's), `z_nudge`, `transform_set` (in Rig mode it changes the rest transform and keys nothing; in Animate mode it keys exactly the channels it changes at the frame; it takes absolute values, a screen-space `move`, and a `turn` about the pivot or about any point, the temporary pivot), `key_transform`, `key_remove`, `exposure_set`, `key_exposure`, `swap_drawing`, `timeline_set` and `rig_from_tree` (the character's tree as a starting rig). Angles cross this boundary in degrees and are stored in radians. A default pivot is the middle of the node's mesh at rest, or its origin when it has no mesh, read from a baseline puppet with Toonity's scratch cleared so a pose does not move it.
+
+`toonity_show(frame, pose)` solves the timeline at a frame (fractional frames interpolate), with an agent's `Pose` over it, and lays it on the puppet in place of the last one; like `toonity_apply` it is held across edits, undo and redo. `toonity_doc()` gives the document as JSON for the engine and the window. `METHODS` has 53.
+
 ## Toonity rides on the Character: apply, clear, mark, state and a point in a node's frame · 0.17.0 (src/toonity.rs, src/character.rs, src/lib.rs, Cargo.toml)
 
 The module links `favatar-catchlight` by path, and through it `toonity-core`, so the engine poses a character with the same adapter the web player uses. Five methods join `METHODS` (50 in all) and `capabilities()` gains `toonity`, the solver's data version:

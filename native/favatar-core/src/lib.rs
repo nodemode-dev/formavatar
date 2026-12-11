@@ -11,6 +11,7 @@ mod render;
 mod rig;
 mod swap;
 mod toonity;
+mod toonity_edit;
 mod voice;
 
 use catchlight_core::extension::{register, register_official};
@@ -21,7 +22,7 @@ use catchlight_extension_humanoid::Humanoid;
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 
-const METHODS: [&str; 50] = [
+const METHODS: [&str; 53] = [
     "summary",
     "tree",
     "params",
@@ -69,6 +70,9 @@ const METHODS: [&str; 50] = [
     "mesh",
     "toonity_apply",
     "toonity_local",
+    "toonity_doc",
+    "toonity_edit",
+    "toonity_show",
     "toonity_clear",
     "toonity_mark",
     "toonity_state",

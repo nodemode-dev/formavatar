@@ -10,7 +10,7 @@ use pyo3::types::{PyBytes, PyDict};
 use crate::edit::{Edits, carry_pose, name, node_id};
 use crate::error::refused;
 use crate::humanoid;
-use crate::{clips, mesh, meshedit, parts, picture, swap, toonity, voice};
+use crate::{clips, mesh, meshedit, parts, picture, swap, toonity, toonity_edit, voice};
 
 #[pyclass(module = "favatar_core")]
 pub struct Character {
@@ -65,6 +65,49 @@ impl Character {
                     format!("{node} is scaled to nothing, so it has no frame to map into"),
                 )
             })
+    }
+
+    /// Toonity: the rig and timeline this character carries, as JSON.
+    fn toonity_doc(&self) -> PyResult<String> {
+        toonity::doc(&self.model)?
+            .to_json()
+            .map_err(|why| refused(why.code, why.why))
+    }
+
+    /// Toonity: one rig or timeline edit, as one undo step; gives back what it did, as JSON.
+    fn toonity_edit(&mut self, op: &str, args: &str) -> PyResult<String> {
+        if args.len() > 1024 * 1024 {
+            return Err(refused(
+                "too_large",
+                "a Toonity edit's arguments are at most 1 MB",
+            ));
+        }
+        let args: serde_json::Value =
+            serde_json::from_str(args).map_err(|why| refused("bad_args", why))?;
+        let mut doc = toonity::doc(&self.model)?;
+        let base = toonity::baseline(&self.model, &self.puppet, &self.toonity);
+        let result = toonity_edit::edit(&self.model, &base, &mut doc, op, &args)?;
+        let mut next = self.model.clone();
+        toonity::write(&mut next, &doc)?;
+        self.commit(next)?;
+        Ok(result.to_string())
+    }
+
+    /// Toonity: show the timeline at a frame (fractional frames between keys), with an agent's pose over it.
+    #[pyo3(signature = (frame, pose=None))]
+    fn toonity_show(
+        &mut self,
+        frame: f32,
+        pose: Option<&str>,
+    ) -> PyResult<(Vec<String>, Vec<String>)> {
+        let applied = toonity::show(
+            &self.model,
+            &mut self.puppet,
+            &mut self.toonity,
+            frame,
+            pose,
+        )?;
+        Ok((applied.nodes, applied.missing))
     }
 
     fn toonity_clear(&mut self) -> usize {

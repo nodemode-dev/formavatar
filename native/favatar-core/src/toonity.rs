@@ -1,5 +1,5 @@
 use catchlight_core::{Model, Puppet};
-use favatar_catchlight::toonity_core::{Output, Pose, Refused, Rig, solve};
+use favatar_catchlight::toonity_core::{Doc, Output, Pose, Refused, Rig, Worlds, solve, solve_at};
 use favatar_catchlight::{Applied, apply, clear, extension};
 use pyo3::PyResult;
 
@@ -37,6 +37,57 @@ pub fn run(
         });
     }
     Ok(applied)
+}
+
+pub fn doc(model: &Model) -> PyResult<Doc> {
+    extension::read(model)
+        .map(Option::unwrap_or_default)
+        .map_err(|why| refused("toonity_unreadable", why))
+}
+
+#[must_use]
+pub fn baseline(model: &Model, puppet: &Puppet, held: &Option<Held>) -> Puppet {
+    let mut base = puppet.clone();
+    if let Some(h) = held {
+        clear(&mut base, &h.nodes);
+    }
+    base.tick(model, 0.0);
+    base
+}
+
+pub fn show(
+    model: &Model,
+    puppet: &mut Puppet,
+    held: &mut Option<Held>,
+    frame: f32,
+    pose: Option<&str>,
+) -> PyResult<Applied> {
+    let doc = doc(model)?;
+    let pose = pose.map(Pose::from_json).transpose().map_err(said)?;
+    let seconds = frame / doc.timeline.fps;
+    let output = solve_at(
+        &doc.rig,
+        &doc.timeline,
+        frame,
+        pose.as_ref().map(|p| (p, seconds)),
+        &mut Worlds::default(),
+    )
+    .map_err(said)?;
+    if let Some(old) = held.take() {
+        clear(puppet, &old.nodes);
+    }
+    let applied = apply(model, puppet, &output);
+    if !applied.nodes.is_empty() {
+        *held = Some(Held {
+            output,
+            nodes: applied.nodes.clone(),
+        });
+    }
+    Ok(applied)
+}
+
+pub fn write(model: &mut Model, doc: &Doc) -> PyResult<()> {
+    extension::write(model, doc).map_err(|why| refused("toonity_unreadable", why))
 }
 
 pub fn again(model: &Model, puppet: &mut Puppet, held: &mut Option<Held>) {
