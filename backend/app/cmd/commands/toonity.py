@@ -56,7 +56,7 @@ def toonity_ftoon_from_fav(_doc, fav: str, path: str) -> dict:
 @command(
     "toonity.cutout_folder",
     "New Cut-Out Puppet from a Layer Folder",
-    "Make a Toonity character from a folder of part pictures and an info.json (parts with xyxy and z or depth_median, frame_size as height and width), with no auto-rig: each part stays a plain drawing, fine enough for bones to bend, and the puppet starts from the parts. The new character opens unsaved, in place of the open one. Rig Again rebuilds it from the folder.",
+    "Make a Toonity character from a folder of part pictures and an info.json (parts with xyxy and z or depth_median, frame_size as height and width, and optionally switches: each part's alternate drawings, the part first), with no auto-rig: each part stays a plain drawing, fine enough for bones to bend, and the puppet starts from the parts. The new character opens unsaved, in place of the open one. Rig Again rebuilds it from the folder.",
     params=(Param("path", "string", "The full path of the layer folder.", True, PATH_MAX),),
     own_state=True,
 )
