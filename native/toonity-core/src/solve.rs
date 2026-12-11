@@ -170,6 +170,22 @@ fn solve_sampled(
     worlds: &mut Worlds,
 ) -> Result<Output, Refused> {
     let extra = posed(rig, pose);
+    let cam = sampled.camera();
+    let centre = rig
+        .nodes
+        .iter()
+        .find(|n| n.parent.is_none())
+        .map_or([0.0, 0.0], |n| n.pivot);
+    let camera_at = |depth: f32| {
+        cam.map(|cam| {
+            let near = 1.0 / (1.0 + depth.clamp(-5.0, 50.0) * 0.1);
+            let zoom = 1.0 + (cam.sx.max(0.05) - 1.0) * near;
+            Affine::translate(centre[0] - cam.x * near, centre[1] - cam.y * near)
+                .compose(Affine::rotate(-cam.angle))
+                .compose(Affine::scale(zoom, zoom))
+                .compose(Affine::translate(-centre[0], -centre[1]))
+        })
+    };
     let mut locals = Vec::with_capacity(rig.nodes.len());
     let mut alphas = Vec::with_capacity(rig.nodes.len());
     let mut zs = Vec::with_capacity(rig.nodes.len());
@@ -200,7 +216,11 @@ fn solve_sampled(
         };
         let pivot = rig.pivot_for(i, drawing);
         anim.angle = clamp(anim.angle, n.limit);
-        locals.push(local_of(n.rest, anim, pivot));
+        let local = local_of(n.rest, anim, pivot);
+        locals.push(match (n.parent.is_none(), camera_at(n.rest.z)) {
+            (true, Some(c)) => c.compose(local),
+            _ => local,
+        });
         anims.push((anim, pivot));
         alphas.push(n.rest.opacity * anim.opacity);
         zs.push(n.rest.z + anim.z);
