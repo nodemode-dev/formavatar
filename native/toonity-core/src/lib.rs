@@ -11,6 +11,7 @@ pub mod skeleton;
 pub mod skin;
 pub mod solve;
 pub mod timeline;
+pub mod vitruvian;
 
 pub use actions::{Action, Driver, Insert, OffsetKey, OffsetLane, Sampled, Source};
 pub use affine::Affine;
@@ -24,5 +25,6 @@ pub use skeleton::{Bone, Region, Skeleton};
 pub use skin::{Binding, Mode, Skin, SkinBone};
 pub use solve::{BoneOut, NodeTransform, Output, solve, solve_at, solve_doc, solve_posed};
 pub use timeline::{Exposure, ExposureKey, FrameKey, Interp, Lane, Timeline};
+pub use vitruvian::{Shown, VGroup, VRef, VSet};
 
-pub const FORMAT: u32 = 3;
+pub const FORMAT: u32 = 4;

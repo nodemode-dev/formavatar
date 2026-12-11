@@ -186,6 +186,10 @@ impl Sampled {
         self.exposures.get(id).map(String::as_str)
     }
 
+    pub fn show(&mut self, id: &str, drawing: &str) {
+        self.exposures.insert(id.to_string(), drawing.to_string());
+    }
+
     fn put(&mut self, lane: &Lane, value: f32, relative: bool) {
         let xf = self.xfs.entry(lane.node.clone()).or_default();
         let c = lane.channel;

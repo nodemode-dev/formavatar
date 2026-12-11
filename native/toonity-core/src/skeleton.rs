@@ -97,6 +97,8 @@ pub struct Bone {
     pub region: Option<Region>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub limit: Option<[f32; 2]>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub vset: Option<crate::vitruvian::VRef>,
 }
 
 impl Bone {

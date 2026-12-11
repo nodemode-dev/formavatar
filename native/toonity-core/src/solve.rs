@@ -22,6 +22,7 @@ pub struct BoneOut {
     pub bone: String,
     pub head: [f32; 2],
     pub tail: [f32; 2],
+    pub live: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -267,12 +268,13 @@ fn angle_of(m: Affine) -> f32 {
 
 fn correction(
     doc: &Doc,
+    live: &[&crate::Binding],
     bones: &[Affine],
     layer: &dyn Fn(&str) -> Affine,
     i: usize,
 ) -> Option<Affine> {
     let node = &doc.rig.nodes.get(i)?.node;
-    let b = doc.bindings.iter().find(|b| &b.node == node)?;
+    let b = *live.iter().find(|b| &b.node == node)?;
     let bone_at = |k: usize| {
         let j = doc.skeleton.index(b.bones.get(k)?)?;
         Some((&doc.skeleton.bones[j], bones[j]))
@@ -331,7 +333,7 @@ fn held_angles(
     for i in doc.skeleton.order() {
         let b = &doc.skeleton.bones[i];
         let want = clamp(sampled.xf(&b.bone).angle, b.limit);
-        if want == 0.0 || b.pin {
+        if want == 0.0 || b.pin || !crate::vitruvian::live(doc, sampled, b.vset.as_ref()) {
             continue;
         }
         let pts = limb_points(b.head, b.tail, b.strength * 0.8);
@@ -391,11 +393,17 @@ pub fn rigged(doc: &Doc, sampled: &Sampled, out: &mut Output) {
             bone: b.bone.clone(),
             head: d.apply(b.head),
             tail: d.apply(b.tail),
+            live: crate::vitruvian::live(doc, sampled, b.vset.as_ref()),
         });
     }
+    let live: Vec<&crate::Binding> = doc
+        .bindings
+        .iter()
+        .filter(|b| crate::vitruvian::live(doc, sampled, b.vset.as_ref()))
+        .collect();
     let mut fixes: Vec<Option<Affine>> = vec![None; doc.rig.nodes.len()];
     for i in doc.rig.order() {
-        let own = correction(doc, &bones, &layer, i);
+        let own = correction(doc, &live, &bones, &layer, i);
         let inherited = doc.rig.nodes[i]
             .parent
             .as_deref()
@@ -413,7 +421,7 @@ pub fn rigged(doc: &Doc, sampled: &Sampled, out: &mut Output) {
             t.matrix = c.compose(t.matrix);
         }
     }
-    for b in doc.bindings.iter().filter(|b| b.mode.moves_mesh()) {
+    for b in live.iter().filter(|b| b.mode.moves_mesh()) {
         let picked: Vec<usize> = b
             .bones
             .iter()
@@ -470,7 +478,8 @@ pub fn solve_posed(
     if !frame.is_finite() {
         return Err(Refused::new("not_a_number", "the frame must be a number"));
     }
-    let sampled = crate::actions::sample(doc, frame);
+    let mut sampled = crate::actions::sample(doc, frame);
+    crate::vitruvian::choose(doc, &mut sampled);
     let mut out = solve_sampled(&doc.rig, &sampled, pose, worlds)?;
     rigged(doc, &sampled, &mut out);
     Ok(out)

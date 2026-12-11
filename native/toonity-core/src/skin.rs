@@ -60,6 +60,8 @@ pub struct Binding {
     pub at: f32,
     #[serde(default = "yes", skip_serializing_if = "is_true")]
     pub smooth: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub vset: Option<crate::vitruvian::VRef>,
 }
 
 impl Binding {
@@ -122,10 +124,13 @@ pub fn check_all(bindings: &[Binding], skeleton: &Skeleton) -> Result<(), Refuse
     }
     for (i, b) in bindings.iter().enumerate() {
         b.check(skeleton)?;
-        if bindings[..i].iter().any(|o| o.node == b.node) {
+        if bindings[..i]
+            .iter()
+            .any(|o| o.node == b.node && o.vset == b.vset)
+        {
             return Err(Refused::new(
                 "duplicate_binding",
-                format!("{} is bound twice", b.node),
+                format!("{} is bound twice in one set", b.node),
             ));
         }
     }

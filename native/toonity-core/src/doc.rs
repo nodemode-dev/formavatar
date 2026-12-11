@@ -2,6 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::actions::{Action, Driver, Insert};
 use crate::skin::check_all;
+use crate::vitruvian::VGroup;
 use crate::{Binding, FORMAT, Refused, Rig, Skeleton, Timeline};
 
 pub const MAX_JSON: usize = 32 * 1024 * 1024;
@@ -25,6 +26,8 @@ pub struct Doc {
     pub drivers: Vec<Driver>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub inserts: Vec<Insert>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub vgroups: Vec<VGroup>,
 }
 
 const fn format_one() -> u32 {
@@ -42,6 +45,7 @@ impl Default for Doc {
             actions: Vec::new(),
             drivers: Vec::new(),
             inserts: Vec::new(),
+            vgroups: Vec::new(),
         }
     }
 }
@@ -69,6 +73,9 @@ impl Doc {
 
     #[must_use]
     pub fn needed_format(&self) -> u32 {
+        if !self.vgroups.is_empty() {
+            return 4;
+        }
         if !(self.actions.is_empty() && self.drivers.is_empty() && self.inserts.is_empty()) {
             return 3;
         }
@@ -135,7 +142,8 @@ impl Doc {
                 ));
             }
         }
-        crate::actions::check_all(self)
+        crate::actions::check_all(self)?;
+        crate::vitruvian::check_all(self)
     }
 
     pub fn forget(&mut self, node: &str) -> Result<(), Refused> {
