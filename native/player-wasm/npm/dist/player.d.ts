@@ -71,6 +71,11 @@ export declare class Player extends Playback {
     toonityShow(frame: number, pose?: object | string): string[];
     /** Each rig node's pivot after the last toonityShow, in world units, in rig order. */
     toonityPivots(): Array<[number, number]>;
+    /** Each bone's posed head and tail after the last toonityShow, in world units, in skeleton order. */
+    toonityBones(): Array<{
+        head: [number, number];
+        tail: [number, number];
+    }>;
     /** The kept document's length in frames and frame rate, or undefined. */
     toonityLength(): {
         frames: number;

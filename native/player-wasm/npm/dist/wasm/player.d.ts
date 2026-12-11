@@ -162,6 +162,10 @@ export class ToonityStage {
     free(): void;
     [Symbol.dispose](): void;
     apply(rig: string, pose: string, time: number): string[];
+    /**
+     * Where each bone is after the last showFrame, in world units: head x, head y, tail x, tail y per bone, in skeleton order.
+     */
+    bones(): Float32Array;
     clear(): number;
     docLength(): Float32Array | undefined;
     extensionVersion(): number | undefined;
@@ -287,6 +291,7 @@ export interface InitOutput {
     readonly player_zoneBounds: (a: number, b: number, c: number) => [number, number];
     readonly player_zones: (a: number) => [number, number];
     readonly toonitystage_apply: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
+    readonly toonitystage_bones: (a: number) => [number, number];
     readonly toonitystage_clear: (a: number) => [number, number, number];
     readonly toonitystage_docLength: (a: number) => [number, number];
     readonly toonitystage_extensionVersion: (a: number) => number;
@@ -311,11 +316,11 @@ export interface InitOutput {
     readonly wasm_bindgen_1aa851026e2ad2b0___convert__closures_____invoke___js_sys_e2b05dc4e0fda0f9___Function_fn_wasm_bindgen_1aa851026e2ad2b0___JsValue_____wasm_bindgen_1aa851026e2ad2b0___sys__Undefined___js_sys_e2b05dc4e0fda0f9___Function_fn_wasm_bindgen_1aa851026e2ad2b0___JsValue_____wasm_bindgen_1aa851026e2ad2b0___sys__Undefined_______true_: (a: number, b: number, c: any, d: any) => void;
     readonly wasm_bindgen_1aa851026e2ad2b0___convert__closures_____invoke___wasm_bindgen_1aa851026e2ad2b0___JsValue__core_6a51abefd5362b2___result__Result_____wasm_bindgen_1aa851026e2ad2b0___JsError___true_: (a: number, b: number, c: any) => [number, number];
     readonly wasm_bindgen_1aa851026e2ad2b0___convert__closures_____invoke___wasm_bindgen_1aa851026e2ad2b0___sys__JsNullable_wgpu_f33d6657423cb18c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_1aa851026e2ad2b0___JsError___true_: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_1aa851026e2ad2b0___convert__closures_____invoke___wasm_bindgen_1aa851026e2ad2b0___sys__JsNullable_wgpu_f33d6657423cb18c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_1aa851026e2ad2b0___JsError___true__69: (a: number, b: number, c: any) => [number, number];
     readonly wasm_bindgen_1aa851026e2ad2b0___convert__closures_____invoke___wasm_bindgen_1aa851026e2ad2b0___sys__JsNullable_wgpu_f33d6657423cb18c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_1aa851026e2ad2b0___JsError___true__70: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_1aa851026e2ad2b0___convert__closures_____invoke___wasm_bindgen_1aa851026e2ad2b0___sys__JsNullable_wgpu_f33d6657423cb18c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_1aa851026e2ad2b0___JsError___true__71: (a: number, b: number, c: any) => [number, number];
     readonly wasm_bindgen_1aa851026e2ad2b0___convert__closures_____invoke___wasm_bindgen_1aa851026e2ad2b0___JsValue______true_: (a: number, b: number, c: any) => void;
     readonly wasm_bindgen_1aa851026e2ad2b0___convert__closures_____invoke___wgpu_f33d6657423cb18c___backend__webgpu__webgpu_sys__gen_GpuDeviceLostInfo__GpuDeviceLostInfo______true_: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen_1aa851026e2ad2b0___convert__closures_____invoke___wgpu_f33d6657423cb18c___backend__webgpu__webgpu_sys__gen_GpuDeviceLostInfo__GpuDeviceLostInfo______true__68: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_1aa851026e2ad2b0___convert__closures_____invoke___wgpu_f33d6657423cb18c___backend__webgpu__webgpu_sys__gen_GpuDeviceLostInfo__GpuDeviceLostInfo______true__69: (a: number, b: number, c: any) => void;
     readonly __wbindgen_malloc: (a: number, b: number) => number;
     readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
     readonly __wbindgen_free: (a: number, b: number, c: number) => void;

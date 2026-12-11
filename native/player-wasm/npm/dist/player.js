@@ -106,6 +106,17 @@ export class Player extends Playback {
             out.push([Number(flat[i]), Number(flat[i + 1])]);
         return out;
     }
+    /** Each bone's posed head and tail after the last toonityShow, in world units, in skeleton order. */
+    toonityBones() {
+        if (!this.#stage || this.#closed)
+            return [];
+        const flat = this.#stage.bones();
+        const out = [];
+        for (let i = 0; i + 3 < flat.length; i += 4) {
+            out.push({ head: [Number(flat[i]), Number(flat[i + 1])], tail: [Number(flat[i + 2]), Number(flat[i + 3])] });
+        }
+        return out;
+    }
     /** The kept document's length in frames and frame rate, or undefined. */
     toonityLength() {
         if (!this.#stage || this.#closed)
