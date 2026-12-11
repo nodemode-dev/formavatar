@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## IK, spring and posed bone commands · 0.23.0 (toonity/service.py, cmd/commands/toonity.py)
+
+Nine commands map onto the native IK edits. `pose_get` is read-only through `service.posed`, the same path as `weights_get`, and defaults to the tab's current frame. IK keys go into an action being edited, so a walk can be an action with its foot targets in it.
+
 ## Painted weight commands · 0.22.0 (toonity/service.py, cmd/commands/toonity.py)
 
 Six commands map onto the native weight edits. `weights_get` is read-only and goes through `service.weights`, which calls the native edit directly instead of `service.edit`, so it neither makes an undo step nor tells the window something changed. `weights_mirror` takes `from` as a parameter name for the catalogue's sake; Python receives it through `**source`. A brush stroke is one command and one undo step, however long the drag.
