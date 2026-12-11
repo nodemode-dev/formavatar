@@ -44,9 +44,9 @@ def view() -> dict:
     with _lock:
         found = _view.get(tab)
         if found is None or found["character"] is not c:
-            found = {"character": c, "mode": "animate", "frame": 0}
+            found = {"character": c, "mode": "animate", "frame": 0, "action": None}
             _view[tab] = found
-        return {"mode": found["mode"], "frame": found["frame"]}
+        return {"mode": found["mode"], "frame": found["frame"], "action": found.get("action")}
 
 
 def _set_view(**changes) -> None:
@@ -78,9 +78,10 @@ def state() -> dict:
 
 def show(frame: float | None = None) -> list:
     c, tab = _now()
-    at = float(view()["frame"] if frame is None else frame)
+    now = view()
+    at = float(now["frame"] if frame is None else frame)
     with character._lock:
-        _posed, missing = character.native_call(c.toonity_show, at)
+        _posed, missing = character.native_call(c.toonity_show, at, None, now["action"])
     with _lock:
         _held.pop(tab, None)
     return list(missing)
@@ -92,12 +93,76 @@ def edit(op: str, **args) -> dict:
         args["mode"] = now["mode"]
     if args.get("frame") is None:
         args["frame"] = now["frame"]
+    if args.get("action") is None and now["action"] and op in KEYED:
+        args["action"] = now["action"]
     clean = {k: v for k, v in args.items() if v is not None}
     did = character.edit("toonity", "toonity_edit", op, _text(clean, "edit"))
     result = json.loads(did) if isinstance(did, str) else did
+    if now["action"] and not any(a.get("name") == now["action"] for a in doc().get("actions", [])):
+        _set_view(action=None)
     missing = show()
     _publish("edited", op=op)
     return {"did": result, "missing": missing, **view()}
+
+
+KEYED = ("transform_set", "key_transform", "key_remove", "key_exposure", "swap_drawing", "pose_bone", "pose_reset", "timeline_set")
+
+
+ACTION_SUFFIX = ".ftaction"
+MAX_ACTION_FILE = 16 * 1024 * 1024
+
+
+def _action_file(path: str) -> "Path":
+    from pathlib import Path
+
+    file = Path(path).expanduser()
+    if not file.is_absolute():
+        raise CommandError("Give the action file's full path, such as /Users/you/rigs/blink.ftaction.")
+    if file.suffix.lower() != ACTION_SUFFIX:
+        raise CommandError("An action file ends .ftaction; %s does not." % file.name)
+    return file
+
+
+def action_export(name: str, path: str) -> dict:
+    import os
+
+    found = next((a for a in doc().get("actions", []) if a.get("name") == name), None)
+    if found is None:
+        raise CommandError("There is no action %s; toonity.state lists the actions." % name)
+    file = _action_file(path)
+    if not file.parent.is_dir():
+        raise CommandError("There is no folder %s to write the action into." % file.parent)
+    body = json.dumps({"format": "ai.nodemode.formavatar.toonity.action", "version": 1, "action": found}, indent=1)
+    part = file.with_name(file.name + ".part")
+    part.write_text(body, encoding="utf-8")
+    os.replace(part, file)
+    return {"action": name, "path": str(file), "bytes": len(body)}
+
+
+def action_import(path: str, name: str | None = None) -> dict:
+    file = _action_file(path)
+    if not file.is_file():
+        raise CommandError("There is no action file at %s." % file)
+    if file.stat().st_size > MAX_ACTION_FILE:
+        raise CommandError("%s is larger than the 16 MB an action file may be." % file.name)
+    try:
+        read = json.loads(file.read_text(encoding="utf-8"))
+    except (ValueError, UnicodeDecodeError) as exc:
+        raise CommandError("%s is not a readable action file." % file.name) from exc
+    if not isinstance(read, dict) or read.get("format") != "ai.nodemode.formavatar.toonity.action" or not isinstance(read.get("action"), dict):
+        raise CommandError("%s is not a Toonity action file." % file.name)
+    if read.get("version") != 1:
+        raise CommandError("%s is action file version %s, and this build reads version 1." % (file.name, read.get("version")))
+    return edit("action_import", data=read["action"], name=name)
+
+
+def action_edit(name: str | None) -> dict:
+    if name is not None and not any(a.get("name") == name for a in doc().get("actions", [])):
+        raise CommandError("There is no action %s; toonity.state lists the actions." % name)
+    _set_view(action=name, frame=0, mode="animate")
+    missing = show()
+    _publish("action")
+    return {**view(), "missing": missing}
 
 
 def mode_set(mode: str) -> dict:
