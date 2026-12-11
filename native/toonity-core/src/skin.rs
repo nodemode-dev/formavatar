@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use crate::Refused;
 use crate::affine::Affine;
 use crate::rig::{check_key, finite};
-use crate::skeleton::{Region, Skeleton, smooth};
+use crate::skeleton::{Region, Skeleton};
 
 pub const MAX_BINDINGS: usize = 4096;
 pub const MAX_BOUND_BONES: usize = 64;
@@ -166,18 +166,22 @@ impl SkinBone {
     }
 
     fn region(&self, p: [f32; 2]) -> f32 {
-        if let Some(r) = &self.region {
-            return r.weight(p);
+        self.region
+            .unwrap_or_else(|| self.default_region())
+            .weight(p)
+    }
+
+    fn default_region(&self) -> Region {
+        let d = [self.tail[0] - self.head[0], self.tail[1] - self.head[1]];
+        let len = d[0].hypot(d[1]);
+        let across = self.strength.max(1e-3);
+        Region {
+            center: [self.head[0] + d[0] / 2.0, self.head[1] + d[1] / 2.0],
+            rx: (len / 2.0).max(across.min(1.0)),
+            ry: across,
+            angle: if len < 1e-6 { 0.0 } else { d[1].atan2(d[0]) },
+            fade: (len * 0.25).min(across * 0.5).max(1.0),
         }
-        let d = self.distance(p);
-        if d <= self.strength {
-            return 1.0;
-        }
-        let fade = self.strength * 0.5;
-        if fade <= 0.0 {
-            return 0.0;
-        }
-        smooth(1.0 - (d - self.strength) / fade)
     }
 }
 
