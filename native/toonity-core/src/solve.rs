@@ -170,22 +170,6 @@ fn solve_sampled(
     worlds: &mut Worlds,
 ) -> Result<Output, Refused> {
     let extra = posed(rig, pose);
-    let cam = sampled.camera();
-    let centre = rig
-        .nodes
-        .iter()
-        .find(|n| n.parent.is_none())
-        .map_or([0.0, 0.0], |n| n.pivot);
-    let camera_at = |depth: f32| {
-        cam.map(|cam| {
-            let near = 1.0 / (1.0 + depth.clamp(-5.0, 50.0) * 0.1);
-            let zoom = 1.0 + (cam.sx.max(0.05) - 1.0) * near;
-            Affine::translate(centre[0] - cam.x * near, centre[1] - cam.y * near)
-                .compose(Affine::rotate(-cam.angle))
-                .compose(Affine::scale(zoom, zoom))
-                .compose(Affine::translate(-centre[0], -centre[1]))
-        })
-    };
     let mut locals = Vec::with_capacity(rig.nodes.len());
     let mut alphas = Vec::with_capacity(rig.nodes.len());
     let mut zs = Vec::with_capacity(rig.nodes.len());
@@ -216,11 +200,7 @@ fn solve_sampled(
         };
         let pivot = rig.pivot_for(i, drawing);
         anim.angle = clamp(anim.angle, n.limit);
-        let local = local_of(n.rest, anim, pivot);
-        locals.push(match (n.parent.is_none(), camera_at(n.rest.z)) {
-            (true, Some(c)) => c.compose(local),
-            _ => local,
-        });
+        locals.push(local_of(n.rest, anim, pivot));
         anims.push((anim, pivot));
         alphas.push(n.rest.opacity * anim.opacity);
         zs.push(n.rest.z + anim.z);
@@ -496,6 +476,7 @@ pub fn rigged(doc: &Doc, sampled: &Sampled, out: &mut Output, springs: &HashMap<
             smooth: b.smooth,
             fallback,
             painted: b.weights.clone(),
+            view: Affine::IDENTITY,
         });
         if !out.transforms.iter().any(|t| t.node == b.node) {
             out.transforms.push(NodeTransform {
@@ -524,7 +505,63 @@ pub fn solve_posed(
     let springs = crate::ik::spring_offsets(doc, frame);
     rigged(doc, &sampled, &mut out, &springs);
     shaped(doc, &sampled, &mut out);
+    if !worlds.camera_off {
+        filmed(doc, &sampled, &mut out);
+    }
     Ok(out)
+}
+
+#[must_use]
+pub fn camera_view(cam: Xf, depth: f32, centre: [f32; 2]) -> Affine {
+    let near = 1.0 / (1.0 + depth.clamp(-5.0, 50.0) * 0.1);
+    let zoom = 1.0 + (cam.sx.max(0.05) - 1.0) * near;
+    Affine::translate(centre[0], centre[1])
+        .compose(Affine::scale(zoom, zoom))
+        .compose(Affine::rotate(-cam.angle))
+        .compose(Affine::translate(
+            -centre[0] - cam.x * near,
+            -centre[1] - cam.y * near,
+        ))
+}
+
+#[must_use]
+pub fn camera_centre(rig: &crate::Rig) -> [f32; 2] {
+    let (lo, hi) = rig.nodes.iter().fold(
+        ([f32::INFINITY; 2], [f32::NEG_INFINITY; 2]),
+        |(lo, hi), n| {
+            (
+                [lo[0].min(n.pivot[0]), lo[1].min(n.pivot[1])],
+                [hi[0].max(n.pivot[0]), hi[1].max(n.pivot[1])],
+            )
+        },
+    );
+    if lo[0].is_finite() && hi[0].is_finite() {
+        [(lo[0] + hi[0]) * 0.5, (lo[1] + hi[1]) * 0.5]
+    } else {
+        [0.0, 0.0]
+    }
+}
+
+fn filmed(doc: &Doc, sampled: &Sampled, out: &mut Output) {
+    let Some(cam) = sampled.camera() else {
+        return;
+    };
+    let rig = &doc.rig;
+    let top = |node: &str| {
+        let mut i = rig.index(node)?;
+        while let Some(p) = rig.parent_index(i) {
+            i = p;
+        }
+        rig.nodes.get(i).map(|n| n.rest.z)
+    };
+    let centre = camera_centre(rig);
+    for t in &mut out.transforms {
+        let view = camera_view(cam, -top(&t.node).unwrap_or(0.0), centre);
+        t.matrix = view.compose(t.matrix);
+    }
+    for s in &mut out.skins {
+        s.view = camera_view(cam, -top(&s.node).unwrap_or(0.0), centre);
+    }
 }
 
 fn shaped(doc: &Doc, sampled: &Sampled, out: &mut Output) {
@@ -556,6 +593,7 @@ fn shaped(doc: &Doc, sampled: &Sampled, out: &mut Output) {
             smooth: false,
             fallback,
             painted: Vec::new(),
+            view: Affine::IDENTITY,
         });
         if !out.transforms.iter().any(|t| t.node == *node) {
             out.transforms.push(NodeTransform {
