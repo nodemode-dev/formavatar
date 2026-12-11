@@ -10,6 +10,7 @@ import { noticeError } from './notice';
 import { runCommand } from './run';
 import { showShortcuts } from './shortcut-editor';
 import { PICKER, THEMES, currentChoice, onTheme, setAccent, setIntensity, setProfile } from './themes';
+import { UI_SCALE_EVENT, UI_SCALE_PRESETS, readScale, setScale } from './ui-scale';
 
 interface Prefs { rendering: string; lip_sync: string; wheel?: string; data_folder: string; data_folder_source: string; network: string }
 interface Section { name: string; glyph: string; body: string }
@@ -24,7 +25,7 @@ const ACCENTS: [string, string][] = [['#ff52a8', 'FormAvatar pink'], ['#f97316',
 const group = (label: string, inner: string): string => `<section class="ui-prefs-group"><h3 class="ui-prefs-label">${label}</h3>${inner}</section>`;
 
 const SECTIONS: Section[] = [
-  { name: 'Appearance', glyph: 'sun', body: group('Appearance', '<div class="ui-prefs-swatches" role="radiogroup" aria-label="Appearance"></div><p class="ui-note">The Form family\'s appearances, the same in every Form app. Kept on this computer for the next start.</p>') + group('Accent', '<div class="ui-prefs-accents" role="radiogroup" aria-label="Accent colour"></div><label class="ui-prefs-row"><span>Accent strength</span><input class="ui-range ui-prefs-intensity" type="range" min="0" max="150" step="5" aria-label="Accent strength"></label>') + group('Panels', '<div class="ui-prefs-row"><span>The side column\'s order, folding and sizes</span><button class="ui-btn ui-prefs-panels" type="button">Put the panels back</button></div><p class="ui-note">Pose above Layers, the tabs in their first order, the column unfolded and split as it first was.</p>') + '<section class="ui-prefs-group ui-prefs-entry-group" hidden><h3 class="ui-prefs-label">Applications menu</h3><label class="ui-prefs-row"><span>Add to the applications menu (AppImage)</span><input class="ui-prefs-check ui-prefs-entry" type="checkbox"></label><p class="ui-note">The AppImage puts FormAvatar, with its icon, in your desktop\'s applications menu and keeps the entry pointing at the file when it moves. Off removes the entry.</p></section>' },
+  { name: 'Appearance', glyph: 'sun', body: group('Appearance', '<div class="ui-prefs-swatches" role="radiogroup" aria-label="Appearance"></div><p class="ui-note">The Form family\'s appearances, the same in every Form app. Kept on this computer for the next start.</p>') + group('Accent', '<div class="ui-prefs-accents" role="radiogroup" aria-label="Accent colour"></div><label class="ui-prefs-row"><span>Accent strength</span><input class="ui-range ui-prefs-intensity" type="range" min="0" max="150" step="5" aria-label="Accent strength"></label>') + group('Interface size', `<div class="ui-segmented ui-prefs-scale" role="radiogroup" aria-label="Interface size">${UI_SCALE_PRESETS.map((v) => `<button type="button" role="radio" aria-checked="false" data-scale="${v}">${Math.round(v * 100)}%</button>`).join('')}</div><label class="ui-prefs-row"><span>Custom size, 50 to 200%</span><input class="ui-num ui-prefs-scale-num" type="number" min="50" max="200" step="5" aria-label="Custom interface size in percent"></label><p class="ui-note">The size of every panel, menu and word in the window, kept on this computer. View has Interface Zoom In, Zoom Out and Actual Size; Ctrl or Cmd with = - 0 stay with the Stage's own zoom.</p>`) + group('Panels', '<div class="ui-prefs-row"><span>The side column\'s order, folding and sizes</span><button class="ui-btn ui-prefs-panels" type="button">Put the panels back</button></div><p class="ui-note">Pose above Layers, the tabs in their first order, the column unfolded and split as it first was.</p>') + '<section class="ui-prefs-group ui-prefs-entry-group" hidden><h3 class="ui-prefs-label">Applications menu</h3><label class="ui-prefs-row"><span>Add to the applications menu (AppImage)</span><input class="ui-prefs-check ui-prefs-entry" type="checkbox"></label><p class="ui-note">The AppImage puts FormAvatar, with its icon, in your desktop\'s applications menu and keeps the entry pointing at the file when it moves. Off removes the entry.</p></section>' },
   { name: 'Rendering', glyph: 'layers', body: group('Renderer', '<label class="ui-prefs-row"><span>Draw the character with</span><select class="ui-input ui-prefs-rendering" aria-label="Renderer"></select></label><p class="ui-note">The Stage chooses for itself today: WebGPU where this computer has it, else WebGL2. Your choice is kept and will apply once the character runtime lets FormAvatar choose.</p>') },
   { name: 'Navigation', glyph: 'hand', body: group('The Stage', '<label class="ui-prefs-row"><span>The mouse wheel</span><select class="ui-input ui-prefs-wheel" aria-label="The mouse wheel"><option value="pan">Pans (Ctrl or Cmd with it zooms)</option><option value="zoom">Zooms (Shift with it pans)</option></select></label><p class="ui-note">As in FormVis. On a trackpad two fingers always pan and a pinch always zooms. Space or the middle button, dragged, pans; Ctrl or Cmd with Space, dragged up or down, zooms. Mod+= and Mod+- zoom, Mod+0 fits, Mod+1 is 100%.</p>') },
   { name: 'Keyboard', glyph: 'key', body: group('Shortcuts', '<div class="ui-prefs-row"><span>Every command\'s keys, window and engine alike</span><button class="ui-btn ui-prefs-keys" type="button">Change shortcuts</button></div><p class="ui-note">Find a command, press its new keys, or clear them. Kept on this computer; the menus and the macOS menu bar show what you choose.</p>') },
@@ -117,6 +118,25 @@ class Preferences extends Dialog {
     this.intensity.addEventListener('input', () => setIntensity(Number(this.intensity.value) / 100));
     onTheme(() => this.paintTheme());
     q(this.pages, '.ui-prefs-agents').addEventListener('click', () => { this.close(); openOutsideAgents(); });
+    const scaleNum = q<HTMLInputElement>(this.pages, '.ui-prefs-scale-num');
+    const scaleButtons = Array.from(this.pages.querySelectorAll<HTMLButtonElement>('.ui-prefs-scale > button'));
+    const paintScale = (scale: number): void => {
+      for (const b of scaleButtons) {
+        const on = Number(b.dataset.scale) === scale;
+        setClass(b, 'is-active', on);
+        setAttr(b, 'aria-checked', String(on));
+      }
+      const pct = String(Math.round(scale * 100));
+      if (document.activeElement !== scaleNum && scaleNum.value !== pct) scaleNum.value = pct;
+    };
+    for (const b of scaleButtons) b.addEventListener('click', () => { setScale(Number(b.dataset.scale)).catch(noticeError); });
+    scaleNum.addEventListener('change', () => {
+      const n = Number(scaleNum.value);
+      if (Number.isFinite(n) && scaleNum.value !== '') setScale(n / 100).catch(noticeError);
+      else paintScale(readScale());
+    });
+    document.addEventListener(UI_SCALE_EVENT, () => paintScale(readScale()));
+    paintScale(readScale());
     const entry = q<HTMLInputElement>(this.pages, '.ui-prefs-entry');
     entry.addEventListener('change', () => { void setEntry(entry.checked); });
     onEntry((s) => {

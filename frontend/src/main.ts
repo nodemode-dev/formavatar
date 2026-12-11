@@ -1,5 +1,6 @@
 import { startApp } from './app';
 import './ui/themes';
+import './ui/interface-size';
 import './ui/topbar';
 import './ui/help';
 import './ui/menu';
