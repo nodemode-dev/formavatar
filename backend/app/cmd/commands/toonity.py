@@ -855,6 +855,91 @@ def toonity_switch_bake_voice(_doc, node: str, take: str, threshold: float | Non
     return service.switch_bake_voice(node, take, drawings["open"], drawings["closed"], 0.08 if threshold is None else threshold, frame or 0)
 
 
+BOUND = Param("node", "string", "The bound part, as the puppet lists it.", True, 128)
+IN_SET = Param("set", "string", "Optional: the Vitruvian Bones set of the binding, as group/set.", False, 257)
+WEIGHT_BONE = Param("bone", "string", "The bone whose weight changes; the part must be bound to it.", True, 128)
+
+
+@command(
+    "toonity.weights_auto",
+    "Start Painted Weights",
+    "Turn a part's region or flexible binding into painted weights: each vertex gets the weight its bones' regions give it, ready to refine with the brush. One undo step.",
+    params=(BOUND, IN_SET),
+    own_state=True,
+)
+def toonity_weights_auto(_doc, node: str, set=None) -> dict:
+    return service.edit("weights_auto", node=node, set=set)
+
+
+@command(
+    "toonity.weights_get",
+    "Painted Weights",
+    "A part's painted weights: its bones, each bone's mean weight, and each vertex's weight per bone; with points, each vertex's rest position too.",
+    params=(BOUND, IN_SET, Param("points", "boolean", "Optional: include each vertex's rest position.", False)),
+    read_only=True,
+    own_state=True,
+)
+def toonity_weights_get(_doc, node: str, set=None, points=None) -> dict:
+    return service.weights(node, set, bool(points))
+
+
+@command(
+    "toonity.weights_set",
+    "Set Weights",
+    "Set one bone's weight on listed vertices; the part's other bones share the rest in proportion. One undo step.",
+    params=(BOUND, WEIGHT_BONE, Param("points", "array", "The vertex numbers.", True), Param("value", "number", "The weight, 0 to 1.", True), IN_SET),
+    own_state=True,
+)
+def toonity_weights_set(_doc, node: str, bone: str, points: list, value: float, set=None) -> dict:
+    return service.edit("weights_set", node=node, bone=bone, points=points, value=value, set=set)
+
+
+@command(
+    "toonity.weights_brush",
+    "Weight Brush Stroke",
+    "Paint one bone's weight along a stroke in rest-pose world units: add, subtract or smooth, fading to nothing at the brush's radius. The other bones share the rest. One undo step per stroke.",
+    params=(
+        BOUND,
+        WEIGHT_BONE,
+        Param("stroke", "array", "The stroke, [[x, y], ...], up to 4096 points.", True),
+        Param("radius", "number", "Optional: the brush radius, 40 by default.", False),
+        Param("strength", "number", "Optional: 0 to 1, 0.5 by default.", False),
+        Param("mode", "string", "Optional: add, subtract or smooth.", False, 16),
+        IN_SET,
+    ),
+    own_state=True,
+)
+def toonity_weights_brush(_doc, node: str, bone: str, stroke: list, radius=None, strength=None, mode=None, set=None) -> dict:
+    return service.edit("weights_brush", node=node, bone=bone, stroke=stroke, radius=radius, strength=strength, mode=mode, set=set)
+
+
+@command(
+    "toonity.weights_normalize",
+    "Normalize Weights",
+    "Make every vertex's weights add up to exactly one, dropping weights under prune first. One undo step.",
+    params=(BOUND, Param("prune", "number", "Optional: drop weights under this, 0 to under 0.5.", False), IN_SET),
+    own_state=True,
+)
+def toonity_weights_normalize(_doc, node: str, prune=None, set=None) -> dict:
+    return service.edit("weights_normalize", node=node, prune=prune, set=set)
+
+
+@command(
+    "toonity.weights_mirror",
+    "Mirror Weights",
+    "Copy a part's painted weights onto its mirror image across a vertical line: each vertex takes the weights of the nearest mirrored vertex, with left and right bones swapped by name (-l and -r, _l and _r, left and right). Bind the target to the mirrored bones first. One undo step.",
+    params=(
+        Param("from", "string", "The part whose weights are copied.", True, 128),
+        Param("node", "string", "The part that receives them.", True, 128),
+        Param("axis", "number", "Optional: the mirror line's x, 0 by default.", False),
+        IN_SET,
+    ),
+    own_state=True,
+)
+def toonity_weights_mirror(_doc, node: str, axis=None, set=None, **source) -> dict:
+    return service.edit("weights_mirror", node=node, axis=axis, set=set, **{"from": source["from"]})
+
+
 SHAPE_LAYER = Param("node", "string", "The shape layer's node name.", True, 128)
 PRIM_ID = Param("id", "string", "The shape's id within its layer.", True, 64)
 PRIM = (
