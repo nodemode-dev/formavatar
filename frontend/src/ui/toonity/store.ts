@@ -33,7 +33,7 @@ export interface Bone {
   region?: Region;
   limit?: [number, number];
 }
-export interface Binding { node: string; mode: string; bones: string[]; points?: number[]; at?: number; smooth?: boolean }
+export interface Binding { node: string; mode: string; bones: string[]; points?: number[]; at?: number; smooth?: boolean; weights?: number[] }
 export interface Action { name: string; relative?: boolean; timeline?: { length?: number; lanes?: Lane[]; exposures?: Exposure[] } }
 export interface Driver { bone: string; action: string; source?: string; lo: number; hi: number; ring?: boolean }
 export interface Insert { action: string; at: number }
