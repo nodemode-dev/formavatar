@@ -855,6 +855,19 @@ def toonity_switch_bake_voice(_doc, node: str, take: str, threshold: float | Non
     return service.switch_bake_voice(node, take, drawings["open"], drawings["closed"], 0.08 if threshold is None else threshold, frame or 0)
 
 
+@command(
+    "toonity.graph_get",
+    "Rig Graph",
+    "The puppet as a graph, as the node view draws it: parts, bones, IK chains, springs, actions, controllers and deformers as nodes in five columns, and what joins them as wires (parent, layer, up, binds, ik, spring, drives, poses, bends).",
+    read_only=True,
+    own_state=True,
+)
+def toonity_graph_get(_doc) -> dict:
+    from app.toonity import graph
+
+    return graph.build(service.doc())
+
+
 CONTROLLER = Param("name", "string", "The controller's name.", True, 128)
 DEFORMER = Param("name", "string", "The curve deformer's name.", True, 128)
 
