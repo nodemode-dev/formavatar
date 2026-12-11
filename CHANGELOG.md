@@ -2,6 +2,27 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.17.0
+
+The foundation of Toonity, a fifth workspace for cut-out puppet rigging and animation, and Rig Again now keeps your clips.
+
+For the person using it:
+
+- A Toonity workspace (Alt+5) with a Toonity panel and a green Stage outline. Make Toonity Character adds the Toonity rig to a character as one undo step; it rides inside the `.clm`, so the character still opens everywhere else.
+- Toonity projects: Save as .ftoon and Open .ftoon. A `.ftoon` holds the character with its rig and the scene it stands in.
+- A Toonity pose set by an agent shows on the Stage, in a PNG still and in an exported web page, the same in all three. Clear the Pose lets go of it.
+- Rig Again rebuilds the character in the same tab and keeps its clips, as the wiki always said. A notice names how many clips were kept and any lane the new rig could not play.
+
+For developers:
+
+- catchlight 0.11.0, pinned exactly, for the seven crates and the player. The three sample characters are unchanged; fresh rigs use the standard control names, which FormAvatar already maps.
+- `native/toonity-core`, Toonity's solver, with no character runtime in it: `Rig`, `Pose` and `solve(rig, pose, time)`.
+- `native/favatar-catchlight`, the one crate that calls into catchlight: it turns the solver's answer into scratch transforms and deforms, turning nodes about their pivots, and carries the `nodemode.toonity` extension (version 1).
+- `native/player-wasm`, built as `@formavatar/player`: catchlight's web player (git, commit d6aab4a) with a `ToonityStage` over the same puppet. The window, the exported web pages and the offline demos use it, and its built output is committed, so building FormAvatar needs no wasm toolchain. `./formavatar build-player` rebuilds it.
+- The character module has 50 methods, with `carry_clips` and `toonity_apply`, `toonity_clear`, `toonity_mark`, `toonity_state` and `toonity_local`; `capabilities()` gains `toonity`.
+- Seven commands: `toonity.state`, `apply`, `clear`, `mark`, `debug_turn`, `ftoon_open` and `ftoon_save`, with the `.ftoon` paths held to an agent's granted folders.
+- `AGENTS.md` and `CLAUDE.md` record the owner's ruling that Vitruvian Bones and Liquid Shapes keep their names.
+
 ## 0.16.0
 
 The FormAI suite release: Grok as the fifth agent, Install buttons, safer agent starts on Windows, the interface size, the family's 26 themes, and the AppImage on Wayland and in the applications menu.
