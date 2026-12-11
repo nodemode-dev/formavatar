@@ -551,7 +551,7 @@ def toonity_limit_set(_doc, node: str, min: float | None = None, max: float | No
     "toonity.tip_set",
     "Limb Tip",
     "Mark where a puppet node's limb ends in the rest pose, such as a forearm's wrist, so colliders can stop it. One undo step.",
-    params=(RIG_NODE, Param("at", "array", "The tip, " + POINT + ".", False), Param("clear", "boolean", "Optional: take the tip away.", False)),
+    params=(RIG_NODE, Param("at", "array", "Optional: the tip, " + POINT + ". Left out, the point of the part's art farthest from its pivot.", False), Param("clear", "boolean", "Optional: take the tip away.", False)),
     own_state=True,
 )
 def toonity_tip_set(_doc, node: str, at: list | None = None, clear: bool | None = None) -> dict:
@@ -561,7 +561,7 @@ def toonity_tip_set(_doc, node: str, at: list | None = None, clear: bool | None 
 @command(
     "toonity.collider_set",
     "Collider",
-    "Hang an elliptic collider on a puppet node, such as the head or torso, in the rest pose; it moves with the node. A limb with a tip, and every bone, stops where it first touches a collider, unless it already overlaps that collider at rest. Left-out values keep the node's collider. One undo step.",
+    "Hang an elliptic collider on a puppet node, such as the head or torso, in the rest pose; it moves with the node. A limb with a tip, and every bone, stops where it first touches a collider, except where it already overlaps that collider at rest. Left-out values keep the node's collider or, for a new one, fit the part's art. One undo step.",
     params=(
         RIG_NODE,
         Param("center", "array", "The centre, " + POINT + ".", False),
