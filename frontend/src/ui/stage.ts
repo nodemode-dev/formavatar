@@ -172,6 +172,24 @@ export class Stage {
     }
   }
 
+  /** A point under the pointer in world units (Y up), for the Toonity tools. */
+  worldPoint(clientX: number, clientY: number): [number, number] | null {
+    return this.toWorld(clientX, clientY);
+  }
+
+  /** Where a world point is drawn, in pixels from the Stage's top left, for the Toonity overlay. */
+  overlayPoint(world: [number, number]): [number, number] | null {
+    const s = this.scale();
+    if (!s) return null;
+    const root = this.root.getBoundingClientRect();
+    return [s.box.left - root.left + s.w / 2 + (world[0] - s.cam.center[0]) * s.k, s.box.top - root.top + s.h / 2 - (world[1] - s.cam.center[1]) * s.k];
+  }
+
+  /** Each Toonity rig node's pivot after the last frame shown, in world units, in rig order. */
+  toonityPivots(): Array<[number, number]> {
+    return this.player?.toonity && this.toonityDoc ? this.player.toonityPivots() : [];
+  }
+
   /** Toonity playback in the page: show the kept document at a frame with no round trip to the engine. */
   toonityFrame(frame: number): boolean {
     const player = this.player;
