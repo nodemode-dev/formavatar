@@ -2,6 +2,19 @@
 
 Toonity is FormAvatar's fifth workspace: cut-out puppet rigging and animation. A layered character is rigged as a puppet (hierarchy, pivots, bones, Intelligent Bones, Vitruvian Bones, Liquid Shapes, IK, deformers and controllers), animated in scenes with a camera, and saved as a Toonity project (`.ftoon`). It arrives over several versions; this page says what each one adds.
 
+## 0.23.0 · IK and springs
+
+Pose a limb by where its end should be, keep feet planted, and let hair swing on its own.
+
+- **IK chains** (IK and Springs panel, I): IK from Selected Bone makes a chain of a bone and the one it hangs from, such as a thigh and shin. Drag the ring at the chain's end with the IK tool: in Animate mode this keys the target, in Rig mode it moves the rest target. Two-bone chains bend the way Flip Bend says; longer chains (`toonity.ik_add` with more bones) are solved by FABRIK, and a one-bone chain points at its target. Joint limits still apply.
+- **Planted feet**: key a foot's target at the same point where it lands and where it lifts, and it stays put however the hips move. `keep` on `toonity.ik_add` keeps a foot bone level while the knee bends.
+- **Nail** (N, or the panel): hold a chain's end where it is now, whatever is keyed, until freed. The ring fills in when nailed.
+- **IK weight**: `toonity.ik_weight_set` keys how much a chain follows its target, to blend between keyed and IK posing.
+- **Springs**: Set Spring gives the selected bone a spring, so it swings after whatever it hangs from, as hair and ears do. Stiffness is how fast it catches up, damping how quickly the swing dies. A spring looks back two seconds, so scrubbing and playing show the same frame.
+- **Posed Bones** (`toonity.pose_get`) reads where every bone and IK end is at a frame.
+
+Not in 0.23.0 from the plan: independent angle, squash and stretch, control bones with factor and delay, two-point stretch, gates, follow path, animated parenting and the hold tool. Documents with IK or springs are format 6, which 0.22.0 declines.
+
 ## 0.22.0 · painted weights
 
 Paint how much each bone moves each point of a part.
@@ -125,6 +138,8 @@ Try it on Lan: open her from Home, press Alt+5, and ask an agent to run `toonity
 | `toonity.switch_make`, `switch_set`, `key_switch`, `switch_bake_voice` | Switches, and a voice take baked into a mouth switch |
 | `toonity.shape_add`, `shape_prim_add`, `shape_prim_set`, `shape_prim_remove`, `shape_style_set`, `key_shape` | Liquid Shapes layers, their shapes and fill, and shape keys |
 | `toonity.weights_auto`, `weights_get`, `weights_set`, `weights_brush`, `weights_normalize`, `weights_mirror` | Painted weights: start, read, set, brush, normalize and mirror |
+| `toonity.ik_add`, `ik_remove`, `ik_set`, `ik_target_set`, `ik_weight_set`, `nail`, `unnail` | IK chains, their targets, weight and nails |
+| `toonity.spring_set`, `pose_get` | Springs on bones; where every bone and IK end is at a frame |
 
 Points are `[x, y]` in world units, Y up, as on the Stage. Angles in commands are degrees.
 
@@ -144,4 +159,4 @@ A zip, saved atomically:
 
 ## What comes next
 
-IK and constraints, deformers and pose controllers, the rig graph, scenes and the camera, standard skeletons, and finally bake, glTF export and Toonity 1.0.
+The rest of the constraints, deformers and pose controllers, the rig graph, scenes and the camera, standard skeletons, and finally bake, glTF export and Toonity 1.0.
