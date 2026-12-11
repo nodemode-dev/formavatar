@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The Home side panel names FormAvatar by nodemode.ai · 0.16.0 (src/ui/home.ts, src/styles/home.css)
+
+The side panel opens with FormDeck's header (`fd-home-brand`): the app's tile at 26 px, FormAvatar, and "by nodemode.ai" in the muted colour, 36 px tall with 14 px below, as FormDeck measures it; the name is the token size nearest FormDeck's 15 px (`--fs-14`). Its classes are `ui-home-nav-brand` and `ui-home-nav-mark`, because `ui-home-brand` is already the Start page's large header. The words stay on one line and the second part shortens with an ellipsis in a narrow panel. Help, About FormAvatar already shows the version from `version.ts`.
+
 ## Interface size in Preferences and View · 0.16.0 (src/ui/ui-scale.ts, src/ui/interface-size.ts, src/ui/preferences.ts, src/ui/menu.ts, src/main.ts)
 
 `ui-scale.ts` is the family's file, copied unchanged; `bootScale()` runs first in `main.ts`, before the window claims its key, and in the desktop app does nothing because the shell has already zoomed the page. Preferences, Appearance has Interface size: the family's presets (75, 90, 100, 110, 125, 150%) as one segmented row and a custom value from 50 to 200%, painted in place from the saved scale. View ends with Interface Zoom In, Interface Zoom Out and Interface Actual Size (10% steps), which the palette and the macOS menu bar take from the same table. They have no keys: Mod+=, Mod+- and Mod+0 (and Mod+1) already zoom and fit the Stage, as in FormVis, so the interface size keeps to the menu, the palette and Preferences, and the titles say Interface so the two zooms are not confused. This window had no interface size before, so there is no older value to carry over.

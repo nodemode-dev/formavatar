@@ -22,6 +22,7 @@ const NAV_ITEM = (page: Page, glyph: string, label: string, count = ''): string 
 
 const HOME = `<section class="ui-home" aria-label="Home">
 <nav class="ui-home-nav" aria-label="Home">
+<div class="ui-home-nav-brand"><img class="ui-home-nav-mark" src="/brand/formavatar-icon.png" width="26" height="26" alt="" decoding="async">FormAvatar <span translate="no">by nodemode.ai</span></div>
 ${NAV_ITEM('start', 'home', 'Start')}
 ${NAV_ITEM('recent', 'recent', 'Recent avatars', 'recent')}
 ${NAV_ITEM('characters', 'character', 'Characters', 'characters')}
