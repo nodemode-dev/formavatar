@@ -2,21 +2,21 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
-## An agent reaches .ftoon files through the same folder grants as .fav · 0.16.0 (automation/granted.py)
+## An agent reaches .ftoon files through the same folder grants as .fav · 0.17.0 (automation/granted.py)
 
 Every command with a `path` must say in `granted.PATHS` whether the path is read or written, so an outside agent over MCP is held to the folders the person granted; the engine's own test of that rule caught the two `.ftoon` commands before this entry. `toonity.ftoon_open` reads and `toonity.ftoon_save` writes, as `project.open` and `project.save` do, and an `.ftoon` an agent opened counts among the files it opened (`OPENS`), so saving it back in place is the same decision as for a `.fav`.
 
-## .ftoon, Toonity's project: a zip of project.json, characters/ and scene.json, saved atomically · 0.16.0 (project/toonity.py)
+## .ftoon, Toonity's project: a zip of project.json, characters/ and scene.json, saved atomically · 0.17.0 (project/toonity.py)
 
 A Toonity project holds what one character cannot: later, several characters, Liquid Shapes, plates, a camera and a shared timeline. The rig itself rides in each character's `nodemode.toonity` extension, so a `.ftoon` never repeats it. Version 1 is a zip with `project.json` (`format` `ai.nodemode.formavatar.toonity`, `version` 1, the app version, the name, created and saved times, and `characters`, each an id, a name, its member `characters/<id>.clm` and its rig source), the characters embedded uncompressed as `.fav` embeds its one, and `scene.json` (`characters` placed with x, y and depth, and empty `shapes`, `plates` and `camera` for the phases that fill them). It is written to a `.part` file beside the target and moved over it with `os.replace`, as `.fav` is, so a failed save never leaves half a project; an existing file that is not the open project is not replaced.
 
 Saving marks the character with the extension first (`toonity_mark`, one undo step when it was missing, then saved), because a character in a Toonity project is a Toonity character. Opening checks the format and version, refuses a project of more than one character with a sentence that a later FormAvatar opens scenes (this one writes one), checks the member name against the id it claims, bounds the archive (1 GB), the character (the character service's limit) and each JSON member (16 MB) before reading them, and opens the character in a tab whose project is the `.ftoon`. The scene read is kept with the tab and written back on the next save, so Phase 0 loses nothing a later phase put there. Recents and the library stay `.fav`-only until Phase 1 adds `.ftoon` to Home.
 
-## A web page export carries @formavatar/player · 0.16.0 (export/files.py, data/embed/index.html)
+## A web page export carries @formavatar/player · 0.17.0 (export/files.py, data/embed/index.html)
 
 When the tab holds a Toonity pose, the page carries it inline as `TOONITY` (rig, pose and time, with `</` escaped so a node id cannot close the script) and lays it on the player before the first frame, so the exported page shows what the Stage shows. `player_dir` looks for `player_bg.wasm`, the name FormAvatar's player is built under, in the packed window, the built window and, in a checkout, `native/player-wasm/npm` itself (committed, so a checkout can export before `./formavatar build`). The page imports `./player/dist/wasm/player.js`. The copied files and their licences are the same set as before.
 
-## The engine holds each tab's Toonity rig, pose and time, and says when they change · 0.16.0 (toonity/service.py)
+## The engine holds each tab's Toonity rig, pose and time, and says when they change · 0.17.0 (toonity/service.py)
 
 The native module lays Toonity's pose on the engine's puppet, but the Stage and a web page run their own player in the browser, so the engine also keeps what it was asked to pose (the rig, the pose and the time, as JSON) for each tab, and publishes a `toonity` event with it on every apply, clear and mark. A window or page that hears it solves the same rig and pose with the same adapter compiled to WebAssembly, so the three agree. The record is keyed by tab and checked against the tab's character object, so a character swapped in by Rig Again, or a tab reused after a close, never inherits another character's pose.
 

@@ -29,7 +29,7 @@ FormAvatar's character runtime is catchlight (https://github.com/hyperlogue/catc
 
 | Work | Licence | Where |
 | --- | --- | --- |
-| catchlight-core 0.11.0 (0.8.0 until FormAvatar 0.16.0) | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: the character model, its file format, posing and saving |
+| catchlight-core 0.11.0 (0.8.0 until FormAvatar 0.17.0) | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: the character model, its file format, posing and saving |
 | catchlight-extension-humanoid 0.11.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: standard controls |
 | catchlight-extension-expressions 0.11.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: expressions, visemes, the standard viseme set and lip sync from sound (Bake) |
 | catchlight-extension-animations 0.11.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: animation clips, edited and sampled for the timeline |
@@ -44,7 +44,7 @@ FormAvatar's character runtime is catchlight (https://github.com/hyperlogue/catc
 | inochi2d, nijilive, inox2d (through catchlight) | BSD-2-Clause | texts in `LICENSES/catchlight-THIRD-PARTY-NOTICES.txt` |
 | inmath (through catchlight) | MIT | text in `LICENSES/catchlight-THIRD-PARTY-NOTICES.txt` |
 | pyo3 0.29.3 | MIT OR Apache-2.0 | `native/favatar-core/Cargo.toml`: the Python binding |
-| The crates these pull in (glam, ciborium, serde, png, fdeflate, smallvec, bytemuck and others, exact versions in `native/favatar-core/Cargo.lock`) | permissive only, 84 crates (from 0.3.0 also allocator-api2, equivalent, foldhash, hashbrown and robust; from 0.9.0, 182 with wgpu's, adding ISC, BSD-3-Clause OR Apache-2.0 and Unlicense OR MIT; from 0.16.0, 181 on catchlight 0.11.0, which drops wgpu-profiler and adds no licence): MIT OR Apache-2.0 for most, the others MIT, Apache-2.0, Zlib, Unicode-3.0, Apache-2.0 WITH LLVM-exception, ISC, or a choice that includes MIT or Apache-2.0; none GPL, MPL or unlicensed (read from `cargo metadata` at this version) | linked into the native module |
+| The crates these pull in (glam, ciborium, serde, png, fdeflate, smallvec, bytemuck and others, exact versions in `native/favatar-core/Cargo.lock`) | permissive only, 84 crates (from 0.3.0 also allocator-api2, equivalent, foldhash, hashbrown and robust; from 0.9.0, 182 with wgpu's, adding ISC, BSD-3-Clause OR Apache-2.0 and Unlicense OR MIT; from 0.17.0, 181 on catchlight 0.11.0, which drops wgpu-profiler and adds no licence): MIT OR Apache-2.0 for most, the others MIT, Apache-2.0, Zlib, Unicode-3.0, Apache-2.0 WITH LLVM-exception, ISC, or a choice that includes MIT or Apache-2.0; none GPL, MPL or unlicensed (read from `cargo metadata` at this version) | linked into the native module |
 
 ### Characters
 

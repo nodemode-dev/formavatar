@@ -2,7 +2,7 @@
 
 Toonity is FormAvatar's fifth workspace: cut-out puppet rigging and animation. A layered character is rigged as a puppet (hierarchy, pivots, bones, Intelligent Bones, Vitruvian Bones, Liquid Shapes, IK, deformers and controllers), animated in scenes with a camera, and saved as a Toonity project (`.ftoon`). It arrives over several versions; this page says what each one adds.
 
-## 0.16.0 · the foundation
+## 0.17.0 · the foundation
 
 What you can do:
 
@@ -44,7 +44,7 @@ A zip, saved atomically:
 | `characters/<id>.clm` | Each character, with its `nodemode.toonity` extension |
 | `scene.json` | Where each character stands, and the shapes, plates and camera later versions fill |
 
-0.16.0 writes and reads projects of one character. Scenes of several come with the Scene phase.
+0.17.0 writes and reads projects of one character. Scenes of several come with the Scene phase.
 
 ## What comes next
 

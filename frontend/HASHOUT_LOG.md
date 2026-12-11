@@ -2,19 +2,19 @@
 
 Why the window is the way it is. Newest entry first.
 
-## Toonity is the fifth workspace, on Alt+5 · 0.16.0 (src/ui/panel-dock.ts, src/ui/keymap.ts, src/ui/menu.ts, src/main.ts)
+## Toonity is the fifth workspace, on Alt+5 · 0.17.0 (src/ui/panel-dock.ts, src/ui/keymap.ts, src/ui/menu.ts, src/main.ts)
 
 A workspace is a named dock layout, so Toonity is one more entry in `WORKSPACES`: Layers on the left, the Stage in the middle, the Toonity panel over Properties on the right and the Timeline below. The character head's switch, the `workspace.toonity` window command and the Window menu entry come from that entry as the other four do; Alt+5 joins Alt+1 to Alt+4 in the default keys. The dock now also dispatches a `dock-workspace` event with the workspace's name on its element after every layout change, beside the single `onWorkspace` callback the character head already holds, so the overlay can follow the workspace without taking that callback over. Layouts people saved for the four workspaces are untouched; Toonity starts from its own default and is saved like the rest.
 
-## The Toonity panel and the Stage overlay live in src/ui/toonity/ · 0.16.0 (src/ui/toonity/overlay.ts, src/ui/toonity/panel.ts, src/styles/toonity.css, index.html)
+## The Toonity panel and the Stage overlay live in src/ui/toonity/ · 0.17.0 (src/ui/toonity/overlay.ts, src/ui/toonity/panel.ts, src/styles/toonity.css, index.html)
 
 Toonity's window code gets its own folder so the phases that follow (Puppet panel, bones, Intelligent Bones, Vitruvian Bones, Liquid Shapes, the rig graph) add files there rather than growing the Avatar panels. Two pieces for now. The overlay is one `div` laid over the Stage, made once when the character view is built and inserted before the Stage's toolbar so the tools stay on top by document order (no z-index), with an empty SVG for the handles later phases draw. It is shown only in the Toonity workspace, by toggling `hidden`, and its inset outline says the mode: red for Rig and green for Animate, the colours Harmony's two transform tools use, from the theme's `--danger` and `--ok`, so both light and dark themes recolour it. Phase 0 is always Animate. The panel says whether the character carries the `nodemode.toonity` extension and which nodes a pose holds, and offers Make Toonity Character, Clear the Pose and the `.ftoon` open and save through the usual file pickers. It is built once and updated with `setText` and `setDisabled` from the engine's `toonity` events and a `toonity.state` read when shown, a character opens, closes or steps back, so nothing in it is rebuilt.
 
-## The Stage shows the engine's Toonity pose · 0.16.0 (src/ui/stage.ts)
+## The Stage shows the engine's Toonity pose · 0.17.0 (src/ui/stage.ts)
 
 The engine publishes a `toonity` event with the rig, pose and time whenever an apply, clear or mark changes them. The Stage lays the same pose on its player with `toonityApply`, or lets go with `toonityClear` when the event carries none, and on every load it reads `toonity.state` after the params and controls, so a reloaded Stage (an undo, a switch of tab) shows the pose too. Solving happens in the page with the same solver the engine runs, so nothing but the rig and pose cross the socket. A pose the player cannot read puts a sentence in the Stage's note rather than throwing. Only the drawing changes: no element is added, moved or rebuilt.
 
-## The window plays characters with @formavatar/player · 0.16.0 (package.json, vite.config.ts, src/io/runtime.ts, src/io/thumbnails.ts, src/ui/stage.ts, src/ui/voice-panel.ts)
+## The window plays characters with @formavatar/player · 0.17.0 (package.json, vite.config.ts, src/io/runtime.ts, src/io/thumbnails.ts, src/ui/stage.ts, src/ui/voice-panel.ts)
 
 `@catchlight/player` gives way to `@formavatar/player`, linked from `native/player-wasm/npm` with a `file:` dependency, so npm installs it from the repository with no registry and the lock records it as a link. It is catchlight's player with the same API, so the four files that import it change only the package name; what it adds is Toonity on `Player`. The `formavatar-embed-player` step copies it beside the build for web page export as before, from the new folder. The module's files are named `player.js` and `player_bg.wasm`.
 
