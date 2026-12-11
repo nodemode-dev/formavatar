@@ -72,9 +72,13 @@ pub(crate) fn interp(args: &Value) -> PyResult<Interp> {
         None | Some("linear") => Ok(Interp::Linear),
         Some("step") => Ok(Interp::Step),
         Some("ease") => Ok(Interp::Ease),
+        Some("ease_in") => Ok(Interp::EaseIn),
+        Some("ease_out") => Ok(Interp::EaseOut),
+        Some("bounce") => Ok(Interp::Bounce),
+        Some("elastic") => Ok(Interp::Elastic),
         Some(other) => Err(refused(
             "bad_interp",
-            format!("{other} is not linear, step or ease"),
+            format!("{other} is not linear, step, ease, ease_in, ease_out, bounce or elastic"),
         )),
     }
 }
