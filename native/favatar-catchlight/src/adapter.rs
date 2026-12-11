@@ -135,7 +135,12 @@ fn place(
         translation: Some(Vec3::new(parts.x, parts.y, local.w_axis.z)),
         rotation: Some(Vec3::new(rx, ry, parts.angle)),
         scale: Some(Vec2::new(parts.sx, parts.sy)),
-        z_order: (t.z != 0.0).then_some(rest_z + t.z),
+        z_order: match t.z_like.as_deref().and_then(|n| NodeId::new(n).ok()) {
+            Some(like) => {
+                Some(model.node(&like).map_or(rest_z, |m| m.properties.z_order) + t.z + 1e-3)
+            }
+            None => (t.z != 0.0).then_some(rest_z + t.z),
+        },
         opacity: carries_opacity(model, id).map(|o| o * t.opacity.clamp(0.0, 1.0)),
     };
     let placed = Transform {
@@ -236,7 +241,10 @@ pub fn apply(model: &Model, puppet: &mut Puppet, out: &Output) -> Applied {
             actual: HashMap::new(),
         };
         for (_, id, idx, t) in &found {
-            let still = t.matrix.is_identity(1e-6) && t.z == 0.0 && !frames.has_moved_ancestor(id);
+            let still = t.matrix.is_identity(1e-6)
+                && t.z == 0.0
+                && t.z_like.is_none()
+                && !frames.has_moved_ancestor(id);
             if still && t.opacity >= 1.0 {
                 continue;
             }
