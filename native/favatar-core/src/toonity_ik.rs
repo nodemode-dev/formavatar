@@ -1,4 +1,6 @@
 use catchlight_core::Model;
+use favatar_catchlight::toonity_core::actions::sample;
+use favatar_catchlight::toonity_core::deformers::lane_id as point_lane;
 use favatar_catchlight::toonity_core::ik::{Ik, Spring, lane_id};
 use favatar_catchlight::toonity_core::{Channel, Doc, Worlds, solve_posed};
 use pyo3::PyResult;
@@ -152,7 +154,24 @@ pub fn edit(model: &Model, doc: &mut Doc, op: &str, args: &Value) -> PyResult<Va
                     json!({"name": ik.name, "end": end, "nailed": ik.nailed})
                 })
                 .collect();
-            Ok(json!({"frame": at, "bones": bones, "iks": iks}))
+            let sampled = sample(doc, at);
+            let curves: Vec<Value> = doc
+                .deformers
+                .iter()
+                .map(|d| {
+                    let pts: Vec<[f32; 2]> = d
+                        .points
+                        .iter()
+                        .enumerate()
+                        .map(|(i, p)| {
+                            let xf = sampled.xf(&point_lane(&d.name, i));
+                            [p[0] + xf.x, p[1] + xf.y]
+                        })
+                        .collect();
+                    json!({"name": d.name, "node": d.node, "points": pts})
+                })
+                .collect();
+            Ok(json!({"frame": at, "bones": bones, "iks": iks, "curves": curves}))
         }
         "spring_set" => {
             let bone = text(args, "bone")?.to_string();
