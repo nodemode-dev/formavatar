@@ -1,0 +1,48 @@
+[package]
+name = "formavatar-player-wasm"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.98"
+license = "Apache-2.0"
+description = "FormAvatar's web player: catchlight's player with Toonity's solver and adapter in it, built as @formavatar/player"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+catchlight-core = "=0.11.0"
+catchlight-player = { git = "https://github.com/hyperlogue/catchlight", rev = "d6aab4a4d6c6b1488ed8b59954f2b5dd59b3efd2" }
+catchlight-player-wasm = { git = "https://github.com/hyperlogue/catchlight", rev = "d6aab4a4d6c6b1488ed8b59954f2b5dd59b3efd2" }
+favatar-catchlight = { path = "../favatar-catchlight" }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "=0.2.130"
+
+[patch.crates-io]
+catchlight-core = { git = "https://github.com/hyperlogue/catchlight", rev = "d6aab4a4d6c6b1488ed8b59954f2b5dd59b3efd2" }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+dbg_macro = "deny"
+todo = "deny"
+
+[profile.wasm-release]
+inherits = "release"
+opt-level = "z"
+lto = "thin"
+codegen-units = 1
+
+[profile.wasm-release.package.catchlight-core]
+opt-level = 3
+
+[profile.wasm-release.package.ciborium]
+opt-level = 3
+
+[profile.wasm-release.package.fdeflate]
+opt-level = 3
