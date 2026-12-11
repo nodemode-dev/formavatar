@@ -93,7 +93,11 @@ def web(path: str | None = None, clip: str | None = None, voice: bool = True) ->
                 sound = "./voice.wav"
         page = TEMPLATE.read_text(encoding="utf-8")
         posed = toonity.held()
-        pose = json.dumps({"rig": posed["rig"], "pose": posed["pose"], "time": posed["time"]} if posed else None).replace("</", "<\\/")
+        puppet = toonity.doc()
+        carried = {"rig": posed["rig"], "pose": posed["pose"], "time": posed["time"]} if posed else {}
+        if puppet.get("rig", {}).get("nodes"):
+            carried.update(doc=puppet, frame=toonity.view()["frame"])
+        pose = json.dumps(carried or None).replace("</", "<\\/")
         page = page.replace("__TITLE__", html.escape(_name())).replace("__CLIP__", json.dumps(clip)).replace("__VOICE__", json.dumps(sound)).replace("__TOONITY__", pose)
         (part / "index.html").write_text(page, encoding="utf-8")
         os.replace(part, out)

@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A web page export plays the puppet's timeline · 0.18.0 (export/files.py, data/embed/index.html)
+
+When the character has a Toonity rig, the page carries the document and the current frame inline, beside any agent pose, with `</` escaped as before. The page keeps the document in its player, shows the frame first, and when the timeline has keys plays it on a loop at its own frame rate from the page's clock, so the exported page moves as the Stage does. A character with no rig exports exactly as in 0.17.0.
+
 ## ftoon_new and ftoon_from_fav, and switch arguments that are not paths · 0.18.0 (project/toonity.py, cmd/commands/toonity.py, automation/granted.py)
 
 `ftoon_new` starts a project at a path that must not exist yet, from the open character, refusing when the tab is already a Toonity project (Save As copies one). `ftoon_from_fav` opens a `.fav` through the project service, as Open does, and saves it as a new `.ftoon`, leaving the `.fav` as it was. Both go through `save_path`, so both mark the character and write atomically, and both are in `granted.PATHS` (the `.fav` read, the `.ftoon` written).
