@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Small fixes met on the way · 0.16.0 (app/services/agent_programs.py, app/services/terminal.py, ../setup/agent_launch.py, the harness skill)
+
+A prompt sent to a Claude Code tab that was already running was typed as keystrokes with its line breaks as `\n`, so a prompt of several lines could be sent at its first line; it now arrives as one bracketed paste, then Enter, as a first prompt typed when the tab is ready does. A new shell tab was numbered by counting every shell-kind tab, Install tabs included, so the first terminal after an install was "Terminal 2"; only tabs named Terminal count now. The launcher's note to Claude Code and Codex still said the tools act on "the notes open in its window", the template's words from before 0.11.0; it says characters. The harness skill still described the MCP smoke script as adding and undoing a note and listed a `notes.json` in the data folder; it now says what the script does (open a sample, rename a part, undo, a second tab) and lists `library.json`, `preferences.json` and `agent-tabs/`.
+
 ## Install buttons run the maker's own install line in a terminal tab · 0.16.0 (app/services/agent_programs.py, app/routers/terminal.py)
 
 `POST /api/agents/install {kind, cols, rows}` (the window key, like every route that changes something; an agent's `/mcp` key cannot reach it) opens a shell tab titled "Install <Program>" in the home folder running `agent_lookup.install_argv(kind)`: the program's official line in PowerShell on Windows, an `.exe`, so cmd.exe reads none of it, and in the login shell elsewhere. The line is shown at the top of the tab (`$ <line>`) before the installer's own output. A kind with no line for this system is refused (404); a second click while an install of the same program runs returns that tab. When the tab ends, the finder's memory and the status cache are cleared, so the dock's next `agentStatus()` finds the new program and opens it (dock 2.3.0). Checked on Linux with a stand-in installer; the real install lines were not run here.

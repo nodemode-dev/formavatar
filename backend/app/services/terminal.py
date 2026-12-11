@@ -174,7 +174,7 @@ def open_session(cwd: str | None = None, cols: int = 100, rows: int = 30, title:
         raise FileNotFoundError(f"There is no folder {where}.")
     proc = _spawn(where, cols, rows, argv, env)
     sid = uuid.uuid4().hex[:12]
-    shells = sum(1 for s in SESSIONS.values() if s.kind == "shell")
+    shells = sum(1 for s in SESSIONS.values() if s.kind == "shell" and s.title.startswith("Terminal "))
     session = Session(sid, title or f"Terminal {shells + 1}", where, proc, kind, argv, env)
     session.cols, session.rows = max(MIN_COLS, cols), max(MIN_ROWS, rows)
     SESSIONS[sid] = session

@@ -39,7 +39,8 @@ Set them in the shell. A `backend/.env` file is read with `setdefault`, so a rea
 
 | File | Purpose |
 | --- | --- |
-| `notes.json` | The document: format `formavatar-notes`, its revision, the next id and the notes. Written whole and moved into place, so a crash never leaves half a file. |
+| `library.json`, `preferences.json` | Recent projects and Trash (`backend/app/library/`), and the preferences the engine keeps (`backend/app/prefs/`). The open characters live in memory and in the `.fav` projects the person saves. |
+| `agent-tabs/` | Mode 0700: a folder of its own for each Cursor, Antigravity and Grok tab, and `files/`, the private 0600 MCP connection and note files of Claude Code tabs and Chat, each removed when its tab closes or Chat stops. |
 | `agent.token` | The outside agents' key of this start, mode 0600; sent as the header `x-formavatar-token`, good for `/mcp` only. The window key is never written: the desktop shell reads it from the engine's stdout, and a browser window claims it once with the launcher's one-time code (`FORMAVATAR_WINDOW_CLAIM`, the `#claim=` in the address the launcher prints). |
 | `agent-output/` | The agent folder, mode 0700: one of the folders an outside agent's path arguments must stay in (`formavatar_folders`). |
 | `engine.lock` | The pid of the engine that holds the folder, so a second engine on the same folder refuses to start. |

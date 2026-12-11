@@ -103,7 +103,7 @@ def entry() -> dict:
 def note() -> str:
     skill = Path(agents.SOURCE) / SKILL / "SKILL.md"
     return (f"FormAvatar, the app on this computer, is attached as the MCP server {agents.SERVER}: its formavatar_* and cmd_* tools "
-            f"act on the notes open in its window, and the person answers in that window before a change is made. "
+            f"act on the characters open in its window, and the person answers in that window before a change is made. "
             f"Read {skill} before the first change; it routes to the right sub-skill for each task.")
 
 

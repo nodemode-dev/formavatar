@@ -1,6 +1,6 @@
 ---
 name: formavatar-harness
-description: "Use when asked to install, boot, verify, debug or extend the FormAvatar repository (the formavatar launcher, formavatar_engine.py, the engine and its native character module in native/favatar-core). Works on the checkout itself as a developer agent: the ./formavatar dispatcher and setup scripts, install-native and the pinned Rust, ports 6320, 6321 and 8420, the engine selfcheck, the health probe and MCP smoke scripts, the CLAUDE.md laws (hand-made single-region edits, zero DOM flash, tokens only, no emoji, HASHOUT logs, one commit identity), and the three places a feature is added: a command, a router and a pane. Not for adding or removing notes in a running FormAvatar through MCP; that is the formavatar-driving skill."
+description: "Use when asked to install, boot, verify, debug or extend the FormAvatar repository (the formavatar launcher, formavatar_engine.py, the engine and its native character module in native/favatar-core). Works on the checkout itself as a developer agent: the ./formavatar dispatcher and setup scripts, install-native and the pinned Rust, ports 6320, 6321 and 8420, the engine selfcheck, the health probe and MCP smoke scripts, the CLAUDE.md laws (hand-made single-region edits, zero DOM flash, tokens only, no emoji, HASHOUT logs, one commit identity), and the three places a feature is added: a command, a router and a pane. Not for working on characters in a running FormAvatar through MCP; that is the formavatar-driving skill."
 license: Apache-2.0
 metadata:
   product: FormAvatar
@@ -44,7 +44,7 @@ Run these from the repository root, in this order, and stop at the first failure
 2. `./formavatar version` prints the version from `frontend/src/version.ts`.
 3. `backend/venv/bin/python backend/formavatar_engine.py --selfcheck` prints one JSON object and exits 0 when the engine imports and its routers mount. On Windows the interpreter is `backend\venv\Scripts\python.exe`.
 4. `./formavatar` boots the engine on 127.0.0.1:8420 and the window on localhost:6320. `python3 skills/formavatar-harness/scripts/health_probe.py --wait 30` confirms the engine answers `GET /api/health`.
-5. `python3 skills/formavatar-harness/scripts/mcp_smoke.py --root .` starts the MCP server on stdio, adds a note, undoes it and exits 0.
+5. `python3 skills/formavatar-harness/scripts/mcp_smoke.py --root .` starts the MCP server on stdio, opens a sample character, renames a part, undoes it, opens a second character in a tab and switches back, and exits 0.
 
 ## Hard stops
 
@@ -66,7 +66,7 @@ Run them, do not read them into context. Both use the Python standard library on
 | Script | Purpose |
 | --- | --- |
 | `scripts/health_probe.py` | Polls the engine and window ports; exit 0 when `/api/health` answers, 1 with a hint when it does not. |
-| `scripts/mcp_smoke.py` | Starts `./formavatar mcp`, lists the tools, adds a note, undoes it and checks the document; exit 0 on success, 1 when a step fails, 2 when the launcher is not found. |
+| `scripts/mcp_smoke.py` | Starts `./formavatar mcp`, lists the tools, opens a sample character, renames a part, undoes it and checks the second tab; exit 0 on success, 1 when a step fails, 2 when the launcher is not found. |
 
 ## Reference
 
