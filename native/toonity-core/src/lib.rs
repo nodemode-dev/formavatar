@@ -21,4 +21,4 @@ pub use skin::{Binding, Mode, Skin, SkinBone};
 pub use solve::{NodeTransform, Output, solve, solve_at, solve_doc};
 pub use timeline::{Exposure, ExposureKey, FrameKey, Interp, Lane, Timeline};
 
-pub const FORMAT: u32 = 1;
+pub const FORMAT: u32 = 2;

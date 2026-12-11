@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 
-use crate::{FORMAT, Refused, Rig, Timeline};
+use crate::skin::check_all;
+use crate::{Binding, FORMAT, Refused, Rig, Skeleton, Timeline};
 
 pub const MAX_JSON: usize = 32 * 1024 * 1024;
 
@@ -13,6 +14,10 @@ pub struct Doc {
     pub rig: Rig,
     #[serde(default)]
     pub timeline: Timeline,
+    #[serde(default, skip_serializing_if = "Skeleton::is_empty")]
+    pub skeleton: Skeleton,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub bindings: Vec<Binding>,
 }
 
 const fn format_one() -> u32 {
@@ -25,6 +30,8 @@ impl Default for Doc {
             format: FORMAT,
             rig: Rig::default(),
             timeline: Timeline::default(),
+            skeleton: Skeleton::default(),
+            bindings: Vec::new(),
         }
     }
 }
@@ -50,12 +57,27 @@ impl Doc {
         Ok(doc)
     }
 
+    #[must_use]
+    pub fn needed_format(&self) -> u32 {
+        if self.skeleton.is_empty() && self.bindings.is_empty() {
+            1
+        } else {
+            2
+        }
+    }
+
     pub fn to_json(&self) -> Result<String, Refused> {
-        serde_json::to_string(self).map_err(|why| Refused::new("doc_unreadable", why.to_string()))
+        serde_json::to_string(&self.to_value()?)
+            .map_err(|why| Refused::new("doc_unreadable", why.to_string()))
     }
 
     pub fn to_value(&self) -> Result<serde_json::Value, Refused> {
-        serde_json::to_value(self).map_err(|why| Refused::new("doc_unreadable", why.to_string()))
+        let mut value = serde_json::to_value(self)
+            .map_err(|why| Refused::new("doc_unreadable", why.to_string()))?;
+        if let Some(map) = value.as_object_mut() {
+            map.insert("format".to_string(), self.needed_format().into());
+        }
+        Ok(value)
     }
 
     pub fn check(&self) -> Result<(), Refused> {
@@ -69,18 +91,62 @@ impl Doc {
             ));
         }
         self.rig.check()?;
-        self.timeline.check()
+        self.timeline.check()?;
+        self.skeleton.check()?;
+        for b in &self.skeleton.bones {
+            if self.rig.index(&b.bone).is_some() {
+                return Err(Refused::new(
+                    "duplicate_node",
+                    format!("{} names both a bone and a rig node", b.bone),
+                ));
+            }
+            if self.rig.index(&b.layer).is_none() {
+                return Err(Refused::new(
+                    "no_node",
+                    format!("{}'s layer {} is not in the rig", b.bone, b.layer),
+                ));
+            }
+        }
+        check_all(&self.bindings, &self.skeleton)?;
+        for b in &self.bindings {
+            if self.rig.index(&b.node).is_none() {
+                return Err(Refused::new(
+                    "no_node",
+                    format!("{} is bound but not in the rig", b.node),
+                ));
+            }
+        }
+        Ok(())
     }
 
     pub fn forget(&mut self, node: &str) -> Result<(), Refused> {
         self.rig.remove(node)?;
         self.timeline.forget(node);
+        self.bindings.retain(|b| b.node != node);
+        let gone: Vec<String> = self
+            .skeleton
+            .bones
+            .iter()
+            .filter(|b| b.layer == node)
+            .map(|b| b.bone.clone())
+            .collect();
+        for bone in gone {
+            self.forget_bone(&bone)?;
+        }
+        Ok(())
+    }
+
+    pub fn forget_bone(&mut self, bone: &str) -> Result<(), Refused> {
+        self.skeleton.remove(bone)?;
+        self.timeline.forget(bone);
+        self.bindings.retain(|b| !b.bones.iter().any(|x| x == bone));
         Ok(())
     }
 
     #[must_use]
     pub fn is_empty(&self) -> bool {
         self.rig.nodes.is_empty()
+            && self.skeleton.is_empty()
             && self.timeline.lanes.is_empty()
             && self.timeline.exposures.is_empty()
     }
