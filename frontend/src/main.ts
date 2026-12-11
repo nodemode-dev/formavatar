@@ -26,6 +26,7 @@ import './ui/toonity/shapes-panel';
 import './ui/toonity/weights-panel';
 import './ui/toonity/ik-panel';
 import './ui/toonity/controllers-panel';
+import './ui/toonity/rig-graph';
 import './ui/mouth-chart';
 import './ui/timeline';
 import './ui/tl-track';
