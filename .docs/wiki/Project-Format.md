@@ -1,6 +1,6 @@
 # Project Format
 
-A FormAvatar project is a `.fav` file: a zip, written by `backend/app/project/`.
+A FormAvatar project is a `.fav` file: a zip, written by `backend/app/project/`. A Toonity project is a `.ftoon` file, described on the [Toonity](Toonity) page.
 
 | Member | What it holds |
 | --- | --- |

@@ -6,7 +6,7 @@ The window is vanilla TypeScript and Vite with no framework (`frontend/src`). It
 
 - **Title bar:** the FormAvatar mark (it opens Home), the File, Edit, View, Character, Window and Commands menus, undo and redo, Search Commands (Mod+K), and on a Mac the global menu bar instead of the in-window one.
 - **Tabs:** one per open character, with its own undo; Mod+Alt+Left and Right move between them.
-- **Dock:** FormVFX's panel dock with four workspaces: Animate, Layers and Mesh, Character, Voice (Alt+1 to Alt+4). Panels move between columns, fold to icons, and keep their layout under `formavatar.dock`; Preferences, Window puts them back. On a short window the timeline takes at most 36% of the height.
+- **Dock:** FormVFX's panel dock with five workspaces: Animate, Layers and Mesh, Character, Voice and [Toonity](Toonity) (Alt+1 to Alt+5). Panels move between columns, fold to icons, and keep their layout under `formavatar.dock`; Preferences, Window puts them back. On a short window the timeline takes at most 36% of the height.
 - **Stage:** catchlight's web player (WebAssembly, WebGPU or WebGL2). It pans and zooms as FormVis's canvas does: wheel, trackpad pinch, touch, Space or H to pan, Mod+0 to fit, Mod+1 for 100%.
 - **Status bar:** the engine link, the undo count and the version.
 - **Home:** recent projects with pins and a Trash that never deletes a file, the demo characters, the agents and Preferences.

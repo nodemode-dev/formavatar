@@ -34,7 +34,7 @@ Mod is Cmd on a Mac and Ctrl elsewhere. Every key below can be changed: Help, Ke
 | Mod+Shift+H | Home |
 | Alt+Left | Back |
 | Mod+Alt+Left · Mod+Alt+Right | Previous · Next Character |
-| Alt+1 to Alt+4 | Animate · Layers and Mesh · Character · Voice |
+| Alt+1 to Alt+5 | Animate · Layers and Mesh · Character · Voice · Toonity |
 
 ## Timeline
 

@@ -5,6 +5,7 @@
 - [Characters and Rigging](Characters-and-Rigging)
 - [Posing and Animation](Posing-and-Animation)
 - [Voice](Voice)
+- [Toonity](Toonity)
 - [Export](Export)
 - [Agents](Agents)
 - [UI Shell](UI-Shell)
