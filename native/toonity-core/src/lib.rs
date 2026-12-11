@@ -4,6 +4,7 @@ pub mod hierarchy;
 pub mod pose;
 pub mod rig;
 pub mod solve;
+pub mod timeline;
 
 pub use affine::Affine;
 pub use error::Refused;
@@ -11,5 +12,6 @@ pub use hierarchy::{DrawingPivot, Kind, Worlds, Xf};
 pub use pose::{Channel, Key, Offsets, Pose, Track};
 pub use rig::{Rig, RigNode};
 pub use solve::{NodeTransform, Output, solve};
+pub use timeline::{Exposure, ExposureKey, FrameKey, Interp, Lane, Timeline};
 
 pub const FORMAT: u32 = 1;

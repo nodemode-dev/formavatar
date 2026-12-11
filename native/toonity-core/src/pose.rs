@@ -15,14 +15,55 @@ pub enum Channel {
     MoveY,
     ScaleX,
     ScaleY,
+    Skew,
+    Opacity,
+    Z,
 }
 
 impl Channel {
+    pub const ALL: [Self; 8] = [
+        Self::MoveX,
+        Self::MoveY,
+        Self::Angle,
+        Self::ScaleX,
+        Self::ScaleY,
+        Self::Skew,
+        Self::Opacity,
+        Self::Z,
+    ];
+
     #[must_use]
     pub const fn rest(self) -> f32 {
         match self {
-            Self::ScaleX | Self::ScaleY => 1.0,
-            Self::Angle | Self::MoveX | Self::MoveY => 0.0,
+            Self::ScaleX | Self::ScaleY | Self::Opacity => 1.0,
+            Self::Angle | Self::MoveX | Self::MoveY | Self::Skew | Self::Z => 0.0,
+        }
+    }
+
+    pub fn set(self, xf: &mut crate::Xf, value: f32) {
+        match self {
+            Self::MoveX => xf.x = value,
+            Self::MoveY => xf.y = value,
+            Self::Angle => xf.angle = value,
+            Self::ScaleX => xf.sx = value,
+            Self::ScaleY => xf.sy = value,
+            Self::Skew => xf.skew = value,
+            Self::Opacity => xf.opacity = value,
+            Self::Z => xf.z = value,
+        }
+    }
+
+    #[must_use]
+    pub const fn get(self, xf: &crate::Xf) -> f32 {
+        match self {
+            Self::MoveX => xf.x,
+            Self::MoveY => xf.y,
+            Self::Angle => xf.angle,
+            Self::ScaleX => xf.sx,
+            Self::ScaleY => xf.sy,
+            Self::Skew => xf.skew,
+            Self::Opacity => xf.opacity,
+            Self::Z => xf.z,
         }
     }
 }

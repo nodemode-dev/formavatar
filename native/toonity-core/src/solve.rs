@@ -30,6 +30,7 @@ impl NodeTransform {
             Channel::MoveY => self.translate[1] = value,
             Channel::ScaleX => self.scale[0] = value,
             Channel::ScaleY => self.scale[1] = value,
+            Channel::Skew | Channel::Opacity | Channel::Z => {}
         }
     }
 }

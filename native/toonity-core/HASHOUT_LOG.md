@@ -2,6 +2,12 @@
 
 Why Toonity's solver is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## The timeline: transform lanes and exposure lanes, keyed in frames · 0.18.0 (src/timeline.rs, src/pose.rs)
+
+A Toonity animation is keyed in whole frames at a frame rate (24 by default, 1 to 240), as a cut-out animator thinks, where a `Pose` from 0.17.0 is keyed in seconds for agents' one-off poses; both stay. A transform lane is one channel of one node: the five of 0.17.0 plus skew, opacity and a draw-order nudge (`Channel::ALL` lists them, `set` and `get` reach into an `Xf`). Each key says how it leaves for the next: linear, step (hold, the cut-out default for snappy timing) or ease (smoothstep). Before the first key a lane gives the first key's value and after the last the last's, so a single key holds a pose for the whole shot. An exposure lane picks which of a switch's drawings shows from each key on, with the first key's drawing before it, which is how a mouth or a hand is swapped.
+
+`set_key` and `set_exposure` replace a key on the same frame or insert in order, and stretch the timeline when a key lands past its end; `remove_key` drops a frame from one channel or all, and drops lanes left empty. Reading refuses lanes keyed out of order, a node with two lanes on one channel, more than 8,192 lanes or 200,000 keys, timelines over 100,000 frames, and numbers that are not finite, because the timeline arrives from files and agents.
+
 ## The hierarchy: parts, groups, pegs and switches, pivots on the art, world transforms with dirty flags · 0.18.0 (src/hierarchy.rs, src/rig.rs)
 
 A rig node now has a kind, a parent, a rest transform, and for a switch its drawings. Parts and groups name a node of the character; a peg is Toonity's own, a transform-only node with no art, the handle a master or a limb chain hangs from; a switch names the group whose drawings it exposes one at a time. Parenting is Toonity's, not the character's: a part keeps its place in the `.clm` tree and moves as the Toonity tree says, so a FormVis document's folders do not have to match the rig. `add`, `set_parent` and `remove` refuse cycles and unknown parents, and a removed node's children move up to its parent. `order` lists parents before children, and puts anything left over by a damaged file at the end rather than looping.
