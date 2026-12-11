@@ -16,6 +16,7 @@ mod toonity_bones;
 mod toonity_edit;
 mod toonity_sets;
 mod toonity_shapes;
+mod toonity_weights;
 mod voice;
 
 use catchlight_core::extension::{register, register_official};
