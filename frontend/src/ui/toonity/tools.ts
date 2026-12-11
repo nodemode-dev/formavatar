@@ -2,11 +2,14 @@ import { runCommand } from '../run';
 import type { Stage } from '../stage';
 import type { ToonityOverlay, ToonityTool } from './overlay';
 import { bindings, bones, current, isBone, listen, nodes, select, selection } from './store';
+import { brush, dotsFor, weightInfo } from './weights';
 
 export type Tool = ToonityTool | null;
 
 const SKETCH_STEP = 36;
 const SKETCH_MAX = 12;
+const WEIGHT_STEP = 6;
+const WEIGHT_MAX = 4096;
 
 interface ScreenBone {
   bone: string;
@@ -50,7 +53,8 @@ interface Drag {
   start: [number, number];
   startWorld: [number, number];
   pivotWorld: [number, number];
-  how: 'move' | 'turn' | 'turn-about' | 'bone' | 'sketch' | 'strength' | 'bone-turn' | 'bone-move';
+  how: 'move' | 'turn' | 'turn-about' | 'bone' | 'sketch' | 'strength' | 'bone-turn' | 'bone-move' | 'weight';
+  erase?: boolean;
   up?: string;
   trail?: Array<[number, number]>;
 }
@@ -97,6 +101,9 @@ export class ToonityTools {
     } else if (e.key === 's' || e.key === 'S') {
       e.preventDefault();
       this.setTool(e.shiftKey ? 'strength' : 'shape');
+    } else if ((e.key === 'w' || e.key === 'W') && e.shiftKey) {
+      e.preventDefault();
+      this.setTool('weight');
     } else if ((e.key === 'd' || e.key === 'D') && e.shiftKey) {
       e.preventDefault();
       this.setTool('intelligent');
@@ -206,6 +213,13 @@ export class ToonityTools {
     const chosen = selection();
     const strength = this.tool === 'strength';
     this.overlay.drawColliders(rig ? this.collidersOnScreen() : []);
+    const painted = rig && weightInfo()?.node === chosen ? dotsFor(brush.bone) : [];
+    this.overlay.drawWeights(
+      painted.flatMap((d) => {
+        const at = this.stage.overlayPoint(d.at);
+        return at ? [{ at, v: d.v }] : [];
+      }),
+    );
     this.overlay.drawBones(
       this.bonesOnScreen().map((b) => ({
         bone: b.bone,
@@ -253,6 +267,14 @@ export class ToonityTools {
     if (this.tool === 'shape') {
       e.preventDefault();
       this.dropShape(world, e.shiftKey);
+      return;
+    }
+    if (this.tool === 'weight') {
+      const node = selection();
+      if (!node || !weightInfo() || weightInfo()?.node !== node || !brush.bone) return;
+      e.preventDefault();
+      this.overlay.root.setPointerCapture(e.pointerId);
+      this.drag = { id: e.pointerId, node, start: at, startWorld: world, pivotWorld: world, how: 'weight', trail: [world], erase: e.shiftKey };
       return;
     }
     if (this.tool === 'bone' || this.tool === 'sketch' || this.tool === 'strength' || this.tool === 'bind') {
@@ -351,6 +373,13 @@ export class ToonityTools {
   private move(e: PointerEvent): void {
     const d = this.drag;
     if (!d || e.pointerId !== d.id) return;
+    if (d.how === 'weight' && d.trail) {
+      const world = this.stage.worldPoint(e.clientX, e.clientY);
+      const last = d.trail[d.trail.length - 1];
+      if (world && Math.hypot(world[0] - last[0], world[1] - last[1]) >= WEIGHT_STEP && d.trail.length < WEIGHT_MAX) d.trail.push(world);
+      this.overlay.sketch(d.trail.map((p) => this.stage.overlayPoint(p)).filter((p): p is [number, number] => !!p));
+      return;
+    }
     if (d.how === 'sketch' && d.trail) {
       const world = this.stage.worldPoint(e.clientX, e.clientY);
       const last = d.trail[d.trail.length - 1];
@@ -404,6 +433,12 @@ export class ToonityTools {
       if (!d.up && !layer) return true;
       const bone = freshName('bone', taken);
       void runCommand('toonity.bone_add', { bone, up: d.up, layer, head: d.startWorld, tail: world }).then(() => select(bone));
+      return true;
+    }
+    if (d.how === 'weight') {
+      const trail = d.trail ?? [];
+      const mode = d.erase ? 'subtract' : brush.mode;
+      void runCommand('toonity.weights_brush', { node: d.node, bone: brush.bone, stroke: trail, radius: brush.radius, strength: brush.strength, mode });
       return true;
     }
     if (d.how === 'sketch') {
