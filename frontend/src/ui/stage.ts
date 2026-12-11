@@ -23,7 +23,7 @@ const VIEW = `<div class="ui-stage" aria-label="Stage"><div class="ui-stage-canv
 interface ParamRow { id: string; default: number; value: number }
 interface ToonityAction { name: string; relative?: boolean; timeline?: { length?: number; fps?: number } }
 interface ToonityDoc { rig?: { nodes?: unknown[] }; timeline?: { fps?: number; lanes?: unknown[]; exposures?: unknown[] }; actions?: ToonityAction[]; inserts?: unknown[] }
-interface ToonityState { rig?: object | null; pose?: object | null; time?: number | null; doc?: ToonityDoc | null; frame?: number | null; action?: string | null }
+interface ToonityState { rig?: object | null; pose?: object | null; time?: number | null; doc?: ToonityDoc | null; frame?: number | null; action?: string | null; camera?: boolean }
 
 function previewing(doc: ToonityDoc, action: string | null | undefined): ToonityDoc {
   const found = action ? doc.actions?.find((a) => a.name === action) : undefined;
@@ -171,6 +171,7 @@ export class Stage {
           player.toonitySetDoc(text);
           this.toonityDoc = text;
         }
+        player.toonityCamera(!!state.camera);
         player.toonityShow(state.frame ?? 0, state.pose ?? undefined);
       } else if (state.rig && state.pose) {
         this.toonityDoc = '';
