@@ -846,3 +846,104 @@ def toonity_key_switch(_doc, node: str, shown: str, frame: int | None = None) ->
 )
 def toonity_switch_bake_voice(_doc, node: str, take: str, threshold: float | None = None, frame: int | None = None, **drawings) -> dict:
     return service.switch_bake_voice(node, take, drawings["open"], drawings["closed"], 0.08 if threshold is None else threshold, frame or 0)
+
+
+SHAPE_LAYER = Param("node", "string", "The shape layer's node name.", True, 128)
+PRIM_ID = Param("id", "string", "The shape's id within its layer.", True, 64)
+PRIM = (
+    "A shape: {id, kind: ellipse, rect or polygon, center: [x, y], size: [rx, ry] radii or half sizes, angle in degrees, "
+    "points: [[x, y], ...] for a polygon, op: union, subtract, intersect or blend, soft: how far a blend melts, in world units}"
+)
+COLOR = Param("color", "array", "The fill, [r, g, b] or [r, g, b, a], each 0 to 1.", True)
+
+
+@command(
+    "toonity.shape_add",
+    "Add a Liquid Shapes Layer",
+    "Add a Liquid Shapes layer: a flat filled part drawn from ellipses, rectangles and polygons combined by union, subtract, intersect or a soft blend, "
+    "with a rig node of its own so it can be parented, bound to bones and keyed. Its outline is rebuilt from the shapes every frame. One undo step.",
+    params=(
+        SHAPE_LAYER,
+        Param("prims", "array", "The shapes, first to last. " + PRIM + ".", True),
+        COLOR,
+        Param("z", "number", "Optional: draw depth, 0 back to 1 front.", False),
+        Param("parent", "string", "Optional: the rig node it follows.", False, 128),
+        Param("area", "array", "Optional: [left, bottom, right, top] the shapes may reach, in world units; worked out from the shapes when left out.", False),
+    ),
+    own_state=True,
+)
+def toonity_shape_add(_doc, node: str, prims: list, color: list, z=None, parent=None, area=None) -> dict:
+    return service.edit("shape_add", node=node, prims=prims, color=color, z=z, parent=parent, area=area)
+
+
+@command(
+    "toonity.shape_prim_add",
+    "Add a Shape",
+    "Add a shape to a Liquid Shapes layer, after the others. One undo step.",
+    params=(SHAPE_LAYER, Param("prim", "object", PRIM + ".", True)),
+    own_state=True,
+)
+def toonity_shape_prim_add(_doc, node: str, prim: dict) -> dict:
+    return service.edit("shape_prim_add", node=node, prim=prim)
+
+
+@command(
+    "toonity.shape_prim_set",
+    "Change a Shape",
+    "Change a shape's rest place, size, angle, how it combines or how soft its blend is. One undo step.",
+    params=(
+        SHAPE_LAYER,
+        PRIM_ID,
+        Param("center", "array", "Optional: [x, y].", False),
+        Param("size", "array", "Optional: [rx, ry].", False),
+        Param("angle", "number", "Optional: degrees, anticlockwise.", False),
+        Param("op", "string", "Optional: union, subtract, intersect or blend.", False, 16),
+        Param("soft", "number", "Optional: blend width in world units.", False),
+    ),
+    own_state=True,
+)
+def toonity_shape_prim_set(_doc, node: str, id: str, center=None, size=None, angle=None, op=None, soft=None) -> dict:
+    return service.edit("shape_prim_set", node=node, id=id, center=center, size=size, angle=angle, op=op, soft=soft)
+
+
+@command(
+    "toonity.shape_prim_remove",
+    "Remove a Shape",
+    "Remove a shape from its layer, with its keys. A layer keeps at least one. One undo step.",
+    params=(SHAPE_LAYER, PRIM_ID),
+    own_state=True,
+)
+def toonity_shape_prim_remove(_doc, node: str, id: str) -> dict:
+    return service.edit("shape_prim_remove", node=node, id=id)
+
+
+@command(
+    "toonity.shape_style_set",
+    "Shape Layer's Colour",
+    "Change a Liquid Shapes layer's fill. One undo step.",
+    params=(SHAPE_LAYER, COLOR),
+    own_state=True,
+)
+def toonity_shape_style_set(_doc, node: str, color: list) -> dict:
+    return service.edit("shape_style_set", node=node, color=color)
+
+
+@command(
+    "toonity.key_shape",
+    "Key a Shape",
+    "Key a shape's move, turn and scale at a frame, about its own center, so a flame flickers or a splash grows. Goes into the action being edited, if any. One undo step.",
+    params=(
+        SHAPE_LAYER,
+        PRIM_ID,
+        Param("x", "number", "Optional: move across from rest.", False),
+        Param("y", "number", "Optional: move up from rest.", False),
+        Param("angle", "number", "Optional: turn in degrees.", False),
+        Param("sx", "number", "Optional: scale across.", False),
+        Param("sy", "number", "Optional: scale up.", False),
+        Param("interp", "string", "Optional: linear, step or ease.", False, 8),
+        FRAME,
+    ),
+    own_state=True,
+)
+def toonity_key_shape(_doc, node: str, id: str, x=None, y=None, angle=None, sx=None, sy=None, interp=None, frame=None) -> dict:
+    return service.edit("key_shape", node=node, id=id, x=x, y=y, angle=angle, sx=sx, sy=sy, interp=interp, frame=frame)
