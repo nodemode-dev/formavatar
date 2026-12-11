@@ -1,3 +1,4 @@
+import { api } from '../../io/api';
 import { noticeError } from '../notice';
 import { runCommand } from '../run';
 import type { Stage } from '../stage';
@@ -55,7 +56,7 @@ interface Drag {
   start: [number, number];
   startWorld: [number, number];
   pivotWorld: [number, number];
-  how: 'move' | 'turn' | 'turn-about' | 'bone' | 'sketch' | 'strength' | 'bone-turn' | 'bone-move' | 'weight' | 'ik';
+  how: 'move' | 'turn' | 'turn-about' | 'bone' | 'sketch' | 'strength' | 'bone-turn' | 'bone-move' | 'weight' | 'ik' | 'deform';
   erase?: boolean;
   up?: string;
   trail?: Array<[number, number]>;
@@ -77,6 +78,7 @@ export class ToonityTools {
     listen((s) => {
       overlay.setMode(s.mode ?? 'animate');
       overlay.setAction(s.action ?? null);
+      if (this.tool === 'deform') void this.refreshCurves();
     });
     document.addEventListener('keydown', (e) => this.key(e));
   }
@@ -103,6 +105,9 @@ export class ToonityTools {
     } else if (e.key === 's' || e.key === 'S') {
       e.preventDefault();
       this.setTool(e.shiftKey ? 'strength' : 'shape');
+    } else if ((e.key === 'd' || e.key === 'D') && !e.shiftKey) {
+      e.preventDefault();
+      this.setTool('deform');
     } else if ((e.key === 'i' || e.key === 'I') && !e.shiftKey) {
       e.preventDefault();
       this.setTool('ik');
@@ -133,6 +138,7 @@ export class ToonityTools {
   setTool(tool: Tool): void {
     this.tool = this.tool === tool ? null : tool;
     this.overlay.setTool(this.tool);
+    void this.refreshCurves();
     this.cancel();
     for (const fn of this.listeners) fn(this.tool);
   }
@@ -224,6 +230,11 @@ export class ToonityTools {
     const strength = this.tool === 'strength';
     this.overlay.drawColliders(rig ? this.collidersOnScreen() : []);
     this.overlay.drawIkEnds(this.ikEndsOnScreen());
+    this.overlay.drawCurves(
+      this.tool === 'deform'
+        ? this.curves.map((c) => ({ name: c.name, points: c.points.map((p) => this.stage.overlayPoint(p)).filter((p): p is [number, number] => !!p) }))
+        : [],
+    );
     const painted = rig && weightInfo()?.node === chosen ? dotsFor(brush.bone) : [];
     this.overlay.drawWeights(
       painted.flatMap((d) => {
@@ -278,6 +289,22 @@ export class ToonityTools {
     if (this.tool === 'shape') {
       e.preventDefault();
       this.dropShape(world, e.shiftKey);
+      return;
+    }
+    if (this.tool === 'deform') {
+      let best: { name: string; index: number; d: number } | null = null;
+      for (const c of this.curves) {
+        c.points.forEach((p, index) => {
+          const s = this.stage.overlayPoint(p);
+          const d = s ? Math.hypot(s[0] - at[0], s[1] - at[1]) : Infinity;
+          if (d <= PICK_PX && (!best || d < best.d)) best = { name: c.name, index, d };
+        });
+      }
+      const hit = best as { name: string; index: number; d: number } | null;
+      if (!hit) return;
+      e.preventDefault();
+      this.overlay.root.setPointerCapture(e.pointerId);
+      this.drag = { id: e.pointerId, node: hit.name, start: at, startWorld: world, pivotWorld: world, how: 'deform', up: String(hit.index) };
       return;
     }
     if (this.tool === 'ik') {
@@ -336,6 +363,23 @@ export class ToonityTools {
       pivotWorld: pivot,
       how: e.ctrlKey || e.metaKey ? 'turn-about' : e.shiftKey ? 'turn' : 'move',
     };
+  }
+
+  private curves: Array<{ name: string; points: Array<[number, number]> }> = [];
+  private curveTicket = 0;
+
+  private async refreshCurves(): Promise<void> {
+    const t = ++this.curveTicket;
+    if (this.tool !== 'deform' || !(current().doc?.deformers ?? []).length) {
+      this.curves = [];
+      return;
+    }
+    try {
+      const reply = (await api.run('toonity.pose_get', { frame: current().frame ?? 0 })) as { result?: { curves?: Array<{ name: string; points: Array<[number, number]> }> } };
+      if (t === this.curveTicket) this.curves = reply.result?.curves ?? [];
+    } catch {
+      if (t === this.curveTicket) this.curves = [];
+    }
   }
 
   private chainOf(bone: string | null): IkChain | undefined {
@@ -418,7 +462,7 @@ export class ToonityTools {
   private move(e: PointerEvent): void {
     const d = this.drag;
     if (!d || e.pointerId !== d.id) return;
-    if (d.how === 'ik') {
+    if (d.how === 'ik' || d.how === 'deform') {
       this.overlay.drag(d.start, this.local(e));
       return;
     }
@@ -482,6 +526,11 @@ export class ToonityTools {
       if (!d.up && !layer) return true;
       const bone = freshName('bone', taken);
       void runCommand('toonity.bone_add', { bone, up: d.up, layer, head: d.startWorld, tail: world }).then(() => select(bone));
+      return true;
+    }
+    if (d.how === 'deform') {
+      if (Math.hypot(world[0] - d.startWorld[0], world[1] - d.startWorld[1]) < 0.5) return true;
+      void runCommand('toonity.deformer_point_set', { name: d.node, index: Number(d.up), at: world, frame: Math.round(current().frame ?? 0) }).then(() => this.refreshCurves());
       return true;
     }
     if (d.how === 'ik') {
