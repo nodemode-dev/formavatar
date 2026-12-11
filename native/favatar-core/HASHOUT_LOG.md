@@ -2,6 +2,18 @@
 
 Why the native character module is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## Toonity rides on the Character: apply, clear, mark, state and a point in a node's frame · 0.16.0 (src/toonity.rs, src/character.rs, src/lib.rs, Cargo.toml)
+
+The module links `favatar-catchlight` by path, and through it `toonity-core`, so the engine poses a character with the same adapter the web player uses. Five methods join `METHODS` (50 in all) and `capabilities()` gains `toonity`, the solver's data version:
+
+- `toonity_apply(rig, pose, time)` solves the rig and pose (both JSON) at `time` seconds and lays the result on the puppet, clearing exactly what the last call laid there. It gives back the nodes it posed and those the character lacks. It is not an undo step: like a slider drag it is the puppet, not the model.
+- `toonity_clear()` ends it and says how many nodes it released.
+- `toonity_mark()` adds the `nodemode.toonity` extension as one undo step, and is a no-op returning false when it is already there.
+- `toonity_state()` gives the extension's version (or none) and the nodes posed now.
+- `toonity_local(node, x, y)` maps a world point into the node's own frame, so a pivot can be picked on the Stage or from the mesh readout.
+
+The puppet is rebuilt by every model edit, undo and redo (`commit`, `step`), which would drop the scratch, so the last solver output is held beside it (`toonity::Held`) and laid on again after each; a node an edit removed drops out of the held list. `reset` returns to rest and so lets go of it. A still render clones the live puppet, scratch included, so a PNG shows the Toonity pose with no change to `render.rs`; a clip render starts from a fresh puppet and does not, until Phase 1 drives the solver per frame. The extension is registered with `register`, as a third-party key, so a model check knows it.
+
 ## carry_clips: a fresh rig takes the open character's clips, renamed through the aliases · 0.16.0 (src/clips.rs, src/humanoid.rs, src/character.rs, src/lib.rs)
 
 `carry_clips(other)` copies every clip of `other` into this character as its starting state, not as an undo step, so Rig Again opens with the clips and an empty history, and the 45th method joins `METHODS`. Control, expression and viseme lanes are named by string and play on any rig that has them, so they go across as they are. A param lane is kept when this rig has the param; when it does not, `humanoid::other_name` tries the other side of the alias table (a clip made on a pre-0.9.0 rig names `face_blush` where a fresh rig has `blush`, and the reverse), and the pair is reported in `renamed`. A lane neither name fits is left out and reported in `dropped` as clip and target, so the window can say what was lost instead of the clip refusing whole. A carried clip replaces a same-named one on the new rig, since it is the person's work. The call is refused as `edited` once this character has an undo or redo step, so it cannot quietly overwrite work done after the rig.

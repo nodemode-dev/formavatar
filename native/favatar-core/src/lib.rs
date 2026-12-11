@@ -10,9 +10,10 @@ mod picture;
 mod render;
 mod rig;
 mod swap;
+mod toonity;
 mod voice;
 
-use catchlight_core::extension::register_official;
+use catchlight_core::extension::{register, register_official};
 use catchlight_core::formats::clm::{FORMAT_VERSION, MAGIC};
 use catchlight_extension_animations::Animations;
 use catchlight_extension_expressions::Expressions;
@@ -20,7 +21,7 @@ use catchlight_extension_humanoid::Humanoid;
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 
-const METHODS: [&str; 45] = [
+const METHODS: [&str; 50] = [
     "summary",
     "tree",
     "params",
@@ -66,6 +67,11 @@ const METHODS: [&str; 45] = [
     "add_standard_visemes",
     "sample_lane",
     "mesh",
+    "toonity_apply",
+    "toonity_local",
+    "toonity_clear",
+    "toonity_mark",
+    "toonity_state",
 ];
 
 #[pyfunction]
@@ -87,6 +93,7 @@ fn capabilities(py: Python<'_>) -> PyResult<Bound<'_, PyDict>> {
         "clip_lanes",
         ["param", "control", "expression", "viseme"].to_vec(),
     )?;
+    out.set_item("toonity", favatar_catchlight::toonity_core::FORMAT)?;
     Ok(out)
 }
 
@@ -99,6 +106,7 @@ fn register_extensions() -> PyResult<()> {
     register_official::<Humanoid>().map_err(|why| error::refused("extension", why))?;
     register_official::<Expressions>().map_err(|why| error::refused("extension", why))?;
     register_official::<Animations>().map_err(|why| error::refused("extension", why))?;
+    register::<favatar_catchlight::Toonity>().map_err(|why| error::refused("extension", why))?;
     Ok(())
 }
 

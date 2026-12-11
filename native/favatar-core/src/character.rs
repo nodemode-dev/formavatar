@@ -10,7 +10,7 @@ use pyo3::types::{PyBytes, PyDict};
 use crate::edit::{Edits, carry_pose, name, node_id};
 use crate::error::refused;
 use crate::humanoid;
-use crate::{clips, mesh, meshedit, parts, picture, swap, voice};
+use crate::{clips, mesh, meshedit, parts, picture, swap, toonity, voice};
 
 #[pyclass(module = "favatar_core")]
 pub struct Character {
@@ -18,6 +18,7 @@ pub struct Character {
     pub(crate) puppet: Puppet,
     edits: Edits,
     mesh_edit: Option<meshedit::Edit>,
+    toonity: Option<toonity::Held>,
 }
 
 #[pymethods]
@@ -32,7 +33,58 @@ impl Character {
             puppet,
             edits,
             mesh_edit: None,
+            toonity: None,
         })
+    }
+
+    /// Toonity: solve a rig and pose at a time and lay the result on the puppet, in place of the last one.
+    fn toonity_apply(
+        &mut self,
+        rig: &str,
+        pose: &str,
+        time: f32,
+    ) -> PyResult<(Vec<String>, Vec<String>)> {
+        let applied = toonity::run(
+            &self.model,
+            &mut self.puppet,
+            &mut self.toonity,
+            rig,
+            pose,
+            time,
+        )?;
+        Ok((applied.nodes, applied.missing))
+    }
+
+    fn toonity_local(&self, node: &str, x: f32, y: f32) -> PyResult<(f32, f32)> {
+        node_id(&self.model, node)?;
+        favatar_catchlight::local_point(&self.model, &self.puppet, node, [x, y])
+            .map(|[a, b]| (a, b))
+            .ok_or_else(|| {
+                refused(
+                    "no_frame",
+                    format!("{node} is scaled to nothing, so it has no frame to map into"),
+                )
+            })
+    }
+
+    fn toonity_clear(&mut self) -> usize {
+        toonity::stop(&mut self.puppet, &mut self.toonity)
+    }
+
+    fn toonity_mark(&mut self) -> PyResult<bool> {
+        let mut next = self.model.clone();
+        if !toonity::mark(&mut next)? {
+            return Ok(false);
+        }
+        self.commit(next)?;
+        Ok(true)
+    }
+
+    fn toonity_state<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
+        let out = PyDict::new(py);
+        out.set_item("extension", toonity::version(&self.model))?;
+        out.set_item("posed", toonity::nodes(&self.toonity))?;
+        Ok(out)
     }
 
     fn undo(&mut self) -> PyResult<bool> {
@@ -444,6 +496,7 @@ impl Character {
 
     fn reset(&mut self) {
         self.puppet = Puppet::new(&self.model);
+        self.toonity = None;
     }
 
     fn tick(&mut self, seconds: f64) -> PyResult<bool> {
@@ -769,6 +822,7 @@ impl Character {
             puppet,
             edits,
             mesh_edit: None,
+            toonity: None,
         }
     }
 
@@ -793,6 +847,7 @@ impl Character {
         self.edits.record(&next)?;
         self.puppet = carry_pose(&next, &self.puppet);
         self.model = next;
+        toonity::again(&self.model, &mut self.puppet, &mut self.toonity);
         Ok(())
     }
 
@@ -802,6 +857,7 @@ impl Character {
         };
         self.puppet = carry_pose(&model, &self.puppet);
         self.model = model;
+        toonity::again(&self.model, &mut self.puppet, &mut self.toonity);
         Ok(true)
     }
 
