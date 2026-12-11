@@ -146,7 +146,7 @@ FormAvatar does not host Form extensions yet: it has no Extensions menu or panel
 
 ## Under the hood
 
-- **Window:** vanilla TypeScript and Vite, no framework, with FormVFX's dock, FormDeck's icons and FormVis's thirty appearances; colours, spacing and layers come from one tokens file, and the appearance is on the page before its first frame.
+- **Window:** vanilla TypeScript and Vite, no framework, with FormVFX's dock, FormDeck's icons and the Form family's 26 appearances (FORM-DARK by default); colours, spacing and layers come from one tokens file, and the appearance is on the page before its first frame.
 - **Engine:** Python and FastAPI bound to 127.0.0.1; every route that changes something needs the window's key. Commands are modules that register themselves in `backend/app/cmd/`.
 - **Characters:** `native/favatar-core`, a Rust module built with maturin over [catchlight](https://github.com/hyperlogue/catchlight)'s runtime, its humanoid, expressions and animations extensions and its editor core's undo history; the auto-rigger and the headless wgpu renderer for export run there too.
 - **Stage:** catchlight's player in the window (WebAssembly, WebGPU or WebGL2), redrawn behind the current frame so nothing flashes.

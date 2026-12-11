@@ -9,7 +9,7 @@ import { icon } from './icons';
 import { noticeError } from './notice';
 import { runCommand } from './run';
 import { showShortcuts } from './shortcut-editor';
-import { THEMES, currentChoice, onTheme, setAccent, setIntensity, setProfile } from './themes';
+import { PICKER, THEMES, currentChoice, onTheme, setAccent, setIntensity, setProfile } from './themes';
 
 interface Prefs { rendering: string; lip_sync: string; wheel?: string; data_folder: string; data_folder_source: string; network: string }
 interface Section { name: string; glyph: string; body: string }
@@ -19,7 +19,7 @@ export const PANELS_RESET = 'formavatar-panels-reset';
 const LIP_SYNC: Record<string, string> = { fitted: 'Fitted (the default)', formants: 'Formants (by rule)' };
 const SOURCE: Record<string, string> = { default: 'The usual place for app data on this computer.', portable: 'Beside the app, as a portable install keeps it.', override: 'Chosen by the FORMAVATAR_DATA_DIR setting.' };
 const RAIL_KEY = 'formavatar.prefsRailCollapsed';
-const ACCENTS: [string, string][] = [['#f97316', 'Form orange'], ['#f59e0b', 'Amber'], ['#22c55e', 'Green'], ['#14b8a6', 'Teal'], ['#3b82f6', 'Blue'], ['#8b5cf6', 'Violet'], ['#ec4899', 'Pink'], ['#ef4444', 'Red']];
+const ACCENTS: [string, string][] = [['#ff52a8', 'FormAvatar pink'], ['#f97316', 'Form orange'], ['#f59e0b', 'Amber'], ['#22c55e', 'Green'], ['#14b8a6', 'Teal'], ['#3b82f6', 'Blue'], ['#8b5cf6', 'Violet'], ['#ec4899', 'Pink'], ['#ef4444', 'Red']];
 
 const group = (label: string, inner: string): string => `<section class="ui-prefs-group"><h3 class="ui-prefs-label">${label}</h3>${inner}</section>`;
 
@@ -89,7 +89,9 @@ class Preferences extends Dialog {
       api.run('prefs.lip_sync', { reader: this.lipSync.value }).catch((err: unknown) => { noticeError(err); void this.load(); });
     });
     const swatches = q(this.pages, '.ui-prefs-swatches');
-    for (const [id, profile] of Object.entries(THEMES)) {
+    for (const id of PICKER) {
+      const profile = THEMES[id];
+      if (!profile) continue;
       const b = el<HTMLButtonElement>('<button class="ui-prefs-swatch" type="button" role="radio" aria-checked="false"><span class="ui-prefs-swatch-chip"></span><span class="ui-prefs-swatch-name"></span></button>');
       b.dataset.profile = id;
       b.style.setProperty('--sw-bg', profile.vars['--bg-secondary'] ?? '');
