@@ -19,6 +19,7 @@ import './ui/properties-panel';
 import './ui/voice-panel';
 import './ui/toonity/panel';
 import './ui/toonity/puppet-panel';
+import './ui/toonity/bones-panel';
 import './ui/mouth-chart';
 import './ui/timeline';
 import './ui/tl-track';
