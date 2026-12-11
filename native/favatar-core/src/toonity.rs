@@ -13,6 +13,7 @@ pub struct Held {
     nodes: Vec<String>,
     frame: Option<f32>,
     action: Option<String>,
+    camera: bool,
 }
 
 fn previewing(doc: &Doc, action: &str) -> PyResult<Doc> {
@@ -62,6 +63,7 @@ pub fn run(
             nodes: applied.nodes.clone(),
             frame: None,
             action: None,
+            camera: false,
         });
     }
     Ok(applied)
@@ -87,7 +89,7 @@ pub fn show(
     model: &Model,
     puppet: &mut Puppet,
     held: &mut Option<Held>,
-    frame: f32,
+    (frame, camera): (f32, bool),
     pose: Option<&str>,
     action: Option<&str>,
 ) -> PyResult<Applied> {
@@ -97,11 +99,13 @@ pub fn show(
     }
     let pose = pose.map(Pose::from_json).transpose().map_err(said)?;
     let seconds = frame / doc.timeline.fps;
+    let mut worlds = Worlds::default();
+    worlds.camera_off = !camera;
     let output = solve_posed(
         &doc,
         frame,
         pose.as_ref().map(|p| (p, seconds)),
-        &mut Worlds::default(),
+        &mut worlds,
     )
     .map_err(said)?;
     if let Some(old) = held.take() {
@@ -114,6 +118,7 @@ pub fn show(
             nodes: applied.nodes.clone(),
             frame: pose.is_none().then_some(frame),
             action: action.map(str::to_string),
+            camera,
         });
     }
     Ok(applied)
@@ -130,12 +135,13 @@ pub fn again(model: &Model, puppet: &mut Puppet, held: &mut Option<Held>) {
     if let Some(frame) = h.frame {
         let nodes = std::mem::take(&mut h.nodes);
         let action = h.action.take();
+        let at = (frame, h.camera);
         let mut base = puppet.clone();
         clear(&mut base, &nodes);
         *held = None;
         *puppet = base;
-        let shown = show(model, puppet, held, frame, None, action.as_deref())
-            .or_else(|_| show(model, puppet, held, frame, None, None));
+        let shown = show(model, puppet, held, at, None, action.as_deref())
+            .or_else(|_| show(model, puppet, held, at, None, None));
         if shown.is_err() {
             *held = None;
         }

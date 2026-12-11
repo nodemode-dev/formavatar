@@ -101,18 +101,19 @@ impl Character {
     }
 
     /// Toonity: show the timeline at a frame (fractional frames between keys), with an agent's pose over it, or one action alone while it is edited.
-    #[pyo3(signature = (frame, pose=None, action=None))]
+    #[pyo3(signature = (frame, pose=None, action=None, camera=false))]
     fn toonity_show(
         &mut self,
         frame: f32,
         pose: Option<&str>,
         action: Option<&str>,
+        camera: bool,
     ) -> PyResult<(Vec<String>, Vec<String>)> {
         let applied = toonity::show(
             &self.model,
             &mut self.puppet,
             &mut self.toonity,
-            frame,
+            (frame, camera),
             pose,
             action,
         )?;
