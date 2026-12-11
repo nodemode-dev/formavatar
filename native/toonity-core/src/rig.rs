@@ -1,0 +1,105 @@
+use serde::{Deserialize, Serialize};
+
+use crate::Refused;
+
+pub const MAX_NODES: usize = 4096;
+pub const MAX_KEY: usize = 128;
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+#[serde(deny_unknown_fields)]
+pub struct Rig {
+    #[serde(default)]
+    pub nodes: Vec<RigNode>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RigNode {
+    pub node: String,
+    #[serde(default)]
+    pub pivot: [f32; 2],
+}
+
+pub fn check_key(key: &str) -> Result<(), Refused> {
+    if key.is_empty() || key.len() > MAX_KEY {
+        return Err(Refused::new(
+            "bad_node",
+            format!("a node is named by an id of 1 to {MAX_KEY} characters"),
+        ));
+    }
+    Ok(())
+}
+
+pub fn finite(values: &[f32], what: &str) -> Result<(), Refused> {
+    if values.iter().all(|v| v.is_finite()) {
+        Ok(())
+    } else {
+        Err(Refused::new(
+            "not_a_number",
+            format!("{what} must be numbers"),
+        ))
+    }
+}
+
+impl Rig {
+    pub fn from_json(text: &str) -> Result<Self, Refused> {
+        let rig: Self = serde_json::from_str(text)
+            .map_err(|why| Refused::new("rig_unreadable", why.to_string()))?;
+        rig.check()?;
+        Ok(rig)
+    }
+
+    pub fn to_json(&self) -> Result<String, Refused> {
+        serde_json::to_string(self).map_err(|why| Refused::new("rig_unreadable", why.to_string()))
+    }
+
+    pub fn check(&self) -> Result<(), Refused> {
+        if self.nodes.len() > MAX_NODES {
+            return Err(Refused::new(
+                "too_many_nodes",
+                format!("a rig holds at most {MAX_NODES} nodes"),
+            ));
+        }
+        for (i, n) in self.nodes.iter().enumerate() {
+            check_key(&n.node)?;
+            finite(&n.pivot, "a pivot")?;
+            if self.nodes[..i].iter().any(|m| m.node == n.node) {
+                return Err(Refused::new(
+                    "duplicate_node",
+                    format!("the rig names {} twice", n.node),
+                ));
+            }
+        }
+        Ok(())
+    }
+
+    #[must_use]
+    pub fn node(&self, key: &str) -> Option<&RigNode> {
+        self.nodes.iter().find(|n| n.node == key)
+    }
+
+    #[must_use]
+    pub fn pivot(&self, key: &str) -> [f32; 2] {
+        self.node(key).map_or([0.0, 0.0], |n| n.pivot)
+    }
+
+    pub fn set_pivot(&mut self, key: &str, pivot: [f32; 2]) -> Result<(), Refused> {
+        check_key(key)?;
+        finite(&pivot, "a pivot")?;
+        if let Some(n) = self.nodes.iter_mut().find(|n| n.node == key) {
+            n.pivot = pivot;
+            return Ok(());
+        }
+        if self.nodes.len() >= MAX_NODES {
+            return Err(Refused::new(
+                "too_many_nodes",
+                format!("a rig holds at most {MAX_NODES} nodes"),
+            ));
+        }
+        self.nodes.push(RigNode {
+            node: key.to_string(),
+            pivot,
+        });
+        Ok(())
+    }
+}
