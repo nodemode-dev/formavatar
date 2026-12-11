@@ -11,12 +11,13 @@ For the person using it:
 - A Vitruvian Bones panel: groups of alternative sets, such as front and back, one live at a time. Bones and bindings can belong to a set, and a set chooses which drawing each switch shows, so the back set shows the back of the head and the back of the body together. Key the live set, also inside an action, so a dial can turn the whole character.
 - Switches can be made and keyed directly, and a voice take can be baked into a mouth switch, open and closed.
 - Liquid Shapes (a Liquid Shapes panel and the Shape tool, S): a layer filled from ellipses, rectangles and polygons combined by union, subtract, intersect or a soft blend. Key each shape's move, turn and scale; holes and separate pieces such as a splash's droplets work; bind the layer to bones and it bends with them.
-- The cut-out samples carry the back of each body.
+- The cut-out samples carry the back of each body and start with their head and body as switches. A layer folder can list its switches in `info.json`.
 
 Fixed:
 
 - The 0.20.0 notes called its turnaround dial a working head turn. It turned only the head to the back drawing while the body stayed facing front, which looks like a broken neck. A turnaround now uses Vitruvian Bones to show the back of the head and body together, and the head keeps a neck limit.
 - A new or recoloured part is drawn on the Stage straight away, without the view moving.
+- The samples' spare heads (focus, shock, back) showed as a second outline whenever the head moved without a switch; they now start inside a head switch.
 
 For developers:
 
