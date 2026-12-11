@@ -23,6 +23,8 @@
 .tn-field input { width: 5.5em; }
 .tn-tick-bone { margin: 0 var(--space-1) 0 0; }
 .tn-bound { margin: 0; font-size: var(--fs-12); color: var(--text-muted); min-height: 1.4em; }
+.tn-sets > :not(.tn-tree), .tn-shapes > :not(.tn-tree) { flex-shrink: 0; }
+.tn-sets .tn-tree, .tn-shapes .tn-tree { min-height: 4.5em; }
 .tn-overlay[data-tool="bone"], .tn-overlay[data-tool="sketch"], .tn-overlay[data-tool="strength"], .tn-overlay[data-tool="bind"], .tn-overlay[data-tool="intelligent"], .tn-overlay[data-tool="shape"] { cursor: crosshair; }
 .tn-node[data-editing="true"] .tn-name { color: var(--warn); }
 
