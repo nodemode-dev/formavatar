@@ -29,6 +29,31 @@ def toonity_ftoon_save(_doc, path: str) -> dict:
 
 
 @command(
+    "toonity.ftoon_new",
+    "New Toonity Project",
+    "Start a Toonity project (.ftoon) from the open character at a new path: the character is made a Toonity character and saved with an empty scene. Refuses an existing file.",
+    params=(Param("path", "string", "The full path of the new .ftoon file.", True, PATH_MAX),),
+    own_state=True,
+)
+def toonity_ftoon_new(_doc, path: str) -> dict:
+    return ftoon.new_path(path)
+
+
+@command(
+    "toonity.ftoon_from_fav",
+    "Toonity Project from a FormAvatar Project",
+    "Open a FormAvatar project (.fav) and save it as a new Toonity project (.ftoon), its character made a Toonity character. The .fav is untouched. Refuses an existing .ftoon.",
+    params=(
+        Param("fav", "string", "The full path of the .fav to start from.", True, PATH_MAX),
+        Param("path", "string", "The full path of the new .ftoon file.", True, PATH_MAX),
+    ),
+    own_state=True,
+)
+def toonity_ftoon_from_fav(_doc, fav: str, path: str) -> dict:
+    return ftoon.from_fav(fav, path)
+
+
+@command(
     "toonity.state",
     "Toonity State",
     "Read the open character's Toonity state: the nodemode.toonity extension's version (none when it has no rig yet), the nodes Toonity poses now, and the rig, pose and time it was last asked to pose.",
@@ -172,13 +197,13 @@ def toonity_node_remove(_doc, node: str) -> dict:
     params=(
         RIG_NODE,
         Param("at", "array", "The pivot, " + POINT + ".", True),
-        Param("drawing", "string", "Optional, for a switch: the drawing this pivot belongs to.", False, 128),
+        Param("for_drawing", "string", "Optional, for a switch: the drawing (a character node id) this pivot belongs to.", False, 128),
         FRAME,
     ),
     own_state=True,
 )
-def toonity_pivot_set(_doc, node: str, at: list, drawing: str | None = None, frame: int | None = None) -> dict:
-    return service.edit("pivot_set", node=node, at=at, drawing=drawing, frame=frame)
+def toonity_pivot_set(_doc, node: str, at: list, for_drawing: str | None = None, frame: int | None = None) -> dict:
+    return service.edit("pivot_set", node=node, at=at, drawing=for_drawing, frame=frame)
 
 
 @command(
@@ -279,22 +304,22 @@ def toonity_key_remove(_doc, node: str, frame: int | None = None) -> dict:
     "toonity.exposure_set",
     "Choose a Switch's Drawing",
     "Choose which drawing a switch shows at rest, where no exposure key says otherwise. A rig setting. One undo step.",
-    params=(RIG_NODE, Param("drawing", "string", "The drawing, one of the switch's.", True, 128)),
+    params=(RIG_NODE, Param("shown", "string", "The drawing to show, one of the switch's (a character node id).", True, 128)),
     own_state=True,
 )
-def toonity_exposure_set(_doc, node: str, drawing: str) -> dict:
-    return service.edit("exposure_set", node=node, drawing=drawing)
+def toonity_exposure_set(_doc, node: str, shown: str) -> dict:
+    return service.edit("exposure_set", node=node, drawing=shown)
 
 
 @command(
     "toonity.key_exposure",
     "Key an Exposure",
     "Key which drawing a switch shows from the frame on, such as a mouth shape. One undo step.",
-    params=(RIG_NODE, Param("drawing", "string", "The drawing, one of the switch's.", True, 128), FRAME),
+    params=(RIG_NODE, Param("shown", "string", "The drawing to show, one of the switch's (a character node id).", True, 128), FRAME),
     own_state=True,
 )
-def toonity_key_exposure(_doc, node: str, drawing: str, frame: int | None = None) -> dict:
-    return service.edit("key_exposure", node=node, drawing=drawing, frame=frame)
+def toonity_key_exposure(_doc, node: str, shown: str, frame: int | None = None) -> dict:
+    return service.edit("key_exposure", node=node, drawing=shown, frame=frame)
 
 
 @command(
