@@ -2,6 +2,12 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## ftoon_new and ftoon_from_fav, and switch arguments that are not paths · 0.18.0 (project/toonity.py, cmd/commands/toonity.py, automation/granted.py)
+
+`ftoon_new` starts a project at a path that must not exist yet, from the open character, refusing when the tab is already a Toonity project (Save As copies one). `ftoon_from_fav` opens a `.fav` through the project service, as Open does, and saves it as a new `.ftoon`, leaving the `.fav` as it was. Both go through `save_path`, so both mark the character and write atomically, and both are in `granted.PATHS` (the `.fav` read, the `.ftoon` written).
+
+The agent folder rules treat any argument named `drawing` as a file path, because `rig.formvis` takes a FormVis drawing by that name. A switch's drawing is a node id, not a file, so the commands name it `shown` (`exposure_set`, `key_exposure`) and `for_drawing` (`pivot_set`) and pass it on as `drawing`; the engine's own test of the rules caught the clash.
+
 ## The Toonity service keeps each tab's mode and frame, and every puppet edit goes through one call · 0.18.0 (toonity/service.py)
 
 Rig or Animate, and the frame the animator is on, are how the window is being used, not part of the character, so the engine keeps them per tab (`view`), checked against the tab's character object like the held pose, starting in Animate at frame 0. `edit(op, **args)` is the one path for puppet edits: it fills in the mode and frame when the caller left them out (an explicit `None` from a command counts as left out), drops the unset arguments, runs the native `toonity_edit` through `character.edit` so it is an undo step with the usual `character` event, shows the timeline at the frame again, and publishes a `toonity` event carrying the whole state: the document, the mode and the frame, so the window and an exported page can solve exactly what the engine shows. `frame_set` shows a frame; `mode_set` only changes which way the next transform goes. `toonity.debug_turn` now hands its pivot over in world units, as pivots are from 0.18.0.
