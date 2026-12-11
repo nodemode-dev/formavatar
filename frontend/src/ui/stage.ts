@@ -190,6 +190,10 @@ export class Stage {
     return this.player?.toonity && this.toonityDoc ? this.player.toonityPivots() : [];
   }
 
+  toonityBones(): Array<{ head: [number, number]; tail: [number, number] }> {
+    return this.player?.toonity && this.toonityDoc ? this.player.toonityBones() : [];
+  }
+
   /** Toonity playback in the page: show the kept document at a frame with no round trip to the engine. */
   toonityFrame(frame: number): boolean {
     const player = this.player;

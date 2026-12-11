@@ -17,9 +17,24 @@ export interface Lane { node: string; channel: string; keys: FrameKey[] }
 export interface ExposureKey { frame: number; drawing: string }
 export interface Exposure { node: string; keys: ExposureKey[] }
 
+export interface Region { center: [number, number]; rx: number; ry: number; angle?: number; fade?: number }
+export interface Bone {
+  bone: string;
+  layer: string;
+  up?: string;
+  head: [number, number];
+  tail: [number, number];
+  pin?: boolean;
+  strength?: number;
+  region?: Region;
+}
+export interface Binding { node: string; mode: string; bones: string[]; points?: number[]; at?: number; smooth?: boolean }
+
 export interface Doc {
   rig?: { nodes?: RigNode[] };
   timeline?: { fps?: number; length?: number; lanes?: Lane[]; exposures?: Exposure[] };
+  skeleton?: { bones?: Bone[] };
+  bindings?: Binding[];
 }
 
 export interface ToonityState {
@@ -55,6 +70,18 @@ export function nodes(): RigNode[] {
   return state?.doc?.rig?.nodes ?? [];
 }
 
+export function bones(): Bone[] {
+  return state?.doc?.skeleton?.bones ?? [];
+}
+
+export function bindings(): Binding[] {
+  return state?.doc?.bindings ?? [];
+}
+
+export function isBone(id: string | null): boolean {
+  return !!id && bones().some((b) => b.bone === id);
+}
+
 export function select(node: string | null): void {
   if (node === selected) return;
   selected = node;
@@ -68,7 +95,7 @@ export function listen(fn: Listener): () => void {
 
 export function take(next: ToonityState): void {
   state = next;
-  if (selected && !nodes().some((n) => n.node === selected)) selected = null;
+  if (selected && !nodes().some((n) => n.node === selected) && !isBone(selected)) selected = null;
   emit();
 }
 
