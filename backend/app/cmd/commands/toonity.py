@@ -346,3 +346,186 @@ def toonity_key_exposure(_doc, node: str, shown: str, frame: int | None = None) 
 )
 def toonity_swap_drawing(_doc, node: str, step: int | None = None, frame: int | None = None) -> dict:
     return service.edit("swap_drawing", node=node, step=step, frame=frame)
+
+
+BONE = Param("bone", "string", "A bone's name, as toonity.state's doc lists it under skeleton.", True, 128)
+BONES = Param("bones", "array", "The bones, by name.", True)
+
+
+@command(
+    "toonity.bone_add",
+    "Add a Bone",
+    "Add a bone to the puppet, as one undo step: hung from a rig node (its layer) or from another bone (up), from head to tail in the rest pose. With up and no head, it starts at that bone's tail, making a chain. A pin bone is a point with no length. Strength (how far it reaches across) defaults to about a third of its length.",
+    params=(
+        BONE,
+        Param("layer", "string", "The rig node the bone hangs from, when it has no up bone.", False, 128),
+        Param("up", "string", "Optional: the bone to hang it from, in the same layer.", False, 128),
+        Param("head", "array", "Its head, " + POINT + ".", False),
+        Param("tail", "array", "Its tail, " + POINT + ".", False),
+        Param("pin", "boolean", "Optional: a pin bone, a point with no length.", False),
+        Param("strength", "number", "Optional: how far it reaches across, in world units.", False),
+    ),
+    own_state=True,
+)
+def toonity_bone_add(_doc, bone: str, layer: str | None = None, up: str | None = None, head: list | None = None, tail: list | None = None, pin: bool | None = None, strength: float | None = None) -> dict:
+    return service.edit("bone_add", bone=bone, layer=layer, up=up, head=head, tail=tail, pin=pin, strength=strength)
+
+
+@command(
+    "toonity.bone_sketch",
+    "Sketch a Bone Chain",
+    "Lay a chain of bones along points, such as a stroke drawn down a tail or an arm: one bone between each pair, named prefix-1, prefix-2 and on. One undo step.",
+    params=(
+        Param("prefix", "string", "The chain's name; its bones are prefix-1, prefix-2 and on.", True, 100),
+        Param("points", "array", "Two to 65 points along the chain, each " + POINT + ".", True),
+        Param("layer", "string", "The rig node the chain hangs from, when it has no up bone.", False, 128),
+        Param("up", "string", "Optional: the bone the chain's first bone hangs from.", False, 128),
+    ),
+    own_state=True,
+)
+def toonity_bone_sketch(_doc, prefix: str, points: list, layer: str | None = None, up: str | None = None) -> dict:
+    return service.edit("bone_sketch", prefix=prefix, points=points, layer=layer, up=up)
+
+
+@command(
+    "toonity.bone_set",
+    "Change a Bone",
+    "Move a bone's head or tail in the rest pose, or make it a pin bone. Bones below it keep their places. One undo step.",
+    params=(BONE, Param("head", "array", "Optional: the new head, " + POINT + ".", False), Param("tail", "array", "Optional: the new tail.", False), Param("pin", "boolean", "Optional: make it, or stop it being, a pin bone.", False)),
+    own_state=True,
+)
+def toonity_bone_set(_doc, bone: str, head: list | None = None, tail: list | None = None, pin: bool | None = None) -> dict:
+    return service.edit("bone_set", bone=bone, head=head, tail=tail, pin=pin)
+
+
+@command(
+    "toonity.bone_parent",
+    "Hang a Bone",
+    "Hang a bone from another bone in the same layer, or straight from its layer with no up bone. Refuses a loop. One undo step.",
+    params=(BONE, Param("up", "string", "Optional: the bone to hang it from. Leave out to hang it from its layer.", False, 128)),
+    own_state=True,
+)
+def toonity_bone_parent(_doc, bone: str, up: str | None = None) -> dict:
+    return service.edit("bone_parent", bone=bone, up=up)
+
+
+@command(
+    "toonity.bone_remove",
+    "Remove a Bone",
+    "Remove a bone with its keys and every binding that names it. Bones below it hang from its up bone. One undo step.",
+    params=(BONE,),
+    own_state=True,
+)
+def toonity_bone_remove(_doc, bone: str) -> dict:
+    return service.edit("bone_remove", bone=bone)
+
+
+@command(
+    "toonity.bind",
+    "Bind to Bones",
+    "Bind a puppet node to bones, replacing any binding it had. layer: the whole node follows one bone. points: listed vertices follow one bone, the rest stay. flexible: every vertex follows nearby bones, weighted by distance and strength. region: vertices follow the bones whose regions hold them, blended where regions meet, with the smooth-joint fold fix at a joint. follow: the node moves with a point along a bone without turning. patch: a joint patch sits on the joint between two bones, turned half way. One undo step.",
+    params=(
+        RIG_NODE,
+        Param("mode", "string", "layer, points, flexible, region, follow or patch.", True, 16),
+        BONES,
+        Param("points", "array", "For points: the vertex numbers to bind.", False),
+        Param("at", "number", "For follow: where along the bone, 0 the head to 1 the tail.", False),
+        Param("smooth", "boolean", "Optional, for region and flexible: the smooth-joint fold fix (on by default).", False),
+    ),
+    own_state=True,
+)
+def toonity_bind(_doc, node: str, mode: str, bones: list, points: list | None = None, at: float | None = None, smooth: bool | None = None) -> dict:
+    return service.edit("bind", node=node, mode=mode, bones=bones, points=points, at=at, smooth=smooth)
+
+
+@command(
+    "toonity.unbind",
+    "Unbind",
+    "Take a puppet node's binding away, so it moves only with its parent and its own keys. One undo step.",
+    params=(RIG_NODE,),
+    own_state=True,
+)
+def toonity_unbind(_doc, node: str) -> dict:
+    return service.edit("unbind", node=node)
+
+
+@command(
+    "toonity.strength_set",
+    "Bone Strength",
+    "Set how far a bone reaches across: its capsule for flexible binding and the width of its default region. One undo step.",
+    params=(BONE, Param("strength", "number", "In world units, 0 or more.", True)),
+    own_state=True,
+)
+def toonity_strength_set(_doc, bone: str, strength: float) -> dict:
+    return service.edit("strength_set", bone=bone, strength=strength)
+
+
+@command(
+    "toonity.region_set",
+    "Bone Region",
+    "Give a bone an elliptic region for region binding, or change it: centre, radii, angle and a fade outside it. Left-out values keep the region's (or, for a new one, an ellipse along the bone). clear takes the region away. One undo step.",
+    params=(
+        BONE,
+        Param("center", "array", "Optional: the centre, " + POINT + ".", False),
+        Param("rx", "number", "Optional: the radius along its angle.", False),
+        Param("ry", "number", "Optional: the radius across.", False),
+        Param("angle", "number", "Optional: degrees.", False),
+        Param("fade", "number", "Optional: how far outside it the bone's hold fades to nothing, in world units.", False),
+        Param("clear", "boolean", "Optional: take the region away.", False),
+    ),
+    own_state=True,
+)
+def toonity_region_set(_doc, bone: str, center: list | None = None, rx: float | None = None, ry: float | None = None, angle: float | None = None, fade: float | None = None, clear: bool | None = None) -> dict:
+    return service.edit("region_set", bone=bone, center=center, rx=rx, ry=ry, angle=angle, fade=fade, clear=clear)
+
+
+@command(
+    "toonity.follow_set",
+    "Follow a Bone",
+    "Make a puppet node follow a point along a bone without turning with it, such as a hand that stays upright at a wrist. One undo step.",
+    params=(RIG_NODE, BONE, Param("at", "number", "Optional: 0 the head to 1 the tail (the default).", False)),
+    own_state=True,
+)
+def toonity_follow_set(_doc, node: str, bone: str, at: float | None = None) -> dict:
+    return service.edit("follow_set", node=node, bone=bone, at=at)
+
+
+@command(
+    "toonity.joint_patch",
+    "Joint Patch",
+    "Make a puppet node a joint patch between two bones: it sits on their joint and turns half way between them, covering the seam where two cut-out pieces meet. One undo step.",
+    params=(RIG_NODE, BONES),
+    own_state=True,
+)
+def toonity_joint_patch(_doc, node: str, bones: list) -> dict:
+    return service.edit("joint_patch", node=node, bones=bones)
+
+
+@command(
+    "toonity.pose_bone",
+    "Pose a Bone",
+    "Turn, move or stretch a bone. In Animate mode it is keyed at the frame; in Rig mode it changes the rest skeleton, and bones below follow. One undo step.",
+    params=(
+        BONE,
+        Param("turn", "number", "Optional: degrees to turn it by, about its head.", False),
+        Param("angle", "number", "Optional, in Animate mode: the angle to key, in degrees from rest.", False),
+        Param("move", "array", "Optional: [dx, dy] in world units.", False),
+        Param("stretch", "number", "Optional: its length as a share of rest, 1 for rest.", False),
+        Param("interp", "string", "Optional: linear, step or ease.", False, 8),
+        FRAME,
+    ),
+    own_state=True,
+)
+def toonity_pose_bone(_doc, bone: str, turn: float | None = None, angle: float | None = None, move: list | None = None, stretch: float | None = None, interp: str | None = None, frame: int | None = None) -> dict:
+    return service.edit("pose_bone", bone=bone, turn=turn, angle=angle, move=move, stretch=stretch, interp=interp, frame=frame)
+
+
+@command(
+    "toonity.pose_reset",
+    "Reset the Bones' Pose",
+    "Key every keyed bone back to its rest pose at the frame. One undo step.",
+    params=(FRAME,),
+    own_state=True,
+)
+def toonity_pose_reset(_doc, frame: int | None = None) -> dict:
+    return service.edit("pose_reset", frame=frame)
