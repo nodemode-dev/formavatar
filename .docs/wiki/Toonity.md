@@ -2,6 +2,20 @@
 
 Toonity is FormAvatar's fifth workspace: cut-out puppet rigging and animation. A layered character is rigged as a puppet (hierarchy, pivots, bones, Intelligent Bones, Vitruvian Bones, Liquid Shapes, IK, deformers and controllers), animated in scenes with a camera, and saved as a Toonity project (`.ftoon`). It arrives over several versions; this page says what each one adds.
 
+## 0.19.0 · bones, binding and restraints
+
+Bones bend drawings, and joints keep to what a body can do.
+
+- **Cut-out puppets from a layer folder.** Give a folder of part pictures with an `info.json` (each part's `xyxy` box and `z` or `depth_median`, and `frame_size` as height and width), and `toonity.cutout_folder` makes a Toonity character of plain parts, with no auto-rig, its puppet started from the parts. Two samples come with the app: toon-male and toon-female, Kenney's CC0 Toon Characters.
+- **Bones** (Bones panel, B): drag from head to tail; start on the selected bone's tail to chain. Sketch (Shift+B) lays a chain along a stroke. A pin bone is a point. Bones hang from a puppet node (their layer), so they move with it.
+- **Binding** (J, or the Bones panel): layer (the whole part follows a bone), points (listed vertices), flexible (every vertex by distance and strength), region (each vertex by the bones whose region holds it, blended at joints with the smooth-joint fold fix), follow (moves with a point on a bone without turning) and joint patch (covers the seam between two pieces, turned half way). A one-drawing arm region-bound to an upper arm and a forearm bends at the elbow; a hand layer-bound to a hand bone follows the wrist without bending.
+- **Strength and regions** (Shift+S): how far a bone reaches across; a region is an ellipse along the bone by default, or one you set.
+- **Joint limits**: the lowest and highest angle from rest for a puppet node or a bone. Poses stay inside, and keyed turns are clamped.
+- **Colliders and tips**: hang an ellipse on the head or torso, mark where a limb ends, and the limb stops where it first touches; a raised arm ends beside the head, never through or behind it. Overlap at rest (a shoulder on the torso) is allowed.
+- Bones pose with the Transform tool: drag a bone to turn it about its head, Shift to move it. Rig mode moves the rest skeleton; Animate keys it.
+
+Documents with bones, bindings, limits or colliders are written as format 2, which 0.18.0 declines; puppets without them stay format 1.
+
 ## 0.18.0 · the puppet
 
 Build a cut-out puppet and animate it.
@@ -56,6 +70,12 @@ Try it on Lan: open her from Home, press Alt+5, and ask an agent to run `toonity
 | `toonity.transform_set` | Move, turn (about the pivot or any point), scale, skew or fade a node: keyed in Animate, the rest pose in Rig |
 | `toonity.key_transform`, `key_remove` | Key every channel at a frame; remove a frame's keys |
 | `toonity.exposure_set`, `key_exposure`, `swap_drawing` | Choose, key or step a switch's drawing |
+| `toonity.cutout_folder` | A cut-out puppet from a layer folder, with no auto-rig |
+| `toonity.bone_add`, `bone_sketch`, `bone_set`, `bone_parent`, `bone_remove` | Build the skeleton |
+| `toonity.bind`, `unbind`, `follow_set`, `joint_patch` | Bind parts to bones |
+| `toonity.strength_set`, `region_set` | How far a bone reaches |
+| `toonity.pose_bone`, `pose_reset` | Turn, move or stretch a bone; key bones back to rest |
+| `toonity.limit_set`, `tip_set`, `collider_set`, `collider_remove` | Joint limits, limb tips and colliders |
 
 Points are `[x, y]` in world units, Y up, as on the Stage. Angles in commands are degrees.
 
@@ -75,4 +95,4 @@ A zip, saved atomically:
 
 ## What comes next
 
-Puppet (hierarchy, pivots, Rig and Animate modes, transform and exposure lanes), then bones and binding, Intelligent Bones and actions, Vitruvian Bones and Liquid Shapes, painted weights, IK and constraints, deformers and pose controllers, the rig graph, scenes and the camera, standard skeletons, and finally bake, glTF export and Toonity 1.0.
+Intelligent Bones and actions, Vitruvian Bones and Liquid Shapes, painted weights, IK and constraints, deformers and pose controllers, the rig graph, scenes and the camera, standard skeletons, and finally bake, glTF export and Toonity 1.0.

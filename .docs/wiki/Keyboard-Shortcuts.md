@@ -39,6 +39,10 @@ Mod is Cmd on a Mac and Ctrl elsewhere. Every key below can be changed: Help, Ke
 | T (Toonity) | Transform tool; Shift turns about the pivot, Ctrl or Cmd about the press |
 | P (Toonity) | Pivot tool |
 | Escape (Toonity) | Put the tool away |
+| B (Toonity) | Bone tool: drag head to tail, start on a tail to chain |
+| Shift+B (Toonity) | Sketch a bone chain |
+| J (Toonity) | Bind tool: click a bone to bind the picked part; Shift for regions |
+| Shift+S (Toonity) | Strength tool |
 
 ## Timeline
 
