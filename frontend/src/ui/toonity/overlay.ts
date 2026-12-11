@@ -5,15 +5,44 @@ export const DOCK_WORKSPACE = 'dock-workspace';
 
 export type ToonityMode = 'rig' | 'animate';
 
-const VIEW = `<div class="tn-overlay" aria-hidden="true" data-mode="animate" hidden><svg class="tn-overlay-art"><g class="tn-overlay-handles"></g><line class="tn-drag" hidden></line></svg></div>`;
+const VIEW = `<div class="tn-overlay" aria-hidden="true" data-mode="animate" hidden><svg class="tn-overlay-art"><g class="tn-overlay-bones"></g><g class="tn-overlay-handles"></g><line class="tn-drag" hidden></line><polyline class="tn-sketch" hidden></polyline></svg></div>`;
+
+const SVG = 'http://www.w3.org/2000/svg';
+
+export type ToonityTool = 'transform' | 'pivot' | 'bone' | 'sketch' | 'bind' | 'strength';
+
+export interface BoneMark {
+  bone: string;
+  head: [number, number];
+  tail: [number, number];
+  reach: number;
+  selected: boolean;
+}
+
+function wedge(h: [number, number], t: [number, number]): string {
+  const dx = t[0] - h[0];
+  const dy = t[1] - h[1];
+  const len = Math.hypot(dx, dy);
+  if (len < 1) return '';
+  const w = Math.min(10, len * 0.16);
+  const nx = (-dy / len) * w;
+  const ny = (dx / len) * w;
+  const mx = h[0] + dx * 0.2;
+  const my = h[1] + dy * 0.2;
+  const f = (v: number) => v.toFixed(1);
+  return `M${f(h[0])} ${f(h[1])}L${f(mx + nx)} ${f(my + ny)}L${f(t[0])} ${f(t[1])}L${f(mx - nx)} ${f(my - ny)}Z`;
+}
 
 export class ToonityOverlay {
   readonly root: HTMLElement;
   readonly handles: SVGGElement;
+  readonly bonesLayer: SVGGElement;
+  private bones = new Map<string, { group: SVGGElement; body: SVGPathElement; reach: SVGPathElement }>();
 
   constructor(stageRoot: HTMLElement) {
     this.root = el(VIEW);
     this.handles = q<SVGGElement>(this.root, '.tn-overlay-handles');
+    this.bonesLayer = q<SVGGElement>(this.root, '.tn-overlay-bones');
     stageRoot.insertBefore(this.root, q(stageRoot, '.ui-stage-tools'));
   }
 
@@ -25,7 +54,51 @@ export class ToonityOverlay {
     setAttr(this.root, 'data-mode', mode);
   }
 
-  setTool(tool: 'transform' | 'pivot' | null): void {
+  drawBones(marks: BoneMark[]): void {
+    const keep = new Set<string>();
+    for (const m of marks) {
+      keep.add(m.bone);
+      let b = this.bones.get(m.bone);
+      if (!b) {
+        const group = document.createElementNS(SVG, 'g');
+        group.setAttribute('class', 'tn-bone');
+        group.setAttribute('data-bone', m.bone);
+        const reach = document.createElementNS(SVG, 'path');
+        reach.setAttribute('class', 'tn-bone-reach');
+        const body = document.createElementNS(SVG, 'path');
+        body.setAttribute('class', 'tn-bone-body');
+        group.append(reach, body);
+        this.bonesLayer.append(group);
+        b = { group, body, reach };
+        this.bones.set(m.bone, b);
+      }
+      const d = wedge(m.head, m.tail);
+      if (b.body.getAttribute('d') !== d) b.body.setAttribute('d', d);
+      const r = m.reach.toFixed(1);
+      const cap = `M${m.head[0].toFixed(1)} ${m.head[1].toFixed(1)}L${m.tail[0].toFixed(1)} ${m.tail[1].toFixed(1)}`;
+      if (b.reach.getAttribute('d') !== cap) b.reach.setAttribute('d', cap);
+      if (b.reach.getAttribute('stroke-width') !== String(Number(r) * 2)) b.reach.setAttribute('stroke-width', String(Number(r) * 2));
+      if (b.group.hasAttribute('data-selected') !== m.selected) b.group.toggleAttribute('data-selected', m.selected);
+    }
+    for (const [bone, b] of this.bones) {
+      if (!keep.has(bone)) {
+        b.group.remove();
+        this.bones.delete(bone);
+      }
+    }
+  }
+
+  sketch(points: Array<[number, number]> | null): void {
+    const line = q<SVGPolylineElement>(this.root, '.tn-sketch');
+    if (!points || points.length < 2) {
+      if (!line.hasAttribute('hidden')) line.setAttribute('hidden', '');
+      return;
+    }
+    line.setAttribute('points', points.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' '));
+    if (line.hasAttribute('hidden')) line.removeAttribute('hidden');
+  }
+
+  setTool(tool: ToonityTool | null): void {
     if (tool) setAttr(this.root, 'data-tool', tool);
     else this.root.removeAttribute('data-tool');
   }

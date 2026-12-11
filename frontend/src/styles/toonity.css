@@ -12,6 +12,12 @@
 .tn-pivot[data-selected] circle { fill: var(--accent-color-dim); stroke-width: 2.5; }
 .tn-drag { fill: none; stroke: var(--accent-color); stroke-width: 1.5; stroke-dasharray: 4 3; }
 .tn-drag[hidden] { display: none; }
+.tn-bone-body { fill: var(--accent-color-dim); stroke: var(--accent-color); stroke-width: 1.25; stroke-linejoin: round; }
+.tn-bone[data-selected] .tn-bone-body { fill: var(--accent-color); }
+.tn-bone-reach { fill: none; stroke: var(--accent-color); stroke-opacity: 0.12; stroke-linecap: round; }
+.tn-sketch { fill: none; stroke: var(--accent-color); stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 6 4; }
+.tn-sketch[hidden] { display: none; }
+.tn-overlay[data-tool="bone"], .tn-overlay[data-tool="sketch"], .tn-overlay[data-tool="strength"], .tn-overlay[data-tool="bind"] { cursor: crosshair; }
 
 .tn-puppet { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-2) var(--space-3); min-height: 0; }
 .tn-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }

@@ -1,9 +1,36 @@
 import { runCommand } from '../run';
 import type { Stage } from '../stage';
-import type { ToonityOverlay } from './overlay';
-import { current, listen, nodes, select, selection } from './store';
+import type { ToonityOverlay, ToonityTool } from './overlay';
+import { bindings, bones, current, isBone, listen, nodes, select, selection } from './store';
 
-export type Tool = 'transform' | 'pivot' | null;
+export type Tool = ToonityTool | null;
+
+const SKETCH_STEP = 36;
+const SKETCH_MAX = 12;
+
+interface ScreenBone {
+  bone: string;
+  head: [number, number];
+  tail: [number, number];
+  worldHead: [number, number];
+  worldTail: [number, number];
+  reach: number;
+}
+
+function segmentDistance(p: [number, number], a: [number, number], b: [number, number]): number {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const len2 = dx * dx + dy * dy;
+  const t = len2 < 1e-9 ? 0 : Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / len2));
+  return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+}
+
+function freshName(stem: string, taken: Set<string>): string {
+  for (let i = 1; ; i++) {
+    const name = `${stem}-${i}`;
+    if (!taken.has(name) && !taken.has(`${name}-1`)) return name;
+  }
+}
 
 const PICK_PX = 14;
 
@@ -23,7 +50,9 @@ interface Drag {
   start: [number, number];
   startWorld: [number, number];
   pivotWorld: [number, number];
-  how: 'move' | 'turn' | 'turn-about';
+  how: 'move' | 'turn' | 'turn-about' | 'bone' | 'sketch' | 'strength' | 'bone-turn' | 'bone-move';
+  up?: string;
+  trail?: Array<[number, number]>;
 }
 
 export class ToonityTools {
@@ -56,6 +85,15 @@ export class ToonityTools {
     } else if (e.key === 'p' || e.key === 'P') {
       e.preventDefault();
       this.setTool('pivot');
+    } else if (e.key === 'b' || e.key === 'B') {
+      e.preventDefault();
+      this.setTool(e.shiftKey ? 'sketch' : 'bone');
+    } else if (e.key === 'j' || e.key === 'J') {
+      e.preventDefault();
+      this.setTool('bind');
+    } else if ((e.key === 's' || e.key === 'S') && e.shiftKey) {
+      e.preventDefault();
+      this.setTool('strength');
     } else if (e.key === 'Escape' && this.tool) {
       this.setTool(this.tool);
     }
@@ -99,11 +137,56 @@ export class ToonityTools {
     return out;
   }
 
+  private bonesOnScreen(): ScreenBone[] {
+    const list = bones();
+    const posed = this.stage.toonityBones();
+    const out: ScreenBone[] = [];
+    list.forEach((b, i) => {
+      const worldHead = posed[i]?.head ?? b.head;
+      const worldTail = posed[i]?.tail ?? b.tail;
+      const head = this.stage.overlayPoint(worldHead);
+      const tail = this.stage.overlayPoint(worldTail);
+      if (!head || !tail) return;
+      const edge = this.stage.overlayPoint([worldHead[0] + (b.strength ?? 0), worldHead[1]]);
+      const reach = edge ? Math.hypot(edge[0] - head[0], edge[1] - head[1]) : 0;
+      out.push({ bone: b.bone, head, tail, worldHead, worldTail, reach });
+    });
+    return out;
+  }
+
+  private nearestBone(at: [number, number]): ScreenBone | null {
+    let best: { b: ScreenBone; d: number } | null = null;
+    for (const b of this.bonesOnScreen()) {
+      const d = segmentDistance(at, b.head, b.tail);
+      if (d <= PICK_PX && (!best || d < best.d)) best = { b, d };
+    }
+    return best?.b ?? null;
+  }
+
+  private layerFor(): string | null {
+    const chosen = selection();
+    if (chosen && !isBone(chosen)) {
+      const n = nodes().find((x) => x.node === chosen);
+      if (n && n.kind !== 'part' && n.kind !== 'switch') return n.node;
+    }
+    return nodes().find((n) => !n.parent && n.kind !== 'part')?.node ?? nodes().find((n) => !n.parent)?.node ?? null;
+  }
+
   private paint(): void {
     this.raf = 0;
     if (!this.visible) return;
     const rig = current().mode === 'rig';
     const chosen = selection();
+    const strength = this.tool === 'strength';
+    this.overlay.drawBones(
+      this.bonesOnScreen().map((b) => ({
+        bone: b.bone,
+        head: b.head,
+        tail: b.tail,
+        reach: strength || b.bone === chosen ? b.reach : 0,
+        selected: b.bone === chosen,
+      })),
+    );
     this.overlay.drawHandles(
       this.pivotsOnScreen()
         .filter((p) => rig || p.node === chosen)
@@ -131,10 +214,22 @@ export class ToonityTools {
     const at = this.local(e);
     const world = this.stage.worldPoint(e.clientX, e.clientY);
     if (!world) return;
+    if (this.tool === 'bone' || this.tool === 'sketch' || this.tool === 'strength' || this.tool === 'bind') {
+      this.downOnBones(e, at, world);
+      return;
+    }
+    const boneHit = this.tool === 'transform' && !this.nearest(at) ? this.nearestBone(at) : null;
+    if (boneHit) {
+      e.preventDefault();
+      if (boneHit.bone !== selection()) select(boneHit.bone);
+      this.overlay.root.setPointerCapture(e.pointerId);
+      this.drag = { id: e.pointerId, node: boneHit.bone, start: at, startWorld: world, pivotWorld: boneHit.worldHead, how: e.shiftKey ? 'bone-move' : 'bone-turn' };
+      return;
+    }
     const hit = this.nearest(at);
     if (hit && hit.node !== selection()) select(hit.node);
     const node = selection();
-    if (!node) return;
+    if (!node || isBone(node)) return;
     e.preventDefault();
     if (this.tool === 'pivot') {
       void runCommand('toonity.pivot_set', { node, at: world });
@@ -152,9 +247,67 @@ export class ToonityTools {
     };
   }
 
+  private downOnBones(e: PointerEvent, at: [number, number], world: [number, number]): void {
+    const hit = this.nearestBone(at);
+    e.preventDefault();
+    if (this.tool === 'bind') {
+      const node = selection();
+      if (!hit) return;
+      if (!node || isBone(node)) {
+        select(hit.bone);
+        return;
+      }
+      const had = bindings().find((b) => b.node === node);
+      if (e.shiftKey && had && (had.mode === 'region' || had.mode === 'flexible')) {
+        const list = had.bones.includes(hit.bone) ? had.bones.filter((b) => b !== hit.bone) : [...had.bones, hit.bone];
+        if (list.length) void runCommand('toonity.bind', { node, mode: had.mode, bones: list });
+        else void runCommand('toonity.unbind', { node });
+      } else {
+        void runCommand('toonity.bind', { node, mode: e.shiftKey ? 'region' : 'layer', bones: [hit.bone] });
+      }
+      return;
+    }
+    if (this.tool === 'strength') {
+      if (!hit) return;
+      select(hit.bone);
+      this.overlay.root.setPointerCapture(e.pointerId);
+      this.drag = { id: e.pointerId, node: hit.bone, start: at, startWorld: world, pivotWorld: hit.worldHead, how: 'strength' };
+      return;
+    }
+    const chosen = selection();
+    const from = isBone(chosen) ? this.bonesOnScreen().find((b) => b.bone === chosen) : undefined;
+    const chain = from && Math.hypot(from.tail[0] - at[0], from.tail[1] - at[1]) <= PICK_PX ? from : undefined;
+    this.overlay.root.setPointerCapture(e.pointerId);
+    this.drag = {
+      id: e.pointerId,
+      node: chosen ?? '',
+      start: chain ? chain.tail : at,
+      startWorld: chain ? chain.worldTail : world,
+      pivotWorld: world,
+      how: this.tool === 'sketch' ? 'sketch' : 'bone',
+      up: chain?.bone,
+      trail: [chain ? chain.worldTail : world],
+    };
+  }
+
   private move(e: PointerEvent): void {
     const d = this.drag;
     if (!d || e.pointerId !== d.id) return;
+    if (d.how === 'sketch' && d.trail) {
+      const world = this.stage.worldPoint(e.clientX, e.clientY);
+      const last = d.trail[d.trail.length - 1];
+      if (world && Math.hypot(world[0] - last[0], world[1] - last[1]) >= SKETCH_STEP && d.trail.length <= SKETCH_MAX) d.trail.push(world);
+      this.overlay.sketch(d.trail.map((p) => this.stage.overlayPoint(p)).filter((p): p is [number, number] => !!p));
+      return;
+    }
+    if (d.how === 'bone' || d.how === 'strength' || d.how === 'bone-move') {
+      this.overlay.drag(d.how === 'strength' ? this.stage.overlayPoint(d.pivotWorld) : d.start, this.local(e));
+      return;
+    }
+    if (d.how === 'bone-turn') {
+      this.overlay.drag(this.stage.overlayPoint(d.pivotWorld), this.local(e));
+      return;
+    }
     const origin = d.how === 'move' ? d.start : this.stage.overlayPoint(d.how === 'turn' ? d.pivotWorld : d.startWorld);
     this.overlay.drag(origin, this.local(e));
   }
@@ -165,6 +318,7 @@ export class ToonityTools {
     this.cancel();
     const world = this.stage.worldPoint(e.clientX, e.clientY);
     if (!world) return;
+    if (this.upOnBones(d, world)) return;
     if (d.how === 'move') {
       const delta: [number, number] = [world[0] - d.startWorld[0], world[1] - d.startWorld[1]];
       if (Math.hypot(delta[0], delta[1]) < 1e-3) return;
@@ -184,7 +338,53 @@ export class ToonityTools {
     void runCommand('toonity.transform_set', args);
   }
 
+  private upOnBones(d: Drag, world: [number, number]): boolean {
+    const taken = new Set([...bones().map((b) => b.bone), ...nodes().map((n) => n.node)]);
+    if (d.how === 'bone') {
+      if (Math.hypot(world[0] - d.startWorld[0], world[1] - d.startWorld[1]) < 2) return true;
+      const layer = d.up ? undefined : this.layerFor();
+      if (!d.up && !layer) return true;
+      const bone = freshName('bone', taken);
+      void runCommand('toonity.bone_add', { bone, up: d.up, layer, head: d.startWorld, tail: world }).then(() => select(bone));
+      return true;
+    }
+    if (d.how === 'sketch') {
+      const trail = d.trail ?? [];
+      const last = trail[trail.length - 1];
+      if (last && Math.hypot(world[0] - last[0], world[1] - last[1]) > 2 && trail.length <= SKETCH_MAX) trail.push(world);
+      if (trail.length < 2) return true;
+      const layer = d.up ? undefined : this.layerFor();
+      if (!d.up && !layer) return true;
+      const prefix = freshName('chain', taken);
+      void runCommand('toonity.bone_sketch', { prefix, points: trail, up: d.up, layer }).then(() => select(`${prefix}-1`));
+      return true;
+    }
+    if (d.how === 'strength') {
+      const b = bones().find((x) => x.bone === d.node);
+      if (!b) return true;
+      const reach = Math.max(1, segmentDistance(world, b.head, b.tail));
+      void runCommand('toonity.strength_set', { bone: d.node, strength: Math.round(reach * 10) / 10 });
+      return true;
+    }
+    if (d.how === 'bone-move') {
+      const move: [number, number] = [world[0] - d.startWorld[0], world[1] - d.startWorld[1]];
+      if (Math.hypot(move[0], move[1]) >= 1e-3) void runCommand('toonity.pose_bone', { bone: d.node, move });
+      return true;
+    }
+    if (d.how === 'bone-turn') {
+      const a0 = Math.atan2(d.startWorld[1] - d.pivotWorld[1], d.startWorld[0] - d.pivotWorld[0]);
+      const a1 = Math.atan2(world[1] - d.pivotWorld[1], world[0] - d.pivotWorld[0]);
+      let turn = ((a1 - a0) * 180) / Math.PI;
+      if (turn > 180) turn -= 360;
+      if (turn < -180) turn += 360;
+      if (Math.abs(turn) >= 0.01) void runCommand('toonity.pose_bone', { bone: d.node, turn });
+      return true;
+    }
+    return false;
+  }
+
   private cancel(): void {
+    this.overlay.sketch(null);
     if (this.drag) {
       try {
         this.overlay.root.releasePointerCapture(this.drag.id);
