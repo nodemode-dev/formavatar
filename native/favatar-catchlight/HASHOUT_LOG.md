@@ -2,6 +2,12 @@
 
 Why the adapter between Toonity and catchlight is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## The nodemode.toonity extension: version 1, a reference table and an empty object · 0.16.0 (src/extension.rs)
+
+The rig rides in the character, so a Toonity-rigged character opens in the Avatar workspaces and keeps its rig through a rename. catchlight's typed extensions give exactly that: a vendor key (`nodemode.toonity`), a version, a table of every id the data names, which catchlight rewrites on every rename and marks on every removal without reading the payload, and a payload it carries as stored. Version 1's payload is an empty JSON object; later phases add fields to it and ids to the table, never ids inside the payload, so renames keep working without this crate's help. A payload that is not a JSON object is refused as unreadable rather than replaced, so a newer or damaged file is not overwritten with an empty one. Fields this build does not know are kept as read.
+
+`mark` adds the extension when it is absent and reports whether it did, and leaves an existing one alone after checking it reads. `present` gives the version a model carries, 0 when the key is there but the data does not read, and nothing when it is absent.
+
 ## The adapter turns a node about its pivot by writing an absolute transform about its origin · 0.16.0 (src/adapter.rs)
 
 catchlight turns a node about its origin, and a scratch transform replaces the folded translation, rotation and scale rather than adding to them. The solver speaks in pivots, so `scratch_for` works out the absolute transform that puts the node where a turn about its pivot would. catchlight builds a node's matrix as translate, then rotate (Euler XYZ), then scale (`Transform::to_matrix`, glam's `from_scale_rotation_translation`), so with the rest transform `t0, r0, s0` and the pivot `p` in the node's own frame: the pivot in the parent's frame is `P = t0 + R(r0)(s0 p)`; scaling by `k` about the pivot moves the origin to `t1 = t0 + R(r0)(s0 (p - k p))` and the scale to `s0 k`; turning by `a` about `P` moves it to `P + R(a)(t1 - P)` and the angle to `r0 + a`; the move is added last, in the parent's frame. Only the z rotation turns; x and y tilt and the z translation are kept from rest. Checked numerically against catchlight's own matrix: the pivot lands within 1e-6 of where it was under any turn and scale, another point turns by exactly the angle, and a rest transform comes back unchanged.
