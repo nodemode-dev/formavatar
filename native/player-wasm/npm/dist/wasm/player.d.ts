@@ -169,6 +169,10 @@ export class ToonityStage {
     clear(): number;
     docLength(): Float32Array | undefined;
     extensionVersion(): number | undefined;
+    /**
+     * Whether the document keys a scene camera.
+     */
+    hasCamera(): boolean;
     constructor(clm: Uint8Array | number[]);
     /**
      * Where each rig node's pivot is on screen after the last showFrame, in world units: x and y pairs in rig order.
@@ -176,6 +180,10 @@ export class ToonityStage {
     pivots(): Float32Array;
     player(): Player;
     posed(): string[];
+    /**
+     * Look through the scene camera (true) or at the rig as posed (false), from the next showFrame.
+     */
+    setCamera(on: boolean): void;
     setDoc(doc: string): void;
     showFrame(frame: number, pose?: string | null): string[];
 }
@@ -295,10 +303,12 @@ export interface InitOutput {
     readonly toonitystage_clear: (a: number) => [number, number, number];
     readonly toonitystage_docLength: (a: number) => [number, number];
     readonly toonitystage_extensionVersion: (a: number) => number;
+    readonly toonitystage_hasCamera: (a: number) => number;
     readonly toonitystage_new: (a: number, b: number) => [number, number, number];
     readonly toonitystage_pivots: (a: number) => [number, number];
     readonly toonitystage_player: (a: number) => number;
     readonly toonitystage_posed: (a: number) => [number, number];
+    readonly toonitystage_setCamera: (a: number, b: number) => void;
     readonly toonitystage_setDoc: (a: number, b: number, c: number) => [number, number];
     readonly toonitystage_showFrame: (a: number, b: number, c: number, d: number) => [number, number, number, number];
     readonly viewport_canvasAt: (a: number, b: number, c: number) => [number, number];
@@ -316,11 +326,11 @@ export interface InitOutput {
     readonly wasm_bindgen_1aa851026e2ad2b0___convert__closures_____invoke___js_sys_e2b05dc4e0fda0f9___Function_fn_wasm_bindgen_1aa851026e2ad2b0___JsValue_____wasm_bindgen_1aa851026e2ad2b0___sys__Undefined___js_sys_e2b05dc4e0fda0f9___Function_fn_wasm_bindgen_1aa851026e2ad2b0___JsValue_____wasm_bindgen_1aa851026e2ad2b0___sys__Undefined_______true_: (a: number, b: number, c: any, d: any) => void;
     readonly wasm_bindgen_1aa851026e2ad2b0___convert__closures_____invoke___wasm_bindgen_1aa851026e2ad2b0___JsValue__core_6a51abefd5362b2___result__Result_____wasm_bindgen_1aa851026e2ad2b0___JsError___true_: (a: number, b: number, c: any) => [number, number];
     readonly wasm_bindgen_1aa851026e2ad2b0___convert__closures_____invoke___wasm_bindgen_1aa851026e2ad2b0___sys__JsNullable_wgpu_f33d6657423cb18c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_1aa851026e2ad2b0___JsError___true_: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_1aa851026e2ad2b0___convert__closures_____invoke___wasm_bindgen_1aa851026e2ad2b0___sys__JsNullable_wgpu_f33d6657423cb18c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_1aa851026e2ad2b0___JsError___true__70: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_1aa851026e2ad2b0___convert__closures_____invoke___wasm_bindgen_1aa851026e2ad2b0___sys__JsNullable_wgpu_f33d6657423cb18c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_1aa851026e2ad2b0___JsError___true__71: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_1aa851026e2ad2b0___convert__closures_____invoke___wasm_bindgen_1aa851026e2ad2b0___sys__JsNullable_wgpu_f33d6657423cb18c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_1aa851026e2ad2b0___JsError___true__72: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_1aa851026e2ad2b0___convert__closures_____invoke___wasm_bindgen_1aa851026e2ad2b0___sys__JsNullable_wgpu_f33d6657423cb18c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_1aa851026e2ad2b0___JsError___true__73: (a: number, b: number, c: any) => [number, number];
     readonly wasm_bindgen_1aa851026e2ad2b0___convert__closures_____invoke___wasm_bindgen_1aa851026e2ad2b0___JsValue______true_: (a: number, b: number, c: any) => void;
     readonly wasm_bindgen_1aa851026e2ad2b0___convert__closures_____invoke___wgpu_f33d6657423cb18c___backend__webgpu__webgpu_sys__gen_GpuDeviceLostInfo__GpuDeviceLostInfo______true_: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen_1aa851026e2ad2b0___convert__closures_____invoke___wgpu_f33d6657423cb18c___backend__webgpu__webgpu_sys__gen_GpuDeviceLostInfo__GpuDeviceLostInfo______true__69: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_1aa851026e2ad2b0___convert__closures_____invoke___wgpu_f33d6657423cb18c___backend__webgpu__webgpu_sys__gen_GpuDeviceLostInfo__GpuDeviceLostInfo______true__71: (a: number, b: number, c: any) => void;
     readonly __wbindgen_malloc: (a: number, b: number) => number;
     readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
     readonly __wbindgen_free: (a: number, b: number, c: number) => void;
