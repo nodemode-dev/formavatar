@@ -8,7 +8,8 @@ use serde_json::{Value, json};
 use crate::error::refused;
 use crate::toonity_edit::{frame, num, opt_text, point, said, text};
 
-pub const KEYED: [&str; 10] = [
+pub const KEYED: [&str; 11] = [
+    "key_shape",
     "key_vitruvian",
     "exposure_keys",
     "transform_set",
