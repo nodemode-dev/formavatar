@@ -65,6 +65,15 @@ export declare class Player extends Playback {
      * lacks. Throws when the module has no Toonity or either cannot be read.
      */
     toonityApply(rig: object | string, pose: object | string, time?: number): string[];
+    /** Keeps a Toonity document (the rig and timeline a character carries) for toonityShow. */
+    toonitySetDoc(doc: object | string): void;
+    /** Shows the kept document at a frame (fractional frames interpolate), an optional pose over it. */
+    toonityShow(frame: number, pose?: object | string): string[];
+    /** The kept document's length in frames and frame rate, or undefined. */
+    toonityLength(): {
+        frames: number;
+        fps: number;
+    } | undefined;
     /** Lets go of the Toonity pose; gives back how many nodes it held. */
     toonityClear(): number;
     /** The nodes the Toonity pose holds now. */

@@ -83,6 +83,28 @@ export class Player extends Playback {
         this.invalidate();
         return missing;
     }
+    /** Keeps a Toonity document (the rig and timeline a character carries) for toonityShow. */
+    toonitySetDoc(doc) {
+        const stage = this.#toonityStage();
+        asError(() => stage.setDoc(typeof doc === "string" ? doc : JSON.stringify(doc)));
+    }
+    /** Shows the kept document at a frame (fractional frames interpolate), an optional pose over it. */
+    toonityShow(frame, pose) {
+        const stage = this.#toonityStage();
+        const text = pose === undefined ? undefined : typeof pose === "string" ? pose : JSON.stringify(pose);
+        const missing = asError(() => (text === undefined ? stage.showFrame(frame) : stage.showFrame(frame, text)));
+        this.invalidate();
+        return missing;
+    }
+    /** The kept document's length in frames and frame rate, or undefined. */
+    toonityLength() {
+        if (!this.#stage || this.#closed)
+            return undefined;
+        const got = this.#stage.docLength();
+        if (!got)
+            return undefined;
+        return { frames: Number(got[0] ?? 0), fps: Number(got[1] ?? 24) };
+    }
     /** Lets go of the Toonity pose; gives back how many nodes it held. */
     toonityClear() {
         if (!this.#stage || this.#closed)
