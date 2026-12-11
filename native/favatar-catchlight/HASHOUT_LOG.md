@@ -2,6 +2,10 @@
 
 Why the adapter between Toonity and catchlight is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## Skins through the camera · 0.26.0 (src/adapter.rs)
+
+A skin's vertices are deformed in rig space, then put through the skin's camera view, then brought into the part's placed frame. The placed frame already carries the camera, since the part's world matrix does, so leaving the view out bent every skinned part back to where the rig is, not where the shot shows it.
+
 ## Curve deformers in the adapter · 0.24.0 (src/adapter.rs)
 
 Each frame a part's rest points go through three stages in a fixed order: a shape layer is fitted to its field, then a curve deformer lays the result along its curve, then the skin bends it with bones. Fitting first means a Liquid Shapes tail is shaped before it is bent; bending last means a curved part can still follow a bone it is bound to. The curve works in rest world units, like the other two, so the order is the only thing that ties them together.

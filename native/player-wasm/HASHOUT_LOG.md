@@ -2,6 +2,10 @@
 
 Why FormAvatar's web player is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## The Stage camera view · 0.26.0 (src/stage.rs, npm/src/player.ts, npm/src/wasm.ts, npm/dist/)
+
+The Stage starts with the camera off and keeps the setting across `setDoc`, since a new document arrives after every edit and turning the camera back on each time would jump the view. `Worlds` has private caches, so `filming` builds one and sets the flag rather than using struct update syntax. `hasCamera` lets a page offer the view only when there is a camera to look through.
+
 ## Bones say whether their set is live · 0.21.0 (src/stage.rs, npm/src/player.ts, npm/dist/)
 
 `bones()` returns five numbers a bone, the fifth 1 or 0 for whether its Vitruvian Bones set is live, so the window can hide bones of other sets without asking the engine every frame. A flat array stays, rather than objects, to keep the call cheap across the WebAssembly boundary.
