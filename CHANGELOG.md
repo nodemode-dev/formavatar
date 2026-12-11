@@ -2,6 +2,28 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.20.0
+
+Toonity's Intelligent Bones and actions: short animations kept with the puppet, inserted by reference or copied, and played by bones, dials and levers.
+
+For the person using it:
+
+- An Actions panel (All, Regular, Intelligent Bones): make an action, edit it alone (the Stage outlined in amber), insert it linked or copied, make it relative or absolute, export and import `.ftaction` files.
+- Intelligent Bones (Shift+D, or the Actions panel): a bone plays an action as it turns or stretches, both directions, or round a full turn for a 360-degree dial. Point offsets in an action add corrective shapes, such as an elbow at half bend.
+- Make Dial and Make Lever: a control bone, its action and the Intelligent Bone in one step.
+- Colliders are drawn on the Stage in Rig mode.
+- The cut-out samples carry their focus, shock and back heads for switches.
+
+Fixed:
+
+- A switch's shown drawing kept its own draw order, so a drawing stored behind the body was covered by it; it now draws at the switch's place.
+
+For developers:
+
+- `toonity-core` gains `actions.rs`: actions, point-offset lanes, linked insertions and drivers, and `sample`, which builds each frame before the solver poses it. Documents with actions are format 3.
+- `NodeTransform.z_like` asks the adapter to draw a node at another node's depth.
+- Native `toonity_show` takes an action to preview; 12 new commands.
+
 ## 0.19.0
 
 Toonity's bones: bones bend drawings, parts bind to them, and joints keep to what a body can do, with limits and colliders. Cut-out art now comes in without the avatar auto-rigger, with two CC0 sample characters.
