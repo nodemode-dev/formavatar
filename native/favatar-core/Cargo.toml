@@ -12,13 +12,13 @@ name = "favatar_core"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-catchlight-core = "=0.8.0"
-catchlight-extension-humanoid = "=0.8.0"
-catchlight-extension-expressions = "=0.8.0"
-catchlight-extension-animations = "=0.8.0"
-catchlight-editor-core = "=0.8.0"
-catchlight-auto-rig = { version = "=0.8.0", default-features = false }
-catchlight-wgpu = { version = "=0.8.0", default-features = false }
+catchlight-core = "=0.11.0"
+catchlight-extension-humanoid = "=0.11.0"
+catchlight-extension-expressions = "=0.11.0"
+catchlight-extension-animations = "=0.11.0"
+catchlight-editor-core = "=0.11.0"
+catchlight-auto-rig = { version = "=0.11.0", default-features = false }
+catchlight-wgpu = { version = "=0.11.0", default-features = false }
 wgpu = "=30.0.2"
 pollster = "=1.0.3"
 glam = "=0.33.12"

@@ -121,12 +121,13 @@ checksum = "8f1fe948ff07f4bd06c30984e69f5b4899c516a3ef74f34df92a2df2ab535495"
 
 [[package]]
 name = "catchlight-auto-rig"
-version = "0.8.0"
+version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4ac3a1f1e874225456cd9dd43314dbcc75d511896ab8fb21d8855c37760233d0"
+checksum = "9da84449fa1985141b55892fb8ff6b5115f5c74018e542827a45d06ea0ce6d8e"
 dependencies = [
  "catchlight-core",
  "catchlight-extension-expressions",
+ "catchlight-extension-humanoid",
  "flate2",
  "glam",
  "image",
@@ -140,9 +141,9 @@ dependencies = [
 
 [[package]]
 name = "catchlight-core"
-version = "0.8.0"
+version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c9b1be09e227085003a9bc9658b5cec2170d9d6cbe7a79fcafc54903293268f5"
+checksum = "4e3b8d7aca803f53dcc63f4e2c77cec7412af1a4f5a7c179e3f9377bc0c8e310"
 dependencies = [
  "blake3",
  "bytemuck",
@@ -160,9 +161,9 @@ dependencies = [
 
 [[package]]
 name = "catchlight-editor-core"
-version = "0.8.0"
+version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b84481a8380705e44f45eb008ade210d93d6bce609089dd2bde43d717bc6eb63"
+checksum = "1c8b07139e170a7275313b94898bf5b205b0e2e9d01b9315d48b8e7a14ad6518"
 dependencies = [
  "catchlight-core",
  "image",
@@ -174,9 +175,9 @@ dependencies = [
 
 [[package]]
 name = "catchlight-extension-animations"
-version = "0.8.0"
+version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "70709809c99c7fc98ae45987fe28ea6d9819cda3c7be76124a05f5d9fb92bc93"
+checksum = "a8755f3ae17c22d3fdbf493d9e4b5fd534b6c0aa1b04021aead544087274a198"
 dependencies = [
  "catchlight-core",
  "catchlight-extension-expressions",
@@ -189,9 +190,9 @@ dependencies = [
 
 [[package]]
 name = "catchlight-extension-expressions"
-version = "0.8.0"
+version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d2dcdca4569aaff7bf8caa8ace34524f801531c108b50eee437f3bafcd841d78"
+checksum = "8fd9eb153ddccfb56ac08d0cf3bf94b9c2b8ae1da37d171dab150f1a8453ff19"
 dependencies = [
  "catchlight-core",
  "catchlight-extension-humanoid",
@@ -202,9 +203,9 @@ dependencies = [
 
 [[package]]
 name = "catchlight-extension-humanoid"
-version = "0.8.0"
+version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ba2ff4c53ccf879e8d906874abe8aa5f9c1340ea3de5a2bbce89d23885f91843"
+checksum = "9bd1d2d1579ebd902a553e54db3713e02b637b0d200ed75eb595841a697804a1"
 dependencies = [
  "catchlight-core",
  "serde",
@@ -214,9 +215,9 @@ dependencies = [
 
 [[package]]
 name = "catchlight-wgpu"
-version = "0.8.0"
+version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8db1bfa77d0d4dff4f66a960fcc8df9a9eebc88a23e5467ead77e61697e22691"
+checksum = "0152f8a7da6d8167a913cca214347fa3efff7ff1f4ea076885b6e80cf0545d3d"
 dependencies = [
  "bytemuck",
  "catchlight-core",
@@ -227,7 +228,6 @@ dependencies = [
  "thiserror",
  "tracing",
  "wgpu",
- "wgpu-profiler",
 ]
 
 [[package]]
@@ -1596,17 +1596,6 @@ checksum = "44a62ead68aad7cd40ac9e2cd2b8ec64f32dfbad2765f429b9fb74b8b735869f"
 dependencies = [
  "naga",
  "wgpu-types",
-]
-
-[[package]]
-name = "wgpu-profiler"
-version = "0.28.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a15a635a2a2ec0b9787589f17dbbffaa7960e779bcf0348a67f73c3e7665f9eb"
-dependencies = [
- "parking_lot",
- "thiserror",
- "wgpu",
 ]
 
 [[package]]
