@@ -529,3 +529,58 @@ def toonity_pose_bone(_doc, bone: str, turn: float | None = None, angle: float |
 )
 def toonity_pose_reset(_doc, frame: int | None = None) -> dict:
     return service.edit("pose_reset", frame=frame)
+
+
+@command(
+    "toonity.limit_set",
+    "Joint Limit",
+    "Limit how far a puppet node or a bone turns from rest, in degrees, such as an elbow that bends one way only. The solver holds every pose inside the limit, and turns keyed in Animate mode are clamped to it. clear takes the limit away. One undo step.",
+    params=(
+        Param("node", "string", "A puppet node or a bone.", True, 128),
+        Param("min", "number", "The lowest angle from rest, in degrees (counter-clockwise is positive).", False),
+        Param("max", "number", "The highest angle from rest, in degrees.", False),
+        Param("clear", "boolean", "Optional: take the limit away.", False),
+    ),
+    own_state=True,
+)
+def toonity_limit_set(_doc, node: str, min: float | None = None, max: float | None = None, clear: bool | None = None) -> dict:
+    return service.edit("limit_set", node=node, min=min, max=max, clear=clear)
+
+
+@command(
+    "toonity.tip_set",
+    "Limb Tip",
+    "Mark where a puppet node's limb ends in the rest pose, such as a forearm's wrist, so colliders can stop it. One undo step.",
+    params=(RIG_NODE, Param("at", "array", "The tip, " + POINT + ".", False), Param("clear", "boolean", "Optional: take the tip away.", False)),
+    own_state=True,
+)
+def toonity_tip_set(_doc, node: str, at: list | None = None, clear: bool | None = None) -> dict:
+    return service.edit("tip_set", node=node, at=at, clear=clear)
+
+
+@command(
+    "toonity.collider_set",
+    "Collider",
+    "Hang an elliptic collider on a puppet node, such as the head or torso, in the rest pose; it moves with the node. A limb with a tip, and every bone, stops where it first touches a collider, unless it already overlaps that collider at rest. Left-out values keep the node's collider. One undo step.",
+    params=(
+        RIG_NODE,
+        Param("center", "array", "The centre, " + POINT + ".", False),
+        Param("rx", "number", "The radius along its angle.", False),
+        Param("ry", "number", "The radius across.", False),
+        Param("angle", "number", "Optional: degrees.", False),
+    ),
+    own_state=True,
+)
+def toonity_collider_set(_doc, node: str, center: list | None = None, rx: float | None = None, ry: float | None = None, angle: float | None = None) -> dict:
+    return service.edit("collider_set", node=node, center=center, rx=rx, ry=ry, angle=angle)
+
+
+@command(
+    "toonity.collider_remove",
+    "Remove a Collider",
+    "Take a puppet node's collider away. One undo step.",
+    params=(RIG_NODE,),
+    own_state=True,
+)
+def toonity_collider_remove(_doc, node: str) -> dict:
+    return service.edit("collider_remove", node=node)
