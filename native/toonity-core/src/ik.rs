@@ -36,6 +36,8 @@ pub struct Ik {
     pub bend: f32,
     #[serde(default, skip_serializing_if = "is_false")]
     pub nailed: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub keep: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -80,6 +82,18 @@ pub fn check_all(doc: &Doc) -> Result<(), Refused> {
             let Some(at) = doc.skeleton.index(b) else {
                 return Err(Refused::new("no_bone", format!("the skeleton has no {b}")));
             };
+            if k + 1 == ik.bones.len()
+                && let Some(keep) = &ik.keep
+                && doc
+                    .skeleton
+                    .index(keep)
+                    .is_none_or(|i| doc.skeleton.up_index(i) != Some(at))
+            {
+                return Err(Refused::new(
+                    "bad_ik",
+                    format!("{keep} must hang from {b}, the chain's last bone, to stay level"),
+                ));
+            }
             if k > 0 && doc.skeleton.up_index(at) != doc.skeleton.index(&ik.bones[k - 1]) {
                 return Err(Refused::new(
                     "bad_ik",
@@ -199,6 +213,28 @@ pub fn solve(
                 .unwrap_or_else(|| sampled.xf(name).angle);
             angles.insert(name.clone(), base + delta);
             turned += delta;
+        }
+        if let Some(keep) = &ik.keep
+            && let Some(i) = doc.skeleton.index(keep)
+        {
+            let after = doc.skeleton.pose(
+                |b| {
+                    let mut xf = sampled.xf(b);
+                    if let Some(a) = angles.get(b) {
+                        xf.angle = *a;
+                    }
+                    xf
+                },
+                layer,
+            );
+            let bone = &doc.skeleton.bones[i];
+            let rest = dir(bone.head, bone.tail) + layer(&bone.layer).parts().angle;
+            let now = dir(after[i].apply(bone.head), after[i].apply(bone.tail));
+            let base = angles
+                .get(keep)
+                .copied()
+                .unwrap_or_else(|| sampled.xf(keep).angle);
+            angles.insert(keep.clone(), base + wrap(rest - now) * weight);
         }
     }
 }
