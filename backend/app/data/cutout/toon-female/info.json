@@ -98,6 +98,10 @@
    "depth_median": 0.96
   }
  },
+ "switches": {
+  "head": ["head", "head-focus", "head-shock", "head-back"],
+  "body": ["body", "body-back"]
+ },
  "frame_size": [
   1024,
   768
