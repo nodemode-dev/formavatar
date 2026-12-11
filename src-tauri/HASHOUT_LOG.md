@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## Interface size is the window's page zoom · 0.16.0 (src/ui_scale.rs, src/main.rs, build.rs, capabilities/default.json)
+
+The family's `ui_scale.rs`, laid out to this shell's rustfmt: the interface size (50 to 200%) is kept in `ui-scale.json` in the config folder and set with the web view's own zoom, so text stays sharp and each monitor's system scaling still applies on top. It is applied when each page starts loading (`PageLoadEvent::Started`, beside the existing Finished handler), so a reload or the first load never paints at 100% first. `ui_scale_get` and `ui_scale_set` are app commands with allow permissions, and `core:webview:allow-set-webview-zoom` is listed for the remote origin. In a browser the window's `ui-scale.ts` uses CSS zoom on the root instead, before the app is revealed.
+
 ## The AppImage adds itself to the applications menu · 0.16.0 (src/desktop_entry.rs, src/main.rs, build.rs, capabilities/default.json)
 
 A deb or rpm installs its own menu entry; an AppImage has none, so FormAvatar was only a file. `desktop_entry.rs` is the family's module, laid out to this shell's rustfmt (one `if` over four lines; nothing else differs): in an AppImage on Linux, at each start after the Wayland restart, it writes `~/.local/share/applications/ai.nodemode.formavatar.desktop` (Exec and TryExec the AppImage's path, its icons copied from the AppImage into the hicolor theme, StartupWMClass) unless the person turned it off (`desktop-entry-off` in the config folder), and rewrites it when the file has moved. `desktop_entry_status` and `desktop_entry_set` answer the window; on macOS and Windows they answer `none` with `appimage` false. Both are app commands with allow permissions, since the window is a remote origin to Tauri. `cargo check`, `cargo fmt --check` and `cargo clippy -D warnings` pass; not run from a real AppImage here.
