@@ -97,6 +97,9 @@ export class ToonityTools {
     } else if ((e.key === 's' || e.key === 'S') && e.shiftKey) {
       e.preventDefault();
       this.setTool('strength');
+    } else if ((e.key === 'd' || e.key === 'D') && e.shiftKey) {
+      e.preventDefault();
+      this.setTool('intelligent');
     } else if (e.key === 'Escape' && this.tool) {
       this.setTool(this.tool);
     }
@@ -217,6 +220,14 @@ export class ToonityTools {
     const at = this.local(e);
     const world = this.stage.worldPoint(e.clientX, e.clientY);
     if (!world) return;
+    if (this.tool === 'intelligent') {
+      const hit = this.nearestBone(at);
+      if (!hit) return;
+      e.preventDefault();
+      select(hit.bone);
+      void runCommand('toonity.intelligent_bone_make', { bone: hit.bone, from: 0, to: 90 });
+      return;
+    }
     if (this.tool === 'bone' || this.tool === 'sketch' || this.tool === 'strength' || this.tool === 'bind') {
       this.downOnBones(e, at, world);
       return;
