@@ -88,6 +88,10 @@ export class Player extends Playback {
         const stage = this.#toonityStage();
         asError(() => stage.setDoc(typeof doc === "string" ? doc : JSON.stringify(doc)));
     }
+    /** Looks through the kept document's scene camera from the next toonityShow, or shows the rig as posed (the default). */
+    toonityCamera(on) {
+        this.#toonityStage().setCamera(on);
+    }
     /** Shows the kept document at a frame (fractional frames interpolate), an optional pose over it. */
     toonityShow(frame, pose) {
         const stage = this.#toonityStage();

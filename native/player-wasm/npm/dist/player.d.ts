@@ -67,6 +67,8 @@ export declare class Player extends Playback {
     toonityApply(rig: object | string, pose: object | string, time?: number): string[];
     /** Keeps a Toonity document (the rig and timeline a character carries) for toonityShow. */
     toonitySetDoc(doc: object | string): void;
+    /** Looks through the kept document's scene camera from the next toonityShow, or shows the rig as posed (the default). */
+    toonityCamera(on: boolean): void;
     /** Shows the kept document at a frame (fractional frames interpolate), an optional pose over it. */
     toonityShow(frame: number, pose?: object | string): string[];
     /** Each rig node's pivot after the last toonityShow, in world units, in rig order. */

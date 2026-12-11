@@ -153,6 +153,10 @@ export interface WasmToonityStage extends WasmOwned {
     extensionVersion(): number | undefined;
     /** A Toonity document (rig and timeline) as JSON, kept for showFrame. */
     setDoc(doc: string): void;
+    /** Look through the document's scene camera (true) or at the rig as posed (false) from the next showFrame. */
+    setCamera(on: boolean): void;
+    /** Whether the document keys a scene camera. */
+    hasCamera(): boolean;
     /** Solves the document at a frame, an optional pose over it; gives back the nodes the model lacks. */
     showFrame(frame: number, pose?: string): string[];
     /** Each rig node's pivot after the last showFrame, in world units, as x and y pairs in rig order. */
