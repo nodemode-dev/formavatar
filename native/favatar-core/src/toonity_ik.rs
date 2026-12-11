@@ -49,6 +49,10 @@ pub fn edit(model: &Model, doc: &mut Doc, op: &str, args: &Value) -> PyResult<Va
                 bend,
                 nailed: false,
                 keep: opt_text(args, "keep").map(str::to_string),
+                stretch: args
+                    .get("stretch")
+                    .and_then(Value::as_bool)
+                    .unwrap_or(false),
             };
             ik.target = match point(args, "target")? {
                 Some(p) => p,
@@ -79,6 +83,9 @@ pub fn edit(model: &Model, doc: &mut Doc, op: &str, args: &Value) -> PyResult<Va
             let i = chain(doc, name)?;
             if let Some(b) = num(args, "bend")? {
                 doc.iks[i].bend = b;
+            }
+            if let Some(s) = args.get("stretch").and_then(Value::as_bool) {
+                doc.iks[i].stretch = s;
             }
             if let Some(n) = args.get("nailed").and_then(Value::as_bool) {
                 doc.iks[i].nailed = n;
@@ -172,6 +179,16 @@ pub fn edit(model: &Model, doc: &mut Doc, op: &str, args: &Value) -> PyResult<Va
                 })
                 .collect();
             Ok(json!({"frame": at, "bones": bones, "iks": iks, "curves": curves}))
+        }
+        "level_set" => {
+            let bone = text(args, "bone")?.to_string();
+            doc.levels.retain(|b| *b != bone);
+            let on = args.get("on").and_then(Value::as_bool).unwrap_or(true);
+            if on {
+                doc.levels.push(bone.clone());
+            }
+            doc.check().map_err(said)?;
+            Ok(json!({"bone": bone, "independent": on}))
         }
         "spring_set" => {
             let bone = text(args, "bone")?.to_string();
