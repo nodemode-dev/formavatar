@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The Toonity service keeps each tab's mode and frame, and every puppet edit goes through one call · 0.18.0 (toonity/service.py)
+
+Rig or Animate, and the frame the animator is on, are how the window is being used, not part of the character, so the engine keeps them per tab (`view`), checked against the tab's character object like the held pose, starting in Animate at frame 0. `edit(op, **args)` is the one path for puppet edits: it fills in the mode and frame when the caller left them out (an explicit `None` from a command counts as left out), drops the unset arguments, runs the native `toonity_edit` through `character.edit` so it is an undo step with the usual `character` event, shows the timeline at the frame again, and publishes a `toonity` event carrying the whole state: the document, the mode and the frame, so the window and an exported page can solve exactly what the engine shows. `frame_set` shows a frame; `mode_set` only changes which way the next transform goes. `toonity.debug_turn` now hands its pivot over in world units, as pivots are from 0.18.0.
+
 ## An agent reaches .ftoon files through the same folder grants as .fav · 0.17.0 (automation/granted.py)
 
 Every command with a `path` must say in `granted.PATHS` whether the path is read or written, so an outside agent over MCP is held to the folders the person granted; the engine's own test of that rule caught the two `.ftoon` commands before this entry. `toonity.ftoon_open` reads and `toonity.ftoon_save` writes, as `project.open` and `project.save` do, and an `.ftoon` an agent opened counts among the files it opened (`OPENS`), so saving it back in place is the same decision as for a `.fav`.

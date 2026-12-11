@@ -35,6 +35,32 @@ def held() -> dict | None:
         return {k: v for k, v in found.items() if k != "character"}
 
 
+MODES = ("rig", "animate")
+_view: dict = {}
+
+
+def view() -> dict:
+    c, tab = _now()
+    with _lock:
+        found = _view.get(tab)
+        if found is None or found["character"] is not c:
+            found = {"character": c, "mode": "animate", "frame": 0}
+            _view[tab] = found
+        return {"mode": found["mode"], "frame": found["frame"]}
+
+
+def _set_view(**changes) -> None:
+    c, tab = _now()
+    view()
+    with _lock:
+        _view[tab].update(changes)
+
+
+def doc() -> dict:
+    c, _tab = _now()
+    return json.loads(character.native_call(c.toonity_doc))
+
+
 def state() -> dict:
     c, _tab = _now()
     native = character.native_call(c.toonity_state)
@@ -45,7 +71,50 @@ def state() -> dict:
         "rig": now["rig"] if now else None,
         "pose": now["pose"] if now else None,
         "time": now["time"] if now else None,
+        "doc": doc(),
+        **view(),
     }
+
+
+def show(frame: float | None = None) -> list:
+    c, tab = _now()
+    at = float(view()["frame"] if frame is None else frame)
+    with character._lock:
+        _posed, missing = character.native_call(c.toonity_show, at)
+    with _lock:
+        _held.pop(tab, None)
+    return list(missing)
+
+
+def edit(op: str, **args) -> dict:
+    now = view()
+    if args.get("mode") is None:
+        args["mode"] = now["mode"]
+    if args.get("frame") is None:
+        args["frame"] = now["frame"]
+    clean = {k: v for k, v in args.items() if v is not None}
+    did = character.edit("toonity", "toonity_edit", op, _text(clean, "edit"))
+    result = json.loads(did) if isinstance(did, str) else did
+    missing = show()
+    _publish("edited", op=op)
+    return {"did": result, "missing": missing, **view()}
+
+
+def mode_set(mode: str) -> dict:
+    if mode not in MODES:
+        raise CommandError("The mode is rig or animate.")
+    _set_view(mode=mode)
+    _publish("mode")
+    return view()
+
+
+def frame_set(frame: float) -> dict:
+    if not isinstance(frame, (int, float)) or not math.isfinite(frame) or not 0 <= frame < 100000:
+        raise CommandError("The frame is 0 to 99,999.")
+    _set_view(frame=frame)
+    missing = show(frame)
+    _publish("frame")
+    return {**view(), "missing": missing}
 
 
 def _publish(change: str, **detail) -> None:
@@ -100,8 +169,7 @@ def turn(node: str, degrees: float, x: float | None = None, y: float | None = No
         raise CommandError("Give both x and y for the pivot, or neither.")
     if x is None:
         x, y = _top_of(node)
-    lx, ly = character.native_call(character.current().toonity_local, node, float(x), float(y))
-    rig = {"nodes": [{"node": node, "pivot": [lx, ly]}]}
+    rig = {"nodes": [{"node": node, "pivot": [float(x), float(y)]}]}
     pose = {"tracks": [{"node": node, "channel": "angle", "keys": [{"time": 0, "value": math.radians(degrees)}]}]}
     out = apply(rig, pose, 0.0)
     if node in out["missing"]:
