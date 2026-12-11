@@ -93,7 +93,7 @@ export const WORKSPACES: Record<string, Layout> = {
     left: [g(['puppet'], 1), g(['layers'], 1)],
     center: [g(['stage'])],
     right: [g(['toonity', 'actions', 'vitruvian', 'controllers'], 1), g(['bones', 'ik', 'weights', 'shapes', 'properties'], 1)],
-    bottom: [g(['timeline'])],
+    bottom: [g(['timeline', 'graph'])],
     leftW: 260,
     rightW: 320,
     bottomH: 260,
