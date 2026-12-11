@@ -29,6 +29,7 @@ export const DEFAULT_KEYS: Record<string, string> = {
   'w:workspace.layers_and_mesh': 'Alt+2',
   'w:workspace.character': 'Alt+3',
   'w:workspace.voice': 'Alt+4',
+  'w:workspace.toonity': 'Alt+5',
   'w:dock.toggle': 'Mod+J',
   'w:theme.toggle': 'Mod+Shift+T',
   'w:help.check': 'F1',
