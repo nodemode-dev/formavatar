@@ -1,4 +1,4 @@
-import { Player, fitCamera, startLipSync, type HitTester, type LipSync, type ShapeReader, type VoiceSource } from '@catchlight/player';
+import { Player, fitCamera, startLipSync, type HitTester, type LipSync, type ShapeReader, type VoiceSource } from '@formavatar/player';
 import { api, binary } from '../io/api';
 import { live } from '../io/live';
 import { playerRuntime } from '../io/runtime';

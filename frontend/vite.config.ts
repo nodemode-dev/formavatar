@@ -10,7 +10,7 @@ if (BACKEND_PORT === FRONTEND_PORT || BACKEND_PORT === FRONTEND_PORT + 1) {
   process.exit(1);
 }
 
-const PLAYER = join('node_modules', '@catchlight', 'player');
+const PLAYER = join('node_modules', '@formavatar', 'player');
 
 const embedPlayer = (): Plugin => ({
   name: 'formavatar-embed-player',

@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A web page export carries @formavatar/player · 0.16.0 (export/files.py, data/embed/index.html)
+
+`player_dir` looks for `player_bg.wasm`, the name FormAvatar's player is built under, in the packed window, the built window and, in a checkout, `native/player-wasm/npm` itself (committed, so a checkout can export before `./formavatar build`). The page imports `./player/dist/wasm/player.js`. The copied files and their licences are the same set as before.
+
 ## The engine holds each tab's Toonity rig, pose and time, and says when they change · 0.16.0 (toonity/service.py)
 
 The native module lays Toonity's pose on the engine's puppet, but the Stage and a web page run their own player in the browser, so the engine also keeps what it was asked to pose (the rig, the pose and the time, as JSON) for each tab, and publishes a `toonity` event with it on every apply, clear and mark. A window or page that hears it solves the same rig and pose with the same adapter compiled to WebAssembly, so the three agree. The record is keyed by tab and checked against the tab's character object, so a character swapped in by Rig Again, or a tab reused after a close, never inherits another character's pose.

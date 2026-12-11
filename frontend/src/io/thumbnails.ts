@@ -1,4 +1,4 @@
-import { Player } from '@catchlight/player';
+import { Player } from '@formavatar/player';
 import { binary } from './api';
 import { playerRuntime } from './runtime';
 

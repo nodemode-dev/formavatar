@@ -57,8 +57,8 @@ def player_dir() -> Path | None:
 
     built = config.dist_dir()
     packed = Path(getattr(sys, "_MEIPASS", "")) / "frontend_dist" / "embed-player" if getattr(sys, "frozen", False) else None
-    for folder in (packed, (built / "embed-player") if built else None, config.REPO_DIR / "frontend" / "node_modules" / "@catchlight" / "player"):
-        if folder and (folder / "dist" / "wasm" / "catchlight_bg.wasm").is_file():
+    for folder in (packed, (built / "embed-player") if built else None, config.REPO_DIR / "native" / "player-wasm" / "npm"):
+        if folder and (folder / "dist" / "wasm" / "player_bg.wasm").is_file():
             return folder
     return None
 

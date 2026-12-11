@@ -1,4 +1,4 @@
-import type { LipSync } from '@catchlight/player';
+import type { LipSync } from '@formavatar/player';
 import { api } from '../io/api';
 import { catalogue } from '../io/catalogue';
 import { clipStore } from '../io/clips';

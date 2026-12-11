@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The window plays characters with @formavatar/player · 0.16.0 (package.json, vite.config.ts, src/io/runtime.ts, src/io/thumbnails.ts, src/ui/stage.ts, src/ui/voice-panel.ts)
+
+`@catchlight/player` gives way to `@formavatar/player`, linked from `native/player-wasm/npm` with a `file:` dependency, so npm installs it from the repository with no registry and the lock records it as a link. It is catchlight's player with the same API, so the four files that import it change only the package name; what it adds is Toonity on `Player`. The `formavatar-embed-player` step copies it beside the build for web page export as before, from the new folder. The module's files are named `player.js` and `player_bg.wasm`.
+
 ## Rig Again says how many clips it kept, and which lanes it left out · 0.17.0 (src/ui/character-view.ts)
 
 The Rig Again button calls `rig.again` through `api.run` rather than `runCommand`, since it wants the reply: the engine's `carried` names the clips kept and any lanes dropped because the new rig has no param for them. One notice reports the count, and the first three dropped lanes as clip and target, in the info tone when something was lost and the ok tone when nothing was. The button's tooltip now says the clips are kept. A refusal still goes to `noticeError`, as through `runCommand`.
