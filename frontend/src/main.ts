@@ -24,6 +24,7 @@ import './ui/toonity/actions-panel';
 import './ui/toonity/sets-panel';
 import './ui/toonity/shapes-panel';
 import './ui/toonity/weights-panel';
+import './ui/toonity/ik-panel';
 import './ui/mouth-chart';
 import './ui/timeline';
 import './ui/tl-track';
