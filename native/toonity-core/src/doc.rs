@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+use crate::actions::{Action, Driver, Insert};
 use crate::skin::check_all;
 use crate::{Binding, FORMAT, Refused, Rig, Skeleton, Timeline};
 
@@ -18,6 +19,12 @@ pub struct Doc {
     pub skeleton: Skeleton,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub bindings: Vec<Binding>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub actions: Vec<Action>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub drivers: Vec<Driver>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub inserts: Vec<Insert>,
 }
 
 const fn format_one() -> u32 {
@@ -32,6 +39,9 @@ impl Default for Doc {
             timeline: Timeline::default(),
             skeleton: Skeleton::default(),
             bindings: Vec::new(),
+            actions: Vec::new(),
+            drivers: Vec::new(),
+            inserts: Vec::new(),
         }
     }
 }
@@ -59,6 +69,9 @@ impl Doc {
 
     #[must_use]
     pub fn needed_format(&self) -> u32 {
+        if !(self.actions.is_empty() && self.drivers.is_empty() && self.inserts.is_empty()) {
+            return 3;
+        }
         let restrained = !self.rig.colliders.is_empty()
             || self
                 .rig
@@ -122,13 +135,17 @@ impl Doc {
                 ));
             }
         }
-        Ok(())
+        crate::actions::check_all(self)
     }
 
     pub fn forget(&mut self, node: &str) -> Result<(), Refused> {
         self.rig.remove(node)?;
         self.timeline.forget(node);
         self.bindings.retain(|b| b.node != node);
+        for a in &mut self.actions {
+            a.timeline.forget(node);
+            a.offsets.retain(|o| o.node != node);
+        }
         let gone: Vec<String> = self
             .skeleton
             .bones
@@ -146,6 +163,10 @@ impl Doc {
         self.skeleton.remove(bone)?;
         self.timeline.forget(bone);
         self.bindings.retain(|b| !b.bones.iter().any(|x| x == bone));
+        self.drivers.retain(|d| d.bone != bone);
+        for a in &mut self.actions {
+            a.timeline.forget(bone);
+        }
         Ok(())
     }
 

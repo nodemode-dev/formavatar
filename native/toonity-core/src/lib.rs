@@ -1,3 +1,4 @@
+pub mod actions;
 pub mod affine;
 pub mod doc;
 pub mod edit;
@@ -11,6 +12,7 @@ pub mod skin;
 pub mod solve;
 pub mod timeline;
 
+pub use actions::{Action, Driver, Insert, OffsetKey, OffsetLane, Sampled, Source};
 pub use affine::Affine;
 pub use doc::Doc;
 pub use error::Refused;
@@ -23,4 +25,4 @@ pub use skin::{Binding, Mode, Skin, SkinBone};
 pub use solve::{BoneOut, NodeTransform, Output, solve, solve_at, solve_doc, solve_posed};
 pub use timeline::{Exposure, ExposureKey, FrameKey, Interp, Lane, Timeline};
 
-pub const FORMAT: u32 = 2;
+pub const FORMAT: u32 = 3;
