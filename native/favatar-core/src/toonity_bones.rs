@@ -432,6 +432,7 @@ pub fn edit(
                     at: num(args, "at")?.unwrap_or(0.0),
                     smooth: args.get("smooth").and_then(Value::as_bool).unwrap_or(true),
                     vset: vref(doc, args)?,
+                    weights: Vec::new(),
                 },
             )
         }
@@ -445,6 +446,7 @@ pub fn edit(
                 at: num(args, "at")?.unwrap_or(1.0),
                 smooth: true,
                 vset: vref(doc, args)?,
+                weights: Vec::new(),
             },
         ),
         "joint_patch" => bind(
@@ -457,6 +459,7 @@ pub fn edit(
                 at: 0.0,
                 smooth: true,
                 vset: vref(doc, args)?,
+                weights: Vec::new(),
             },
         ),
         "unbind" => {
@@ -602,6 +605,6 @@ pub fn edit(
             }
             Ok(json!({"frame": at, "keyed": keyed}))
         }
-        other => crate::toonity_actions::edit(model, doc, other, args),
+        other => crate::toonity_weights::edit(model, base, doc, other, args),
     }
 }
