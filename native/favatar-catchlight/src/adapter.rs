@@ -71,6 +71,27 @@ pub fn apply(model: &Model, puppet: &mut Puppet, out: &Output) -> Applied {
     done
 }
 
+#[must_use]
+pub fn local_point(
+    model: &Model,
+    puppet: &Puppet,
+    node: &str,
+    world: [f32; 2],
+) -> Option<[f32; 2]> {
+    let id = NodeId::new(node).ok()?;
+    let idx = puppet.node_idx(&id)?;
+    let mut posed = puppet.clone();
+    posed.tick(model, 0.0);
+    let m = posed.transforms().get(idx);
+    if m.determinant().abs() < f32::EPSILON {
+        return None;
+    }
+    let p = m
+        .inverse()
+        .transform_point3(Vec3::new(world[0], world[1], 0.0));
+    p.is_finite().then_some([p.x, p.y])
+}
+
 pub fn clear(puppet: &mut Puppet, nodes: &[String]) {
     let mut deformed = false;
     for node in nodes {

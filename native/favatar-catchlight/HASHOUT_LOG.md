@@ -2,6 +2,10 @@
 
 Why the adapter between Toonity and catchlight is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## local_point turns a point on the screen into a node's own frame · 0.16.0 (src/adapter.rs)
+
+Pivots are kept in the node's own frame, but a person (or an agent reading the mesh, which comes back in world units) points at a joint in world units. `local_point` ticks a clone of the puppet, takes the node's world matrix from `Puppet::transforms`, and maps the point back through its inverse, refusing a matrix with no inverse (a node scaled to nothing). The clone keeps the live puppet's fold untouched, as `favatar-core`'s mesh readout does.
+
 ## The nodemode.toonity extension: version 1, a reference table and an empty object · 0.16.0 (src/extension.rs)
 
 The rig rides in the character, so a Toonity-rigged character opens in the Avatar workspaces and keeps its rig through a rename. catchlight's typed extensions give exactly that: a vendor key (`nodemode.toonity`), a version, a table of every id the data names, which catchlight rewrites on every rename and marks on every removal without reading the payload, and a payload it carries as stored. Version 1's payload is an empty JSON object; later phases add fields to it and ids to the table, never ids inside the payload, so renames keep working without this crate's help. A payload that is not a JSON object is refused as unreadable rather than replaced, so a newer or damaged file is not overwritten with an empty one. Fields this build does not know are kept as read.
