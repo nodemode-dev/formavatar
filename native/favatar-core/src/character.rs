@@ -85,9 +85,13 @@ impl Character {
         let args: serde_json::Value =
             serde_json::from_str(args).map_err(|why| refused("bad_args", why))?;
         let mut doc = toonity::doc(&self.model)?;
-        let base = toonity::baseline(&self.model, &self.puppet, &self.toonity);
-        let result = toonity_edit::edit(&self.model, &base, &mut doc, op, &args)?;
         let mut next = self.model.clone();
+        let result = if matches!(op, "shape_add" | "shape_style_set") {
+            crate::toonity_shapes::model_edit(&mut next, &mut doc, op, &args)?
+        } else {
+            let base = toonity::baseline(&self.model, &self.puppet, &self.toonity);
+            toonity_edit::edit(&self.model, &base, &mut doc, op, &args)?
+        };
         toonity::write(&mut next, &doc)?;
         self.commit(next)?;
         Ok(result.to_string())

@@ -169,10 +169,7 @@ pub fn edit(model: &Model, doc: &mut Doc, op: &str, args: &Value) -> PyResult<Va
         }
         other => {
             let _ = model;
-            Err(refused(
-                "unknown_op",
-                format!("Toonity has no edit {other}"),
-            ))
+            crate::toonity_shapes::edit(doc, other, args)
         }
     }
 }
