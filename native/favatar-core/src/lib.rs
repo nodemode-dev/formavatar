@@ -14,6 +14,7 @@ mod toonity;
 mod toonity_actions;
 mod toonity_bones;
 mod toonity_edit;
+mod toonity_ik;
 mod toonity_sets;
 mod toonity_shapes;
 mod toonity_weights;

@@ -449,6 +449,6 @@ pub fn edit(
             doc.check().map_err(said)?;
             Ok(summary(doc, target_at))
         }
-        other => crate::toonity_actions::edit(model, doc, other, args),
+        other => crate::toonity_ik::edit(model, doc, other, args),
     }
 }

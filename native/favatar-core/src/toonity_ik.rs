@@ -1,0 +1,157 @@
+use catchlight_core::Model;
+use favatar_catchlight::toonity_core::ik::{Ik, Spring, lane_id};
+use favatar_catchlight::toonity_core::{Channel, Doc, Worlds, solve_posed};
+use pyo3::PyResult;
+use serde_json::{Value, json};
+
+use crate::error::refused;
+use crate::toonity_edit::{frame, interp, num, point, rig_mode, said, text};
+
+fn chain(doc: &Doc, name: &str) -> PyResult<usize> {
+    doc.iks
+        .iter()
+        .position(|ik| ik.name == name)
+        .ok_or_else(|| refused("no_ik", format!("there is no IK chain {name}")))
+}
+
+fn end_at(doc: &Doc, ik: &Ik, at: u32) -> PyResult<[f32; 2]> {
+    let mut plain = doc.clone();
+    plain.iks.retain(|o| o.name != ik.name);
+    let out = solve_posed(&plain, at as f32, None, &mut Worlds::default()).map_err(said)?;
+    let last = ik.bones.last().map(String::as_str).unwrap_or_default();
+    out.bones
+        .iter()
+        .find(|b| b.bone == last)
+        .map(|b| b.tail)
+        .ok_or_else(|| refused("no_bone", format!("the skeleton has no {last}")))
+}
+
+pub fn edit(model: &Model, doc: &mut Doc, op: &str, args: &Value) -> PyResult<Value> {
+    match op {
+        "ik_add" => {
+            let name = text(args, "name")?.to_string();
+            let bones: Vec<String> = match args.get("bones") {
+                Some(Value::Array(items)) => items
+                    .iter()
+                    .map(|v| {
+                        v.as_str()
+                            .map(str::to_string)
+                            .ok_or_else(|| refused("bad_ik", "bones are names"))
+                    })
+                    .collect::<PyResult<_>>()?,
+                _ => return Err(refused("missing", "give bones: the chain, root first")),
+            };
+            let bend = num(args, "bend")?.unwrap_or(1.0);
+            let mut ik = Ik {
+                name: name.clone(),
+                bones,
+                target: [0.0, 0.0],
+                bend,
+                nailed: false,
+            };
+            ik.target = match point(args, "target")? {
+                Some(p) => p,
+                None => {
+                    let last = ik.bones.last().cloned().unwrap_or_default();
+                    doc.skeleton
+                        .index(&last)
+                        .map(|i| doc.skeleton.bones[i].tail)
+                        .ok_or_else(|| refused("no_bone", format!("the skeleton has no {last}")))?
+                }
+            };
+            doc.iks.push(ik);
+            doc.check().map_err(said)?;
+            Ok(json!({"ik": name}))
+        }
+        "ik_remove" => {
+            let name = text(args, "name")?;
+            let i = chain(doc, name)?;
+            doc.iks.remove(i);
+            doc.timeline.forget(&lane_id(name));
+            for a in &mut doc.actions {
+                a.timeline.forget(&lane_id(name));
+            }
+            Ok(json!({"removed": name}))
+        }
+        "ik_set" => {
+            let name = text(args, "name")?;
+            let i = chain(doc, name)?;
+            if let Some(b) = num(args, "bend")? {
+                doc.iks[i].bend = b;
+            }
+            if let Some(n) = args.get("nailed").and_then(Value::as_bool) {
+                doc.iks[i].nailed = n;
+            }
+            doc.check().map_err(said)?;
+            Ok(json!({"ik": name, "bend": doc.iks[i].bend, "nailed": doc.iks[i].nailed}))
+        }
+        "ik_target_set" => {
+            let name = text(args, "name")?.to_string();
+            let i = chain(doc, &name)?;
+            let at = point(args, "at")?.ok_or_else(|| refused("missing", "give at: [x, y]"))?;
+            if rig_mode(args)? || doc.iks[i].nailed {
+                doc.iks[i].target = at;
+                return Ok(json!({"ik": name, "target": at}));
+            }
+            let f = frame(args)?;
+            let how = interp(args)?;
+            let rest = doc.iks[i].target;
+            let lane = lane_id(&name);
+            doc.timeline
+                .set_key(&lane, Channel::MoveX, f, at[0] - rest[0], how)
+                .map_err(said)?;
+            doc.timeline
+                .set_key(&lane, Channel::MoveY, f, at[1] - rest[1], how)
+                .map_err(said)?;
+            Ok(json!({"ik": name, "frame": f, "at": at}))
+        }
+        "ik_weight_set" => {
+            let name = text(args, "name")?.to_string();
+            chain(doc, &name)?;
+            let w =
+                num(args, "weight")?.ok_or_else(|| refused("missing", "give weight, 0 to 1"))?;
+            if !(0.0..=1.0).contains(&w) {
+                return Err(refused("bad_value", "an IK weight is 0 to 1"));
+            }
+            let f = frame(args)?;
+            doc.timeline
+                .set_key(&lane_id(&name), Channel::Opacity, f, w, interp(args)?)
+                .map_err(said)?;
+            Ok(json!({"ik": name, "frame": f, "weight": w}))
+        }
+        "nail" => {
+            let name = text(args, "name")?.to_string();
+            let i = chain(doc, &name)?;
+            let at = match point(args, "at")? {
+                Some(p) => p,
+                None => end_at(doc, &doc.iks[i], frame(args)?)?,
+            };
+            doc.iks[i].target = at;
+            doc.iks[i].nailed = true;
+            Ok(json!({"ik": name, "nailed": at}))
+        }
+        "unnail" => {
+            let name = text(args, "name")?.to_string();
+            let i = chain(doc, &name)?;
+            doc.iks[i].nailed = false;
+            Ok(json!({"ik": name, "nailed": false}))
+        }
+        "spring_set" => {
+            let bone = text(args, "bone")?.to_string();
+            doc.springs.retain(|s| s.bone != bone);
+            if args.get("clear").and_then(Value::as_bool).unwrap_or(false) {
+                return Ok(json!({"bone": bone, "spring": null}));
+            }
+            let stiffness = num(args, "stiffness")?.unwrap_or(120.0);
+            let damping = num(args, "damping")?.unwrap_or(8.0);
+            doc.springs.push(Spring {
+                bone: bone.clone(),
+                stiffness,
+                damping,
+            });
+            doc.check().map_err(said)?;
+            Ok(json!({"bone": bone, "stiffness": stiffness, "damping": damping}))
+        }
+        other => crate::toonity_actions::edit(model, doc, other, args),
+    }
+}
