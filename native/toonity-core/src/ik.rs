@@ -38,6 +38,8 @@ pub struct Ik {
     pub nailed: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub keep: Option<String>,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub stretch: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -111,6 +113,14 @@ pub fn check_all(doc: &Doc) -> Result<(), Refused> {
             format!("a rig holds at most {MAX_SPRINGS} springs"),
         ));
     }
+    for (i, b) in doc.levels.iter().enumerate() {
+        if doc.skeleton.index(b).is_none() || doc.levels[..i].contains(b) {
+            return Err(Refused::new(
+                "bad_level",
+                format!("{b} is not a bone, or is already independent"),
+            ));
+        }
+    }
     for (i, s) in doc.springs.iter().enumerate() {
         if doc.skeleton.index(&s.bone).is_none() {
             return Err(Refused::new(
@@ -162,6 +172,7 @@ pub fn solve(
     doc: &Doc,
     sampled: &Sampled,
     angles: &mut HashMap<String, f32>,
+    scales: &mut HashMap<String, f32>,
     layer: impl Fn(&str) -> Affine + Copy,
 ) {
     for ik in &doc.iks {
@@ -195,7 +206,16 @@ pub fn solve(
                 pose[last].apply(doc.skeleton.bones[last].tail)
             }))
             .collect();
-        let lengths: Vec<f32> = joints.windows(2).map(|w| dist(w[0], w[1])).collect();
+        let mut lengths: Vec<f32> = joints.windows(2).map(|w| dist(w[0], w[1])).collect();
+        let total: f32 = lengths.iter().sum();
+        let reach = dist(joints[0], target);
+        if ik.stretch && total > 1e-6 && reach > total {
+            let grow = 1.0 + (reach / total - 1.0) * weight;
+            lengths.iter_mut().for_each(|l| *l *= grow);
+            for &i in &idx {
+                scales.insert(doc.skeleton.bones[i].bone.clone(), grow);
+            }
+        }
         let wanted = if idx.len() == 2 {
             two_bone(&joints, &lengths, target, ik.bend)
         } else {
@@ -290,6 +310,35 @@ fn fabrik(joints: &[[f32; 2]], lengths: &[f32], target: [f32; 2]) -> Vec<[f32; 2
         }
     }
     p
+}
+
+pub fn level(
+    doc: &Doc,
+    sampled: &Sampled,
+    angles: &mut HashMap<String, f32>,
+    layer: impl Fn(&str) -> Affine + Copy,
+) {
+    for keep in &doc.levels {
+        let Some(i) = doc.skeleton.index(keep) else {
+            continue;
+        };
+        let after = doc.skeleton.pose(
+            |b| {
+                let mut xf = sampled.xf(b);
+                if let Some(a) = angles.get(b) {
+                    xf.angle = *a;
+                }
+                xf
+            },
+            layer,
+        );
+        let bone = &doc.skeleton.bones[i];
+        let rest = dir(bone.head, bone.tail) + layer(&bone.layer).parts().angle;
+        let now = dir(after[i].apply(bone.head), after[i].apply(bone.tail));
+        let own = sampled.xf(keep).angle;
+        let base = angles.get(keep).copied().unwrap_or(own);
+        angles.insert(keep.clone(), base + wrap(rest + own - now));
+    }
 }
 
 pub fn spring_offsets(doc: &Doc, frame: f32) -> HashMap<String, f32> {
