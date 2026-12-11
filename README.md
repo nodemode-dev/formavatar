@@ -14,6 +14,7 @@
 </p>
 
 <p align="center">
+  <img alt="Status: Live - v0.16.0" src="https://img.shields.io/badge/status-Live%20--%20v0.16.0-2ea043?style=flat-square">
   <img alt="version 0.15.3" src="https://img.shields.io/badge/version-0.15.3-eef0f4?style=flat-square">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="Python" src="https://img.shields.io/badge/Python-FastAPI-3776ab?style=flat-square">
@@ -56,7 +57,7 @@
     <td width="25%" valign="top"><h3>Rigged from layers</h3>A FormVis document in, a posable character out: meshes, head and body turns, blinks, gaze, swaying hair and a mouth that speaks.</td>
     <td width="25%" valign="top"><h3>Animated</h3>A timeline of the character's controls with an ease per key, live take recording, motions such as a wave or a nod, and arms and legs that bend.</td>
     <td width="25%" valign="top"><h3>Given a voice</h3>Kokoro speaks a typed line on this computer, the mouth follows it live, and Bake turns it into keys you can edit.</td>
-    <td width="25%" valign="top"><h3>Agent-ready</h3>One command catalogue drives the window's palette, a command line and an MCP server for Claude Code, Codex, Cursor and Antigravity.</td>
+    <td width="25%" valign="top"><h3>Agent-ready</h3>One command catalogue drives the window's palette, a command line and an MCP server for Claude Code, Codex, Cursor, Antigravity and Grok.</td>
   </tr>
 </table>
 
@@ -133,12 +134,12 @@ The window, the command line and the MCP server call the same command catalogue,
 
 ```sh
 ./formavatar cli help                     # the command line over the same catalogue
-./formavatar mcp                          # MCP server on stdio for Claude Code, Codex, Cursor and Antigravity
+./formavatar mcp                          # MCP server on stdio for Claude Code, Codex, Cursor, Antigravity and Grok
 ./formavatar agents install [--dry-run]   # register the server with each agent program
 ./formavatar agents sync | check          # write or check agents/manifest.json, the command reference and the mirrors
 ```
 
-`.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` are already wired in this repo. Three skill packs live in [`skills/`](skills): `formavatar-harness` for changing this code, `formavatar-driving` for using the running app and `formavatar-rigging` for drawing a character the rigger takes. The agent dock in the window runs a terminal and the agent programs beside the character. See [`AGENTS.md`](AGENTS.md).
+`.mcp.json` (read by Claude Code and Grok), `.codex/config.toml` and `.cursor/mcp.json` are already wired in this repo. Three skill packs live in [`skills/`](skills): `formavatar-harness` for changing this code, `formavatar-driving` for using the running app and `formavatar-rigging` for drawing a character the rigger takes. The agent dock in the window runs a terminal and Claude Code, Codex, Cursor, Antigravity and Grok beside the character, opens on Claude Code, and installs a program that is missing with its maker's own installer in one click. See [`AGENTS.md`](AGENTS.md).
 
 ## Extensions
 
@@ -191,7 +192,7 @@ cd formavatar
 On Windows use `formavatar_oc_install.bat` and `formavatar.bat`. The engine listens on http://127.0.0.1:8420 (`FORMAVATAR_PORT` moves it). `./formavatar doctor` checks the toolchain, the installs, the character module and the ports.
 
 > [!IMPORTANT]
-> **Status:** released. FormAvatar 0.15.1 is out for macOS, Windows and Linux from FormCompiler, and runs from source on all three. See [`CHANGELOG.md`](CHANGELOG.md).
+> **Status:** live. FormAvatar is built and released for macOS, Windows and Linux from FormCompiler, and runs from source on all three. See [`CHANGELOG.md`](CHANGELOG.md).
 
 **Contributing:** branch from `main`, keep changes to source here, and leave packaging and releases to FormCompiler. See [`.docs/BRANCHING.md`](.docs/BRANCHING.md), [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`AGENTS.md`](AGENTS.md).
 
