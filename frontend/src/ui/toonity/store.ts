@@ -46,7 +46,7 @@ export type PrimOp = 'union' | 'subtract' | 'intersect' | 'blend';
 export interface Prim { id: string; kind: PrimKind; center: [number, number]; size: [number, number]; angle?: number; points?: Array<[number, number]>; op?: PrimOp; soft?: number }
 export interface ShapeLayer { node: string; color: [number, number, number, number]; prims: Prim[] }
 
-export interface IkChain { name: string; bones: string[]; target: [number, number]; bend?: number; nailed?: boolean; keep?: string }
+export interface IkChain { name: string; bones: string[]; target: [number, number]; bend?: number; nailed?: boolean; keep?: string; stretch?: boolean }
 export interface BoneSpring { bone: string; stiffness: number; damping: number }
 
 export interface ControlCell { at: [number, number]; action: string }
@@ -58,6 +58,7 @@ export interface Doc {
   deformers?: CurveDeformer[];
   iks?: IkChain[];
   springs?: BoneSpring[];
+  levels?: string[];
   vgroups?: VGroup[];
   shapes?: ShapeLayer[];
   rig?: { nodes?: RigNode[]; colliders?: Collider[] };
