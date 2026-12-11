@@ -2,6 +2,20 @@
 
 Toonity is FormAvatar's fifth workspace: cut-out puppet rigging and animation. A layered character is rigged as a puppet (hierarchy, pivots, bones, Intelligent Bones, Vitruvian Bones, Liquid Shapes, IK, deformers and controllers), animated in scenes with a camera, and saved as a Toonity project (`.ftoon`). It arrives over several versions; this page says what each one adds.
 
+## 0.20.0 · Intelligent Bones and actions
+
+Actions are short animations kept with the puppet; Intelligent Bones play them from a bone.
+
+- **Actions** (Actions panel): New Action makes one; Edit plays it alone on the Stage, outlined in amber, and every key goes into it until Done. A relative action adds to the pose; an absolute one takes over while it plays.
+- **Insert Linked** puts an action on the timeline by reference: edit the action once and every insertion changes. **Insert Copy** copies its keys in to change on their own. Actions export to and import from `.ftaction` files.
+- **Intelligent Bones**: a bone drives an action as it turns between two angles (or stretches). Two on one bone with opposite ranges correct an elbow both ways; point offsets in the action (`toonity.action_offsets`) add the in-between fix at half bend. With Ring, a full turn plays the action round: eight poses make a 360-degree head turn. Shift+D makes a clicked bone drive an action named after it.
+- **Make Dial** and **Make Lever** build a control in one step: a bone that deforms nothing, its action and the Intelligent Bone between them. Key the action's poses, then key the control's angle on the timeline.
+- A driven action changes a switch's drawing only when it moves off its own first drawing, so a resting blink lever does not hide a head-turn dial. A switch's shown drawing takes the switch's place in draw order.
+- Colliders are drawn on the Stage in Rig mode.
+- The samples toon-male and toon-female now carry Kenney's focus, shock and back heads for switches.
+
+Documents with actions are format 3, which 0.19.0 declines.
+
 ## 0.19.0 · bones, binding and restraints
 
 Bones bend drawings, and joints keep to what a body can do.
@@ -76,6 +90,11 @@ Try it on Lan: open her from Home, press Alt+5, and ask an agent to run `toonity
 | `toonity.strength_set`, `region_set` | How far a bone reaches |
 | `toonity.pose_bone`, `pose_reset` | Turn, move or stretch a bone; key bones back to rest |
 | `toonity.limit_set`, `tip_set`, `collider_set`, `collider_remove` | Joint limits, limb tips and colliders |
+| `toonity.action_new`, `action_set`, `action_remove`, `action_edit` | Make, change, remove and edit actions |
+| `toonity.action_insert`, `action_uninsert` | Put an action on the timeline, linked or copied; take a linked one off |
+| `toonity.action_export`, `action_import` | `.ftaction` files |
+| `toonity.action_offsets` | Key point offsets in an action |
+| `toonity.intelligent_bone_make`, `intelligent_bone_remove`, `control_make` | Intelligent Bones, dials and levers |
 
 Points are `[x, y]` in world units, Y up, as on the Stage. Angles in commands are degrees.
 
