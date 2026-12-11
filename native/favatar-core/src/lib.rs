@@ -13,6 +13,7 @@ mod swap;
 mod toonity;
 mod toonity_actions;
 mod toonity_bones;
+mod toonity_controls;
 mod toonity_edit;
 mod toonity_ik;
 mod toonity_sets;

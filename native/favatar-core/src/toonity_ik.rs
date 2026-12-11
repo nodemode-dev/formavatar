@@ -170,6 +170,6 @@ pub fn edit(model: &Model, doc: &mut Doc, op: &str, args: &Value) -> PyResult<Va
             doc.check().map_err(said)?;
             Ok(json!({"bone": bone, "stiffness": stiffness, "damping": damping}))
         }
-        other => crate::toonity_actions::edit(model, doc, other, args),
+        other => crate::toonity_controls::edit(model, doc, other, args),
     }
 }
