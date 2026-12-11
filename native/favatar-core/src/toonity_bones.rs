@@ -569,9 +569,6 @@ pub fn edit(
             }
             Ok(json!({"frame": at, "keyed": keyed}))
         }
-        other => Err(refused(
-            "unknown_op",
-            format!("Toonity has no edit {other}"),
-        )),
+        other => crate::toonity_actions::edit(model, doc, other, args),
     }
 }

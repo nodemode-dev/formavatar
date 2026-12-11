@@ -251,6 +251,13 @@ pub fn edit(
     op: &str,
     args: &Value,
 ) -> PyResult<Value> {
+    if opt_text(args, "action").is_some() && crate::toonity_actions::KEYED.contains(&op) {
+        let mut inner = args.clone();
+        if let Some(map) = inner.as_object_mut() {
+            map.remove("action");
+        }
+        return crate::toonity_actions::in_action(doc, args, |d| edit(model, base, d, op, &inner));
+    }
     match op {
         "node_add" => {
             let node = text(args, "node")?;
