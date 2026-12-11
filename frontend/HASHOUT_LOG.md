@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The Rig Graph panel · 0.25.0 (src/ui/toonity/rig-graph.ts, ik-panel.ts)
+
+The graph is one SVG built once: nodes and wires are kept in maps by id and only their attributes are rewritten when something changes, so selecting, wiring or undoing never rebuilds the view. It fetches `graph_get` only when a signature of the rig (bones, chains, springs, independent bones, actions, drivers, controllers, deformers) changes, and otherwise just repaints the selection. Nodes sit in their column in document order; parent wires inside the Parts column are drawn as brackets on the left, because a right-to-left curve looped over the nodes. A wire is dragged from a bone's port: onto an action it makes an Intelligent Bone, onto the bone that hangs from it an IK chain, through the same commands as the panels. Picking a wire and pressing Delete removes what it stands for where that is safe (IK, springs, independent angles, drivers, bindings); hierarchy and bones stay with their own panels. Selection is shared through the store, and the graph scrolls to a node selected elsewhere. It docks beside the Timeline, where it has the width columns need.
+
 ## Controllers panel, the pad and the Deformer tool · 0.24.0 (src/ui/toonity/controllers-panel.ts, tools.ts, overlay.ts)
 
 The pad draws a controller's poses as dots and its handle where the handle lane sits at the current frame; the panel samples that lane itself, linearly, which is exact for the linear keys the pad makes. Dragging moves only the handle circle and sends one `controller_set` on release. Save Pose Here saves the selected part or bone into the pose nearest the handle, so a grid is set up by dragging to a corner, posing, saving. The Deformer tool (D, with Shift+D still the Intelligent Bone tool) asks `pose_get` for the curves where they are at the frame whenever the tool is on and the state changes, rather than sampling lanes in the window, and drags a point to move or key it. The panel can run taller than its group in the default dock; its body scrolls.
