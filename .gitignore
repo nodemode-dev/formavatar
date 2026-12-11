@@ -1,6 +1,7 @@
 node_modules/
 frontend/dist/
 dist/
+!native/player-wasm/npm/dist/
 backend/venv/
 backend/build/
 backend/dist-engine/
