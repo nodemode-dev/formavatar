@@ -83,6 +83,46 @@ def rig_folder(path: str, mouth_sheet: str | None = None, closed_eyes: str | Non
     return _rig("folder", folder.name, {"formvis": None, "folder": str(folder), **kept}, lambda: native.rig_layers(info, images, None, mouths, eyes), again)
 
 
+MAX_CUTOUT_PART = 64 * 1024 * 1024
+
+
+def _cutout_parts(folder: Path) -> tuple[list, float, float]:
+    info_file = folder / "info.json"
+    if not info_file.is_file():
+        raise CommandError("%s has no info.json, so it is not a layer folder." % folder)
+    try:
+        info = json.loads(info_file.read_bytes())
+        parts = info.get("parts") or {}
+        height, width = (float(v) for v in info.get("frame_size") or (0, 0))
+    except (ValueError, TypeError, AttributeError) as exc:
+        raise CommandError("%s's info.json is not readable: it needs parts and frame_size as height and width." % folder) from exc
+    if not isinstance(parts, dict) or not parts:
+        raise CommandError("%s's info.json names no parts." % folder)
+    out = []
+    for name, part in parts.items():
+        png = folder / ("%s.png" % name)
+        if "/" in name or "\\" in name or not png.is_file():
+            raise CommandError("The layer folder is missing %s.png, named in its info.json." % name)
+        if png.stat().st_size > MAX_CUTOUT_PART:
+            raise CommandError("%s.png is larger than the 64 MB a part may be." % name)
+        try:
+            left, top = float(part["xyxy"][0]), float(part["xyxy"][1])
+            z = float(part["z"]) if "z" in part else -float(part.get("depth_median", 0.0))
+        except (KeyError, TypeError, ValueError, IndexError) as exc:
+            raise CommandError("%s in info.json needs xyxy, and z or depth_median, as numbers." % name) from exc
+        out.append((name, png.read_bytes(), left, top, z))
+    return out, width, height
+
+
+def rig_cutout(path: str, again: bool = False) -> dict:
+    folder = Path(path).expanduser()
+    if not folder.is_absolute():
+        raise CommandError("Give the layer folder's full path.")
+    parts, width, height = _cutout_parts(folder)
+    native = character._native()
+    return _rig("cutout", folder.name, {"formvis": None, "cutout": str(folder)}, lambda: native.rig_cutout(parts, width, height), again)
+
+
 def rig_again() -> dict:
     src = character.source()
     art = {"mouth_sheet": src.get("mouth_sheet"), "closed_eyes": src.get("closed_eyes"), "again": True}
@@ -92,6 +132,8 @@ def rig_again() -> dict:
         return rig_psd(src["psd"], **art)
     if src.get("folder"):
         return rig_folder(src["folder"], **art)
+    if src.get("cutout"):
+        return rig_cutout(src["cutout"], again=True)
     raise CommandError("The open character was not rigged here, so there is no source to rig again. Rig it from a FormVis document first.")
 
 
