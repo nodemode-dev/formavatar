@@ -2,6 +2,18 @@
 
 Toonity is FormAvatar's fifth workspace: cut-out puppet rigging and animation. A layered character is rigged as a puppet (hierarchy, pivots, bones, Intelligent Bones, Vitruvian Bones, Liquid Shapes, IK, deformers and controllers), animated in scenes with a camera, and saved as a Toonity project (`.ftoon`). It arrives over several versions; this page says what each one adds.
 
+## 0.22.0 · painted weights
+
+Paint how much each bone moves each point of a part.
+
+- **Start Painted Weights** (Weights panel): a part bound by region or flexible gets one weight per point per bone, taken from what its regions already gave, ready to refine.
+- **The Weight brush** (Shift+W, in Rig mode): choose a bone in the Weights panel and drag over the selected part to add to its weight; Shift subtracts, and Smooth evens out neighbouring points. Radius and strength are in the panel. Each drag is one undo step. The chosen bone's weight shows on the Stage as dots, stronger where the weight is higher.
+- **Normalize** makes every point's weights add up to one and drops weights under 0.01.
+- **Mirror from** copies another part's painted weights across the middle (x = 0) onto the selected part, with left and right bones swapped by name (`-l` and `-r`, `_l` and `_r`, left and right). Bind the target to its own bones first.
+- The table lists each bound bone's mean weight.
+
+Painted weights belong to the part's mesh: if the drawing is re-rigged and its points change, the part falls back to its region weights until Start Painted Weights is run again. Documents with painted weights are format 5, which 0.21.0 declines.
+
 ## 0.21.0 · Vitruvian Bones and Liquid Shapes
 
 Whole-character swaps, and filled shapes made from simple ones.
@@ -112,6 +124,7 @@ Try it on Lan: open her from Home, press Alt+5, and ask an agent to run `toonity
 | `toonity.vitruvian_make`, `vitruvian_add`, `vitruvian_show`, `vitruvian_remove`, `key_vitruvian` | Vitruvian Bones groups and sets, what a switch shows in a set, and keying the live set |
 | `toonity.switch_make`, `switch_set`, `key_switch`, `switch_bake_voice` | Switches, and a voice take baked into a mouth switch |
 | `toonity.shape_add`, `shape_prim_add`, `shape_prim_set`, `shape_prim_remove`, `shape_style_set`, `key_shape` | Liquid Shapes layers, their shapes and fill, and shape keys |
+| `toonity.weights_auto`, `weights_get`, `weights_set`, `weights_brush`, `weights_normalize`, `weights_mirror` | Painted weights: start, read, set, brush, normalize and mirror |
 
 Points are `[x, y]` in world units, Y up, as on the Stage. Angles in commands are degrees.
 
@@ -131,4 +144,4 @@ A zip, saved atomically:
 
 ## What comes next
 
-Painted weights, IK and constraints, deformers and pose controllers, the rig graph, scenes and the camera, standard skeletons, and finally bake, glTF export and Toonity 1.0.
+IK and constraints, deformers and pose controllers, the rig graph, scenes and the camera, standard skeletons, and finally bake, glTF export and Toonity 1.0.
