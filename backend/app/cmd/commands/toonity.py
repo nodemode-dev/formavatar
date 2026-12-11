@@ -1017,6 +1017,43 @@ def toonity_level_set(_doc, bone: str, on=None) -> dict:
     return service.edit("level_set", bone=bone, on=on)
 
 
+MODES = "linear, step, ease, ease_in, ease_out, bounce or elastic"
+
+
+@command(
+    "toonity.camera_set",
+    "Key the Camera",
+    "Key the scene camera at a frame: pan (x, y in world units), zoom (1 is as framed, 2 twice as close) and roll in degrees. Plates further back (a higher rest depth z on a top part) move less, for multiplane parallax. One undo step.",
+    params=(
+        Param("x", "number", "Optional: pan across.", False),
+        Param("y", "number", "Optional: pan up.", False),
+        Param("zoom", "number", "Optional: 0.05 to 20.", False),
+        Param("angle", "number", "Optional: roll in degrees.", False),
+        Param("interp", "string", "Optional: " + MODES + ".", False, 8),
+        FRAME,
+    ),
+    own_state=True,
+)
+def toonity_camera_set(_doc, x=None, y=None, zoom=None, angle=None, interp=None, frame=None) -> dict:
+    return service.edit("camera_set", x=x, y=y, zoom=zoom, angle=angle, interp=interp, frame=frame)
+
+
+@command(
+    "toonity.lane_set",
+    "Channel Timing",
+    "Change how a part's keyed channels play: every 2 or 3 holds each pose for that many frames (animating on twos or threes), muted turns the channels off without losing their keys. Leave channel out to change all of the part's channels; the camera is the part named camera. One undo step.",
+    params=(
+        Param("node", "string", "The keyed part, or camera.", True, 128),
+        Param("channel", "string", "Optional: angle, move_x, move_y, scale_x, scale_y, skew, opacity or z.", False, 16),
+        Param("every", "number", "Optional: 1 (every frame) to 12.", False),
+        Param("muted", "boolean", "Optional: true turns the channels off.", False),
+    ),
+    own_state=True,
+)
+def toonity_lane_set(_doc, node: str, channel=None, every=None, muted=None) -> dict:
+    return service.edit("lane_set", node=node, channel=channel, every=every, muted=muted)
+
+
 @command(
     "toonity.ik_target_set",
     "Move an IK Target",
