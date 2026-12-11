@@ -65,7 +65,10 @@ def toonity_cutout_folder(_doc, path: str) -> dict:
 
     made = rig.rig_cutout(path)
     tree = service.edit("rig_from_tree", mode="rig")
-    return {**made, "puppet": tree.get("did")}
+    switches = rig.cutout_switches(path)
+    for node, drawings in switches.items():
+        _switch(node, drawings)
+    return {**made, "puppet": tree.get("did"), "switches": sorted(switches)}
 
 
 @command(
@@ -800,6 +803,10 @@ def toonity_key_vitruvian(_doc, group: str, set: str, frame: int | None = None) 
     own_state=True,
 )
 def toonity_switch_make(_doc, node: str, drawings: list) -> dict:
+    return _switch(node, drawings)
+
+
+def _switch(node: str, drawings: list) -> dict:
     have = any(n.get("node") == node for n in service.doc().get("rig", {}).get("nodes", []))
     made = service.edit("node_set" if have else "node_add", node=node, kind="switch", drawings=drawings)
     for d in drawings:
