@@ -7,6 +7,8 @@ use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_shell::process::{CommandChild, CommandEvent};
 use tauri_plugin_shell::ShellExt;
 
+#[cfg(target_os = "linux")]
+mod desktop_entry;
 mod open_files;
 mod packaged;
 mod reveal;
@@ -23,6 +25,44 @@ const FALLBACK_SIZE: (f64, f64) = (1200.0, 800.0);
 const MIN_SIZE: (f64, f64) = (720.0, 480.0);
 const SCREEN_FRACTION: f64 = 0.8;
 const ENGINE_START_LIMIT: u64 = 90;
+
+#[cfg(target_os = "linux")]
+const DESKTOP: desktop_entry::Spec = desktop_entry::Spec {
+    id: "ai.nodemode.formavatar",
+    name: "FormAvatar",
+    comment: "2.5D character avatars made layer by layer in FormVis: rig them, animate them on a timeline and give them a voice, on your own computer.",
+    categories: "Graphics;2DGraphics;AudioVideo;",
+};
+
+#[cfg(target_os = "linux")]
+#[tauri::command]
+fn desktop_entry_status(app: tauri::AppHandle, state: tauri::State<'_, desktop_entry::DesktopEntry>) -> desktop_entry::Status {
+    desktop_entry::status(&app, &state, &DESKTOP)
+}
+
+#[cfg(target_os = "linux")]
+#[tauri::command]
+fn desktop_entry_set(
+    app: tauri::AppHandle,
+    state: tauri::State<'_, desktop_entry::DesktopEntry>,
+    on: bool,
+) -> Result<desktop_entry::Status, String> {
+    desktop_entry::set_enabled(&app, &DESKTOP, on)?;
+    Ok(desktop_entry::status(&app, &state, &DESKTOP))
+}
+
+#[cfg(not(target_os = "linux"))]
+#[tauri::command]
+fn desktop_entry_status() -> serde_json::Value {
+    serde_json::json!({ "outcome": "none", "appimage": false, "enabled": false, "path": "" })
+}
+
+#[cfg(not(target_os = "linux"))]
+#[tauri::command]
+fn desktop_entry_set(on: bool) -> serde_json::Value {
+    let _ = on;
+    desktop_entry_status()
+}
 
 fn kill_backend(handle: &tauri::AppHandle) {
     let state = handle.state::<Backend>();
@@ -214,6 +254,8 @@ fn main() {
     #[cfg(windows)]
     portable_web_view_data();
     let builder = tauri::Builder::default();
+    #[cfg(target_os = "linux")]
+    let builder = builder.manage(desktop_entry::DesktopEntry::default());
     #[cfg(target_os = "macos")]
     let builder = builder.on_web_content_process_terminate(window_state::on_renderer_stopped);
     let app = builder
@@ -228,11 +270,13 @@ fn main() {
                 traffic_lights::place(window);
             }
         })
-        .invoke_handler(tauri::generate_handler![traffic_lights::set_window_title, reveal::app_ready])
+        .invoke_handler(tauri::generate_handler![traffic_lights::set_window_title, reveal::app_ready, desktop_entry_status, desktop_entry_set])
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
         .manage(Backend(Mutex::new(None)))
         .setup(|app| {
+            #[cfg(target_os = "linux")]
+            desktop_entry::sync(app.handle(), &DESKTOP);
             let handle = app.handle().clone();
             reveal::round_splash(&handle);
             let launch_args: Vec<String> = std::env::args().collect();

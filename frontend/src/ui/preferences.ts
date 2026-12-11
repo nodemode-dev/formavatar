@@ -2,6 +2,7 @@ import { openOutsideAgents } from '../dock-outside';
 import { api } from '../io/api';
 import { live } from '../io/live';
 import { commands } from './commands';
+import { onEntry, setEntry } from './desktop-entry';
 import { Dialog } from './dialogs';
 import { el, q, setAttr, setClass, setHidden, setText, setTitle, store, stored } from './dom';
 import { icon } from './icons';
@@ -23,7 +24,7 @@ const ACCENTS: [string, string][] = [['#f97316', 'Form orange'], ['#f59e0b', 'Am
 const group = (label: string, inner: string): string => `<section class="ui-prefs-group"><h3 class="ui-prefs-label">${label}</h3>${inner}</section>`;
 
 const SECTIONS: Section[] = [
-  { name: 'Appearance', glyph: 'sun', body: group('Appearance', '<div class="ui-prefs-swatches" role="radiogroup" aria-label="Appearance"></div><p class="ui-note">The Form family\'s appearances, the same in every Form app. Kept on this computer for the next start.</p>') + group('Accent', '<div class="ui-prefs-accents" role="radiogroup" aria-label="Accent colour"></div><label class="ui-prefs-row"><span>Accent strength</span><input class="ui-range ui-prefs-intensity" type="range" min="0" max="150" step="5" aria-label="Accent strength"></label>') + group('Panels', '<div class="ui-prefs-row"><span>The side column\'s order, folding and sizes</span><button class="ui-btn ui-prefs-panels" type="button">Put the panels back</button></div><p class="ui-note">Pose above Layers, the tabs in their first order, the column unfolded and split as it first was.</p>') },
+  { name: 'Appearance', glyph: 'sun', body: group('Appearance', '<div class="ui-prefs-swatches" role="radiogroup" aria-label="Appearance"></div><p class="ui-note">The Form family\'s appearances, the same in every Form app. Kept on this computer for the next start.</p>') + group('Accent', '<div class="ui-prefs-accents" role="radiogroup" aria-label="Accent colour"></div><label class="ui-prefs-row"><span>Accent strength</span><input class="ui-range ui-prefs-intensity" type="range" min="0" max="150" step="5" aria-label="Accent strength"></label>') + group('Panels', '<div class="ui-prefs-row"><span>The side column\'s order, folding and sizes</span><button class="ui-btn ui-prefs-panels" type="button">Put the panels back</button></div><p class="ui-note">Pose above Layers, the tabs in their first order, the column unfolded and split as it first was.</p>') + '<section class="ui-prefs-group ui-prefs-entry-group" hidden><h3 class="ui-prefs-label">Applications menu</h3><label class="ui-prefs-row"><span>Add to the applications menu (AppImage)</span><input class="ui-prefs-check ui-prefs-entry" type="checkbox"></label><p class="ui-note">The AppImage puts FormAvatar, with its icon, in your desktop\'s applications menu and keeps the entry pointing at the file when it moves. Off removes the entry.</p></section>' },
   { name: 'Rendering', glyph: 'layers', body: group('Renderer', '<label class="ui-prefs-row"><span>Draw the character with</span><select class="ui-input ui-prefs-rendering" aria-label="Renderer"></select></label><p class="ui-note">The Stage chooses for itself today: WebGPU where this computer has it, else WebGL2. Your choice is kept and will apply once the character runtime lets FormAvatar choose.</p>') },
   { name: 'Navigation', glyph: 'hand', body: group('The Stage', '<label class="ui-prefs-row"><span>The mouse wheel</span><select class="ui-input ui-prefs-wheel" aria-label="The mouse wheel"><option value="pan">Pans (Ctrl or Cmd with it zooms)</option><option value="zoom">Zooms (Shift with it pans)</option></select></label><p class="ui-note">As in FormVis. On a trackpad two fingers always pan and a pinch always zooms. Space or the middle button, dragged, pans; Ctrl or Cmd with Space, dragged up or down, zooms. Mod+= and Mod+- zoom, Mod+0 fits, Mod+1 is 100%.</p>') },
   { name: 'Keyboard', glyph: 'key', body: group('Shortcuts', '<div class="ui-prefs-row"><span>Every command\'s keys, window and engine alike</span><button class="ui-btn ui-prefs-keys" type="button">Change shortcuts</button></div><p class="ui-note">Find a command, press its new keys, or clear them. Kept on this computer; the menus and the macOS menu bar show what you choose.</p>') },
@@ -114,6 +115,12 @@ class Preferences extends Dialog {
     this.intensity.addEventListener('input', () => setIntensity(Number(this.intensity.value) / 100));
     onTheme(() => this.paintTheme());
     q(this.pages, '.ui-prefs-agents').addEventListener('click', () => { this.close(); openOutsideAgents(); });
+    const entry = q<HTMLInputElement>(this.pages, '.ui-prefs-entry');
+    entry.addEventListener('change', () => { void setEntry(entry.checked); });
+    onEntry((s) => {
+      setHidden(q(this.pages, '.ui-prefs-entry-group'), !s.appimage);
+      if (entry.checked !== s.enabled) entry.checked = s.enabled;
+    });
 
     this.pages.addEventListener('scroll', () => this.queueSpy(), { passive: true });
     new ResizeObserver(() => this.queueWire()).observe(this.frame);

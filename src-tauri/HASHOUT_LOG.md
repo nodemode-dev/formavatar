@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## The AppImage adds itself to the applications menu · 0.16.0 (src/desktop_entry.rs, src/main.rs, build.rs, capabilities/default.json)
+
+A deb or rpm installs its own menu entry; an AppImage has none, so FormAvatar was only a file. `desktop_entry.rs` is the family's module, laid out to this shell's rustfmt (one `if` over four lines; nothing else differs): in an AppImage on Linux, at each start after the Wayland restart, it writes `~/.local/share/applications/ai.nodemode.formavatar.desktop` (Exec and TryExec the AppImage's path, its icons copied from the AppImage into the hicolor theme, StartupWMClass) unless the person turned it off (`desktop-entry-off` in the config folder), and rewrites it when the file has moved. `desktop_entry_status` and `desktop_entry_set` answer the window; on macOS and Windows they answer `none` with `appimage` false. Both are app commands with allow permissions, since the window is a remote origin to Tauri. `cargo check`, `cargo fmt --check` and `cargo clippy -D warnings` pass; not run from a real AppImage here.
+
 ## The Linux AppImage uses the system's Wayland libraries · 0.16.0 (src/system_wayland.rs, src/main.rs)
 
 The AppImage carries libwayland-client, -cursor, -egl and -server from the machine that built it; the system's Mesa EGL driver loads libwayland-client too, on X11 as well, and on a newer system the bundled copy found first stops WebKitGTK with "Could not create default EGL display: EGL_BAD_PARAMETER". `system_wayland.rs` is the family's file from FormVis 2.10.1, its variable renamed: in an AppImage only, when the system has those libraries for this processor, the shell starts itself once more with them in `LD_PRELOAD`, before anything else in `main()`. `FORMAVATAR_BUNDLED_WAYLAND=1` keeps the AppImage's own copies. deb, rpm and macOS and Windows builds are not touched. `cargo check` passes; not run on a Wayland desktop here.
