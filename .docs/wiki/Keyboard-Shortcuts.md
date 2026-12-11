@@ -35,6 +35,10 @@ Mod is Cmd on a Mac and Ctrl elsewhere. Every key below can be changed: Help, Ke
 | Alt+Left | Back |
 | Mod+Alt+Left · Mod+Alt+Right | Previous · Next Character |
 | Alt+1 to Alt+5 | Animate · Layers and Mesh · Character · Voice · Toonity |
+| Tab (Toonity) | Rig or Animate mode |
+| T (Toonity) | Transform tool; Shift turns about the pivot, Ctrl or Cmd about the press |
+| P (Toonity) | Pivot tool |
+| Escape (Toonity) | Put the tool away |
 
 ## Timeline
 
