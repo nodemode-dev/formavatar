@@ -250,6 +250,40 @@ impl Sampled {
     }
 }
 
+impl Sampled {
+    pub fn mix(&mut self, action: &Action, weight: f32, shows: bool) {
+        if weight <= 0.0 {
+            return;
+        }
+        for lane in &action.timeline.lanes {
+            let Some(v) = lane.sample(0.0) else { continue };
+            let xf = self.xfs.entry(lane.node.clone()).or_default();
+            let c = lane.channel;
+            let now = c.get(xf);
+            let next = if matches!(c, Channel::ScaleX | Channel::ScaleY | Channel::Opacity) {
+                now * (1.0 + (v - 1.0) * weight)
+            } else {
+                now + (v - c.rest()) * weight
+            };
+            c.set(xf, next);
+        }
+        if shows {
+            for x in &action.timeline.exposures {
+                if let Some(d) = x.at(0.0) {
+                    self.exposures.insert(x.node.clone(), d.to_string());
+                }
+            }
+        }
+        for l in &action.offsets {
+            if let Some(o) = l.sample(0.0) {
+                let scaled: Vec<[f32; 2]> =
+                    o.iter().map(|p| [p[0] * weight, p[1] * weight]).collect();
+                self.offset(&l.node, &scaled);
+            }
+        }
+    }
+}
+
 fn ring_sample(lane: &Lane, t: f32, len: f32) -> Option<f32> {
     let first = lane.keys.first()?;
     let last = lane.keys.last()?;
@@ -301,6 +335,7 @@ pub fn sample(doc: &Doc, frame: f32) -> Sampled {
         let t = driven_time(d, &xf, a.length() as f32);
         s.play(a, t, true, d.ring);
     }
+    crate::controllers::apply(doc, &mut s);
     s
 }
 
