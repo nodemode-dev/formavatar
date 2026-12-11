@@ -2,6 +2,19 @@
 
 Toonity is FormAvatar's fifth workspace: cut-out puppet rigging and animation. A layered character is rigged as a puppet (hierarchy, pivots, bones, Intelligent Bones, Vitruvian Bones, Liquid Shapes, IK, deformers and controllers), animated in scenes with a camera, and saved as a Toonity project (`.ftoon`). It arrives over several versions; this page says what each one adds.
 
+## 0.26.0 · timing and the camera
+
+Time the animation and film it.
+
+- **Key modes**: besides linear, step and ease, a key can ease in, ease out, bounce or settle with an elastic wobble into the next. Every keying command takes them as `interp`.
+- **On twos and threes**: a part's keyed channels can hold each pose for 2, 3 or 4 frames, the way hand-drawn animation is timed, without changing the keys (Animate on, in the Scene and Camera panel, or `toonity.lane_set` with `every`).
+- **Mute**: turn a part's keyed channels off without losing their keys (`lane_set` with `muted`).
+- **The scene camera**: key pan, zoom and roll at any frame (Key Camera, or `toonity.camera_set`). The camera turns about the middle of the rig, so a push-in stays on the character.
+- **Multiplane parallax**: a top part's depth sets how much the camera moves it. Nudge a background plate back (`toonity.z_nudge` with a negative amount) and it slides less; nudge a foreground prop forward and it slides more.
+- **Camera View** (Scene and Camera panel, or `toonity.camera_view`): look through the camera on the Stage and in renders. While it is on the rig handles hide, since they belong to the rig, not the shot; turn it off to edit.
+
+Documents with the new key modes, timing, mute or a camera are format 9, which 0.25.0 declines. Not in this version, and still planned: scenes with several characters, linked characters that update everywhere, onion skin, breakdown keys, and layered export to FormVFX.
+
 ## 0.25.0 · the node view
 
 See and wire the whole rig as a graph.
@@ -164,6 +177,7 @@ Try it on Lan: open her from Home, press Alt+5, and ask an agent to run `toonity
 | `toonity.controller_add`, `controller_remove`, `controller_set`, `controller_pose_save`, `controller_bake` | Pose controllers |
 | `toonity.deformer_add`, `deformer_remove`, `deformer_point_set` | Curve deformers |
 | `toonity.graph_get`, `level_set` | The rig as a graph; independent angles |
+| `toonity.camera_set`, `camera_view`, `lane_set` | Camera keys, looking through the camera, and a part's timing and mute |
 
 Points are `[x, y]` in world units, Y up, as on the Stage. Angles in commands are degrees.
 
