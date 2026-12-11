@@ -2,7 +2,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use catchlight_player_wasm::{Drawn, Player, SharedScene};
-use favatar_catchlight::toonity_core::{Pose, Rig, solve};
+use favatar_catchlight::toonity_core::{Doc, Output, Pose, Rig, Worlds, solve, solve_at};
 use favatar_catchlight::{apply, clear, extension};
 use wasm_bindgen::prelude::*;
 
@@ -12,6 +12,8 @@ use crate::Playback;
 pub struct ToonityStage {
     scene: Rc<RefCell<Drawn<Playback>>>,
     posed: Vec<String>,
+    doc: Option<Doc>,
+    worlds: Worlds,
 }
 
 fn thrown(why: impl std::fmt::Display) -> JsValue {
@@ -26,7 +28,57 @@ impl ToonityStage {
         Ok(Self {
             scene: Rc::new(RefCell::new(Drawn::new(playback))),
             posed: Vec::new(),
+            doc: None,
+            worlds: Worlds::default(),
         })
+    }
+
+    #[wasm_bindgen(js_name = setDoc)]
+    pub fn set_doc(&mut self, doc: &str) -> Result<(), JsValue> {
+        self.doc = Some(Doc::from_json(doc).map_err(thrown)?);
+        self.worlds = Worlds::default();
+        Ok(())
+    }
+
+    #[wasm_bindgen(js_name = showFrame)]
+    pub fn show_frame(&mut self, frame: f32, pose: Option<String>) -> Result<Vec<String>, JsValue> {
+        let Some(doc) = self.doc.as_ref() else {
+            return Err(thrown("no Toonity document has been set"));
+        };
+        let pose = pose
+            .as_deref()
+            .map(Pose::from_json)
+            .transpose()
+            .map_err(thrown)?;
+        let seconds = frame / doc.timeline.fps;
+        let output = solve_at(
+            &doc.rig,
+            &doc.timeline,
+            frame,
+            pose.as_ref().map(|p| (p, seconds)),
+            &mut self.worlds,
+        )
+        .map_err(thrown)?;
+        self.lay(&output)
+    }
+
+    #[must_use]
+    #[wasm_bindgen(js_name = docLength)]
+    pub fn doc_length(&self) -> Option<Vec<f32>> {
+        self.doc
+            .as_ref()
+            .map(|d| vec![d.timeline.length as f32, d.timeline.fps])
+    }
+
+    fn lay(&mut self, output: &Output) -> Result<Vec<String>, JsValue> {
+        let mut scene = self.scene.try_borrow_mut().map_err(thrown)?;
+        let playback = &mut scene.scene;
+        let model = playback.model().clone();
+        let puppet = playback.puppet_mut();
+        clear(puppet, &self.posed);
+        let applied = apply(&model, puppet, output);
+        self.posed = applied.nodes;
+        Ok(applied.missing)
     }
 
     #[must_use]
@@ -39,14 +91,7 @@ impl ToonityStage {
         let rig = Rig::from_json(rig).map_err(thrown)?;
         let pose = Pose::from_json(pose).map_err(thrown)?;
         let output = solve(&rig, &pose, time).map_err(thrown)?;
-        let mut scene = self.scene.try_borrow_mut().map_err(thrown)?;
-        let playback = &mut scene.scene;
-        let model = playback.model().clone();
-        let puppet = playback.puppet_mut();
-        clear(puppet, &self.posed);
-        let applied = apply(&model, puppet, &output);
-        self.posed = applied.nodes;
-        Ok(applied.missing)
+        self.lay(&output)
     }
 
     pub fn clear(&mut self) -> Result<usize, JsValue> {

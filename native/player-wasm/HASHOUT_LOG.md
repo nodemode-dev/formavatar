@@ -2,6 +2,10 @@
 
 Why FormAvatar's web player is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## The stage plays a Toonity document frame by frame · 0.18.0 (src/stage.rs)
+
+Scrubbing and playback happen in the page at the display's rate, so the page cannot ask the engine for each frame. `setDoc` parses the document once (the rig and timeline the engine publishes) and resets the world cache; `showFrame(frame, pose)` solves it at a frame, with an optional agent pose over it, and lays the result on the puppet, keeping `Worlds` between frames so a frame that moves one hand recomputes only that hand. `docLength` gives the length and the frame rate for the page's transport. `apply` and `showFrame` share one `lay`, which clears exactly the nodes posed last.
+
 ## @formavatar/player: catchlight's TypeScript, three files changed, Toonity on the Player · 0.17.0 (npm/)
 
 The JavaScript half is catchlight's `packages/player/src` at 0.11.0, copied in one commit unchanged and changed in the next, so the diff shows exactly what FormAvatar altered. Tests and fakes are left out. `wasm.ts` declares an optional `ToonityStage` on the module and its `WasmToonityStage` handle; `player.ts` builds the puppet through `ToonityStage` when the module has one (and through `Player` otherwise, so catchlight's own module still works), keeps the stage beside the player, frees it on `dispose`, and adds `toonity`, `toonityApply`, `toonityClear`, `toonityPosed` and `toonityExtension`, each of which asks for a redraw with `invalidate` as every other pose call does; `index.ts` exports the new type. Each changed file says at its top that FormAvatar modified it, as Apache-2.0 section 4(b) asks, and catchlight's licence texts and third-party notices sit beside them unchanged. The compiler settings are catchlight's base ones, with no test runner types.
