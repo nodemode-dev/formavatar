@@ -6,6 +6,7 @@ pub mod hierarchy;
 pub mod pose;
 pub mod rig;
 pub mod skeleton;
+pub mod skin;
 pub mod solve;
 pub mod timeline;
 
@@ -16,6 +17,7 @@ pub use hierarchy::{DrawingPivot, Kind, Worlds, Xf};
 pub use pose::{Channel, Key, Offsets, Pose, Track};
 pub use rig::{Rig, RigNode};
 pub use skeleton::{Bone, Region, Skeleton};
+pub use skin::{Binding, Mode, Skin, SkinBone};
 pub use solve::{NodeTransform, Output, solve, solve_at, solve_doc};
 pub use timeline::{Exposure, ExposureKey, FrameKey, Interp, Lane, Timeline};
 
