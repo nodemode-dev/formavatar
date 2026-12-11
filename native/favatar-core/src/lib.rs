@@ -20,7 +20,7 @@ use catchlight_extension_humanoid::Humanoid;
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 
-const METHODS: [&str; 44] = [
+const METHODS: [&str; 45] = [
     "summary",
     "tree",
     "params",
@@ -55,6 +55,7 @@ const METHODS: [&str; 44] = [
     "set_clip",
     "replace_clip",
     "remove_clip",
+    "carry_clips",
     "sample_clip",
     "set_opacity",
     "set_blend",

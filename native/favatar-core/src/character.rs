@@ -620,6 +620,26 @@ impl Character {
         self.commit(next)
     }
 
+    /// Before its first edit: take every clip of another character, lanes renamed through the alias table, lanes it cannot play left out.
+    #[allow(clippy::type_complexity)]
+    fn carry_clips(
+        &mut self,
+        other: PyRef<'_, Character>,
+    ) -> PyResult<(Vec<String>, Vec<(String, String)>, Vec<(String, String)>)> {
+        if self.edits.depths() != (0, 0) {
+            return Err(refused(
+                "edited",
+                "clips are carried only into a character nobody has changed yet",
+            ));
+        }
+        let mut next = self.model.clone();
+        let carried = clips::carry(&other.model, &mut next)?;
+        self.edits = Edits::new(&next);
+        self.puppet = carry_pose(&next, &self.puppet);
+        self.model = next;
+        Ok((carried.clips, carried.renamed, carried.dropped))
+    }
+
     fn mesh(&self, node: &str) -> PyResult<mesh::Wire> {
         let id = node_id(&self.model, node)?;
         mesh::wire(&self.model, &self.puppet, &id)
