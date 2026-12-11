@@ -2,6 +2,10 @@
 
 Why FormAvatar's web player is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## The Player keeps a document and shows it at any frame · 0.18.0 (npm/src/player.ts, npm/src/wasm.ts, npm/dist/)
+
+`Player` gains `toonitySetDoc`, `toonityShow(frame, pose)` and `toonityLength`, over the stage's `setDoc`, `showFrame` and `docLength`, each marked in `wasm.ts` as FormAvatar's. `toonityShow` asks for a redraw as every pose call does. The built `dist/` is rebuilt with `./formavatar build-player` in the same change, so the committed player always matches its source; the module grew to 3.7 MB with the hierarchy and timeline.
+
 ## The stage plays a Toonity document frame by frame · 0.18.0 (src/stage.rs)
 
 Scrubbing and playback happen in the page at the display's rate, so the page cannot ask the engine for each frame. `setDoc` parses the document once (the rig and timeline the engine publishes) and resets the world cache; `showFrame(frame, pose)` solves it at a frame, with an optional agent pose over it, and lays the result on the puppet, keeping `Worlds` between frames so a frame that moves one hand recomputes only that hand. `docLength` gives the length and the frame rate for the page's transport. `apply` and `showFrame` share one `lay`, which clears exactly the nodes posed last.
