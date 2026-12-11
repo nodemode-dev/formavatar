@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## IK tool, N, and the IK and Springs panel · 0.23.0 (src/ui/toonity/ik-panel.ts, tools.ts, overlay.ts, store.ts)
+
+A chain's end is drawn as a ring at its last bone's posed tail, filled when nailed; the IK tool (I) picks a ring and sends one `ik_target_set` on release, which keys in Animate mode and moves the rest target in Rig mode, so dragging works the same as every other tool. N nails or frees the chain of the selected bone at the current frame. The panel makes a chain from the selected bone and the bone it hangs from, because that is the common case (a shin and its thigh); longer chains, a level-keeping foot and keyed weights are commands for now. Rings and rows are updated in place.
+
 ## Weights panel, the Weight brush and weight dots · 0.22.0 (src/ui/toonity/weights.ts, weights-panel.ts, tools.ts, overlay.ts)
 
 `weights.ts` holds the selected part's weights and the brush settings, so the panel and the tool share them without importing each other. The panel fetches weights only when the selection, the bound bones or a checksum of the stored weights changes, not on every Toonity message, because playback sends one a frame. A drag with the Weight brush (Shift+W) collects world points every 6 units and sends one `weights_brush` on release: one undo step a stroke, and no command traffic while the pointer moves; the stroke line shows meanwhile. Weights are shown only in Rig mode, as dots at the rest positions, because in Animate mode the drawing has moved and rest positions would sit in the wrong place. Dots are pooled circles whose position and opacity are written only when they change; opacity carries the weight, so the colour stays the theme's accent. The dots cover the part's whole grid, including its transparent corners, where they show faintly.
