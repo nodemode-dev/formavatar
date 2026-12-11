@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+use crate::actions::Sampled;
 use crate::affine::Affine;
 use crate::hierarchy::{Kind, Worlds, Xf};
 use crate::restrain::{Collider, back_off, clamp};
@@ -150,6 +151,15 @@ pub fn solve_at(
     if !frame.is_finite() {
         return Err(Refused::new("not_a_number", "the frame must be a number"));
     }
+    solve_sampled(rig, &Sampled::from_timeline(timeline, frame), pose, worlds)
+}
+
+fn solve_sampled(
+    rig: &Rig,
+    sampled: &Sampled,
+    pose: Option<(&Pose, f32)>,
+    worlds: &mut Worlds,
+) -> Result<Output, Refused> {
     let extra = posed(rig, pose);
     let mut locals = Vec::with_capacity(rig.nodes.len());
     let mut alphas = Vec::with_capacity(rig.nodes.len());
@@ -157,13 +167,13 @@ pub fn solve_at(
     let mut hidden: Vec<&str> = Vec::new();
     let mut anims: Vec<(Xf, [f32; 2])> = Vec::with_capacity(rig.nodes.len());
     for (i, n) in rig.nodes.iter().enumerate() {
-        let mut anim = timeline.xf(&n.node, frame);
+        let mut anim = sampled.xf(&n.node);
         if let Some(over) = extra.get(i).copied().flatten() {
             anim = over;
         }
         let drawing = if n.kind == Kind::Switch {
-            let shown = timeline
-                .exposure(&n.node, frame)
+            let shown = sampled
+                .exposure(&n.node)
                 .or(n.drawing.as_deref())
                 .or_else(|| n.drawings.first().map(String::as_str));
             for d in &n.drawings {
@@ -216,8 +226,12 @@ pub fn solve_at(
             });
         }
     }
+    out.offsets.clone_from(&sampled.offsets);
     if let Some((pose, _)) = pose {
-        out.offsets.clone_from(&pose.offsets);
+        for o in &pose.offsets {
+            out.offsets.retain(|x| x.node != o.node);
+            out.offsets.push(o.clone());
+        }
     }
     Ok(out)
 }
@@ -275,7 +289,7 @@ fn correction(
 
 fn held_angles(
     doc: &Doc,
-    frame: f32,
+    sampled: &Sampled,
     base: &[Affine],
     layer: impl Fn(&str) -> Affine + Copy,
 ) -> std::collections::HashMap<String, f32> {
@@ -291,7 +305,7 @@ fn held_angles(
         .collect();
     for i in doc.skeleton.order() {
         let b = &doc.skeleton.bones[i];
-        let want = clamp(doc.timeline.xf(&b.bone, frame).angle, b.limit);
+        let want = clamp(sampled.xf(&b.bone).angle, b.limit);
         if want == 0.0 || b.pin {
             continue;
         }
@@ -310,7 +324,7 @@ fn held_angles(
             trial.insert(b.bone.clone(), angle);
             let ds = doc.skeleton.pose(
                 |x| {
-                    let mut xf = doc.timeline.xf(x, frame);
+                    let mut xf = sampled.xf(x);
                     if let Some(a) = trial.get(x) {
                         xf.angle = *a;
                     }
@@ -325,7 +339,7 @@ fn held_angles(
     held
 }
 
-pub fn rigged(doc: &Doc, frame: f32, out: &mut Output) {
+pub fn rigged(doc: &Doc, sampled: &Sampled, out: &mut Output) {
     if doc.skeleton.is_empty() {
         return;
     }
@@ -336,10 +350,10 @@ pub fn rigged(doc: &Doc, frame: f32, out: &mut Output) {
             .and_then(|i| base.get(i).copied())
             .unwrap_or(Affine::IDENTITY)
     };
-    let held = held_angles(doc, frame, &base, layer);
+    let held = held_angles(doc, sampled, &base, layer);
     let bones = doc.skeleton.pose(
         |b| {
-            let mut xf = doc.timeline.xf(b, frame);
+            let mut xf = sampled.xf(b);
             if let Some(a) = held.get(b) {
                 xf.angle = *a;
             }
@@ -427,8 +441,12 @@ pub fn solve_posed(
     pose: Option<(&Pose, f32)>,
     worlds: &mut Worlds,
 ) -> Result<Output, Refused> {
-    let mut out = solve_at(&doc.rig, &doc.timeline, frame, pose, worlds)?;
-    rigged(doc, frame, &mut out);
+    if !frame.is_finite() {
+        return Err(Refused::new("not_a_number", "the frame must be a number"));
+    }
+    let sampled = crate::actions::sample(doc, frame);
+    let mut out = solve_sampled(&doc.rig, &sampled, pose, worlds)?;
+    rigged(doc, &sampled, &mut out);
     Ok(out)
 }
 
