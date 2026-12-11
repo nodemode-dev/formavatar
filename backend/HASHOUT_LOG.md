@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Camera and channel timing commands · 0.26.0 (toonity/service.py, cmd/commands/toonity.py)
+
+`camera_set` keys into the action being edited like any keyed edit, so it is in `KEYED`. Whether the Stage looks through the camera is view state, kept per tab beside the mode and frame, not in the document: it changes what is shown, never what is saved, and is off by default so the bones and handles line up with the art while editing. The interp descriptions name the shared `MODES` string, defined beside `FRAME` because the commands that use it are declared at import.
+
 ## The rig graph · 0.25.0 (toonity/graph.py, cmd/commands/toonity.py)
 
 `graph_get` builds the node view's graph in the engine from the document, so agents and the window read one description and the graph cannot disagree with the commands that edit the rig. Five columns: parts, bones, IK and springs (with independent angles), actions, controllers and deformers. Wires: parent, layer, up, binds, ik, spring, level, drives, poses, bends. A controller's pose actions are folded into its controller node rather than listed as actions, since they are its insides. Layout is left to the window. Nothing in the graph is stored: wiring in the node view calls the same commands as the panels, which is why one Undo takes a wire back.

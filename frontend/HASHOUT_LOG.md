@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Scene and Camera panel · 0.26.0 (src/ui/toonity/scene-panel.ts, stage.ts, overlay.ts, tools.ts)
+
+The panel patches its lines and buttons in place from the store. With nothing selected its timing controls act on the camera, so the camera can be put on twos too. Looking through the camera hides the overlay art and ignores Stage tool presses, because the rig handles are in rig space and the shot is not: drawing them over a zoomed shot would put them in the wrong place. The Stage asks the player for the camera before every show, so a change of view takes effect on the next frame with no reload.
+
 ## The Rig Graph panel · 0.25.0 (src/ui/toonity/rig-graph.ts, ik-panel.ts)
 
 The graph is one SVG built once: nodes and wires are kept in maps by id and only their attributes are rewritten when something changes, so selecting, wiring or undoing never rebuilds the view. It fetches `graph_get` only when a signature of the rig (bones, chains, springs, independent bones, actions, drivers, controllers, deformers) changes, and otherwise just repaints the selection. Nodes sit in their column in document order; parent wires inside the Parts column are drawn as brackets on the left, because a right-to-left curve looped over the nodes. A wire is dragged from a bone's port: onto an action it makes an Intelligent Bone, onto the bone that hangs from it an IK chain, through the same commands as the panels. Picking a wire and pressing Delete removes what it stands for where that is safe (IK, springs, independent angles, drivers, bindings); hierarchy and bones stay with their own panels. Selection is shared through the store, and the graph scrolls to a node selected elsewhere. It docks beside the Timeline, where it has the width columns need.
