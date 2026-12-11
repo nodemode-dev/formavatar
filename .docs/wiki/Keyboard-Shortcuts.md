@@ -43,6 +43,7 @@ Mod is Cmd on a Mac and Ctrl elsewhere. Every key below can be changed: Help, Ke
 | Shift+B (Toonity) | Sketch a bone chain |
 | J (Toonity) | Bind tool: click a bone to bind the picked part; Shift for regions |
 | Shift+S (Toonity) | Strength tool |
+| Shift+D (Toonity) | Intelligent Bone tool: click a bone to make it drive an action |
 
 ## Timeline
 
