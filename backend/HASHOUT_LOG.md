@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## An agent reaches .ftoon files through the same folder grants as .fav · 0.16.0 (automation/granted.py)
+
+Every command with a `path` must say in `granted.PATHS` whether the path is read or written, so an outside agent over MCP is held to the folders the person granted; the engine's own test of that rule caught the two `.ftoon` commands before this entry. `toonity.ftoon_open` reads and `toonity.ftoon_save` writes, as `project.open` and `project.save` do, and an `.ftoon` an agent opened counts among the files it opened (`OPENS`), so saving it back in place is the same decision as for a `.fav`.
+
 ## .ftoon, Toonity's project: a zip of project.json, characters/ and scene.json, saved atomically · 0.16.0 (project/toonity.py)
 
 A Toonity project holds what one character cannot: later, several characters, Liquid Shapes, plates, a camera and a shared timeline. The rig itself rides in each character's `nodemode.toonity` extension, so a `.ftoon` never repeats it. Version 1 is a zip with `project.json` (`format` `ai.nodemode.formavatar.toonity`, `version` 1, the app version, the name, created and saved times, and `characters`, each an id, a name, its member `characters/<id>.clm` and its rig source), the characters embedded uncompressed as `.fav` embeds its one, and `scene.json` (`characters` placed with x, y and depth, and empty `shapes`, `plates` and `camera` for the phases that fill them). It is written to a `.part` file beside the target and moved over it with `os.replace`, as `.fav` is, so a failed save never leaves half a project; an existing file that is not the open project is not replaced.

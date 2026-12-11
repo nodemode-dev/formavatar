@@ -22,8 +22,10 @@ PATHS = {
     "export.still": (("path", "write"),),
     "export.video": (("path", "write"),),
     "export.web": (("path", "write"),),
+    "toonity.ftoon_open": (("path", "read"),),
+    "toonity.ftoon_save": (("path", "write"),),
 }
-OPENS = ("character.open", "project.open")
+OPENS = ("character.open", "project.open", "toonity.ftoon_open")
 USES_SOURCE = ("rig.again", "rig.open_in_formvis")
 SOURCE_FIELDS = ("formvis", "psd", "folder", "drawing", "mouth_sheet", "closed_eyes")
 _opened: set[Path] = set()
