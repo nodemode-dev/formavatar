@@ -2,6 +2,10 @@
 
 Why Toonity's solver is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## Affine: the 2D matrix every pose is built from · 0.18.0 (src/affine.rs)
+
+A puppet's motion composes down a hierarchy of pegs and parts, each turning, scaling and skewing about its own pivot, and the composition is a 2D affine map, not a turn plus a move. `Affine` holds one as six numbers in column order (`x' = a x + c y + e`, `y' = b x + d y + f`), the order glam and the browser's canvas use. `compose` is matrix product (the right-hand map applies first), `about` conjugates a map by a pivot, `inverse` refuses a map that flattens space. `parts` splits a map into translation, angle, the two scales and a shear by the QR split `M = R(angle) [[sx, shear], [0, sy]]`, which is what the adapter needs: catchlight stores translate, rotate and scale and has no shear, so the shear is the remainder it lays on as vertex offsets. A negative determinant comes out as a negative `sy`, so a mirrored part stays mirrored. Kept dependency-free, since glam's types would tie the solver to catchlight's version of it.
+
 ## solve(rig, pose, time) gives each moved node a turn about its pivot, and each bent part its offsets · 0.17.0 (src/solve.rs)
 
 `solve` samples every track at `time` (seconds) and gathers the channels per node into one `NodeTransform`: the pivot from the rig (the node's origin when the rig does not name it), the angle, the move and the scale, each at rest where no track sets it. `offsets` pass through. The output says what should happen in Toonity's own terms (turn by this much about this point) and not how a runtime stores it; turning that into an absolute transform about the node's origin is the adapter's work, because the compensation depends on the runtime's rest transform and its order of translate, rotate and scale. Only nodes a track or an offset set names are in the output, so the adapter writes, and later clears, exactly those. A time that is not a number is refused rather than sampled.
