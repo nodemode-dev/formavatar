@@ -65,13 +65,21 @@ impl ToonityStage {
         missing
     }
 
-    /// Where each bone is after the last showFrame, in world units: head x, head y, tail x, tail y per bone, in skeleton order.
+    /// Where each bone is after the last showFrame, in world units: head x, head y, tail x, tail y, then 1 when its Vitruvian Bones set is showing and 0 when not, per bone, in skeleton order.
     #[must_use]
     pub fn bones(&self) -> Vec<f32> {
         self.last
             .bones
             .iter()
-            .flat_map(|b| [b.head[0], b.head[1], b.tail[0], b.tail[1]])
+            .flat_map(|b| {
+                [
+                    b.head[0],
+                    b.head[1],
+                    b.tail[0],
+                    b.tail[1],
+                    f32::from(u8::from(b.live)),
+                ]
+            })
             .collect()
     }
 
