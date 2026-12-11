@@ -223,6 +223,8 @@ pub struct Skin {
     pub fallback: Affine,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub painted: Vec<u16>,
+    #[serde(skip)]
+    pub view: Affine,
 }
 
 fn wrap(a: f32) -> f32 {

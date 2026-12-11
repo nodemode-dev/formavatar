@@ -102,7 +102,7 @@ impl Rig {
         self.nodes.iter().position(|n| n.node == key)
     }
 
-    fn parent_index(&self, i: usize) -> Option<usize> {
+    pub(crate) fn parent_index(&self, i: usize) -> Option<usize> {
         self.nodes
             .get(i)
             .and_then(|n| n.parent.as_deref())
@@ -268,6 +268,7 @@ pub struct Worlds {
     pub world: Vec<Affine>,
     pub opacity: Vec<f32>,
     pub recomputed: usize,
+    pub camera_off: bool,
 }
 
 impl Worlds {
