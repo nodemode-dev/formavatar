@@ -34,6 +34,8 @@ DOCK_DIR = os.path.join(ROOT, "frontend", "src", "dock")
 DOCK_DIR_REL = "frontend/src/dock"
 DOCK_MANIFEST = os.path.join(DOCK_DIR, "MANIFEST.json")
 DOCK = {"positions": ["bottom", "right"], "tabs": ["terminal", "chat", "claude-code", "codex", "cursor", "antigravity", "outside-agents"]}
+LOOKUP_REL = "backend/app/services/agent_lookup.py"
+LOOKUP_HASHES = {"1.0.0": "252ea9bb9419d4990f174f91914f09800497bc69e98f849f5643bbf4217cc3f3", "1.0.1": "62667f9b68b7d101e1896ce617240424e33b7e498c560bc79d45f0ab26c77d51", "1.0.2": "040401c31053eb1a71c7545b047776af5b61b28f3e671221bd8300989bf1f01e", "1.1.0": "313fcd40541199c920314516026a0b225aeb4915e9a5dc26bf51d1ba05f1da8e", "1.2.0": "83cce4f6826747d70ade7f0340e69602187ca27b8e386e0f913ac06b5bfd911b"}
 EXTENSIONS = None
 VENV_PYTHON_NT = os.path.join(BACKEND, "venv", "Scripts", "python.exe")
 
@@ -263,6 +265,18 @@ def check_dock(problems):
     for name in sorted(set(kept) | set(now)):
         if kept.get(name) != now.get(name):
             problems.append(f"{DOCK_DIR_REL}/{name}: does not match MANIFEST.json (the shared dock module changes only as a whole new version)")
+
+
+def check_lookup(problems):
+    path = os.path.join(ROOT, *LOOKUP_REL.split("/"))
+    if not os.path.isfile(path):
+        problems.append(f"{LOOKUP_REL} is missing")
+        return
+    raw = read_bytes(path)
+    said = re.search(rb'^VERSION = "([^"\r\n]+)"\r?$', raw, re.M)
+    version = said.group(1).decode("ascii", "replace") if said else "unknown"
+    if LOOKUP_HASHES.get(version) != hashlib.sha256(raw).hexdigest():
+        problems.append(f"{LOOKUP_REL}: does not match the hash recorded for version {version} (the shared finder changes only as a whole new version)")
 
 
 def mirror_one(label, target, source):
@@ -527,13 +541,14 @@ def check():
     check_agent_files(problems)
     check_generated(problems)
     check_dock(problems)
+    check_lookup(problems)
     check_batch_words(problems)
     if problems:
         for line in problems:
             print(f"[agents] {line}", file=sys.stderr)
         print(f"[agents] {len(problems)} problem(s)", file=sys.stderr)
         return 1
-    print(f"[agents] clean: both mirrors match skills, the packs pass the format gate, the MCP configs name the launcher, {MANIFEST_REL} and the command reference match the catalogue, the dock module matches its hashes")
+    print(f"[agents] clean: both mirrors match skills, the packs pass the format gate, the MCP configs name the launcher, {MANIFEST_REL} and the command reference match the catalogue, the dock module matches its hashes, the shared finder matches the hash of its version")
     return 0
 
 
