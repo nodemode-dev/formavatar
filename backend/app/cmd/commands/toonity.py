@@ -1,7 +1,31 @@
 from app.cmd.registry import Param, command
+from app.project import toonity as ftoon
 from app.toonity import service
 
 NODE = Param("node", "string", "The node to turn, as character.tree lists it, such as mg-left-arm-roll-pitch on Lan.", True, 200)
+PATH_MAX = 4096
+
+
+@command(
+    "toonity.ftoon_open",
+    "Open a Toonity Project",
+    "Open a Toonity project (.ftoon): its character, with its nodemode.toonity rig, opens in a tab whose project is the .ftoon, and its scene is kept for the next save.",
+    params=(Param("path", "string", "The full path of the .ftoon file.", True, PATH_MAX),),
+    own_state=True,
+)
+def toonity_ftoon_open(_doc, path: str) -> dict:
+    return ftoon.open_path(path)
+
+
+@command(
+    "toonity.ftoon_save",
+    "Save as a Toonity Project",
+    "Save the open character as a Toonity project (.ftoon): project.json, the character with its nodemode.toonity extension (added first if missing, as one undo step) and scene.json, written atomically. Refuses to replace a file that is not the open project.",
+    params=(Param("path", "string", "The full path to save to, ending .ftoon.", True, PATH_MAX),),
+    own_state=True,
+)
+def toonity_ftoon_save(_doc, path: str) -> dict:
+    return ftoon.save_path(path)
 
 
 @command(

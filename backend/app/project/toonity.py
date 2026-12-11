@@ -99,7 +99,7 @@ def save_path(path: str) -> dict:
     held = kept.get("toonity") if isinstance(kept.get("toonity"), dict) else {}
     ident = held.get("id") if ID.match(str(held.get("id", ""))) else "c1"
     scene = held.get("scene") if isinstance(held.get("scene"), dict) else dict(EMPTY_SCENE, characters=[{"id": ident, "x": 0, "y": 0, "depth": 0}])
-    name = kept.get("name") or file.stem
+    name = kept.get("name") or Path(character.state().get("name") or file.stem).stem
     now = _now()
     manifest = {
         "format": FORMAT,

@@ -23,6 +23,8 @@ let form: ParamForm | null = null;
 export const PICKS: Record<string, PickOptions> = {
   'project.open': { title: 'Open a FormAvatar Project', mode: 'open', extensions: ['fav'], kind: 'FormAvatar project' },
   'project.save': { title: 'Save the Project', mode: 'save', extensions: ['fav'], kind: 'FormAvatar project', defaultName: 'character.fav' },
+  'toonity.ftoon_open': { title: 'Open a Toonity Project', mode: 'open', extensions: ['ftoon'], kind: 'Toonity project' },
+  'toonity.ftoon_save': { title: 'Save as a Toonity Project', mode: 'save', extensions: ['ftoon'], kind: 'Toonity project', defaultName: 'character.ftoon' },
   'character.open': { title: 'Open a Character', mode: 'open', extensions: ['clm'], kind: 'Character' },
   'character.save': { title: 'Save the Character File', mode: 'save', extensions: ['clm'], kind: 'Character', defaultName: 'character.clm' },
   'rig.formvis': { title: 'Rig a FormVis Document', mode: 'open', extensions: ['fvd', 'fmv'], kind: 'FormVis document' },
