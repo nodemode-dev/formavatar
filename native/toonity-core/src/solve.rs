@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::affine::Affine;
 use crate::hierarchy::{Kind, Worlds, Xf};
-use crate::restrain::{Collider, back_off, clamp, hits};
+use crate::restrain::{Collider, back_off, clamp};
 use crate::skin::{Mode, Skin, SkinBone};
 use crate::{Doc, Pose, Refused, Rig, Timeline};
 
@@ -72,14 +72,28 @@ fn local_of(rest: Xf, anim: Xf, pivot: [f32; 2]) -> Affine {
         .compose(anim.matrix().about(pivot))
 }
 
-fn limb_points(pivot: [f32; 2], tip: [f32; 2]) -> [[f32; 2]; 2] {
-    [
-        tip,
-        [
-            pivot[0] + (tip[0] - pivot[0]) * 0.6,
-            pivot[1] + (tip[1] - pivot[1]) * 0.6,
-        ],
-    ]
+const ALONG: [f32; 5] = [0.35, 0.5, 0.65, 0.8, 1.0];
+
+fn limb_points(pivot: [f32; 2], tip: [f32; 2], half_width: f32) -> Vec<[f32; 2]> {
+    let d = [tip[0] - pivot[0], tip[1] - pivot[1]];
+    let len = d[0].hypot(d[1]).max(1e-6);
+    let n = [-d[1] / len * half_width, d[0] / len * half_width];
+    let mut out = Vec::with_capacity(ALONG.len() * 3);
+    for t in ALONG {
+        let c = [pivot[0] + d[0] * t, pivot[1] + d[1] * t];
+        out.extend([c, [c[0] + n[0], c[1] + n[1]], [c[0] - n[0], c[1] - n[1]]]);
+    }
+    out
+}
+
+fn free_points<'a>(c: &Collider, pts: &'a [[f32; 2]]) -> Vec<&'a [f32; 2]> {
+    pts.iter().filter(|p| !c.shape.holds(**p)).collect()
+}
+
+fn touches(posed: &[(&Collider, Affine, Vec<&[f32; 2]>)], limb: Affine) -> bool {
+    posed
+        .iter()
+        .any(|(c, m, pts)| pts.iter().any(|p| c.holds(*m, limb.apply(**p))))
 }
 
 fn collide_nodes(
@@ -97,15 +111,16 @@ fn collide_nodes(
         if anim.angle == 0.0 {
             continue;
         }
-        let pts = limb_points(pivot, tip);
-        let live: Vec<(&Collider, usize)> = rig
+        let len = (tip[0] - pivot[0]).hypot(tip[1] - pivot[1]);
+        let pts = limb_points(pivot, tip, len * 0.2);
+        let live: Vec<(&Collider, usize, Vec<&[f32; 2]>)> = rig
             .colliders
             .iter()
             .filter_map(|c| {
                 let at = rig.index(&c.node)?;
                 let own = at == i || rig.ancestors(&c.node).contains(&i);
-                let resting = pts.iter().any(|p| c.shape.holds(*p));
-                (!own && !resting).then_some((c, at))
+                let free = free_points(c, &pts);
+                (!own && !free.is_empty()).then_some((c, at, free))
             })
             .collect();
         if live.is_empty() {
@@ -114,10 +129,11 @@ fn collide_nodes(
         let mut blocked = |angle: f32| {
             locals[i] = local_of(n.rest, Xf { angle, ..anim }, pivot);
             worlds.update(rig, locals, alphas);
-            let moved: Vec<[f32; 2]> = pts.iter().map(|p| worlds.world[i].apply(*p)).collect();
-            let posed: Vec<(&Collider, Affine)> =
-                live.iter().map(|(c, at)| (*c, worlds.world[*at])).collect();
-            hits(&posed, &moved)
+            let posed: Vec<(&Collider, Affine, Vec<&[f32; 2]>)> = live
+                .iter()
+                .map(|(c, at, free)| (*c, worlds.world[*at], free.clone()))
+                .collect();
+            touches(&posed, worlds.world[i])
         };
         let got = back_off(anim.angle, &mut blocked);
         blocked(got);
@@ -279,11 +295,12 @@ fn held_angles(
         if want == 0.0 || b.pin {
             continue;
         }
-        let pts = limb_points(b.head, b.tail);
-        let live: Vec<(&Collider, Affine)> = posed
+        let pts = limb_points(b.head, b.tail, b.strength * 0.8);
+        let live: Vec<(&Collider, Affine, Vec<&[f32; 2]>)> = posed
             .iter()
-            .filter(|(c, _)| c.node != b.layer && !pts.iter().any(|p| c.shape.holds(*p)))
-            .copied()
+            .filter(|(c, _)| c.node != b.layer)
+            .map(|(c, m)| (*c, *m, free_points(c, &pts)))
+            .filter(|(_, _, free)| !free.is_empty())
             .collect();
         if live.is_empty() {
             continue;
@@ -301,8 +318,7 @@ fn held_angles(
                 },
                 layer,
             );
-            let moved: Vec<[f32; 2]> = pts.iter().map(|p| ds[i].apply(*p)).collect();
-            hits(&live, &moved)
+            touches(&live, ds[i])
         });
         held.insert(b.bone.clone(), got);
     }

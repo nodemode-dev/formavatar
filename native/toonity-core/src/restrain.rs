@@ -81,13 +81,6 @@ pub fn clamp(angle: f32, limit: Option<[f32; 2]>) -> f32 {
     limit.map_or(angle, |[lo, hi]| angle.clamp(lo, hi))
 }
 
-#[must_use]
-pub fn hits(colliders: &[(&Collider, Affine)], points: &[[f32; 2]]) -> bool {
-    colliders
-        .iter()
-        .any(|(c, m)| points.iter().any(|p| c.holds(*m, *p)))
-}
-
 pub fn back_off(full: f32, mut blocked: impl FnMut(f32) -> bool) -> f32 {
     if !blocked(full) {
         return full;
