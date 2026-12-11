@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Controllers panel, the pad and the Deformer tool · 0.24.0 (src/ui/toonity/controllers-panel.ts, tools.ts, overlay.ts)
+
+The pad draws a controller's poses as dots and its handle where the handle lane sits at the current frame; the panel samples that lane itself, linearly, which is exact for the linear keys the pad makes. Dragging moves only the handle circle and sends one `controller_set` on release. Save Pose Here saves the selected part or bone into the pose nearest the handle, so a grid is set up by dragging to a corner, posing, saving. The Deformer tool (D, with Shift+D still the Intelligent Bone tool) asks `pose_get` for the curves where they are at the frame whenever the tool is on and the state changes, rather than sampling lanes in the window, and drags a point to move or key it. The panel can run taller than its group in the default dock; its body scrolls.
+
 ## IK tool, N, and the IK and Springs panel · 0.23.0 (src/ui/toonity/ik-panel.ts, tools.ts, overlay.ts, store.ts)
 
 A chain's end is drawn as a ring at its last bone's posed tail, filled when nailed; the IK tool (I) picks a ring and sends one `ik_target_set` on release, which keys in Animate mode and moves the rest target in Rig mode, so dragging works the same as every other tool. N nails or frees the chain of the selected bone at the current frame. The panel makes a chain from the selected bone and the bone it hangs from, because that is the common case (a shin and its thigh); longer chains, a level-keeping foot and keyed weights are commands for now. Rings and rows are updated in place.
