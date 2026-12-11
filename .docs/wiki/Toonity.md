@@ -10,7 +10,7 @@ Whole-character swaps, and filled shapes made from simple ones.
 - **Switches** gain `switch_make` and `switch_set`, and **Bake a Voice into a Switch** keys a mouth switch open and closed from a voice take's loudness.
 - **Liquid Shapes** (Liquid Shapes panel, S): a layer filled from ellipses, rectangles and polygons, each combined with the ones before it by union, subtract, intersect or a soft blend. With the Shape tool, a click starts a layer with a circle; with a layer selected, a click adds a circle, Shift for a blend. Each shape's move, turn and scale can be keyed, so a flame flickers or a splash grows; holes and separate pieces work. A shape layer is a part with its own rig node, so it can be parented and bound to bones, and it bends with them.
 - The Shape layer's outline is accurate to about 8 world units; very thin features can vanish. No outlines, gradients or soft edges yet.
-- The samples carry the back of each body (`body-back`).
+- The samples carry the back of each body (`body-back`), and start with their head and body as switches. A layer folder's `info.json` can list `switches` (`{"head": ["head", "head-shock"]}`, the part first) so alternate drawings come in grouped.
 
 Corrected from 0.20.0: its dial demo turned only the head to the back drawing while the body stayed facing front, which no real body can do. With Vitruvian Bones the back set shows the back of the head and body together, and the head keeps a neck limit.
 
