@@ -9,7 +9,7 @@ const VIEW = `<div class="tn-overlay" aria-hidden="true" data-mode="animate" hid
 
 const SVG = 'http://www.w3.org/2000/svg';
 
-export type ToonityTool = 'transform' | 'pivot' | 'bone' | 'sketch' | 'bind' | 'strength' | 'intelligent' | 'shape' | 'weight' | 'ik';
+export type ToonityTool = 'transform' | 'pivot' | 'bone' | 'sketch' | 'bind' | 'strength' | 'intelligent' | 'shape' | 'weight' | 'ik' | 'deform';
 
 export interface BoneMark {
   bone: string;
@@ -119,6 +119,47 @@ export class ToonityOverlay {
       if (!keep.has(node)) {
         e.remove();
         this.colliders.delete(node);
+      }
+    }
+  }
+
+  private curveMarks = new Map<string, { line: SVGPolylineElement; dots: SVGRectElement[] }>();
+
+  drawCurves(curves: Array<{ name: string; points: Array<[number, number]> }>): void {
+    const keep = new Set<string>();
+    for (const c of curves) {
+      keep.add(c.name);
+      let m = this.curveMarks.get(c.name);
+      if (!m) {
+        const line = document.createElementNS(SVG, 'polyline');
+        line.setAttribute('class', 'tn-curve');
+        this.handles.before(line);
+        m = { line, dots: [] };
+        this.curveMarks.set(c.name, m);
+      }
+      const pts = c.points.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+      if (m.line.getAttribute('points') !== pts) m.line.setAttribute('points', pts);
+      while (m.dots.length < c.points.length) {
+        const d = document.createElementNS(SVG, 'rect');
+        d.setAttribute('class', 'tn-curve-point');
+        d.setAttribute('width', '9');
+        d.setAttribute('height', '9');
+        this.handles.before(d);
+        m.dots.push(d);
+      }
+      while (m.dots.length > c.points.length) m.dots.pop()?.remove();
+      c.points.forEach((p, i) => {
+        const x = (p[0] - 4.5).toFixed(1);
+        const y = (p[1] - 4.5).toFixed(1);
+        if (m.dots[i].getAttribute('x') !== x) m.dots[i].setAttribute('x', x);
+        if (m.dots[i].getAttribute('y') !== y) m.dots[i].setAttribute('y', y);
+      });
+    }
+    for (const [name, m] of this.curveMarks) {
+      if (!keep.has(name)) {
+        m.line.remove();
+        m.dots.forEach((d) => d.remove());
+        this.curveMarks.delete(name);
       }
     }
   }
