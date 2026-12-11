@@ -2,6 +2,12 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The Transform and Pivot tools work on the Stage overlay · 0.18.0 (src/ui/toonity/tools.ts, src/ui/toonity/store.ts, src/ui/toonity/overlay.ts, src/ui/toonity/panel.ts, src/styles/toonity.css)
+
+`store.ts` holds the window's copy of the Toonity state (document, mode, frame) and the selected rig node, fed by the engine's `toonity` events and re-read after an open, close, undo or redo, so the panels and the tools agree without each asking the engine. The overlay draws a pivot mark per node (all of them in Rig mode, the selected one in Animate mode), each a keyed SVG group moved by its `transform` attribute only when it changed, read from the player's `toonityPivots` once per animation frame while the Toonity workspace shows, so the marks follow zoom, pan and playback without rebuilding anything.
+
+The overlay takes the pointer only while a tool is on (`data-tool`), so with no tool the Stage behaves exactly as before. With the Transform tool, a press near a pivot selects that node, a drag moves the selected node, Shift turns it about its pivot and Ctrl or Cmd turns it about where the press began (a temporary pivot); a dashed line shows the drag, and on release one `toonity.transform_set` sends the move or the turn, which the engine keys in Animate mode or makes the rest pose in Rig mode. The Pivot tool sets the selected node's pivot where you click. Sending once at release keeps each drag one undo step; the Stage shows the result when the engine's event arrives.
+
 ## The Stage shows the puppet's timeline and can play it with no round trip · 0.18.0 (src/ui/stage.ts)
 
 From 0.18.0 the engine's `toonity` events carry the document (rig and timeline) and the frame. When the document has a rig, the Stage hands it to the player once (only when its text changed, so a frame change does not reparse it) and shows the frame, with an agent's pose over it when there is one; a pose with no document is shown as in 0.17.0. `toonityFrame(frame)` lets the Toonity panel scrub and play in the page at the display's rate, solving locally with the same solver the engine runs, and tells the engine only where it stopped. A reload forgets the kept document so the new player gets it again.

@@ -5,6 +5,7 @@ import { onCharacterView } from '../character-view';
 import { el, q, setDisabled, setText } from '../dom';
 import { invoke, runCommand } from '../run';
 import { DOCK_WORKSPACE, TOONITY_WORKSPACE, ToonityOverlay } from './overlay';
+import { ToonityTools, shareTools } from './tools';
 
 interface ToonityState { extension?: number | null; posed?: string[]; rig?: object | null }
 
@@ -60,7 +61,9 @@ onCharacterView(({ dock, stage }) => {
 
   live.on('toonity', (msg) => paint(msg as ToonityState));
   live.on('character', (msg) => { if (msg.change === 'opened' || msg.change === 'closed' || msg.change === 'undone' || msg.change === 'redone') void load(); });
-  dock.el.addEventListener(DOCK_WORKSPACE, (e) => overlay.show((e as CustomEvent<string>).detail === TOONITY_WORKSPACE));
-  overlay.show(dock.workspace === TOONITY_WORKSPACE);
+  const tools = new ToonityTools(overlay, stage);
+  shareTools(tools);
+  dock.el.addEventListener(DOCK_WORKSPACE, (e) => tools.show((e as CustomEvent<string>).detail === TOONITY_WORKSPACE));
+  tools.show(dock.workspace === TOONITY_WORKSPACE);
   dock.register('toonity', 'Toonity', () => ({ id: 'toonity', title: 'Toonity', el: root, shown: () => void load() }));
 });
