@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The Toonity panel and the Stage overlay live in src/ui/toonity/ · 0.16.0 (src/ui/toonity/overlay.ts, src/ui/toonity/panel.ts, src/styles/toonity.css, index.html)
+
+Toonity's window code gets its own folder so the phases that follow (Puppet panel, bones, Intelligent Bones, Vitruvian Bones, Liquid Shapes, the rig graph) add files there rather than growing the Avatar panels. Two pieces for now. The overlay is one `div` laid over the Stage, made once when the character view is built and inserted before the Stage's toolbar so the tools stay on top by document order (no z-index), with an empty SVG for the handles later phases draw. It is shown only in the Toonity workspace, by toggling `hidden`, and its inset outline says the mode: red for Rig and green for Animate, the colours Harmony's two transform tools use, from the theme's `--danger` and `--ok`, so both light and dark themes recolour it. Phase 0 is always Animate. The panel says whether the character carries the `nodemode.toonity` extension and which nodes a pose holds, and offers Make Toonity Character, Clear the Pose and the `.ftoon` open and save through the usual file pickers. It is built once and updated with `setText` and `setDisabled` from the engine's `toonity` events and a `toonity.state` read when shown, a character opens, closes or steps back, so nothing in it is rebuilt.
+
 ## The Stage shows the engine's Toonity pose · 0.16.0 (src/ui/stage.ts)
 
 The engine publishes a `toonity` event with the rig, pose and time whenever an apply, clear or mark changes them. The Stage lays the same pose on its player with `toonityApply`, or lets go with `toonityClear` when the event carries none, and on every load it reads `toonity.state` after the params and controls, so a reloaded Stage (an undo, a switch of tab) shows the pose too. Solving happens in the page with the same solver the engine runs, so nothing but the rig and pose cross the socket. A pose the player cannot read puts a sentence in the Stage's note rather than throwing. Only the drawing changes: no element is added, moved or rebuilt.
