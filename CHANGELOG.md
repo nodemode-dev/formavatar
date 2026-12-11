@@ -2,6 +2,24 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.26.0
+
+Toonity timing and the scene camera.
+
+For the person using it:
+
+- New key modes: ease in, ease out, bounce and elastic, beside linear, step and ease.
+- Animate on twos, threes or fours: a part holds each pose for that many frames without its keys changing. Mute turns a part's keys off without losing them.
+- A scene camera you key for pan, zoom and roll, with multiplane parallax: plates set further back move less, props set forward move more.
+- The Scene and Camera panel keys the camera, sets timing and mute, and turns Camera View on to look through the camera. The rig handles hide while you do, and come back when you turn it off to edit.
+
+For developers:
+
+- `toonity.camera_set`, `toonity.camera_view` and `toonity.lane_set` are new; every keying command's `interp` takes `ease_in`, `ease_out`, `bounce` and `elastic`.
+- The camera is applied after the whole rig solve, so IK, colliders and pose reads stay in rig space. Documents using any of this are format 9.
+- `favatar_core.Render` takes an optional fixed `area`, so a camera move is not refit away. The player's `toonityCamera(on)` turns the camera on in pages.
+- 3 new commands.
+
 ## 0.25.0
 
 Toonity's node view: the rig as a graph you can wire, with IK stretch and independent angles.
