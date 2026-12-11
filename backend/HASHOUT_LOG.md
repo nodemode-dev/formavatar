@@ -2,6 +2,12 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The engine holds each tab's Toonity rig, pose and time, and says when they change · 0.16.0 (toonity/service.py)
+
+The native module lays Toonity's pose on the engine's puppet, but the Stage and a web page run their own player in the browser, so the engine also keeps what it was asked to pose (the rig, the pose and the time, as JSON) for each tab, and publishes a `toonity` event with it on every apply, clear and mark. A window or page that hears it solves the same rig and pose with the same adapter compiled to WebAssembly, so the three agree. The record is keyed by tab and checked against the tab's character object, so a character swapped in by Rig Again, or a tab reused after a close, never inherits another character's pose.
+
+`turn(node, degrees, x, y)` is the Phase 0 check that the path works end to end: it turns one node about a pivot given in world units (as the mesh readout gives them), or, with none, about the middle of the top twentieth of its mesh, which on a hanging arm is the shoulder. It maps the pivot into the node's frame natively and goes through `apply` like any other pose. `mark` is a model edit through `character.edit`, so it is one undo step and marks the tab unsaved; apply and clear are not, as a slider drag is not. Rig and pose are taken as JSON objects or text up to 4 MB, and a time that is not a finite number is refused here before it reaches Rust.
+
 ## Rig Again rebuilds the open character in its own tab and keeps its clips · 0.17.0 (character/service.py, rig/service.py)
 
 The wiki promised that Rig Again keeps the clips, but `open_rigged` always opened the new rig in a fresh tab with none, so an animator who fixed a layer in FormVis lost every clip. `rig_again` now passes `again=True` through `rig_formvis`, `rig_psd`, `rig_folder` and `_rig`, and `open_rigged` then swaps the character inside the open tab: the native `carry_clips` brings the clips across (param lanes renamed through the alias table, unplayable lanes left out), the tab keeps its path, project and manifest with the new source, the history starts empty, and the result is marked unsaved so the rebuilt character is not lost to a close. The answer carries `carried` (clips, renamed pairs, dropped lanes) for the window and for agents. A first rig still opens a new tab, as before.
