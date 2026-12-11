@@ -198,16 +198,39 @@ fn skin_offsets(
         return None;
     }
     let back = placed.inverse();
-    let offsets = mesh
-        .verts
-        .as_chunks::<2>()
-        .0
+    let verts = mesh.verts.as_chunks::<2>().0;
+    let world: Vec<Vec3> = verts
         .iter()
+        .map(|v| rest.transform_point3(Vec3::new(v[0], v[1], 0.0)))
+        .collect();
+    let mut at: Vec<[f32; 2]> = world.iter().map(|w| [w.x, w.y]).collect();
+    if let Some(f) = field {
+        for cell in at.chunks_mut(4) {
+            let n = cell.len() as f32;
+            let c = cell
+                .iter()
+                .fold([0.0, 0.0], |s, p| [s[0] + p[0] / n, s[1] + p[1] / n]);
+            let span = |q: &[[f32; 2]]| {
+                q.iter()
+                    .flat_map(|a| q.iter().map(move |b| (a[0] - b[0]).hypot(a[1] - b[1])))
+                    .fold(0.0, f32::max)
+            };
+            let size = span(cell);
+            let snapped: Vec<[f32; 2]> = cell.iter().map(|p| f.snap(*p)).collect();
+            let missed = snapped.iter().any(|p| f.sdf(*p) > size * 0.1);
+            if missed || f.sdf(c) > size * 0.5 || span(&snapped) > size * 1.5 {
+                cell.fill(c);
+            } else {
+                cell.copy_from_slice(&snapped);
+            }
+        }
+    }
+    let offsets = verts
+        .iter()
+        .zip(&world)
         .enumerate()
-        .map(|(i, v)| {
-            let w = rest.transform_point3(Vec3::new(v[0], v[1], 0.0));
-            let at = field.map_or([w.x, w.y], |f| f.snap([w.x, w.y]));
-            let moved = skin.deform(i, at);
+        .map(|(i, (v, w))| {
+            let moved = skin.deform(i, at[i]);
             let local = back.transform_point3(Vec3::new(moved[0], moved[1], w.z));
             Vec2::new(local.x - v[0], local.y - v[1])
         })
