@@ -2,6 +2,27 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.18.0
+
+Toonity's puppet: build a cut-out puppet from a character's parts and pegs, put its pivots on the joints, and animate it on a timeline that saves and plays back the same everywhere.
+
+For the person using it:
+
+- A Puppet panel in the Toonity workspace: the puppet as a tree, with Add Layer, Add Peg, Start From the Character's Tree and Remove. Parenting never makes the character jump.
+- Rig and Animate modes (Tab). Rig changes the rest pose; Animate keys what you change at the current frame.
+- The Transform tool (T): drag to move, Shift to turn about the pivot, Ctrl or Cmd to turn about where you pressed. The Pivot tool (P) puts a pivot on its joint.
+- Switches swap drawings such as mouth shapes, keyed per frame, each drawing with its own pivot if needed.
+- A transport (play, step, scrub), key lanes for the selected node, Key and Remove Key, and draw-order nudges.
+- New Toonity Project, and a Toonity project from a `.fav`. Exported web pages loop the timeline.
+
+For developers:
+
+- `toonity-core` gains an affine type, a hierarchy with dirty-flag world solving, a frame timeline with linear, step and ease keys and switch exposures, the `Doc` stored in the character's Toonity extension, and edit helpers that keep world placement across reparenting.
+- The Catchlight adapter places each node from a full world matrix; shear reaches parts and mesh groups as vertex offsets.
+- 14 new native edit operations behind `toonity_edit`, `toonity_doc` and `toonity_show`; 18 new commands, including `toonity.ftoon_new` and `toonity.ftoon_from_fav`.
+- The player and `@formavatar/player` gain `toonitySetDoc`, `toonityShow`, `toonityLength` and `toonityPivots`.
+- `solve.rs` and most of `adapter.rs` were rewritten for the matrix model, recorded in the HASHOUT logs.
+
 ## 0.17.0
 
 The foundation of Toonity, a fifth workspace for cut-out puppet rigging and animation, and Rig Again now keeps your clips.
