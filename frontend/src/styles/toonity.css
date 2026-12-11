@@ -44,6 +44,10 @@
 .tn-graph-node { cursor: pointer; }
 .tn-graph-port { fill: var(--accent-color); cursor: crosshair; }
 .tn-graph-wire, .tn-graph-drag { fill: none; stroke: var(--text-muted); stroke-width: 1.2; opacity: 0.7; }
+.tn-graph-wire { pointer-events: stroke; cursor: pointer; }
+.tn-graph-wire[data-picked="true"] { stroke-width: 3; opacity: 1; }
+.tn-graph:focus { outline: none; }
+.tn-graph > .tn-row { flex-shrink: 0; }
 .tn-graph-wire[data-kind="drives"], .tn-graph-wire[data-kind="ik"], .tn-graph-drag { stroke: var(--accent-color); opacity: 1; }
 .tn-ik .tn-tree { min-height: 4.5em; }
 .tn-ik > :not(.tn-tree) { flex-shrink: 0; }
