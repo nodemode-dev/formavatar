@@ -105,7 +105,31 @@ def edit(op: str, **args) -> dict:
     return {"did": result, "missing": missing, **view()}
 
 
-KEYED = ("transform_set", "key_transform", "key_remove", "key_exposure", "swap_drawing", "pose_bone", "pose_reset", "timeline_set")
+KEYED = ("transform_set", "key_transform", "key_remove", "key_exposure", "swap_drawing", "pose_bone", "pose_reset", "timeline_set", "key_vitruvian", "exposure_keys")
+
+
+def switch_bake_voice(node: str, take_id: str, open_drawing: str, closed_drawing: str, threshold: float = 0.08, at: int = 0) -> dict:
+    from app.voice import takes
+
+    if not 0.0 < threshold < 1.0:
+        raise CommandError("The threshold is a level between 0 and 1.")
+    take = takes.get(take_id)
+    fps = float(doc().get("timeline", {}).get("fps", 24))
+    values, rate = takes.samples(take)
+    native = character._native()
+    _names, rows, _latency = character.native_call(native.listen, values, rate, 1.0 / fps, "fitted")
+    keys = []
+    last = None
+    for when, _weights, level in rows:
+        frame = at + round(when * fps)
+        shown = open_drawing if level >= threshold else closed_drawing
+        if shown != last:
+            keys.append({"frame": frame, "drawing": shown})
+            last = shown
+    if not keys:
+        raise CommandError("%s is silent at that threshold; lower it." % take["name"])
+    keys.append({"frame": at + round(len(rows)), "drawing": closed_drawing})
+    return {**edit("exposure_keys", node=node, keys=keys), "keys": len(keys)}
 
 
 ACTION_SUFFIX = ".ftaction"
