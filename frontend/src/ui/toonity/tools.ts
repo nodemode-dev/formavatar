@@ -3,6 +3,7 @@ import { runCommand } from '../run';
 import type { Stage } from '../stage';
 import type { ToonityOverlay, ToonityTool } from './overlay';
 import { bindings, bones, current, isBone, listen, nodes, select, selection } from './store';
+import type { IkChain } from './store';
 import { brush, dotsFor, weightInfo } from './weights';
 
 export type Tool = ToonityTool | null;
@@ -54,7 +55,7 @@ interface Drag {
   start: [number, number];
   startWorld: [number, number];
   pivotWorld: [number, number];
-  how: 'move' | 'turn' | 'turn-about' | 'bone' | 'sketch' | 'strength' | 'bone-turn' | 'bone-move' | 'weight';
+  how: 'move' | 'turn' | 'turn-about' | 'bone' | 'sketch' | 'strength' | 'bone-turn' | 'bone-move' | 'weight' | 'ik';
   erase?: boolean;
   up?: string;
   trail?: Array<[number, number]>;
@@ -102,6 +103,14 @@ export class ToonityTools {
     } else if (e.key === 's' || e.key === 'S') {
       e.preventDefault();
       this.setTool(e.shiftKey ? 'strength' : 'shape');
+    } else if ((e.key === 'i' || e.key === 'I') && !e.shiftKey) {
+      e.preventDefault();
+      this.setTool('ik');
+    } else if ((e.key === 'n' || e.key === 'N') && !e.shiftKey) {
+      const chain = this.chainOf(selection());
+      if (!chain) return;
+      e.preventDefault();
+      void runCommand(chain.nailed ? 'toonity.unnail' : 'toonity.nail', { name: chain.name, frame: Math.round(current().frame ?? 0) });
     } else if ((e.key === 'w' || e.key === 'W') && e.shiftKey) {
       e.preventDefault();
       this.setTool('weight');
@@ -214,6 +223,7 @@ export class ToonityTools {
     const chosen = selection();
     const strength = this.tool === 'strength';
     this.overlay.drawColliders(rig ? this.collidersOnScreen() : []);
+    this.overlay.drawIkEnds(this.ikEndsOnScreen());
     const painted = rig && weightInfo()?.node === chosen ? dotsFor(brush.bone) : [];
     this.overlay.drawWeights(
       painted.flatMap((d) => {
@@ -270,6 +280,16 @@ export class ToonityTools {
       this.dropShape(world, e.shiftKey);
       return;
     }
+    if (this.tool === 'ik') {
+      const end = this.ikEndsOnScreen().find((x) => Math.hypot(x.at[0] - at[0], x.at[1] - at[1]) <= PICK_PX);
+      if (!end) return;
+      e.preventDefault();
+      const chain = (current().doc?.iks ?? []).find((c) => c.name === end.name);
+      if (chain) select(chain.bones[chain.bones.length - 1]);
+      this.overlay.root.setPointerCapture(e.pointerId);
+      this.drag = { id: e.pointerId, node: end.name, start: at, startWorld: world, pivotWorld: world, how: 'ik' };
+      return;
+    }
     if (this.tool === 'weight') {
       const node = selection();
       if (current().mode !== 'rig') {
@@ -316,6 +336,23 @@ export class ToonityTools {
       pivotWorld: pivot,
       how: e.ctrlKey || e.metaKey ? 'turn-about' : e.shiftKey ? 'turn' : 'move',
     };
+  }
+
+  private chainOf(bone: string | null): IkChain | undefined {
+    return bone ? (current().doc?.iks ?? []).find((c) => c.bones.includes(bone)) : undefined;
+  }
+
+  private ikEndsOnScreen(): Array<{ name: string; at: [number, number]; nailed: boolean }> {
+    const list = bones();
+    const posed = this.stage.toonityBones();
+    const out: Array<{ name: string; at: [number, number]; nailed: boolean }> = [];
+    for (const c of current().doc?.iks ?? []) {
+      const i = list.findIndex((b) => b.bone === c.bones[c.bones.length - 1]);
+      const tail = posed[i]?.tail ?? list[i]?.tail;
+      const at = tail ? this.stage.overlayPoint(tail) : null;
+      if (at) out.push({ name: c.name, at, nailed: !!c.nailed });
+    }
+    return out;
   }
 
   private dropShape(world: [number, number], blend: boolean): void {
@@ -381,6 +418,10 @@ export class ToonityTools {
   private move(e: PointerEvent): void {
     const d = this.drag;
     if (!d || e.pointerId !== d.id) return;
+    if (d.how === 'ik') {
+      this.overlay.drag(d.start, this.local(e));
+      return;
+    }
     if (d.how === 'weight' && d.trail) {
       const world = this.stage.worldPoint(e.clientX, e.clientY);
       const last = d.trail[d.trail.length - 1];
@@ -441,6 +482,11 @@ export class ToonityTools {
       if (!d.up && !layer) return true;
       const bone = freshName('bone', taken);
       void runCommand('toonity.bone_add', { bone, up: d.up, layer, head: d.startWorld, tail: world }).then(() => select(bone));
+      return true;
+    }
+    if (d.how === 'ik') {
+      if (Math.hypot(world[0] - d.startWorld[0], world[1] - d.startWorld[1]) < 0.5) return true;
+      void runCommand('toonity.ik_target_set', { name: d.node, at: world, frame: Math.round(current().frame ?? 0) });
       return true;
     }
     if (d.how === 'weight') {
