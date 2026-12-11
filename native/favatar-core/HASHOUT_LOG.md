@@ -2,6 +2,10 @@
 
 Why the native character module is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## Controller and deformer edits · 0.24.0 (src/toonity_controls.rs, src/toonity_ik.rs, src/toonity_actions.rs)
+
+`controller_add` makes one empty relative action per pose, named from the controller and the pose's place (`look@m1_1` for -1, 1). `controller_pose_save` copies how the listed parts and bones are keyed at a frame into a pose, channel by channel where they differ from rest, with switch drawings; posing then saving is the Setup step. `controller_bake` samples each frame in the span through the same path the solver uses, keys the parts the poses touch, then removes the controller, its pose actions and its handle lane. Curve points follow the IK pattern: rest places in Rig mode, offsets from rest keyed in Animate mode. `pose_get` also reports each curve's points where they are at the frame, so the window can draw handles without sampling lanes itself.
+
 ## IK, nail, spring and posed bone edits · 0.23.0 (src/toonity_ik.rs, src/toonity_actions.rs, src/character.rs)
 
 IK targets are world points. In Rig mode, or on a nailed chain, a target edit moves the rest target; in Animate mode it keys the lane `ik:name` with the offset from the rest target, so moving the rest target later shifts every key with it. Nailing solves the frame as drawn, IK included, and nails the end there: the first version left the chain out and nailed a raised foot back on the floor. `pose_get` reads each bone's head and tail and each chain's end at a frame without committing, like `weights_get`, so an agent can check that a planted foot does not slide. `ik_target_set` and `ik_weight_set` are in `KEYED`.
