@@ -8,7 +8,8 @@ use serde_json::{Value, json};
 use crate::error::refused;
 use crate::toonity_edit::{frame, num, opt_text, point, said, text};
 
-pub const KEYED: [&str; 15] = [
+pub const KEYED: [&str; 16] = [
+    "camera_set",
     "controller_set",
     "deformer_point_set",
     "ik_target_set",
