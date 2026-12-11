@@ -44,6 +44,7 @@ Mod is Cmd on a Mac and Ctrl elsewhere. Every key below can be changed: Help, Ke
 | J (Toonity) | Bind tool: click a bone to bind the picked part; Shift for regions |
 | S (Toonity) | Shape tool: click to start a Liquid Shapes layer or add a circle to the selected one, Shift for a soft blend |
 | Shift+S (Toonity) | Strength tool |
+| D (Toonity) | Deformer tool: drag a curve deformer's point to move or key it |
 | I (Toonity) | IK tool: drag a chain's end ring to move or key its target |
 | N (Toonity) | Nail or free the selected bone's IK chain |
 | Shift+W (Toonity) | Weight brush: in Rig mode, drag over the selected part to paint the chosen bone's weight; Shift subtracts |
