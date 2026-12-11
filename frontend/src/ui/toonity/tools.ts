@@ -1,3 +1,4 @@
+import { noticeError } from '../notice';
 import { runCommand } from '../run';
 import type { Stage } from '../stage';
 import type { ToonityOverlay, ToonityTool } from './overlay';
@@ -271,7 +272,14 @@ export class ToonityTools {
     }
     if (this.tool === 'weight') {
       const node = selection();
-      if (!node || !weightInfo() || weightInfo()?.node !== node || !brush.bone) return;
+      if (current().mode !== 'rig') {
+        noticeError(new Error('Paint weights in Rig mode (Tab), where the part is at rest.'));
+        return;
+      }
+      if (!node || !weightInfo() || weightInfo()?.node !== node || !brush.bone) {
+        noticeError(new Error('Select a part with painted weights first: Start Painted Weights in the Weights panel.'));
+        return;
+      }
       e.preventDefault();
       this.overlay.root.setPointerCapture(e.pointerId);
       this.drag = { id: e.pointerId, node, start: at, startWorld: world, pivotWorld: world, how: 'weight', trail: [world], erase: e.shiftKey };
