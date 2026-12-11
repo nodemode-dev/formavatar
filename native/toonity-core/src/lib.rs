@@ -4,6 +4,7 @@ pub mod doc;
 pub mod edit;
 pub mod error;
 pub mod hierarchy;
+pub mod ik;
 pub mod pose;
 pub mod restrain;
 pub mod rig;
@@ -29,4 +30,4 @@ pub use solve::{BoneOut, NodeTransform, Output, solve, solve_at, solve_doc, solv
 pub use timeline::{Exposure, ExposureKey, FrameKey, Interp, Lane, Timeline};
 pub use vitruvian::{Shown, VGroup, VRef, VSet};
 
-pub const FORMAT: u32 = 5;
+pub const FORMAT: u32 = 6;
