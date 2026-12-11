@@ -210,6 +210,12 @@ fn mode(name: &str) -> PyResult<Mode> {
         "region" => Mode::Region,
         "follow" => Mode::Follow,
         "patch" => Mode::Patch,
+        "painted" => {
+            return Err(refused(
+                "bad_mode",
+                "bind by region or flexible first, then make painted weights from it with weights_auto",
+            ));
+        }
         other => {
             return Err(refused(
                 "bad_mode",
