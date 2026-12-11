@@ -2,6 +2,9 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The Stage shows the puppet's timeline and can play it with no round trip · 0.18.0 (src/ui/stage.ts)
+
+From 0.18.0 the engine's `toonity` events carry the document (rig and timeline) and the frame. When the document has a rig, the Stage hands it to the player once (only when its text changed, so a frame change does not reparse it) and shows the frame, with an agent's pose over it when there is one; a pose with no document is shown as in 0.17.0. `toonityFrame(frame)` lets the Toonity panel scrub and play in the page at the display's rate, solving locally with the same solver the engine runs, and tells the engine only where it stopped. A reload forgets the kept document so the new player gets it again.
 ## Toonity is the fifth workspace, on Alt+5 · 0.17.0 (src/ui/panel-dock.ts, src/ui/keymap.ts, src/ui/menu.ts, src/main.ts)
 
 A workspace is a named dock layout, so Toonity is one more entry in `WORKSPACES`: Layers on the left, the Stage in the middle, the Toonity panel over Properties on the right and the Timeline below. The character head's switch, the `workspace.toonity` window command and the Window menu entry come from that entry as the other four do; Alt+5 joins Alt+1 to Alt+4 in the default keys. The dock now also dispatches a `dock-workspace` event with the workspace's name on its element after every layout change, beside the single `onWorkspace` callback the character head already holds, so the overlay can follow the workspace without taking that callback over. Layouts people saved for the four workspaces are untouched; Toonity starts from its own default and is saved like the rest.

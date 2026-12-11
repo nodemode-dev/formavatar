@@ -21,7 +21,8 @@ const VIEW = `<div class="ui-stage" aria-label="Stage"><div class="ui-stage-canv
 <p class="ui-stage-note" role="status" hidden></p></div>`;
 
 interface ParamRow { id: string; default: number; value: number }
-interface ToonityState { rig?: object | null; pose?: object | null; time?: number | null }
+interface ToonityDoc { rig?: { nodes?: unknown[] }; timeline?: { lanes?: unknown[]; exposures?: unknown[] } }
+interface ToonityState { rig?: object | null; pose?: object | null; time?: number | null; doc?: ToonityDoc | null; frame?: number | null }
 interface Camera { center: [number, number]; height: number }
 interface Wire { points: [number, number][]; triangles: [number, number, number][] }
 export interface Draft { vertices: [number, number][]; triangles: [number, number, number][]; edges: [number, number][] }
@@ -146,13 +147,40 @@ export class Stage {
     live.on('toonity', (msg) => { if (this.player) this.toonity(this.player, msg as ToonityState); });
   }
 
+  private toonityDoc = '';
+
   private toonity(player: Player, state: ToonityState): void {
     if (!player.toonity) return;
     try {
-      if (state.rig && state.pose) player.toonityApply(state.rig, state.pose, state.time ?? 0);
-      else player.toonityClear();
+      const doc = state.doc;
+      if (doc && (doc.rig?.nodes?.length ?? 0) > 0) {
+        const text = JSON.stringify(doc);
+        if (text !== this.toonityDoc) {
+          player.toonitySetDoc(text);
+          this.toonityDoc = text;
+        }
+        player.toonityShow(state.frame ?? 0, state.pose ?? undefined);
+      } else if (state.rig && state.pose) {
+        this.toonityDoc = '';
+        player.toonityApply(state.rig, state.pose, state.time ?? 0);
+      } else {
+        this.toonityDoc = '';
+        player.toonityClear();
+      }
     } catch (err) {
       this.say(`The Stage could not show the Toonity pose: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
+  /** Toonity playback in the page: show the kept document at a frame with no round trip to the engine. */
+  toonityFrame(frame: number): boolean {
+    const player = this.player;
+    if (!player?.toonity || !this.toonityDoc) return false;
+    try {
+      player.toonityShow(frame);
+      return true;
+    } catch {
+      return false;
     }
   }
 
@@ -768,7 +796,8 @@ export class Stage {
       for (const p of reply.result?.params ?? []) if (p.value !== p.default) player.setParam(p.id, p.value);
       await this.holdControls(player);
       const posed = (await api.run('toonity.state')) as { result?: ToonityState };
-      if (posed.result?.rig) this.toonity(player, posed.result);
+      this.toonityDoc = '';
+      if (posed.result?.rig || (posed.result?.doc?.rig?.nodes?.length ?? 0) > 0) this.toonity(player, posed.result ?? {});
       this.fit(player);
       this.live(player);
       requestAnimationFrame(() => {
