@@ -2,6 +2,22 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.22.0
+
+Toonity's painted weights: paint how much each bone moves each point of a part, then smooth, mirror and normalize.
+
+For the person using it:
+
+- A Weights panel: start painted weights from a part's regions, choose the bone to paint, the brush mode (add, subtract, smooth), radius and strength, normalize, mirror from another part, and a table of each bone's mean weight.
+- The Weight brush (Shift+W): in Rig mode, drag over the selected part; Shift subtracts. Each drag is one undo step, and the chosen bone's weight shows on the Stage as dots.
+- Painted weights are saved with the puppet and come back identical when the project is reopened.
+
+For developers:
+
+- `Binding.weights`: one `u16` per vertex per bone for the new `painted` mode, divided by the row's sum when used; a missing or empty row falls back to region weights. Documents with painted weights are format 5.
+- Native `weights_*` edits work on the baseline puppet's rest positions and pack rows to sum exactly; `weights_get` writes nothing.
+- 6 new commands.
+
 ## 0.21.0
 
 Toonity's Vitruvian Bones and Liquid Shapes: the whole character swaps to another view at once, and filled shapes are built from simple ones, animated and bent with bones.
