@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Controller and deformer commands · 0.24.0 (toonity/service.py, cmd/commands/toonity.py)
+
+Eight commands map onto the native edits. `controller_bake` takes `from` as a parameter name for the catalogue; Python receives it through `**start`. Handle and curve point keys are in `KEYED`, so a controller move or a tail wag can live inside an action.
+
 ## IK, spring and posed bone commands · 0.23.0 (toonity/service.py, cmd/commands/toonity.py)
 
 Nine commands map onto the native IK edits. `pose_get` is read-only through `service.posed`, the same path as `weights_get`, and defaults to the tab's current frame. IK keys go into an action being edited, so a walk can be an action with its foot targets in it.
