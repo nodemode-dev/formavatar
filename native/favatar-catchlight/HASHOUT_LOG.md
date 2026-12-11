@@ -2,6 +2,10 @@
 
 Why the adapter between Toonity and catchlight is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## Curve deformers in the adapter · 0.24.0 (src/adapter.rs)
+
+Each frame a part's rest points go through three stages in a fixed order: a shape layer is fitted to its field, then a curve deformer lays the result along its curve, then the skin bends it with bones. Fitting first means a Liquid Shapes tail is shaped before it is bent; bending last means a curved part can still follow a bone it is bound to. The curve works in rest world units, like the other two, so the order is the only thing that ties them together.
+
 ## Liquid Shapes as a cell grid fitted to the field each frame · 0.21.0 (src/adapter.rs, src/cutout.rs)
 
 A shape layer is a flat part over a solid colour 4 by 4 texture, meshed by `cutout::soup`: a grid whose cells each own their four corners rather than sharing them. Each frame the adapter fits the grid to the layer's field before any skin bends it, so shapes bend with bones after they are shaped. Per cell: a cell whose center lies more than half its own size outside the shape collapses to a point; otherwise its corners are pulled onto the outline by `Field::snap`, which leaves points that are already inside where they are. A cell is also collapsed when snapping stretches it past one and a half times its size (it would bridge a gap between two pieces) or when a corner fails to reach the outline (the gradient of a subtracted shape can lead it into the hole). The first version shared corners between cells and snapped every outside point, so a whole layer could only ever be one solid blob: a splash's ring filled in and its droplets fused into a fin. Keeping only cells centered inside left stair steps along every edge; the half-size margin with the stretch and miss checks keeps edges smooth without bridges. Accuracy is about a cell, 8 world units, with up to 48 cells a side, so very thin features (under a cell) may vanish.
