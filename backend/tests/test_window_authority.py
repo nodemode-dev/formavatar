@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient
 
 APP = "formavatar"
 HEADER = "x-%s-token" % APP
-BASE = "http://127.0.0.1:8320"
+BASE = "http://127.0.0.1:8420"
 DATA = Path(os.environ["FORMAVATAR_DATA_DIR"])
 CLAIM = os.environ["FORMAVATAR_WINDOW_CLAIM"]
 

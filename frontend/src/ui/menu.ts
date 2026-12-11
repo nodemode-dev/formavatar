@@ -40,7 +40,7 @@ const SEP: Item = { key: 'sep', label: '', meta: '', icon: '', why: '', enabled:
 export const MENUS: Record<string, string[]> = {
   File: ['w:view.home', 'w:view.stage', 'e:project.open', 'e:character.open', '-', 'w:rig.open', 'e:take.import', '-', 'e:project.save', 'e:character.save', '-', 'w:export.open', 'w:export.again', '-', 'e:character.close', '-', 'w:preferences.open'],
   Edit: ['w:edit.undo', 'w:edit.redo', '-', 'e:character.reset', 'e:character.check'],
-  View: ['w:view.zoom_in', 'w:view.zoom_out', 'w:view.fit', 'w:view.actual', '-', 'w:stage.pick', 'w:stage.pan', '-', 'w:stage.look', 'w:stage.blink', 'w:stage.motion', 'w:stage.zones', 'w:stage.mesh', '-', 'w:panels.fold', 'w:theme.toggle'],
+  View: ['w:view.zoom_in', 'w:view.zoom_out', 'w:view.fit', 'w:view.actual', '-', 'w:stage.pick', 'w:stage.pan', '-', 'w:stage.look', 'w:stage.blink', 'w:stage.motion', 'w:stage.zones', 'w:stage.mesh', '-', 'w:panels.fold', 'w:theme.toggle', '-', 'w:view.ui_zoom_in', 'w:view.ui_zoom_out', 'w:view.ui_actual'],
   Character: ['w:timeline.play', 'w:timeline.start', 'w:timeline.key', 'w:timeline.record', '-', 'w:timeline.ease_in', 'w:timeline.ease_out', 'w:timeline.ease_in_out', 'w:timeline.ease_back', 'w:timeline.ease_clear', '-', 'e:clip.new', 'e:clip.duplicate', '-', 'w:rig.add_arms_window', 'e:motion.add', 'e:look.apply', '-', 'w:voice.line', 'e:character.add_standard_visemes', '-', 'e:rig.again', 'e:rig.open_in_formvis'],
   Window: ['w:workspace.animate', 'w:workspace.layers_and_mesh', 'w:workspace.character', 'w:workspace.voice', 'w:workspace.reset', '-', 'w:tabs.next', 'w:tabs.previous', '-', 'w:dock.toggle', 'w:dock.terminal', '-', 'w:palette.open'],
   Commands: ['*'],

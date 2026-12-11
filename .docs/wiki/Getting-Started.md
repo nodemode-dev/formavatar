@@ -6,7 +6,7 @@
 git clone git@github.com:nodemode-dev/formavatar.git
 cd formavatar
 ./formavatar install     # the engine's venv, the character module, the window's packages and the local voice
-./formavatar boot        # the engine on 127.0.0.1:8320 and the window at http://localhost:6320
+./formavatar boot        # the engine on 127.0.0.1:8420 and the window at http://localhost:6320
 ```
 
 `./formavatar install --lite` leaves the local voice out, so nothing is downloaded. On Windows use `formavatar.bat install` and `formavatar.bat boot`. `./formavatar_oc_install` is the same install in one step.
@@ -27,7 +27,7 @@ cd formavatar
 | `doctor` | check the toolchain, the installs, the character module and the ports |
 | `mcp` · `cli` | the MCP server on stdio · a catalogue command from the command line |
 | `agents sync` · `check` · `status` · `install` | the agent kit: mirrors, manifest, registration |
-| `claude` · `codex` · `cursor` · `antigravity` | start that agent program here with FormAvatar's MCP server attached |
+| `claude` · `codex` · `cursor` · `antigravity` · `grok` | start that agent program here with FormAvatar's MCP server attached |
 | `clean [--all]` · `version` · `help` | remove build output · the version and commit · the usage |
 
 ## Ports
@@ -36,7 +36,7 @@ cd formavatar
 | --- | --- | --- |
 | Window | http://localhost:6320 | Vite, this computer only (`server.host` is false) |
 | Window preview | http://localhost:6321 | `npm run preview` in `frontend/` after a build |
-| Engine | http://127.0.0.1:8320 | `FORMAVATAR_PORT` moves it |
+| Engine | http://127.0.0.1:8420 | `FORMAVATAR_PORT` moves it |
 
 ## First steps
 

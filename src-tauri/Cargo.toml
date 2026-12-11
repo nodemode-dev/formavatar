@@ -1,6 +1,6 @@
 [package]
 name = "formavatar"
-version = "0.15.3"
+version = "0.16.0"
 description = "FormAvatar desktop shell"
 license = "Apache-2.0"
 edition = "2021"

@@ -2,6 +2,22 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## Interface size is the window's page zoom · 0.16.0 (src/ui_scale.rs, src/main.rs, build.rs, capabilities/default.json)
+
+The family's `ui_scale.rs`, laid out to this shell's rustfmt: the interface size (50 to 200%) is kept in `ui-scale.json` in the config folder and set with the web view's own zoom, so text stays sharp and each monitor's system scaling still applies on top. It is applied when each page starts loading (`PageLoadEvent::Started`, beside the existing Finished handler), so a reload or the first load never paints at 100% first. `ui_scale_get` and `ui_scale_set` are app commands with allow permissions, and `core:webview:allow-set-webview-zoom` is listed for the remote origin. In a browser the window's `ui-scale.ts` uses CSS zoom on the root instead, before the app is revealed.
+
+## The AppImage adds itself to the applications menu · 0.16.0 (src/desktop_entry.rs, src/main.rs, build.rs, capabilities/default.json)
+
+A deb or rpm installs its own menu entry; an AppImage has none, so FormAvatar was only a file. `desktop_entry.rs` is the family's module, laid out to this shell's rustfmt (one `if` over four lines; nothing else differs): in an AppImage on Linux, at each start after the Wayland restart, it writes `~/.local/share/applications/ai.nodemode.formavatar.desktop` (Exec and TryExec the AppImage's path, its icons copied from the AppImage into the hicolor theme, StartupWMClass) unless the person turned it off (`desktop-entry-off` in the config folder), and rewrites it when the file has moved. `desktop_entry_status` and `desktop_entry_set` answer the window; on macOS and Windows they answer `none` with `appimage` false. Both are app commands with allow permissions, since the window is a remote origin to Tauri. `cargo check`, `cargo fmt --check` and `cargo clippy -D warnings` pass; not run from a real AppImage here.
+
+## The Linux AppImage uses the system's Wayland libraries · 0.16.0 (src/system_wayland.rs, src/main.rs)
+
+The AppImage carries libwayland-client, -cursor, -egl and -server from the machine that built it; the system's Mesa EGL driver loads libwayland-client too, on X11 as well, and on a newer system the bundled copy found first stops WebKitGTK with "Could not create default EGL display: EGL_BAD_PARAMETER". `system_wayland.rs` is the family's file from FormVis 2.10.1, its variable renamed: in an AppImage only, when the system has those libraries for this processor, the shell starts itself once more with them in `LD_PRELOAD`, before anything else in `main()`. `FORMAVATAR_BUNDLED_WAYLAND=1` keeps the AppImage's own copies. deb, rpm and macOS and Windows builds are not touched. `cargo check` passes; not run on a Wayland desktop here.
+
+## The Windows installer ends a running engine first · 0.16.0 (windows/hooks.nsh, tauri.conf.json)
+
+The frozen engine is `engine/formavatar-engine.exe` among the app's resources, and while it runs Windows keeps its files open, so an installer started over a running FormAvatar (or one whose engine outlived its window) stopped with an error that a file could not be written. `windows/hooks.nsh` gives NSIS a pre-install and a pre-uninstall step, the family's: `taskkill /F /T /IM formavatar-engine.exe` from `$SYSDIR`, its exit code dropped (none running is not an error), then 800 ms for Windows to let go of the files. `bundle.windows.nsis.installerHooks` names it. Not built into an installer here; no Windows.
+
 ## The owners' final icon · 0.15.1 (icons/)
 
 The owners' final art of 9 December replaces the 0.14.0 figure: a woman's head and shoulders drawn as one pink to violet ribbon, on the dark squircle. The six 1024 px originals replace those in `docs/brand` under the same names. Every file in `icons/` keeps its name and size and is made again from `formavatar-icon-dark.png` the way 0.14.0 says below (Pillow, Lanczos; `icon.icns` 16 to 1024 px, `icon.ico` 16 to 256 px), by a script outside the repository. In the same commit `../frontend/public/favicon.png` (64 px), `brand/formavatar-icon.png` (256 px), `../assets/app-icon/formavatar-256.png` and `../assets/formavatar_icon.png` (512 px) are the tile, and `brand/formavatar-mark.png` (128 px, the title bar's mark) is `formavatar-dark-transparent-noshadow.png` cropped to the ribbon with a 3 percent margin. Read back with `file` and Pillow; not built into an app here.

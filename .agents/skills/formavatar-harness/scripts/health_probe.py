@@ -12,7 +12,7 @@ import time
 import urllib.error
 import urllib.request
 
-DEFAULT_ENGINE_PORT = 8320
+DEFAULT_ENGINE_PORT = 8420
 DEFAULT_WINDOW_PORT = 6320
 POLL_SECONDS = 1.0
 REQUEST_TIMEOUT = 3.0

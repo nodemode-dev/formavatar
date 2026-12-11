@@ -33,7 +33,10 @@ REFERENCE = os.path.join(ROOT, *REFERENCE_REL.split("/"))
 DOCK_DIR = os.path.join(ROOT, "frontend", "src", "dock")
 DOCK_DIR_REL = "frontend/src/dock"
 DOCK_MANIFEST = os.path.join(DOCK_DIR, "MANIFEST.json")
-DOCK = {"positions": ["bottom", "right"], "tabs": ["terminal", "chat", "claude-code", "codex", "cursor", "antigravity", "outside-agents"]}
+DOCK = {"positions": ["bottom", "right"], "tabs": ["terminal", "chat", "claude-code", "codex", "cursor", "antigravity", "grok", "outside-agents"]}
+DOCK_VERSION = "2.3.0"
+LOOKUP_REL = "backend/app/services/agent_lookup.py"
+LOOKUP_HASHES = {"1.0.0": "252ea9bb9419d4990f174f91914f09800497bc69e98f849f5643bbf4217cc3f3", "1.0.1": "62667f9b68b7d101e1896ce617240424e33b7e498c560bc79d45f0ab26c77d51", "1.0.2": "040401c31053eb1a71c7545b047776af5b61b28f3e671221bd8300989bf1f01e", "1.1.0": "313fcd40541199c920314516026a0b225aeb4915e9a5dc26bf51d1ba05f1da8e", "1.2.0": "83cce4f6826747d70ade7f0340e69602187ca27b8e386e0f913ac06b5bfd911b"}
 EXTENSIONS = None
 VENV_PYTHON_NT = os.path.join(BACKEND, "venv", "Scripts", "python.exe")
 
@@ -255,14 +258,29 @@ def check_dock(problems):
         return
     try:
         with open(DOCK_MANIFEST, encoding="utf-8") as f:
-            kept = json.load(f).get("files", {})
+            listed = json.load(f)
+        kept = listed.get("files", {})
     except (OSError, ValueError, AttributeError):
         problems.append(f"{DOCK_DIR_REL}/MANIFEST.json: missing or not JSON")
         return
+    if listed.get("version") != DOCK_VERSION:
+        problems.append(f"{DOCK_DIR_REL}/MANIFEST.json: module version {listed.get('version')}, this app is written for {DOCK_VERSION}")
     now = {rel: hashlib.sha256(read_bytes(full)).hexdigest() for rel, full in files_under(DOCK_DIR).items() if rel != "MANIFEST.json"}
     for name in sorted(set(kept) | set(now)):
         if kept.get(name) != now.get(name):
             problems.append(f"{DOCK_DIR_REL}/{name}: does not match MANIFEST.json (the shared dock module changes only as a whole new version)")
+
+
+def check_lookup(problems):
+    path = os.path.join(ROOT, *LOOKUP_REL.split("/"))
+    if not os.path.isfile(path):
+        problems.append(f"{LOOKUP_REL} is missing")
+        return
+    raw = read_bytes(path)
+    said = re.search(rb'^VERSION = "([^"\r\n]+)"\r?$', raw, re.M)
+    version = said.group(1).decode("ascii", "replace") if said else "unknown"
+    if LOOKUP_HASHES.get(version) != hashlib.sha256(raw).hexdigest():
+        problems.append(f"{LOOKUP_REL}: does not match the hash recorded for version {version} (the shared finder changes only as a whole new version)")
 
 
 def mirror_one(label, target, source):
@@ -459,17 +477,30 @@ def check_tab_files(problems):
         path = tabs.antigravity_file(root)
         path.parent.mkdir(parents=True)
         path.write_text(json.dumps({"mcpServers": {"other": {"command": "x"}}}), encoding="utf-8")
-        tabs.write_antigravity(root, 8320, "check-token")
+        tabs.write_antigravity(root, 8420, "check-token")
         data = json.loads(path.read_text(encoding="utf-8"))
         entry = data["mcpServers"].get(tabs.SERVER) or {}
         if os.name != "nt" and (path.stat().st_mode & 0o777) != 0o600:
             problems.append("an Antigravity tab's .agents/mcp_config.json is not mode 0600")
-        if entry.get("serverUrl") != tabs.mcp_url(8320) or (entry.get("headers") or {}).get(tabs.HEADER) != "check-token" or "other" not in data["mcpServers"]:
+        if entry.get("serverUrl") != tabs.mcp_url(8420) or (entry.get("headers") or {}).get(tabs.HEADER) != "check-token" or "other" not in data["mcpServers"]:
             problems.append("an Antigravity tab's entry does not carry the address and its token beside the entries already there")
         tabs.remove_antigravity(root, "check-token")
         data = json.loads(path.read_text(encoding="utf-8"))
         if tabs.SERVER in data["mcpServers"] or "other" not in data["mcpServers"]:
             problems.append("closing an Antigravity tab does not take out only its own entry")
+        path = tabs.grok_file(root)
+        path.write_text(json.dumps({"mcpServers": {"other": {"command": "x"}}}), encoding="utf-8")
+        tabs.write_grok(root, 8420, "check-token")
+        data = json.loads(path.read_text(encoding="utf-8"))
+        entry = data["mcpServers"].get(tabs.SERVER) or {}
+        if os.name != "nt" and (path.stat().st_mode & 0o777) != 0o600:
+            problems.append("a Grok tab's .mcp.json is not mode 0600")
+        if entry.get("url") != tabs.mcp_url(8420) or (entry.get("headers") or {}).get(tabs.HEADER) != "check-token" or "other" not in data["mcpServers"]:
+            problems.append("a Grok tab's entry does not carry the address and its token beside the entries already there")
+        tabs.remove_grok(root, "check-token")
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if tabs.SERVER in data["mcpServers"] or "other" not in data["mcpServers"]:
+            problems.append("closing a Grok tab does not take out only its own entry")
         tabs.write_cursor(root)
         text = (root / ".cursor" / "mcp.json").read_text(encoding="utf-8")
         if "check-token" in text or tabs.TOKEN_VAR not in text:
@@ -503,7 +534,7 @@ def check_agent_files(problems):
             problems.append(".claude/settings.json must keep attribution off (commit and pr empty, sessionUrl false)")
 
 
-WORD_CARRIERS = (f"{LAUNCHER}.bat", "setup/claude.bat", "setup/codex.bat", "setup/cursor.bat", "setup/antigravity.bat", "setup/cli.bat", "setup/mcp.bat", "setup/agents.bat")
+WORD_CARRIERS = (f"{LAUNCHER}.bat", "setup/claude.bat", "setup/codex.bat", "setup/cursor.bat", "setup/antigravity.bat", "setup/grok.bat", "setup/cli.bat", "setup/mcp.bat", "setup/agents.bat")
 REREAD = re.compile(r"^\s*@?\s*(?:call|set|for|if|shift|echo)\b.*%\*", re.IGNORECASE)
 
 
@@ -527,13 +558,14 @@ def check():
     check_agent_files(problems)
     check_generated(problems)
     check_dock(problems)
+    check_lookup(problems)
     check_batch_words(problems)
     if problems:
         for line in problems:
             print(f"[agents] {line}", file=sys.stderr)
         print(f"[agents] {len(problems)} problem(s)", file=sys.stderr)
         return 1
-    print(f"[agents] clean: both mirrors match skills, the packs pass the format gate, the MCP configs name the launcher, {MANIFEST_REL} and the command reference match the catalogue, the dock module matches its hashes")
+    print(f"[agents] clean: both mirrors match skills, the packs pass the format gate, the MCP configs name the launcher, {MANIFEST_REL} and the command reference match the catalogue, the dock module matches its hashes, the shared finder matches the hash of its version")
     return 0
 
 
@@ -673,7 +705,7 @@ def install(clients, dry):
     return 0
 
 
-PROGRAM_TITLES = {"claude": "Claude Code", "codex": "Codex", "cursor": "Cursor", "antigravity": "Antigravity"}
+PROGRAM_TITLES = {"claude": "Claude Code", "codex": "Codex", "cursor": "Cursor", "antigravity": "Antigravity", "grok": "Grok"}
 
 
 def finder():
@@ -708,13 +740,13 @@ def toml_server(path):
 def where_registered(kind, home):
     codex_home = Path(os.environ.get("CODEX_HOME", home / ".codex"))
     user = {"claude": (json_server, home / ".claude.json"), "codex": (toml_server, codex_home / "config.toml"),
-            "cursor": (json_server, home / ".cursor" / "mcp.json"), "antigravity": (json_server, home / ".gemini" / "config" / "mcp_config.json")}[kind]
+            "cursor": (json_server, home / ".cursor" / "mcp.json"), "antigravity": (json_server, home / ".gemini" / "config" / "mcp_config.json")}.get(kind)
     repo = {"claude": (json_server, ".mcp.json"), "codex": (toml_server, ".codex/config.toml"), "cursor": (json_server, ".cursor/mcp.json"),
-            "antigravity": (json_server, ".agents/mcp_config.json")}[kind]
+            "antigravity": (json_server, ".agents/mcp_config.json"), "grok": (json_server, ".mcp.json")}[kind]
     out = []
     if repo[0](Path(ROOT, *repo[1].split("/"))) is not None:
         out.append({"scope": "repository", "file": repo[1]})
-    entry = user[0](user[1])
+    entry = user[0](user[1]) if user else None
     if entry is not None:
         out.append({"scope": "user", "file": str(user[1]), "ours": ours(entry)})
     return out
@@ -735,7 +767,7 @@ def user_skills(kind, home):
 
 
 def instructions_of(kind):
-    files = {"claude": ["CLAUDE.md"], "codex": ["AGENTS.md"], "cursor": [".cursor/rules/formavatar.mdc", "AGENTS.md"], "antigravity": ["AGENTS.md"]}[kind]
+    files = {"claude": ["CLAUDE.md"], "codex": ["AGENTS.md"], "cursor": [".cursor/rules/formavatar.mdc", "AGENTS.md"], "antigravity": ["AGENTS.md"], "grok": ["AGENTS.md"]}[kind]
     return [f for f in files if os.path.isfile(os.path.join(ROOT, *f.split("/")))]
 
 

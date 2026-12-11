@@ -10,7 +10,7 @@ Thank you for helping. FormAvatar is a Form family desktop app that rigs, animat
 
 ## Setting up
 
-Clone the repository and run `./formavatar_oc_install`, then `./formavatar` (on Windows, `formavatar_oc_install.bat`, then `formavatar.bat`). The first installs the engine's Python environment and the window's packages; the second starts the engine on 127.0.0.1:8320 and the window at http://localhost:6320. `./formavatar doctor` checks the toolchain, the installs and the ports, and `./formavatar desktop dev` opens the desktop window after `./formavatar install-desktop`.
+Clone the repository and run `./formavatar_oc_install`, then `./formavatar` (on Windows, `formavatar_oc_install.bat`, then `formavatar.bat`). The first installs the engine's Python environment and the window's packages; the second starts the engine on 127.0.0.1:8420 and the window at http://localhost:6320. `./formavatar doctor` checks the toolchain, the installs and the ports, and `./formavatar desktop dev` opens the desktop window after `./formavatar install-desktop`.
 
 | Folder | What is there |
 | --- | --- |

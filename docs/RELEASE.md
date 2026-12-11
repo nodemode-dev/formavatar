@@ -12,7 +12,7 @@ Nothing in this repository pushes, signs or publishes a release. The family's co
 
 ## A release, step by step
 
-1. Bump the version by hand at every site in one commit: `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock` (the shell's own package), `frontend/package.json`, `frontend/package-lock.json` (both fields), `frontend/src/version.ts`, `backend/app/__init__.py`, and a new `## X.Y.Z` section at the top of `CHANGELOG.md`. A version is three numbers `x.yy.z`: the first and last one digit, the middle 0 to 99; after 0.9.9 comes 0.10.0.
+1. Bump the version by hand at every site in one commit: `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock` (the shell's own package), `frontend/package.json`, `frontend/package-lock.json` (both fields), `frontend/src/version.ts`, `backend/app/__init__.py`, the README's version badge and its Live status badge (`status-Live%20--%20vX.Y.Z`), and a new `## X.Y.Z` section at the top of `CHANGELOG.md`. A version is three numbers `x.yy.z`: the first and last one digit, the middle 0 to 99; after 0.9.9 comes 0.10.0.
 2. Write the changelog section plainly: what changed for the person, then what changed for developers. formcompiler publishes it as the release notes.
 3. Land it on `main` through a pull request; `ci.yml` must pass.
 4. An owner starts the build. formcompiler creates `compile_vX.Y.Z` at that commit, checks that the version file names the version and that `ci.yml` passed, and runs on each runner, from the root of a fresh checkout:

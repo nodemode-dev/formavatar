@@ -13,7 +13,7 @@ The window is vanilla TypeScript and Vite with no framework (`frontend/src`). It
 
 ## Look
 
-FormVis's thirty appearances (Studio Dark by default, AMOLED Black among them) and an accent you set, from one tokens file: colours, spacing and every `z-index`. FormDeck's icons, inline `currentColor` SVG from the app's own icon module. The appearance is on the page before its first frame.
+The Form family's 26 appearances (FORM-DARK by default, a true-black AMOLED Black and thirteen light ones among them) and an accent you set (FormAvatar pink by default), from one tokens file: colours, spacing and every `z-index`. FormDeck's icons, inline `currentColor` SVG from the app's own icon module. The appearance is on the page before its first frame.
 
 ## Dialogs
 

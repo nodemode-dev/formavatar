@@ -20,7 +20,7 @@ except ImportError:
 SCROLLBACK = 256 * 1024
 MIN_COLS, MIN_ROWS = 10, 4
 MAX_SESSIONS = 16
-RESTARTABLE = ("shell", "claude", "codex", "cursor", "antigravity")
+RESTARTABLE = ("shell", "claude", "codex", "cursor", "antigravity", "grok")
 ENGINE_SECRETS = ("FORMAVATAR_TOKEN", "FORMAVATAR_WINDOW_KEY_STDOUT", "FORMAVATAR_WINDOW_CLAIM", "FORMAVATAR_TAB_TOKEN", "FORMAVATAR_MCP_URL")
 
 
@@ -81,9 +81,22 @@ def note_port(port: int | None) -> int:
     return _port["value"]
 
 
+def windows_shell(env: dict | None = None) -> list[str]:
+    env = os.environ if env is None else env
+    named = (env.get("COMSPEC") or "").strip().strip('"')
+    if named and os.path.isfile(named):
+        return [named]
+    root = env.get("SystemRoot") or env.get("SYSTEMROOT") or "C:\\Windows"
+    powershell = os.path.join(root, "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
+    if os.path.isfile(powershell):
+        return [powershell, "-NoLogo"]
+    command = os.path.join(root, "System32", "cmd.exe")
+    return [command] if os.path.isfile(command) else ["powershell.exe", "-NoLogo"]
+
+
 def login_shell() -> list[str]:
     if os.name == "nt":
-        return [os.environ.get("COMSPEC", "cmd.exe")]
+        return windows_shell()
     shell = os.environ.get("SHELL") or shutil.which("bash") or "/bin/sh"
     return [shell, "-l"]
 
@@ -161,7 +174,7 @@ def open_session(cwd: str | None = None, cols: int = 100, rows: int = 30, title:
         raise FileNotFoundError(f"There is no folder {where}.")
     proc = _spawn(where, cols, rows, argv, env)
     sid = uuid.uuid4().hex[:12]
-    shells = sum(1 for s in SESSIONS.values() if s.kind == "shell")
+    shells = sum(1 for s in SESSIONS.values() if s.kind == "shell" and s.title.startswith("Terminal "))
     session = Session(sid, title or f"Terminal {shells + 1}", where, proc, kind, argv, env)
     session.cols, session.rows = max(MIN_COLS, cols), max(MIN_ROWS, rows)
     SESSIONS[sid] = session

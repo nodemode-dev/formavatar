@@ -6,7 +6,7 @@ set "FORMAVATAR_DIST=%cd%\frontend\dist"
 cd backend
 if not exist venv\Scripts\activate.bat ( echo [formavatar] engine venv missing, run formavatar.bat install & exit /b 1 )
 call venv\Scripts\activate.bat
-if not defined FORMAVATAR_PORT set "FORMAVATAR_PORT=8320"
+if not defined FORMAVATAR_PORT set "FORMAVATAR_PORT=8420"
 python -c "import socket; socket.socket().bind(('127.0.0.1', int('%FORMAVATAR_PORT%')))" 2>nul || goto :taken
 for /f %%i in ('python -c "import secrets; print(secrets.token_hex(24))"') do set "FORMAVATAR_WINDOW_CLAIM=%%i"
 echo [formavatar] open the window at http://127.0.0.1:%FORMAVATAR_PORT%/#claim=%FORMAVATAR_WINDOW_CLAIM% (once; it keeps its key on reload)

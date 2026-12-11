@@ -14,7 +14,8 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.15.3" src="https://img.shields.io/badge/version-0.15.3-eef0f4?style=flat-square">
+  <img alt="Status: Live - v0.16.0" src="https://img.shields.io/badge/status-Live%20--%20v0.16.0-2ea043?style=flat-square">
+  <img alt="version 0.16.0" src="https://img.shields.io/badge/version-0.16.0-eef0f4?style=flat-square">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="Python" src="https://img.shields.io/badge/Python-FastAPI-3776ab?style=flat-square">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-native-2f7bf5?style=flat-square">
@@ -56,7 +57,7 @@
     <td width="25%" valign="top"><h3>Rigged from layers</h3>A FormVis document in, a posable character out: meshes, head and body turns, blinks, gaze, swaying hair and a mouth that speaks.</td>
     <td width="25%" valign="top"><h3>Animated</h3>A timeline of the character's controls with an ease per key, live take recording, motions such as a wave or a nod, and arms and legs that bend.</td>
     <td width="25%" valign="top"><h3>Given a voice</h3>Kokoro speaks a typed line on this computer, the mouth follows it live, and Bake turns it into keys you can edit.</td>
-    <td width="25%" valign="top"><h3>Agent-ready</h3>One command catalogue drives the window's palette, a command line and an MCP server for Claude Code, Codex, Cursor and Antigravity.</td>
+    <td width="25%" valign="top"><h3>Agent-ready</h3>One command catalogue drives the window's palette, a command line and an MCP server for Claude Code, Codex, Cursor, Antigravity and Grok.</td>
   </tr>
 </table>
 
@@ -133,12 +134,12 @@ The window, the command line and the MCP server call the same command catalogue,
 
 ```sh
 ./formavatar cli help                     # the command line over the same catalogue
-./formavatar mcp                          # MCP server on stdio for Claude Code, Codex, Cursor and Antigravity
+./formavatar mcp                          # MCP server on stdio for Claude Code, Codex, Cursor, Antigravity and Grok
 ./formavatar agents install [--dry-run]   # register the server with each agent program
 ./formavatar agents sync | check          # write or check agents/manifest.json, the command reference and the mirrors
 ```
 
-`.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` are already wired in this repo. Three skill packs live in [`skills/`](skills): `formavatar-harness` for changing this code, `formavatar-driving` for using the running app and `formavatar-rigging` for drawing a character the rigger takes. The agent dock in the window runs a terminal and the agent programs beside the character. See [`AGENTS.md`](AGENTS.md).
+`.mcp.json` (read by Claude Code and Grok), `.codex/config.toml` and `.cursor/mcp.json` are already wired in this repo. Three skill packs live in [`skills/`](skills): `formavatar-harness` for changing this code, `formavatar-driving` for using the running app and `formavatar-rigging` for drawing a character the rigger takes. The agent dock in the window runs a terminal and Claude Code, Codex, Cursor, Antigravity and Grok beside the character, opens on Claude Code, and installs a program that is missing with its maker's own installer in one click. See [`AGENTS.md`](AGENTS.md).
 
 ## Extensions
 
@@ -146,7 +147,7 @@ FormAvatar does not host Form extensions yet: it has no Extensions menu or panel
 
 ## Under the hood
 
-- **Window:** vanilla TypeScript and Vite, no framework, with FormVFX's dock, FormDeck's icons and FormVis's thirty appearances; colours, spacing and layers come from one tokens file, and the appearance is on the page before its first frame.
+- **Window:** vanilla TypeScript and Vite, no framework, with FormVFX's dock, FormDeck's icons and the Form family's 26 appearances (FORM-DARK by default); colours, spacing and layers come from one tokens file, and the appearance is on the page before its first frame.
 - **Engine:** Python and FastAPI bound to 127.0.0.1; every route that changes something needs the window's key. Commands are modules that register themselves in `backend/app/cmd/`.
 - **Characters:** `native/favatar-core`, a Rust module built with maturin over [catchlight](https://github.com/hyperlogue/catchlight)'s runtime, its humanoid, expressions and animations extensions and its editor core's undo history; the auto-rigger and the headless wgpu renderer for export run there too.
 - **Stage:** catchlight's player in the window (WebAssembly, WebGPU or WebGL2), redrawn behind the current frame so nothing flashes.
@@ -188,10 +189,10 @@ cd formavatar
 
 `./formavatar desktop dev` opens the desktop window instead, after `./formavatar install-desktop`; `./build_app` builds and installs it.
 
-On Windows use `formavatar_oc_install.bat` and `formavatar.bat`. The engine listens on http://127.0.0.1:8320 (`FORMAVATAR_PORT` moves it). `./formavatar doctor` checks the toolchain, the installs, the character module and the ports.
+On Windows use `formavatar_oc_install.bat` and `formavatar.bat`. The engine listens on http://127.0.0.1:8420 (`FORMAVATAR_PORT` moves it). `./formavatar doctor` checks the toolchain, the installs, the character module and the ports.
 
 > [!IMPORTANT]
-> **Status:** released. FormAvatar 0.15.1 is out for macOS, Windows and Linux from FormCompiler, and runs from source on all three. See [`CHANGELOG.md`](CHANGELOG.md).
+> **Status:** live. FormAvatar is built and released for macOS, Windows and Linux from FormCompiler, and runs from source on all three. See [`CHANGELOG.md`](CHANGELOG.md).
 
 **Contributing:** branch from `main`, keep changes to source here, and leave packaging and releases to FormCompiler. See [`.docs/BRANCHING.md`](.docs/BRANCHING.md), [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`AGENTS.md`](AGENTS.md).
 

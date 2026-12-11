@@ -5,6 +5,7 @@ import os
 import stat
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -14,13 +15,12 @@ sys.path.insert(0, HERE)
 import agents
 
 LOOKUP = os.path.join(ROOT, "backend", "app", "services", "agent_lookup.py")
-KINDS = ("claude", "codex", "cursor", "antigravity")
-OVERRIDES = {"claude": "FORMAVATAR_CLAUDE_BIN", "codex": "FORMAVATAR_CODEX_BIN", "cursor": "FORMAVATAR_CURSOR_BIN", "antigravity": "FORMAVATAR_ANTIGRAVITY_BIN"}
-FILES = {"cursor": (".cursor", "mcp.json"), "antigravity": (".agents", "mcp_config.json")}
+KINDS = ("claude", "codex", "cursor", "antigravity", "grok")
+OVERRIDES = {"claude": "FORMAVATAR_CLAUDE_BIN", "codex": "FORMAVATAR_CODEX_BIN", "cursor": "FORMAVATAR_CURSOR_BIN", "antigravity": "FORMAVATAR_ANTIGRAVITY_BIN", "grok": "FORMAVATAR_GROK_BIN"}
+FILES = {"cursor": (".cursor", "mcp.json"), "antigravity": (".agents", "mcp_config.json"), "grok": (".mcp.json",)}
 SKILL = agents.USE_SKILLS[0]
 MESSAGE_VAR = "FORMAVATAR_MESSAGE"
 MESSAGE_FILE_VAR = "FORMAVATAR_MESSAGE_FILE"
-BATCH_WORDS = os.path.join(ROOT, "backend", "app", "services", "batch_words.py")
 
 
 class Refused(Exception):
@@ -62,11 +62,26 @@ def with_message(kind: str, message: str | None) -> list[str]:
     return ["--", message]
 
 
-def batch_words():
-    spec = importlib.util.spec_from_file_location("formavatar_batch_words", BATCH_WORDS)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+def private(files: list[str], suffix: str, text: str) -> str:
+    handle, path = tempfile.mkstemp(prefix="formavatar-", suffix=suffix)
+    files.append(path)
+    with os.fdopen(handle, "w", encoding="utf-8") as fh:
+        fh.write(text)
+    return path
+
+
+def program_words(finder, kind: str, path: str, rest: list[str], placed: list[str], files: list[str]) -> list[str]:
+    config = private(files, ".json", claude_config()) if kind == "claude" else ""
+    extra = claude_args(config) if kind == "claude" else codex_args() if kind == "codex" else []
+    if os.name != "nt":
+        return [path, *extra, *rest, *placed]
+    try:
+        return finder.start_argv([path, *extra, *rest, *placed])
+    except finder.CommandLineRefused:
+        if kind not in ("claude", "codex"):
+            raise
+    extra = claude_args(config, private(files, ".txt", note())) if kind == "claude" else codex_args(True)
+    return finder.start_argv([path, *extra, *rest, *placed])
 
 
 def say(text: str) -> None:
@@ -88,19 +103,25 @@ def entry() -> dict:
 def note() -> str:
     skill = Path(agents.SOURCE) / SKILL / "SKILL.md"
     return (f"FormAvatar, the app on this computer, is attached as the MCP server {agents.SERVER}: its formavatar_* and cmd_* tools "
-            f"act on the notes open in its window, and the person answers in that window before a change is made. "
+            f"act on the characters open in its window, and the person answers in that window before a change is made. "
             f"Read {skill} before the first change; it routes to the right sub-skill for each task.")
 
 
-def claude_args() -> list[str]:
-    config = json.dumps({"mcpServers": {agents.SERVER: {"type": "stdio", **entry()}}})
-    return ["--mcp-config", config, "--allowedTools", f"mcp__{agents.SERVER}", "--append-system-prompt", note()]
+def claude_config() -> str:
+    return json.dumps({"mcpServers": {agents.SERVER: {"type": "stdio", **entry()}}})
 
 
-def codex_args() -> list[str]:
+def claude_args(config: str, note_file: str | None = None) -> list[str]:
+    told = ["--append-system-prompt-file", note_file] if note_file else ["--append-system-prompt", note()]
+    return ["--mcp-config", config, "--allowedTools", f"mcp__{agents.SERVER}", *told]
+
+
+def codex_args(literal: bool = False) -> list[str]:
     key = f"mcp_servers.{agents.SERVER}"
-    return ["-c", f"{key}.command={json.dumps(agents.LAUNCH)}", "-c", f"{key}.args={json.dumps(list(agents.ARGS))}",
-            "-c", f"{key}.startup_timeout_sec=90", "-c", f"{key}.tool_timeout_sec=600", "-c", f"developer_instructions={json.dumps(note())}"]
+    said = (lambda v: "'" + v + "'") if literal else json.dumps
+    listed = "[" + ", ".join(said(a) for a in agents.ARGS) + "]"
+    return ["-c", f"{key}.command={said(agents.LAUNCH)}", "-c", f"{key}.args={listed}", "-c", f"{key}.startup_timeout_sec=90",
+            "-c", f"{key}.tool_timeout_sec=600", "-c", "developer_instructions=" + (f"'''{note()}'''" if literal else json.dumps(note()))]
 
 
 def server_file(kind: str, folder: Path) -> Path:
@@ -141,7 +162,7 @@ def skill_hint(kind: str, folder: Path) -> str | None:
 
 def main(argv: list[str]) -> int:
     if not argv or argv[0] not in KINDS:
-        say(f"usage: ./formavatar claude|codex|cursor|antigravity [--print-config] [arguments for the program] [-- first message]; the first message may instead come in {MESSAGE_VAR} or in a file named by {MESSAGE_FILE_VAR}")
+        say(f"usage: ./formavatar claude|codex|cursor|antigravity|grok [--print-config] [arguments for the program] [-- first message]; the first message may instead come in {MESSAGE_VAR} or in a file named by {MESSAGE_FILE_VAR}")
         return 2
     kind, rest = argv[0], argv[1:]
     dry = bool(rest) and rest[0] == "--print-config"
@@ -155,9 +176,9 @@ def main(argv: list[str]) -> int:
         return 2
     finder = lookup()
     found = finder.check(finder.find(kind, override_vars=(OVERRIDES[kind],)))
-    extra = claude_args() if kind == "claude" else codex_args() if kind == "codex" else []
     placed = with_message(kind, message)
     if dry:
+        extra = claude_args("<private file: " + claude_config() + ">") if kind == "claude" else codex_args() if kind == "codex" else []
         print(json.dumps({"program": kind, "found": found.path, "state": found.state, "version": found.version, "folder": str(folder),
                           "arguments": extra, "message": placed, "file": ensure_file(kind, folder, True) if kind in FILES else None, "skill": skill_hint(kind, folder)}, indent=2))
         return 0
@@ -173,15 +194,19 @@ def main(argv: list[str]) -> int:
     env = finder.child_env(found.path)
     for name in ("FORMAVATAR_TOKEN", "FORMAVATAR_TAB_TOKEN", "FORMAVATAR_MCP_URL", MESSAGE_VAR, MESSAGE_FILE_VAR):
         env.pop(name, None)
-    words = [found.path, *extra, *rest, *placed]
-    if os.name == "nt":
-        words_for = batch_words()
-        try:
-            words = words_for.windows_words(words, env)
-        except words_for.Unsafe as err:
-            say(f"{err}. A first message is safest in a file named by {MESSAGE_FILE_VAR}.")
-            return 1
-    return subprocess.call(words, cwd=str(folder), env=env)
+    files: list[str] = []
+    try:
+        words = program_words(finder, kind, found.path, rest, placed, files)
+        return subprocess.call(words, cwd=str(folder), env=env)
+    except finder.CommandLineRefused as err:
+        say(f"{err} Start it without the first message and type the message into the program once it runs.")
+        return 1
+    finally:
+        for path in files:
+            try:
+                os.unlink(path)
+            except OSError:
+                pass
 
 
 if __name__ == "__main__":

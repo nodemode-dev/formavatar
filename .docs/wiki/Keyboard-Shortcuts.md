@@ -30,7 +30,7 @@ Mod is Cmd on a Mac and Ctrl elsewhere. Every key below can be changed: Help, Ke
 | Mod+= · Mod+- | Zoom In · Zoom Out |
 | Mod+\ | Maximize the Stage |
 | Mod+J | Show or hide the dock |
-| Mod+Shift+T | Switch between Studio Dark and Light |
+| Mod+Shift+T | Switch between FORM-DARK and Light |
 | Mod+Shift+H | Home |
 | Alt+Left | Back |
 | Mod+Alt+Left · Mod+Alt+Right | Previous · Next Character |

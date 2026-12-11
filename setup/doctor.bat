@@ -2,7 +2,7 @@
 setlocal
 cd /d "%~dp0.."
 set "FAIL=0"
-if not defined FORMAVATAR_PORT set "FORMAVATAR_PORT=8320"
+if not defined FORMAVATAR_PORT set "FORMAVATAR_PORT=8420"
 where node >nul 2>nul && ( echo   ok     node ) || ( echo   FAIL   node, Node 22.12 or newer is required & set "FAIL=1" )
 where npm >nul 2>nul && ( echo   ok     npm ) || ( echo   FAIL   npm & set "FAIL=1" )
 where py >nul 2>nul && ( echo   ok     python launcher ) || ( where python >nul 2>nul && ( echo   ok     python ) || ( echo   FAIL   Python 3.12 or newer is required & set "FAIL=1" ) )
@@ -29,7 +29,7 @@ if "%SAID%"=="restart" echo   warn   running engine, it started before its code 
 if "%SAID%"=="current" echo   ok     running engine runs the code on disk
 if "%FORMAVATAR_PORT%"=="6320" set "FAIL=1"
 if "%FORMAVATAR_PORT%"=="6321" set "FAIL=1"
-if "%FORMAVATAR_PORT%"=="6320" echo   FAIL   engine port, FORMAVATAR_PORT is 6320, a port the window takes; unset it to use 8320, or set it to another free port
-if "%FORMAVATAR_PORT%"=="6321" echo   FAIL   engine port, FORMAVATAR_PORT is 6321, a port the window takes; unset it to use 8320, or set it to another free port
+if "%FORMAVATAR_PORT%"=="6320" echo   FAIL   engine port, FORMAVATAR_PORT is 6320, a port the window takes; unset it to use 8420, or set it to another free port
+if "%FORMAVATAR_PORT%"=="6321" echo   FAIL   engine port, FORMAVATAR_PORT is 6321, a port the window takes; unset it to use 8420, or set it to another free port
 if "%FAIL%"=="0" ( echo [formavatar] ready ) else ( echo [formavatar] fix the FAIL lines above )
 exit /b %FAIL%

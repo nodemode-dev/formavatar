@@ -1,8 +1,8 @@
 import { commands } from './commands';
-import { THEMES, applyTheme, clampIntensity, readChoice, saveChoice, type ThemeChoice } from './profiles';
+import { PICKER, THEMES, applyTheme, clampIntensity, readChoice, saveChoice, type ThemeChoice } from './profiles';
 
 export type Theme = 'dark' | 'light';
-export { THEMES };
+export { PICKER, THEMES };
 
 const listeners = new Set<(theme: Theme) => void>();
 
@@ -40,7 +40,7 @@ export function setIntensity(intensity: number): void {
 }
 
 export function setTheme(theme: Theme): void {
-  if (currentTheme() !== theme) setProfile(theme === 'light' ? 'light' : 'studio');
+  if (currentTheme() !== theme) setProfile(theme === 'light' ? 'light' : 'form-dark');
 }
 
 applyTheme();
@@ -48,7 +48,7 @@ applyTheme();
 commands.add({
   id: 'theme.toggle',
   title: 'Switch Theme',
-  summary: 'Switch the window between Studio Dark and Light. Preferences offers the other appearances. The choice is kept for the next start.',
+  summary: 'Switch the window between FORM-DARK and Light. Preferences offers the other appearances. The choice is kept for the next start.',
   icon: 'sun',
   group: 'Window',
   run: () => setTheme(currentTheme() === 'dark' ? 'light' : 'dark'),
