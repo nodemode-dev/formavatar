@@ -11,7 +11,7 @@ Two extra drawings make a better rig, both kept in the project for Rig Again:
 - **A mouth sheet:** a 3 by 3 grid of mouth shapes, which become the character's visemes.
 - **A closed-eyes drawing:** the blink.
 
-Open in FormVis sends the source document, or one part, back to FormVis to be redrawn; Rig Again rebuilds the character from the changed document and keeps the clips.
+Open in FormVis sends the source document, or one part, back to FormVis to be redrawn; Rig Again rebuilds the character from the changed document in the same tab and keeps the clips. Lanes on controls, expressions and visemes go across as they are; a lane on a raw param goes across when the new rig has that param, or the same control under its older or newer name (a character rigged before catchlight 0.9.0 names `face_blush` where a new rig has `blush`). A lane the new rig cannot play is left out, and the notice after Rig Again names it. Other edits made since the last rig are not kept, and the rebuilt character is unsaved until you save it.
 
 ## Parts
 
