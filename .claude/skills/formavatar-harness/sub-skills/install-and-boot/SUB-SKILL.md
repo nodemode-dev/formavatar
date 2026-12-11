@@ -25,10 +25,10 @@ Windows uses the `.bat` twins: `formavatar_oc_install.bat`, `formavatar.bat`, `b
 
 | Command | Starts |
 | --- | --- |
-| `./formavatar` (also `boot`, `dev`) | The engine on 127.0.0.1:8320 and the window's Vite server on localhost:6320; Ctrl-C stops both. The engine reloads on a change under `backend/app` only with `FORMAVATAR_RELOAD=1`, since a reload drops what it holds and writes a new window key. |
+| `./formavatar` (also `boot`, `dev`) | The engine on 127.0.0.1:8420 and the window's Vite server on localhost:6320; Ctrl-C stops both. The engine reloads on a change under `backend/app` only with `FORMAVATAR_RELOAD=1`, since a reload drops what it holds and writes a new window key. |
 | `./formavatar backend` | The engine only; `./formavatar backend --reload` watches `backend/app`. |
 | `./formavatar frontend` | The window only; it proxies `/api` to the engine's port. |
-| `./formavatar build` then `./formavatar serve` | The window built into `frontend/dist`, served by the engine on 8320. |
+| `./formavatar build` then `./formavatar serve` | The window built into `frontend/dist`, served by the engine on 8420. |
 | `./formavatar desktop dev` | The Tauri shell with the frozen engine beside it (freezes once if there is none). |
 | `./formavatar mcp` | The MCP server on stdio (the formavatar-driving pack). |
 | `./formavatar cli [command] [args]` | One catalogue command from the shell; options such as `--compact` go after the command's words, because a first word that is an option starts the engine instead. |

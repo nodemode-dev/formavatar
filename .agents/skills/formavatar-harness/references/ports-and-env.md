@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | Window | http://localhost:6320 | Vite dev server, `server.host` false, `strictPort`. |
 | Preview | http://localhost:6321 | `vite preview` of the built window, also strict. |
-| Engine | http://127.0.0.1:8320 | FastAPI, loopback only; `FORMAVATAR_PORT` moves it. |
+| Engine | http://127.0.0.1:8420 | FastAPI, loopback only; `FORMAVATAR_PORT` moves it. |
 
 The three numbers live in `setup/lib.sh`, `frontend/vite.config.ts` and `backend/app/core/config.py`. When a task gives an agent its own ports, set `FORMAVATAR_PORT` for the engine; the window's proxy reads the same variable. The boot scripts and the window refuse an engine port that is taken, or that is the window's or the preview's, with one sentence naming the port and exit 1; read it and choose another port. Never stop a process you did not start.
 
@@ -22,7 +22,7 @@ Set them in the shell. A `backend/.env` file is read with `setdefault`, so a rea
 
 | Variable | Read by | Meaning |
 | --- | --- | --- |
-| `FORMAVATAR_PORT` | setup scripts, engine, `frontend/vite.config.ts` | The engine's port (default 8320), and the port the development window proxies to. |
+| `FORMAVATAR_PORT` | setup scripts, engine, `frontend/vite.config.ts` | The engine's port (default 8420), and the port the development window proxies to. |
 | `FORMAVATAR_DATA_DIR` | engine | The data folder. Default: the platform's app data folder under `FormAvatar`. |
 | `FORMAVATAR_PORTABLE` | engine | `1` keeps the data beside the app, in `FormAvatarData`. |
 | `FORMAVATAR_DIST` | engine, `setup/serve` | A built window folder to serve instead of `frontend/dist`. |

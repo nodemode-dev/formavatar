@@ -1,6 +1,6 @@
 # Engine Service
 
-The engine is Python and FastAPI in `backend/`, bound to 127.0.0.1 only (port 8320, or `FORMAVATAR_PORT`). It holds the open characters, the command registry and the jobs; the window, the CLI and the MCP server are its clients.
+The engine is Python and FastAPI in `backend/`, bound to 127.0.0.1 only (port 8420, or `FORMAVATAR_PORT`). It holds the open characters, the command registry and the jobs; the window, the CLI and the MCP server are its clients.
 
 ## Layout
 

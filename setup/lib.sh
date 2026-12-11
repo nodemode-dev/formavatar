@@ -2,7 +2,7 @@
 FORMAVATAR_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 FORMAVATAR_WINDOW_PORT=6320
 FORMAVATAR_PREVIEW_PORT=6321
-FORMAVATAR_PORT="${FORMAVATAR_PORT:-8320}"
+FORMAVATAR_PORT="${FORMAVATAR_PORT:-8420}"
 export FORMAVATAR_ROOT FORMAVATAR_PORT
 app_say() { printf '[formavatar] %s\n' "$*"; }
 app_die() { printf '[formavatar] error: %s\n' "$*" >&2; exit 1; }
@@ -51,12 +51,12 @@ app_rust_env() {
 app_port_busy() { (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
 app_engine_port_clash() {
   case "$FORMAVATAR_PORT" in
-    ''|0*|*[!0-9]*) echo "FORMAVATAR_PORT is \"$FORMAVATAR_PORT\", which is not a port number. Unset FORMAVATAR_PORT to use 8320, or set it to a free port from 1024 to 65535." ;;
+    ''|0*|*[!0-9]*) echo "FORMAVATAR_PORT is \"$FORMAVATAR_PORT\", which is not a port number. Unset FORMAVATAR_PORT to use 8420, or set it to a free port from 1024 to 65535." ;;
     *)
       if [ "$FORMAVATAR_PORT" -lt 1024 ] || [ "$FORMAVATAR_PORT" -gt 65535 ]; then
-        echo "FORMAVATAR_PORT is $FORMAVATAR_PORT, outside 1024 to 65535. Unset FORMAVATAR_PORT to use 8320, or set it to a free port in that range."
+        echo "FORMAVATAR_PORT is $FORMAVATAR_PORT, outside 1024 to 65535. Unset FORMAVATAR_PORT to use 8420, or set it to a free port in that range."
       elif [ "$FORMAVATAR_PORT" = "$FORMAVATAR_WINDOW_PORT" ] || [ "$FORMAVATAR_PORT" = "$FORMAVATAR_PREVIEW_PORT" ]; then
-        echo "FORMAVATAR_PORT is $FORMAVATAR_PORT, a port the window takes ($FORMAVATAR_WINDOW_PORT for the window, $FORMAVATAR_PREVIEW_PORT for its preview), so the window would send its engine requests to itself. Unset FORMAVATAR_PORT to use 8320, or set it to another free port."
+        echo "FORMAVATAR_PORT is $FORMAVATAR_PORT, a port the window takes ($FORMAVATAR_WINDOW_PORT for the window, $FORMAVATAR_PREVIEW_PORT for its preview), so the window would send its engine requests to itself. Unset FORMAVATAR_PORT to use 8420, or set it to another free port."
       fi ;;
   esac
 }

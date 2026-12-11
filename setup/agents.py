@@ -477,12 +477,12 @@ def check_tab_files(problems):
         path = tabs.antigravity_file(root)
         path.parent.mkdir(parents=True)
         path.write_text(json.dumps({"mcpServers": {"other": {"command": "x"}}}), encoding="utf-8")
-        tabs.write_antigravity(root, 8320, "check-token")
+        tabs.write_antigravity(root, 8420, "check-token")
         data = json.loads(path.read_text(encoding="utf-8"))
         entry = data["mcpServers"].get(tabs.SERVER) or {}
         if os.name != "nt" and (path.stat().st_mode & 0o777) != 0o600:
             problems.append("an Antigravity tab's .agents/mcp_config.json is not mode 0600")
-        if entry.get("serverUrl") != tabs.mcp_url(8320) or (entry.get("headers") or {}).get(tabs.HEADER) != "check-token" or "other" not in data["mcpServers"]:
+        if entry.get("serverUrl") != tabs.mcp_url(8420) or (entry.get("headers") or {}).get(tabs.HEADER) != "check-token" or "other" not in data["mcpServers"]:
             problems.append("an Antigravity tab's entry does not carry the address and its token beside the entries already there")
         tabs.remove_antigravity(root, "check-token")
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -490,12 +490,12 @@ def check_tab_files(problems):
             problems.append("closing an Antigravity tab does not take out only its own entry")
         path = tabs.grok_file(root)
         path.write_text(json.dumps({"mcpServers": {"other": {"command": "x"}}}), encoding="utf-8")
-        tabs.write_grok(root, 8320, "check-token")
+        tabs.write_grok(root, 8420, "check-token")
         data = json.loads(path.read_text(encoding="utf-8"))
         entry = data["mcpServers"].get(tabs.SERVER) or {}
         if os.name != "nt" and (path.stat().st_mode & 0o777) != 0o600:
             problems.append("a Grok tab's .mcp.json is not mode 0600")
-        if entry.get("url") != tabs.mcp_url(8320) or (entry.get("headers") or {}).get(tabs.HEADER) != "check-token" or "other" not in data["mcpServers"]:
+        if entry.get("url") != tabs.mcp_url(8420) or (entry.get("headers") or {}).get(tabs.HEADER) != "check-token" or "other" not in data["mcpServers"]:
             problems.append("a Grok tab's entry does not carry the address and its token beside the entries already there")
         tabs.remove_grok(root, "check-token")
         data = json.loads(path.read_text(encoding="utf-8"))

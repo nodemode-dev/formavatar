@@ -72,9 +72,9 @@ jobs:
           venv/bin/python -c "import favatar_core as c; g = c.gpu(); assert g['ok'], g; m = c.Character(open('app/data/characters/lan.clm', 'rb').read()); r = c.Render(m, 'idle', 128, 192); png = r.next_png(); assert png.startswith(b'\x89PNG') and r.frames > 1; print(g['name'], r.frames, len(png))"
       - name: Boot the engine and probe it
         run: |
-          venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8320 &
-          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8320/api/health && break; sleep 1; done
-          curl -sf http://127.0.0.1:8320/api/health
+          venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8420 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8420/api/health && break; sleep 1; done
+          curl -sf http://127.0.0.1:8420/api/health
 
   native:
     runs-on: ubuntu-24.04

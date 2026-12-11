@@ -12,7 +12,7 @@ Every name of the app is spelled one way everywhere, so each is a plain substitu
 | Display name | `FormAvatar` | `FormDemo` |
 | Environment prefix | `FORMAVATAR_` | `FORMDEMO_` |
 | Identifier | `ai.nodemode.formavatar` | `ai.nodemode.formdemo` |
-| Window, preview and engine ports | 6320, 6321, 8320 | the new app's three |
+| Window, preview and engine ports | 6320, 6321, 8420 | the new app's three |
 | Kind and summary | `starter` and its one sentence | the new app's |
 | Licence | `Apache-2.0` | the SPDX id chosen with `--licence`, such as `MIT` |
 

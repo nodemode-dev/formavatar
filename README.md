@@ -188,7 +188,7 @@ cd formavatar
 
 `./formavatar desktop dev` opens the desktop window instead, after `./formavatar install-desktop`; `./build_app` builds and installs it.
 
-On Windows use `formavatar_oc_install.bat` and `formavatar.bat`. The engine listens on http://127.0.0.1:8320 (`FORMAVATAR_PORT` moves it). `./formavatar doctor` checks the toolchain, the installs, the character module and the ports.
+On Windows use `formavatar_oc_install.bat` and `formavatar.bat`. The engine listens on http://127.0.0.1:8420 (`FORMAVATAR_PORT` moves it). `./formavatar doctor` checks the toolchain, the installs, the character module and the ports.
 
 > [!IMPORTANT]
 > **Status:** released. FormAvatar 0.15.1 is out for macOS, Windows and Linux from FormCompiler, and runs from source on all three. See [`CHANGELOG.md`](CHANGELOG.md).

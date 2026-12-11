@@ -3,10 +3,10 @@ import { join } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 
 const FRONTEND_PORT = 6320;
-const BACKEND_PORT = Number(process.env.FORMAVATAR_PORT) || 8320;
+const BACKEND_PORT = Number(process.env.FORMAVATAR_PORT) || 8420;
 
 if (BACKEND_PORT === FRONTEND_PORT || BACKEND_PORT === FRONTEND_PORT + 1) {
-  process.stderr.write(`[formavatar] error: FORMAVATAR_PORT is ${BACKEND_PORT}, a port the window takes (${FRONTEND_PORT} for the window, ${FRONTEND_PORT + 1} for its preview), so the window would send its engine requests to itself. Unset FORMAVATAR_PORT to use 8320, or set it to another free port.\n`);
+  process.stderr.write(`[formavatar] error: FORMAVATAR_PORT is ${BACKEND_PORT}, a port the window takes (${FRONTEND_PORT} for the window, ${FRONTEND_PORT + 1} for its preview), so the window would send its engine requests to itself. Unset FORMAVATAR_PORT to use 8420, or set it to another free port.\n`);
   process.exit(1);
 }
 
