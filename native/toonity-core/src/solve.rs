@@ -387,13 +387,18 @@ pub fn rigged(doc: &Doc, sampled: &Sampled, out: &mut Output, springs: &HashMap<
         .iter()
         .map(|(b, off)| (b.clone(), sampled.xf(b).angle + off))
         .collect();
-    crate::ik::solve(doc, sampled, &mut angles, layer);
+    let mut scales: HashMap<String, f32> = HashMap::new();
+    crate::ik::solve(doc, sampled, &mut angles, &mut scales, layer);
+    crate::ik::level(doc, sampled, &mut angles, layer);
     let held = held_angles(doc, sampled, &base, layer);
     let bones = doc.skeleton.pose(
         |b| {
             let mut xf = sampled.xf(b);
             if let Some(a) = angles.get(b) {
                 xf.angle = *a;
+            }
+            if let Some(s) = scales.get(b) {
+                xf.sx *= *s;
             }
             if let Some(a) = held.get(b) {
                 xf.angle = *a;
