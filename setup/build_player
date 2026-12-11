@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -e
+source "$(dirname "$0")/lib.sh"
+app_rust_env
+WANT_BINDGEN="0.2.130"
+command -v cargo >/dev/null 2>&1 || app_die "Rust is required to rebuild the web player (native/player-wasm): install it from https://rustup.rs"
+command -v wasm-bindgen >/dev/null 2>&1 || app_die "wasm-bindgen $WANT_BINDGEN is required: cargo install wasm-bindgen-cli --version =$WANT_BINDGEN --locked"
+have="$(wasm-bindgen --version | awk '{print $2}')"
+[ "$have" = "$WANT_BINDGEN" ] || app_die "wasm-bindgen is $have; the player's wasm-bindgen crate is $WANT_BINDGEN and the two must match: cargo install wasm-bindgen-cli --version =$WANT_BINDGEN --locked"
+tsc="$FORMAVATAR_ROOT/frontend/node_modules/.bin/tsc"
+[ -x "$tsc" ] || app_die "the window's packages are missing (TypeScript compiles the player): run ./formavatar install first"
+crate="$FORMAVATAR_ROOT/native/player-wasm"
+cd "$crate"
+if command -v rustup >/dev/null 2>&1; then
+  rustup toolchain install --no-self-update >/dev/null
+  rustup target add wasm32-unknown-unknown >/dev/null
+fi
+cargo build --locked --target wasm32-unknown-unknown --profile wasm-release
+npm="$crate/npm"
+rm -rf "$npm/dist"
+"$tsc" -p "$npm/tsconfig.json"
+wasm-bindgen --target web --remove-name-section --out-dir "$npm/dist/wasm" --out-name player \
+  "$crate/target/wasm32-unknown-unknown/wasm-release/formavatar_player_wasm.wasm"
+app_say "web player built: $(du -h "$npm/dist/wasm/player_bg.wasm" | cut -f1) of WebAssembly in native/player-wasm/npm/dist"
