@@ -5,11 +5,11 @@ export const DOCK_WORKSPACE = 'dock-workspace';
 
 export type ToonityMode = 'rig' | 'animate';
 
-const VIEW = `<div class="tn-overlay" aria-hidden="true" data-mode="animate" hidden><svg class="tn-overlay-art"><g class="tn-overlay-bones"></g><g class="tn-overlay-handles"></g><line class="tn-drag" hidden></line><polyline class="tn-sketch" hidden></polyline></svg></div>`;
+const VIEW = `<div class="tn-overlay" aria-hidden="true" data-mode="animate" hidden><svg class="tn-overlay-art"><g class="tn-overlay-weights"></g><g class="tn-overlay-bones"></g><g class="tn-overlay-handles"></g><line class="tn-drag" hidden></line><polyline class="tn-sketch" hidden></polyline></svg></div>`;
 
 const SVG = 'http://www.w3.org/2000/svg';
 
-export type ToonityTool = 'transform' | 'pivot' | 'bone' | 'sketch' | 'bind' | 'strength' | 'intelligent' | 'shape';
+export type ToonityTool = 'transform' | 'pivot' | 'bone' | 'sketch' | 'bind' | 'strength' | 'intelligent' | 'shape' | 'weight';
 
 export interface BoneMark {
   bone: string;
@@ -121,6 +121,29 @@ export class ToonityOverlay {
         this.colliders.delete(node);
       }
     }
+  }
+
+  private weightDots: SVGCircleElement[] = [];
+
+  drawWeights(dots: Array<{ at: [number, number]; v: number }>): void {
+    const layer = q<SVGGElement>(this.root, '.tn-overlay-weights');
+    while (this.weightDots.length < dots.length) {
+      const c = document.createElementNS(SVG, 'circle');
+      c.setAttribute('class', 'tn-weight-dot');
+      c.setAttribute('r', '2.5');
+      layer.append(c);
+      this.weightDots.push(c);
+    }
+    while (this.weightDots.length > dots.length) this.weightDots.pop()?.remove();
+    dots.forEach((d, i) => {
+      const c = this.weightDots[i];
+      const vals: Array<[string, string]> = [
+        ['cx', d.at[0].toFixed(1)],
+        ['cy', d.at[1].toFixed(1)],
+        ['fill-opacity', Math.max(0.06, d.v).toFixed(2)],
+      ];
+      for (const [k, v] of vals) if (c.getAttribute(k) !== v) c.setAttribute(k, v);
+    });
   }
 
   sketch(points: Array<[number, number]> | null): void {
