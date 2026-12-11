@@ -4,8 +4,8 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 
 ## Contents
 
-- MCP tools: the 233 tools an agent sees, each with whether it only reads.
-- Commands: the 226 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 234 tools an agent sees, each with whether it only reads.
+- Commands: the 227 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -183,6 +183,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `cmd_toonity_ftoon_new` | no | Start a Toonity project (.ftoon) from the open character at a new path: the character is made a Toonity character and saved with an empty scene. Refuses an existing file. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_toonity_ftoon_open` | no | Open a Toonity project (.ftoon): its character, with its nodemode.toonity rig, opens in a tab whose project is the .ftoon, and its scene is kept for the next save. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_toonity_ftoon_save` | no | Save the open character as a Toonity project (.ftoon): project.json, the character with its nodemode.toonity extension (added first if missing, as one undo step) and scene.json, written atomically. Refuses to replace a file that is not the open project. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_toonity_graph_get` | yes | The puppet as a graph, as the node view draws it: parts, bones, IK chains, springs, actions, controllers and deformers as nodes in five columns, and what joins them as wires (parent, layer, up, binds, ik, spring, drives, poses, bends). Only reads. |
 | `cmd_toonity_ik_add` | no | Make bones an IK chain: the end of the last bone reaches for a target and the chain bends to get there. Two bones are solved exactly, bending to the side bend gives (1 or -1); longer chains are solved by FABRIK. The target starts at the end's rest position. One undo step. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_toonity_ik_remove` | no | Remove an IK chain and its keys. One undo step. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_toonity_ik_set` | no | Change which way a chain bends, or nail or free it. One undo step. Changes FormAvatar's state; an edit of the character is one undo step. An outside agent waits for the person to allow it in the window. |
@@ -414,6 +415,7 @@ Written by `./formavatar agents sync` from the engine's command catalogue; never
 | `toonity.ftoon_new` | New Toonity Project | no | `path` (string) | Start a Toonity project (.ftoon) from the open character at a new path: the character is made a Toonity character and saved with an empty scene. Refuses an existing file. |
 | `toonity.ftoon_open` | Open a Toonity Project | no | `path` (string) | Open a Toonity project (.ftoon): its character, with its nodemode.toonity rig, opens in a tab whose project is the .ftoon, and its scene is kept for the next save. |
 | `toonity.ftoon_save` | Save as a Toonity Project | no | `path` (string) | Save the open character as a Toonity project (.ftoon): project.json, the character with its nodemode.toonity extension (added first if missing, as one undo step) and scene.json, written atomically. Refuses to replace a file that is not the open project. |
+| `toonity.graph_get` | Rig Graph | yes | none | The puppet as a graph, as the node view draws it: parts, bones, IK chains, springs, actions, controllers and deformers as nodes in five columns, and what joins them as wires (parent, layer, up, binds, ik, spring, drives, poses, bends). |
 | `toonity.ik_add` | Add an IK Chain | no | `name` (string), `bones` (array), `bend` (number, optional), `target` (array, optional), `keep` (string, optional) | Make bones an IK chain: the end of the last bone reaches for a target and the chain bends to get there. Two bones are solved exactly, bending to the side bend gives (1 or -1); longer chains are solved by FABRIK. The target starts at the end's rest position. One undo step. |
 | `toonity.ik_remove` | Remove an IK Chain | no | `name` (string) | Remove an IK chain and its keys. One undo step. |
 | `toonity.ik_set` | IK Chain Settings | no | `name` (string), `bend` (number, optional), `nailed` (boolean, optional) | Change which way a chain bends, or nail or free it. One undo step. |
