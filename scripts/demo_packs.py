@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "demo" / "assets" / "media"
 PACKS = {
-    "runtime": ROOT / "frontend" / "node_modules" / "@catchlight" / "player" / "dist" / "wasm" / "catchlight_bg.wasm",
+    "runtime": ROOT / "native" / "player-wasm" / "npm" / "dist" / "wasm" / "player_bg.wasm",
     "han-chuan": ROOT / "backend" / "app" / "data" / "characters" / "han-chuan.clm",
 }
 

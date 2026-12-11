@@ -1,4 +1,4 @@
-import type { Player } from '@catchlight/player';
+import type { Player } from '@formavatar/player';
 import mark from '../../../frontend/public/brand/formavatar-icon.png';
 import { icon } from '../../../frontend/src/ui/icons';
 import { openPlayer, sampleCharacter } from './packs';

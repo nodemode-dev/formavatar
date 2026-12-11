@@ -11,7 +11,7 @@ The link row in the top bar moves between the three demos: **Perform** (this pag
 
 ## What it shows
 
-The character is drawn by the real catchlight runtime, `@catchlight/player` 0.8.0, the same WebGPU or WebGL2 player that draws FormAvatar's Stage. The interface uses FormAvatar's own tokens, controls, pose rows and inline icons from `frontend/src`.
+The character is drawn by the real catchlight runtime, 0.11.0, inside `@formavatar/player`, the same WebGPU or WebGL2 player that draws FormAvatar's Stage. The interface uses FormAvatar's own tokens, controls, pose rows and inline icons from `frontend/src`.
 
 It opens on **han-chuan**, a catchlight sample character (CC0, see `CREDITS.md`), playing its `idle` clip.
 
