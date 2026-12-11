@@ -61,6 +61,11 @@ def doc() -> dict:
     return json.loads(character.native_call(c.toonity_doc))
 
 
+def posed(frame: float) -> dict:
+    c, _tab = _now()
+    return json.loads(character.native_call(c.toonity_edit, "pose_get", _text({"frame": frame}, "edit")))
+
+
 def weights(node: str, set: str | None = None, points: bool = False) -> dict:
     c, _tab = _now()
     args = {k: v for k, v in {"node": node, "set": set, "points": points}.items() if v is not None}
@@ -111,7 +116,7 @@ def edit(op: str, **args) -> dict:
     return {"did": result, "missing": missing, **view()}
 
 
-KEYED = ("transform_set", "key_transform", "key_remove", "key_exposure", "swap_drawing", "pose_bone", "pose_reset", "timeline_set", "key_vitruvian", "exposure_keys", "key_shape")
+KEYED = ("transform_set", "key_transform", "key_remove", "key_exposure", "swap_drawing", "pose_bone", "pose_reset", "timeline_set", "key_vitruvian", "exposure_keys", "key_shape", "ik_target_set", "ik_weight_set")
 
 
 def switch_bake_voice(node: str, take_id: str, open_drawing: str, closed_drawing: str, threshold: float = 0.08, at: int = 0) -> dict:
