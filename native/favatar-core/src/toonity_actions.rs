@@ -8,7 +8,9 @@ use serde_json::{Value, json};
 use crate::error::refused;
 use crate::toonity_edit::{frame, num, opt_text, point, said, text};
 
-pub const KEYED: [&str; 8] = [
+pub const KEYED: [&str; 10] = [
+    "key_vitruvian",
+    "exposure_keys",
     "transform_set",
     "key_transform",
     "key_remove",
@@ -373,6 +375,7 @@ pub fn edit(model: &Model, doc: &mut Doc, op: &str, args: &Value) -> PyResult<Va
                     strength: 0.0,
                     region: None,
                     limit: (!ring).then(|| [0.0, 90f32.to_radians()]),
+                    vset: None,
                 })
                 .map_err(said)?;
             new_action(doc, &name, if ring { 8 } else { 11 }, true)?;
@@ -389,9 +392,6 @@ pub fn edit(model: &Model, doc: &mut Doc, op: &str, args: &Value) -> PyResult<Va
             )?;
             Ok(json!({"control": name, "kind": kind, "action": name}))
         }
-        other => Err(refused(
-            "unknown_op",
-            format!("Toonity has no edit {other}"),
-        )),
+        other => crate::toonity_sets::edit(model, doc, other, args),
     }
 }

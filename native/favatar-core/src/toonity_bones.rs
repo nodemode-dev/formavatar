@@ -3,7 +3,7 @@ use catchlight_core::{Model, NodeId, Puppet};
 use favatar_catchlight::toonity_core::affine::Affine;
 use favatar_catchlight::toonity_core::restrain::{check_limit, clamp};
 use favatar_catchlight::toonity_core::{
-    Binding, Bone, Channel, Collider, Doc, Mode, Region, Shape, Xf,
+    Binding, Bone, Channel, Collider, Doc, Mode, Region, Shape, VRef, Xf,
 };
 use pyo3::PyResult;
 use serde_json::{Value, json};
@@ -157,10 +157,34 @@ fn bind(doc: &mut Doc, binding: Binding) -> PyResult<Value> {
         ));
     }
     binding.check(&doc.skeleton).map_err(said)?;
-    doc.bindings.retain(|b| b.node != binding.node);
+    doc.bindings
+        .retain(|b| !(b.node == binding.node && b.vset == binding.vset));
     let out = json!({"node": binding.node, "mode": binding.mode, "bones": binding.bones});
     doc.bindings.push(binding);
     Ok(out)
+}
+
+pub(crate) fn vref(doc: &Doc, args: &Value) -> PyResult<Option<VRef>> {
+    let Some(raw) = opt_text(args, "set") else {
+        return Ok(None);
+    };
+    let (group, set) = raw
+        .split_once('/')
+        .ok_or_else(|| refused("bad_set", "a set is named group/set, such as body/front"))?;
+    let known = doc
+        .vgroups
+        .iter()
+        .any(|g| g.name == group && g.sets.iter().any(|s| s.name == set));
+    if !known {
+        return Err(refused(
+            "no_set",
+            format!("there is no Vitruvian Bones set {group}/{set}"),
+        ));
+    }
+    Ok(Some(VRef {
+        group: group.to_string(),
+        set: set.to_string(),
+    }))
 }
 
 fn names(args: &Value, key: &str) -> PyResult<Vec<String>> {
@@ -264,6 +288,7 @@ pub fn edit(
                 strength,
                 region: None,
                 limit: None,
+                vset: vref(doc, args)?,
             };
             let out = bone_json(&b);
             doc.skeleton.add(b).map_err(said)?;
@@ -291,6 +316,7 @@ pub fn edit(
                 pts.push(p);
             }
             let mut up = opt_text(args, "up").map(str::to_string);
+            let vset = vref(doc, args)?;
             let mut made = Vec::new();
             for (k, pair) in pts.windows(2).enumerate() {
                 let bone = format!("{prefix}-{}", k + 1);
@@ -306,6 +332,7 @@ pub fn edit(
                         strength: strength_for(pair[0], pair[1]),
                         region: None,
                         limit: None,
+                        vset: vset.clone(),
                     })
                     .map_err(said)?;
                 up = Some(bone.clone());
@@ -404,6 +431,7 @@ pub fn edit(
                     points,
                     at: num(args, "at")?.unwrap_or(0.0),
                     smooth: args.get("smooth").and_then(Value::as_bool).unwrap_or(true),
+                    vset: vref(doc, args)?,
                 },
             )
         }
@@ -416,6 +444,7 @@ pub fn edit(
                 points: Vec::new(),
                 at: num(args, "at")?.unwrap_or(1.0),
                 smooth: true,
+                vset: vref(doc, args)?,
             },
         ),
         "joint_patch" => bind(
@@ -427,12 +456,16 @@ pub fn edit(
                 points: Vec::new(),
                 at: 0.0,
                 smooth: true,
+                vset: vref(doc, args)?,
             },
         ),
         "unbind" => {
             let node = text(args, "node")?;
             let before = doc.bindings.len();
-            doc.bindings.retain(|b| b.node != node);
+            let only = vref(doc, args)?;
+            doc.bindings.retain(|b| {
+                b.node != node || only.as_ref().is_some_and(|o| b.vset.as_ref() != Some(o))
+            });
             Ok(json!({"node": node, "unbound": before != doc.bindings.len()}))
         }
         "pose_bone" => {
