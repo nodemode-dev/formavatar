@@ -508,6 +508,6 @@ pub fn edit(
             }
             Ok(json!({"added": added.len(), "nodes": doc.rig.nodes.len()}))
         }
-        other => crate::toonity_bones::edit(model, doc, other, args),
+        other => crate::toonity_bones::edit(model, base, doc, other, args),
     }
 }

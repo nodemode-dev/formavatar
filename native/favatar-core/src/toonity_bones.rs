@@ -1,4 +1,5 @@
-use catchlight_core::{Model, NodeId};
+use catchlight_core::geometry::EvaluatedGeometry;
+use catchlight_core::{Model, NodeId, Puppet};
 use favatar_catchlight::toonity_core::affine::Affine;
 use favatar_catchlight::toonity_core::restrain::{check_limit, clamp};
 use favatar_catchlight::toonity_core::{
@@ -194,7 +195,44 @@ fn mode(name: &str) -> PyResult<Mode> {
     })
 }
 
-pub fn edit(model: &Model, doc: &mut Doc, op: &str, args: &Value) -> PyResult<Value> {
+fn art_points(model: &Model, base: &Puppet, node: &str) -> Vec<[f32; 2]> {
+    let Some(id) = NodeId::new(node).ok() else {
+        return Vec::new();
+    };
+    let Ok(seen) = EvaluatedGeometry::new(model, base) else {
+        return Vec::new();
+    };
+    let mut out = Vec::new();
+    let mut stack = vec![id];
+    while let Some(at) = stack.pop() {
+        if let Ok(mesh) = seen.mesh(&at) {
+            out.extend(mesh.vertices().map(|v| [v.world.x, v.world.y]));
+        }
+        if let Some(n) = model.node(&at) {
+            stack.extend(n.children().iter().cloned());
+        }
+    }
+    out
+}
+
+fn art_box(model: &Model, base: &Puppet, node: &str) -> Option<([f32; 2], [f32; 2])> {
+    let pts = art_points(model, base, node);
+    let lo = pts
+        .iter()
+        .fold([f32::MAX; 2], |a, p| [a[0].min(p[0]), a[1].min(p[1])]);
+    let hi = pts
+        .iter()
+        .fold([f32::MIN; 2], |a, p| [a[0].max(p[0]), a[1].max(p[1])]);
+    (lo[0] < hi[0] && lo[1] < hi[1]).then_some((lo, hi))
+}
+
+pub fn edit(
+    model: &Model,
+    base: &Puppet,
+    doc: &mut Doc,
+    op: &str,
+    args: &Value,
+) -> PyResult<Value> {
     match op {
         "bone_add" => {
             let bone = text(args, "bone")?;
@@ -434,10 +472,23 @@ pub fn edit(model: &Model, doc: &mut Doc, op: &str, args: &Value) -> PyResult<Va
                 .rig
                 .index(node)
                 .ok_or_else(|| refused("no_node", format!("the rig has no {node}")))?;
+            let pivot = doc.rig.nodes[i].pivot;
             let tip = if args.get("clear").and_then(Value::as_bool) == Some(true) {
                 None
+            } else if let Some(at) = point(args, "at")? {
+                Some(at)
             } else {
-                Some(point(args, "at")?.ok_or_else(|| refused("missing", "give at: [x, y]"))?)
+                let far = art_points(model, base, node).into_iter().max_by(|a, b| {
+                    let da = (a[0] - pivot[0]).hypot(a[1] - pivot[1]);
+                    let db = (b[0] - pivot[0]).hypot(b[1] - pivot[1]);
+                    da.total_cmp(&db)
+                });
+                Some(far.ok_or_else(|| {
+                    refused(
+                        "missing",
+                        format!("{node} has no art to find a tip on; give at"),
+                    )
+                })?)
             };
             doc.rig.nodes[i].tip = tip;
             Ok(json!({"node": node, "tip": tip}))
@@ -455,7 +506,15 @@ pub fn edit(model: &Model, doc: &mut Doc, op: &str, args: &Value) -> PyResult<Va
                 .colliders
                 .iter()
                 .find(|c| c.node == node)
-                .map(|c| c.shape);
+                .map(|c| c.shape)
+                .or_else(|| {
+                    art_box(model, base, node).map(|(lo, hi)| Shape {
+                        center: [(lo[0] + hi[0]) / 2.0, (lo[1] + hi[1]) / 2.0],
+                        rx: (hi[0] - lo[0]) / 2.0 * 0.9,
+                        ry: (hi[1] - lo[1]) / 2.0 * 0.9,
+                        angle: 0.0,
+                    })
+                });
             let shape = Shape {
                 center: match point(args, "center")? {
                     Some(c) => c,
