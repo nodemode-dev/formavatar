@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use catchlight_core::model::ModelNodeKind;
 use catchlight_core::{Model, NodeId, NodeIdx, Puppet, ScratchTransform, Transform};
 use glam::{Mat4, Vec2, Vec3, Vec4};
-use toonity_core::{Affine, NodeTransform, Output, Skin};
+use toonity_core::{Affine, Field, NodeTransform, Output, Skin};
 
 const SHEAR_EPS: f32 = 1e-4;
 
@@ -187,6 +187,7 @@ fn skin_offsets(
     actual: &HashMap<NodeIdx, Mat4>,
     puppet: &Puppet,
     skin: &Skin,
+    field: Option<&Field>,
 ) -> Option<(NodeIdx, Vec<Vec2>, String)> {
     let id = NodeId::new(&skin.node).ok()?;
     let idx = puppet.node_idx(&id)?;
@@ -205,7 +206,8 @@ fn skin_offsets(
         .enumerate()
         .map(|(i, v)| {
             let w = rest.transform_point3(Vec3::new(v[0], v[1], 0.0));
-            let moved = skin.deform(i, [w.x, w.y]);
+            let at = field.map_or([w.x, w.y], |f| f.snap([w.x, w.y]));
+            let moved = skin.deform(i, at);
             let local = back.transform_point3(Vec3::new(moved[0], moved[1], w.z));
             Vec2::new(local.x - v[0], local.y - v[1])
         })
@@ -269,7 +271,10 @@ pub fn apply(model: &Model, puppet: &mut Puppet, out: &Output) -> Applied {
     let mut skinned: Vec<(NodeIdx, Vec<Vec2>, String)> = out
         .skins
         .iter()
-        .filter_map(|s| skin_offsets(model, &base, &actual, puppet, s))
+        .filter_map(|s| {
+            let field = out.fields.iter().find(|f| f.node == s.node);
+            skin_offsets(model, &base, &actual, puppet, s, field)
+        })
         .collect();
     for (_, offsets, node) in &mut skinned {
         if let Some(o) = out.offsets.iter().find(|o| &o.node == node) {
