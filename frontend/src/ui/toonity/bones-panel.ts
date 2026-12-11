@@ -2,7 +2,7 @@ import { onCharacterView } from '../character-view';
 import { el, q, setAttr, setDisabled, setText } from '../dom';
 import { noticeError } from '../notice';
 import { runCommand } from '../run';
-import { bindings, bones, isBone, listen, nodes, refresh, select } from './store';
+import { bindings, bones, current, isBone, listen, nodes, refresh, select } from './store';
 import type { Bone, ToonityState } from './store';
 import { sharedTools } from './tools';
 import type { Tool } from './tools';
@@ -21,6 +21,18 @@ const VIEW = `<div class="tn-puppet tn-bones">
 <button class="ui-btn ui-btn-ghost" type="button" data-act="region" title="Give the selected bone an elliptic region, or take it away">Add Region</button>
 <button class="ui-btn ui-btn-ghost" type="button" data-act="bone-remove" title="Remove the selected bone, its keys and the bindings that name it">Remove Bone</button>
 </div>
+<section class="tn-restrain" aria-label="Restraints of the selected joint">
+<div class="tn-row">
+<label class="tn-field">Min <input class="tn-limit" data-end="min" type="number" step="1" aria-label="Lowest angle from rest, in degrees"></label>
+<label class="tn-field">Max <input class="tn-limit" data-end="max" type="number" step="1" aria-label="Highest angle from rest, in degrees"></label>
+<button class="ui-btn ui-btn-ghost" type="button" data-act="limit" title="Limit how far the selected node or bone turns from rest">Limit</button>
+<button class="ui-btn ui-btn-ghost" type="button" data-act="unlimit" title="Take the selected joint's limit away">No Limit</button>
+</div>
+<div class="tn-row">
+<button class="ui-btn ui-btn-ghost" type="button" data-act="tip" title="Mark the picked part's limb tip at the art's farthest point from its pivot, so colliders stop it">Set Tip</button>
+<button class="ui-btn ui-btn-ghost" type="button" data-act="collider" title="Hang a collider fitted to the picked part's art, such as the head or torso">Add Collider</button>
+</div>
+</section>
 <section class="tn-bind" aria-label="Binding of the part picked in the Puppet panel">
 <p class="tn-bound">Pick a part in the Puppet panel, tick bones here, then bind.</p>
 <div class="tn-row">
@@ -107,6 +119,22 @@ onCharacterView(({ dock }) => {
     const want = sel ? String(Math.round((sel.strength ?? 0) * 10) / 10) : '';
     if (strength.value !== want && document.activeElement !== strength) strength.value = want;
     setText(regionBtn, sel?.region ? 'Clear Region' : 'Add Region');
+    const joint = chosenBone ? all.find((x) => x.bone === chosenBone) : nodes().find((n) => n.node === chosen);
+    const deg = (r: number | undefined): string => (r === undefined ? '' : String(Math.round((r * 180) / Math.PI)));
+    for (const input of root.querySelectorAll<HTMLInputElement>('.tn-limit')) {
+      const want = deg(joint?.limit?.[input.dataset.end === 'min' ? 0 : 1]);
+      if (input.value !== want && document.activeElement !== input) input.value = want;
+      setDisabled(input, !joint);
+    }
+    setDisabled(q<HTMLButtonElement>(root, '[data-act="limit"]'), !joint);
+    setDisabled(q<HTMLButtonElement>(root, '[data-act="unlimit"]'), !joint?.limit);
+    const tipBtn = q<HTMLButtonElement>(root, '[data-act="tip"]');
+    const colliderBtn = q<HTMLButtonElement>(root, '[data-act="collider"]');
+    const picked = target ? nodes().find((n) => n.node === target) : undefined;
+    setDisabled(tipBtn, !picked);
+    setText(tipBtn, picked?.tip ? 'Clear Tip' : 'Set Tip');
+    setDisabled(colliderBtn, !picked);
+    setText(colliderBtn, picked && (_s.doc?.rig?.colliders ?? []).some((c) => c.node === picked.node) ? 'Remove Collider' : 'Add Collider');
     const b = target ? bindings().find((x) => x.node === target) : undefined;
     setText(bound, target ? (b ? `${target}: ${b.mode} to ${b.bones.join(', ')}` : `${target}: not bound. Tick bones, then bind.`) : 'Pick a part in the Puppet panel, tick bones here, then bind.');
     for (const btn of root.querySelectorAll<HTMLButtonElement>('[data-bind]')) {
@@ -134,6 +162,21 @@ onCharacterView(({ dock }) => {
     if (act === 'region' && chosenBone) {
       const has = bones().find((x) => x.bone === chosenBone)?.region;
       void runCommand('toonity.region_set', has ? { bone: chosenBone, clear: true } : { bone: chosenBone });
+    }
+    const joint = chosenBone ?? (target && current().doc ? target : null);
+    if (act === 'limit' && joint) {
+      const [lo, hi] = [...root.querySelectorAll<HTMLInputElement>('.tn-limit')].map((i) => Number(i.value));
+      if (!Number.isFinite(lo) || !Number.isFinite(hi) || lo > hi) { noticeError(new Error('Give a lowest angle no higher than the highest.')); return; }
+      void runCommand('toonity.limit_set', { node: joint, min: lo, max: hi });
+    }
+    if (act === 'unlimit' && joint) void runCommand('toonity.limit_set', { node: joint, clear: true });
+    if (act === 'tip' && target) {
+      const has = nodes().find((n) => n.node === target)?.tip;
+      void runCommand('toonity.tip_set', has ? { node: target, clear: true } : { node: target });
+    }
+    if (act === 'collider' && target) {
+      const has = (current().doc?.rig?.colliders ?? []).some((c) => c.node === target);
+      void runCommand(has ? 'toonity.collider_remove' : 'toonity.collider_set', { node: target });
     }
     const mode = t.closest<HTMLElement>('[data-bind]')?.dataset.bind;
     if (!mode) return;

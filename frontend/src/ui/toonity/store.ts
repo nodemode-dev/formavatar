@@ -10,7 +10,11 @@ export interface RigNode {
   pivot?: [number, number];
   drawings?: string[];
   drawing?: string;
+  limit?: [number, number];
+  tip?: [number, number];
 }
+
+export interface Collider { node: string; center: [number, number]; rx: number; ry: number; angle?: number }
 
 export interface FrameKey { frame: number; value: number }
 export interface Lane { node: string; channel: string; keys: FrameKey[] }
@@ -27,11 +31,12 @@ export interface Bone {
   pin?: boolean;
   strength?: number;
   region?: Region;
+  limit?: [number, number];
 }
 export interface Binding { node: string; mode: string; bones: string[]; points?: number[]; at?: number; smooth?: boolean }
 
 export interface Doc {
-  rig?: { nodes?: RigNode[] };
+  rig?: { nodes?: RigNode[]; colliders?: Collider[] };
   timeline?: { fps?: number; length?: number; lanes?: Lane[]; exposures?: Exposure[] };
   skeleton?: { bones?: Bone[] };
   bindings?: Binding[];
