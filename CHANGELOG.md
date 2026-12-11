@@ -2,6 +2,24 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.23.0
+
+Toonity's IK and springs: pose a limb by where its end goes, keep feet planted while the body moves, and let hair swing after the head.
+
+For the person using it:
+
+- IK chains: two bones bend exactly toward a target, longer chains reach by FABRIK, one bone points at its target. The IK tool (I) drags a chain's end ring to key its target; Flip Bend chooses the knee's side; joint limits still hold.
+- Planted feet: key a foot's target in one place while it stands and it does not slide; a foot bone can be kept level while the knee bends.
+- Nail (N): hold a chain's end where it is until freed. A keyable IK weight blends between keyed and IK posing.
+- Springs: a bone swings after whatever it hangs from, with stiffness and damping, the same whether played or scrubbed.
+- An IK and Springs panel, and Posed Bones (`toonity.pose_get`) to read where every bone and IK end is.
+
+For developers:
+
+- `toonity-core` gains `ik.rs`: chains, targets on the lane `ik:name` (opacity is the IK weight), nails, level-keeping bones and springs simulated over the 48 frames before the one shown. Bones are posed from keys, then springs, then IK, then colliders. Documents with IK or springs are format 6.
+- 9 new commands.
+- Not yet: independent angle, squash and stretch, control bones, two-point stretch, gates, follow path, animated parenting, the hold tool.
+
 ## 0.22.0
 
 Toonity's painted weights: paint how much each bone moves each point of a part, then smooth, mirror and normalize.
