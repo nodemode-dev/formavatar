@@ -261,6 +261,18 @@ def toonity_frame_set(_doc, frame: float) -> dict:
 
 
 @command(
+    "toonity.camera_view",
+    "Look Through the Camera",
+    "Show the Stage and renders through the keyed scene camera, with multiplane parallax, or show the rig as posed so bones and handles line up for editing. Off by default.",
+    params=(Param("on", "boolean", "True looks through the camera.", True),),
+    own_state=True,
+    idempotent=True,
+)
+def toonity_camera_view(_doc, on: bool) -> dict:
+    return service.camera_view(on)
+
+
+@command(
     "toonity.timeline_set",
     "Timeline Rate and Length",
     "Set the Toonity timeline's frame rate (1 to 240) and length in frames. One undo step.",
