@@ -32,13 +32,17 @@ def build(doc: dict) -> dict:
             edge(bone, b["node"], "binds")
     for ik in doc.get("iks", []):
         id_ = "ik:" + ik["name"]
-        node(id_, "ik", ik["name"], "constraint", nailed=bool(ik.get("nailed")))
+        node(id_, "ik", ik["name"], "constraint", nailed=bool(ik.get("nailed")), stretch=bool(ik.get("stretch")))
         for bone in ik.get("bones", []):
             edge(id_, bone, "ik")
     for s in doc.get("springs", []):
         id_ = "spring:" + s["bone"]
         node(id_, "spring", "spring " + s["bone"], "constraint")
         edge(id_, s["bone"], "spring")
+    for bone in doc.get("levels", []):
+        id_ = "level:" + bone
+        node(id_, "level", "independent " + bone, "constraint")
+        edge(id_, bone, "level")
     for a in doc.get("actions", []):
         if "@" in a["name"]:
             continue
