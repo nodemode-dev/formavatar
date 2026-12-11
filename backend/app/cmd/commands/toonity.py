@@ -970,11 +970,12 @@ IK_NAME = Param("name", "string", "The IK chain's name.", True, 128)
         Param("bend", "number", "Optional: 1 or -1, which way a two-bone chain bends.", False),
         Param("target", "array", "Optional: the rest target, " + POINT + ".", False),
         Param("keep", "string", "Optional: a bone hanging from the chain's last bone that keeps its rest angle, so a foot stays flat or a hand level.", False, 128),
+        Param("stretch", "boolean", "Optional: let the chain stretch to reach a target beyond its length.", False),
     ),
     own_state=True,
 )
-def toonity_ik_add(_doc, name: str, bones: list, bend=None, target=None, keep=None) -> dict:
-    return service.edit("ik_add", name=name, bones=bones, bend=bend, target=target, keep=keep)
+def toonity_ik_add(_doc, name: str, bones: list, bend=None, target=None, keep=None, stretch=None) -> dict:
+    return service.edit("ik_add", name=name, bones=bones, bend=bend, target=target, keep=keep, stretch=stretch)
 
 
 @command(
@@ -998,11 +999,22 @@ def toonity_ik_remove(_doc, name: str) -> dict:
     "toonity.ik_set",
     "IK Chain Settings",
     "Change which way a chain bends, or nail or free it. One undo step.",
-    params=(IK_NAME, Param("bend", "number", "Optional: 1 or -1.", False), Param("nailed", "boolean", "Optional: hold the end on the rest target whatever is keyed.", False)),
+    params=(IK_NAME, Param("bend", "number", "Optional: 1 or -1.", False), Param("nailed", "boolean", "Optional: hold the end on the rest target whatever is keyed.", False), Param("stretch", "boolean", "Optional: let the chain stretch to reach.", False)),
     own_state=True,
 )
-def toonity_ik_set(_doc, name: str, bend=None, nailed=None) -> dict:
-    return service.edit("ik_set", name=name, bend=bend, nailed=nailed)
+def toonity_ik_set(_doc, name: str, bend=None, nailed=None, stretch=None) -> dict:
+    return service.edit("ik_set", name=name, bend=bend, nailed=nailed, stretch=stretch)
+
+
+@command(
+    "toonity.level_set",
+    "Independent Angle",
+    "Make a bone keep its rest angle whatever it hangs from (its own keys still turn it), as a head that stays upright while the body leans; or let it follow again. One undo step.",
+    params=(BONE, Param("on", "boolean", "Optional: false lets it follow its parent again.", False)),
+    own_state=True,
+)
+def toonity_level_set(_doc, bone: str, on=None) -> dict:
+    return service.edit("level_set", bone=bone, on=on)
 
 
 @command(
