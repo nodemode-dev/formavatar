@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The Stage shows the engine's Toonity pose · 0.16.0 (src/ui/stage.ts)
+
+The engine publishes a `toonity` event with the rig, pose and time whenever an apply, clear or mark changes them. The Stage lays the same pose on its player with `toonityApply`, or lets go with `toonityClear` when the event carries none, and on every load it reads `toonity.state` after the params and controls, so a reloaded Stage (an undo, a switch of tab) shows the pose too. Solving happens in the page with the same solver the engine runs, so nothing but the rig and pose cross the socket. A pose the player cannot read puts a sentence in the Stage's note rather than throwing. Only the drawing changes: no element is added, moved or rebuilt.
+
 ## The window plays characters with @formavatar/player · 0.16.0 (package.json, vite.config.ts, src/io/runtime.ts, src/io/thumbnails.ts, src/ui/stage.ts, src/ui/voice-panel.ts)
 
 `@catchlight/player` gives way to `@formavatar/player`, linked from `native/player-wasm/npm` with a `file:` dependency, so npm installs it from the repository with no registry and the lock records it as a link. It is catchlight's player with the same API, so the four files that import it change only the package name; what it adds is Toonity on `Player`. The `formavatar-embed-player` step copies it beside the build for web page export as before, from the new folder. The module's files are named `player.js` and `player_bg.wasm`.

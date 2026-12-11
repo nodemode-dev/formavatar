@@ -21,6 +21,7 @@ const VIEW = `<div class="ui-stage" aria-label="Stage"><div class="ui-stage-canv
 <p class="ui-stage-note" role="status" hidden></p></div>`;
 
 interface ParamRow { id: string; default: number; value: number }
+interface ToonityState { rig?: object | null; pose?: object | null; time?: number | null }
 interface Camera { center: [number, number]; height: number }
 interface Wire { points: [number, number][]; triangles: [number, number, number][] }
 export interface Draft { vertices: [number, number][]; triangles: [number, number, number][]; edges: [number, number][] }
@@ -142,6 +143,17 @@ export class Stage {
     new ResizeObserver(() => this.fit(this.player)).observe(this.root);
     window.addEventListener(STAGE_ZOOM_TO, (e) => { const z = Number((e as CustomEvent<number>).detail); if (Number.isFinite(z) && z > 0) this.zoomAt(z); });
     live.on('character', (msg) => this.receive(msg));
+    live.on('toonity', (msg) => { if (this.player) this.toonity(this.player, msg as ToonityState); });
+  }
+
+  private toonity(player: Player, state: ToonityState): void {
+    if (!player.toonity) return;
+    try {
+      if (state.rig && state.pose) player.toonityApply(state.rig, state.pose, state.time ?? 0);
+      else player.toonityClear();
+    } catch (err) {
+      this.say(`The Stage could not show the Toonity pose: ${err instanceof Error ? err.message : String(err)}`);
+    }
   }
 
   /** Zoom to `next` keeping the point under (x, y) (client pixels) where it is, as FormVis's zoomTo does; with no point,
@@ -755,6 +767,8 @@ export class Stage {
       const reply = (await api.run('character.params')) as { result?: { params?: ParamRow[] } };
       for (const p of reply.result?.params ?? []) if (p.value !== p.default) player.setParam(p.id, p.value);
       await this.holdControls(player);
+      const posed = (await api.run('toonity.state')) as { result?: ToonityState };
+      if (posed.result?.rig) this.toonity(player, posed.result);
       this.fit(player);
       this.live(player);
       requestAnimationFrame(() => {
