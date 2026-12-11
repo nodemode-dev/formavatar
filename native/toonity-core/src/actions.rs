@@ -7,6 +7,7 @@ use crate::rig::{check_key, finite};
 use crate::timeline::Lane;
 use crate::{Doc, Refused, Timeline, Xf};
 
+pub const CAMERA: &str = "camera";
 pub const MAX_ACTIONS: usize = 1024;
 pub const MAX_DRIVERS: usize = 1024;
 pub const MAX_INSERTS: usize = 8192;
@@ -179,6 +180,11 @@ impl Sampled {
     #[must_use]
     pub fn xf(&self, id: &str) -> Xf {
         self.xfs.get(id).copied().unwrap_or_default()
+    }
+
+    #[must_use]
+    pub fn camera(&self) -> Option<Xf> {
+        self.xfs.get(CAMERA).copied()
     }
 
     #[must_use]
