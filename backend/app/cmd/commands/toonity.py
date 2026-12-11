@@ -731,3 +731,118 @@ def toonity_intelligent_bone_remove(_doc, bone: str, action: str | None = None) 
 )
 def toonity_control_make(_doc, kind: str, name: str, layer: str, at: list) -> dict:
     return service.edit("control_make", kind=kind, name=name, layer=layer, at=at)
+
+
+GROUP = Param("group", "string", "The Vitruvian Bones group's name.", True, 128)
+SET = Param("set", "string", "The set's name.", True, 128)
+
+
+@command(
+    "toonity.vitruvian_make",
+    "Make Vitruvian Bones",
+    "Make a Vitruvian Bones group: alternative sets of bones, bindings and drawings, such as front, three-quarter and side, one live at a time. Give bones and bindings a set with set: group/set when making them; parts outside every set are untouched when the set changes. One undo step.",
+    params=(GROUP, Param("sets", "array", "The sets' names, the first live by default.", True)),
+    own_state=True,
+)
+def toonity_vitruvian_make(_doc, group: str, sets: list) -> dict:
+    return service.edit("vitruvian_make", group=group, sets=sets)
+
+
+@command(
+    "toonity.vitruvian_add",
+    "Add a Vitruvian Bones Set",
+    "Add a set to a Vitruvian Bones group. One undo step.",
+    params=(GROUP, SET),
+    own_state=True,
+)
+def toonity_vitruvian_add(_doc, group: str, set: str) -> dict:
+    return service.edit("vitruvian_add", group=group, set=set)
+
+
+@command(
+    "toonity.vitruvian_show",
+    "Set's Drawing",
+    "Choose which drawing a switch shows while a set is live, such as the back of the head and the back of the body in a back set, so the whole character turns together. One undo step.",
+    params=(GROUP, SET, RIG_NODE, Param("shown", "string", "The switch's drawing to show.", True, 128)),
+    own_state=True,
+)
+def toonity_vitruvian_show(_doc, group: str, set: str, node: str, shown: str) -> dict:
+    return service.edit("vitruvian_show", group=group, set=set, node=node, shown=shown)
+
+
+@command(
+    "toonity.vitruvian_remove",
+    "Remove Vitruvian Bones",
+    "Remove a Vitruvian Bones group: its bones and bindings stay, belonging to no set; bindings that only applied in one of its sets go. One undo step.",
+    params=(GROUP,),
+    own_state=True,
+)
+def toonity_vitruvian_remove(_doc, group: str) -> dict:
+    return service.edit("vitruvian_remove", group=group)
+
+
+@command(
+    "toonity.key_vitruvian",
+    "Key a Vitruvian Bones Set",
+    "Key which set of a Vitruvian Bones group is live from the frame on (held until the next key). Inside an action it can be driven by an Intelligent Bone. One undo step.",
+    params=(GROUP, SET, FRAME),
+    own_state=True,
+)
+def toonity_key_vitruvian(_doc, group: str, set: str, frame: int | None = None) -> dict:
+    return service.edit("key_vitruvian", group=group, set=set, frame=frame)
+
+
+@command(
+    "toonity.switch_make",
+    "Make a Switch",
+    "Make a puppet node a switch between drawings (the node itself and its alternates, such as mouths or hands), adding it to the puppet if needed. The alternates are hung under it so they move with it. One undo step each.",
+    params=(RIG_NODE, Param("drawings", "array", "The character node ids it swaps between, the first shown at rest.", True)),
+    own_state=True,
+)
+def toonity_switch_make(_doc, node: str, drawings: list) -> dict:
+    have = any(n.get("node") == node for n in service.doc().get("rig", {}).get("nodes", []))
+    made = service.edit("node_set" if have else "node_add", node=node, kind="switch", drawings=drawings)
+    for d in drawings:
+        if d != node and any(n.get("node") == d for n in service.doc().get("rig", {}).get("nodes", [])):
+            service.edit("node_parent", node=d, parent=node)
+    return made
+
+
+@command(
+    "toonity.switch_set",
+    "Switch's Rest Drawing",
+    "Choose the drawing a switch shows at rest. One undo step.",
+    params=(RIG_NODE, Param("shown", "string", "The drawing.", True, 128)),
+    own_state=True,
+)
+def toonity_switch_set(_doc, node: str, shown: str) -> dict:
+    return service.edit("exposure_set", node=node, drawing=shown)
+
+
+@command(
+    "toonity.key_switch",
+    "Key a Switch",
+    "Key which drawing a switch shows from the frame on. One undo step.",
+    params=(RIG_NODE, Param("shown", "string", "The drawing.", True, 128), FRAME),
+    own_state=True,
+)
+def toonity_key_switch(_doc, node: str, shown: str, frame: int | None = None) -> dict:
+    return service.edit("key_exposure", node=node, drawing=shown, frame=frame)
+
+
+@command(
+    "toonity.switch_bake_voice",
+    "Bake a Voice into a Switch",
+    "Key a mouth switch from a voice take: the open drawing while the voice is louder than the threshold, the closed one otherwise, starting at a frame. Replaces the switch's keys over that span, as one undo step.",
+    params=(
+        RIG_NODE,
+        Param("take", "string", "The voice take's id, as voice.takes lists them.", True, 128),
+        Param("open", "string", "The drawing for an open mouth.", True, 128),
+        Param("closed", "string", "The drawing for a closed mouth.", True, 128),
+        Param("threshold", "number", "Optional: the level that opens the mouth, 0.08 by default.", False),
+        FRAME,
+    ),
+    own_state=True,
+)
+def toonity_switch_bake_voice(_doc, node: str, take: str, threshold: float | None = None, frame: int | None = None, **drawings) -> dict:
+    return service.switch_bake_voice(node, take, drawings["open"], drawings["closed"], 0.08 if threshold is None else threshold, frame or 0)
