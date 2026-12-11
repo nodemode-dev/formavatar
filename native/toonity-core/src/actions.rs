@@ -231,9 +231,12 @@ impl Sampled {
             }
         }
         for x in &action.timeline.exposures {
-            if let Some(d) = x.at(t) {
-                self.exposures.insert(x.node.clone(), d.to_string());
+            let Some(d) = x.at(t) else { continue };
+            let at_rest = x.keys.first().map(|k| k.drawing.as_str());
+            if relative && Some(d) == at_rest {
+                continue;
             }
+            self.exposures.insert(x.node.clone(), d.to_string());
         }
         for l in &action.offsets {
             if let Some(o) = l.sample(t) {
