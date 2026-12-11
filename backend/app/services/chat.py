@@ -3,6 +3,7 @@ import json
 import subprocess
 import threading
 import time
+from pathlib import Path
 
 from app.core import guard
 from app.services import agent_lookup, agent_programs, terminal
@@ -30,6 +31,7 @@ class Conversation:
         self.streamed: set[str] = set()
         self.message_id = ""
         self.stderr_tail: list[str] = []
+        self.files: list[Path] = []
 
     def running(self) -> bool:
         return self.proc is not None and self.proc.poll() is None
@@ -233,6 +235,27 @@ def _drop_token() -> None:
     if CHAT.token:
         guard.revoke_run_token(CHAT.token)
         CHAT.token = ""
+    agent_programs.forget(CHAT.files)
+    CHAT.files = []
+
+
+def _args(path: str, mcp_file: str, note: str | None) -> list[str]:
+    args = [path, "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
+            "--permission-prompt-tool", "stdio", "--permission-mode", MODES[CHAT.mode], "--mcp-config", mcp_file, "--strict-mcp-config",
+            "--allowedTools", f"mcp__{agent_programs.SERVER}", *(["--append-system-prompt-file", note] if note else ["--append-system-prompt", NOTE])]
+    return args + (["--resume", CHAT.session] if CHAT.session else [])
+
+
+def _words(path: str, url: str, folder: str) -> list[str]:
+    mcp_file = agent_programs.config_file(url, CHAT.files)
+    try:
+        return agent_programs.start_words(_args(path, mcp_file, None))
+    except agent_lookup.CommandLineRefused:
+        if not agent_lookup.windows():
+            raise
+    CHAT.files.append(agent_programs.private_file(agent_programs.files_folder(), ".txt", NOTE))
+    mcp_file, note = agent_programs.reachable(Path(folder), CHAT.files, mcp_file, str(CHAT.files[-1]))
+    return agent_programs.start_words(_args(path, mcp_file, note))
 
 
 def start(mode: str = "ask", fresh: bool = False, port: int | None = None) -> dict:
@@ -252,12 +275,7 @@ def start(mode: str = "ask", fresh: bool = False, port: int | None = None) -> di
         publish({"type": "reset"}, keep=False)
     CHAT.mode = mode
     url = agent_programs.mcp_url(port or terminal.note_port(None))
-    config_json = json.dumps({"mcpServers": {agent_programs.SERVER: {"type": "http", "url": url, "headers": {agent_programs.HEADER: "${" + agent_programs.TOKEN_VAR + "}"}}}})
-    args = [found.path, "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
-            "--permission-prompt-tool", "stdio", "--permission-mode", MODES[mode], "--mcp-config", config_json, "--strict-mcp-config",
-            "--allowedTools", f"mcp__{agent_programs.SERVER}", "--append-system-prompt", NOTE]
-    if CHAT.session:
-        args += ["--resume", CHAT.session]
+    _drop_token()
     CHAT.gen += 1
     gen = CHAT.gen
     CHAT.stderr_tail.clear()
@@ -265,8 +283,9 @@ def start(mode: str = "ask", fresh: bool = False, port: int | None = None) -> di
     set_state("starting")
     CHAT.token = guard.issue_run_token(agent_programs.SCOPE, "chat")
     env = agent_lookup.child_env(found.path, base=terminal.base_env(), extra={agent_programs.TOKEN_VAR: CHAT.token, agent_programs.MCP_URL_VAR: url}, shell_timeout=agent_programs.SHELL_WAIT)
+    folder = terminal.workdir()
     try:
-        proc = subprocess.Popen(agent_programs.start_words(args), cwd=terminal.workdir(), env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1)
+        proc = subprocess.Popen(_words(found.path, url, folder), cwd=folder, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1)
     except (OSError, LookupError) as exc:
         _drop_token()
         set_state("exited")

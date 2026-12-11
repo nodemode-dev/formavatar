@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## The launcher's arms start through finder 1.2.0, with the MCP entry in a private file · 0.16.0 (agent_launch.py, agents.py, grok, grok.bat)
+
+`./formavatar claude` passed the stdio MCP entry as inline JSON after `--mcp-config`; it now writes it to a private temporary file (`mkstemp`, 0600) and passes the path, and the file is removed when the program ends. On Windows the words go through the shared finder's `start_argv` (1.2.0) instead of the engine's old `batch_words`: an npm shim starts as its script, another batch file only with words cmd.exe passes unchanged. When those words are refused, Claude Code gets its note from a second private file (`--append-system-prompt-file`) and Codex its `-c` values as TOML literal strings; when even that is refused (a first message with `&`, `%` or a quote, say), the arm says to start without the message and type it into the program. `grok` is a fifth arm, the twin of `antigravity`, writing the stdio entry into the caller's `.mcp.json`; `grok.bat` joins the word carriers `agents check` reads. Checked on Linux with a stand-in `claude`: the file was 0600, held the entry, and was gone afterwards; the message `hi & 100%` arrived whole.
+
 ## A one-time code opens the window; tests in the check workflow · after 0.15.0 (boot_all, serve, their .bat twins, ../.github/workflows/ci.yml)
 
 The engine no longer writes its window key anywhere, so `boot_all` and `serve` make a one-time code (24 random bytes; a GUID pair or `secrets` in the batch twins), give it to the engine only as `FORMAVATAR_WINDOW_CLAIM`, and print the window's address with `#claim=` and the code. The first window opened there takes the key; a second gets nothing. `boot_all.bat` clears the code before starting the window's server. The backend job installs `backend/requirements-dev.txt` and runs `backend/tests` with the failing keyring backend.
