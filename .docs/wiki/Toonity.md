@@ -2,6 +2,15 @@
 
 Toonity is FormAvatar's fifth workspace: cut-out puppet rigging and animation. A layered character is rigged as a puppet (hierarchy, pivots, bones, Intelligent Bones, Vitruvian Bones, Liquid Shapes, IK, deformers and controllers), animated in scenes with a camera, and saved as a Toonity project (`.ftoon`). It arrives over several versions; this page says what each one adds.
 
+## 0.24.0 · pose controllers and curve deformers
+
+Drive many poses from one handle, and bend parts along curves.
+
+- **Pose controllers** (Controllers panel): New Grid makes a 3 by 3 controller, for a head turn; New Slider one with poses at -1, 0 and 1; `toonity.controller_add` with `kind: points` scatters poses anywhere. Each pose is a relative action you can edit like any other. To set a pose up, drag the pad's handle to it, key the part or bone into that pose, select it and Save Pose Here. Dragging the handle keys where it sits at the current frame; in between poses, the nearest ones mix smoothly. Bake turns the controller into ordinary keys, frame for frame, and removes it.
+- **Curve deformers** (`toonity.deformer_add`, D): lay a part along a smooth curve through 2 to 16 points, such as a tail or a scarf. With the Deformer tool, drag a point: in Rig mode it moves the curve's rest place, in Animate mode it keys it, and the part bends with the curve. Works on drawn parts and Liquid Shapes.
+
+Not in 0.24.0 from the plan: envelope deformers, Bezier handles on curves, a Setup sub-mode beyond Save Pose Here, and separate Controllers lanes. The constraints moved here from 0.23.0 (independent angle, squash and stretch, control bones, two-point stretch, gates, follow path, animated parenting, holds) are still to come. Documents with controllers or deformers are format 7, which 0.23.0 declines.
+
 ## 0.23.0 · IK and springs
 
 Pose a limb by where its end should be, keep feet planted, and let hair swing on its own.
@@ -139,7 +148,9 @@ Try it on Lan: open her from Home, press Alt+5, and ask an agent to run `toonity
 | `toonity.shape_add`, `shape_prim_add`, `shape_prim_set`, `shape_prim_remove`, `shape_style_set`, `key_shape` | Liquid Shapes layers, their shapes and fill, and shape keys |
 | `toonity.weights_auto`, `weights_get`, `weights_set`, `weights_brush`, `weights_normalize`, `weights_mirror` | Painted weights: start, read, set, brush, normalize and mirror |
 | `toonity.ik_add`, `ik_remove`, `ik_set`, `ik_target_set`, `ik_weight_set`, `nail`, `unnail` | IK chains, their targets, weight and nails |
-| `toonity.spring_set`, `pose_get` | Springs on bones; where every bone and IK end is at a frame |
+| `toonity.spring_set`, `pose_get` | Springs on bones; where every bone, IK end and curve point is at a frame |
+| `toonity.controller_add`, `controller_remove`, `controller_set`, `controller_pose_save`, `controller_bake` | Pose controllers |
+| `toonity.deformer_add`, `deformer_remove`, `deformer_point_set` | Curve deformers |
 
 Points are `[x, y]` in world units, Y up, as on the Stage. Angles in commands are degrees.
 
