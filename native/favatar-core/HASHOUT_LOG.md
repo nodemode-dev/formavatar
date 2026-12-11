@@ -2,6 +2,10 @@
 
 Why the native character module is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## Stretch and independent angle edits · 0.25.0 (src/toonity_ik.rs)
+
+`ik_add` and `ik_set` take `stretch`; `level_set` adds or removes a bone from the independent list and checks the document, so a name that is not a bone is refused.
+
 ## Controller and deformer edits · 0.24.0 (src/toonity_controls.rs, src/toonity_ik.rs, src/toonity_actions.rs)
 
 `controller_add` makes one empty relative action per pose, named from the controller and the pose's place (`look@m1_1` for -1, 1). `controller_pose_save` copies how the listed parts and bones are keyed at a frame into a pose, channel by channel where they differ from rest, with switch drawings; posing then saving is the Setup step. `controller_bake` samples each frame in the span through the same path the solver uses, keys the parts the poses touch, then removes the controller, its pose actions and its handle lane. Curve points follow the IK pattern: rest places in Rig mode, offsets from rest keyed in Animate mode. `pose_get` also reports each curve's points where they are at the frame, so the window can draw handles without sampling lanes itself.
