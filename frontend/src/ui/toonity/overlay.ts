@@ -9,7 +9,7 @@ const VIEW = `<div class="tn-overlay" aria-hidden="true" data-mode="animate" hid
 
 const SVG = 'http://www.w3.org/2000/svg';
 
-export type ToonityTool = 'transform' | 'pivot' | 'bone' | 'sketch' | 'bind' | 'strength' | 'intelligent' | 'shape' | 'weight';
+export type ToonityTool = 'transform' | 'pivot' | 'bone' | 'sketch' | 'bind' | 'strength' | 'intelligent' | 'shape' | 'weight' | 'ik';
 
 export interface BoneMark {
   bone: string;
@@ -119,6 +119,35 @@ export class ToonityOverlay {
       if (!keep.has(node)) {
         e.remove();
         this.colliders.delete(node);
+      }
+    }
+  }
+
+  private ikEnds = new Map<string, SVGCircleElement>();
+
+  drawIkEnds(ends: Array<{ name: string; at: [number, number]; nailed: boolean }>): void {
+    const keep = new Set<string>();
+    for (const e of ends) {
+      keep.add(e.name);
+      let c = this.ikEnds.get(e.name);
+      if (!c) {
+        c = document.createElementNS(SVG, 'circle');
+        c.setAttribute('class', 'tn-ik-end');
+        c.setAttribute('r', '7');
+        this.handles.before(c);
+        this.ikEnds.set(e.name, c);
+      }
+      const vals: Array<[string, string]> = [
+        ['cx', e.at[0].toFixed(1)],
+        ['cy', e.at[1].toFixed(1)],
+        ['data-nailed', String(e.nailed)],
+      ];
+      for (const [k, v] of vals) if (c.getAttribute(k) !== v) c.setAttribute(k, v);
+    }
+    for (const [name, c] of this.ikEnds) {
+      if (!keep.has(name)) {
+        c.remove();
+        this.ikEnds.delete(name);
       }
     }
   }
