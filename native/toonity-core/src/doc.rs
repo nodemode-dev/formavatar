@@ -34,6 +34,10 @@ pub struct Doc {
     pub iks: Vec<crate::ik::Ik>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub springs: Vec<crate::ik::Spring>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub controllers: Vec<crate::controllers::Controller>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub deformers: Vec<crate::deformers::Deformer>,
 }
 
 const fn format_one() -> u32 {
@@ -55,6 +59,8 @@ impl Default for Doc {
             shapes: Vec::new(),
             iks: Vec::new(),
             springs: Vec::new(),
+            controllers: Vec::new(),
+            deformers: Vec::new(),
         }
     }
 }
@@ -82,6 +88,9 @@ impl Doc {
 
     #[must_use]
     pub fn needed_format(&self) -> u32 {
+        if !self.controllers.is_empty() || !self.deformers.is_empty() {
+            return 7;
+        }
         if !self.iks.is_empty() || !self.springs.is_empty() {
             return 6;
         }
@@ -160,7 +169,9 @@ impl Doc {
         crate::actions::check_all(self)?;
         crate::vitruvian::check_all(self)?;
         crate::shapes::check_all(self)?;
-        crate::ik::check_all(self)
+        crate::ik::check_all(self)?;
+        crate::controllers::check_all(self)?;
+        crate::deformers::check_all(self)
     }
 
     pub fn forget(&mut self, node: &str) -> Result<(), Refused> {
@@ -168,6 +179,7 @@ impl Doc {
         self.timeline.forget(node);
         self.bindings.retain(|b| b.node != node);
         self.shapes.retain(|s| s.node != node);
+        self.deformers.retain(|d| d.node != node);
         for a in &mut self.actions {
             a.timeline.forget(node);
             a.offsets.retain(|o| o.node != node);

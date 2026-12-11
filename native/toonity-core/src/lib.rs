@@ -1,5 +1,7 @@
 pub mod actions;
 pub mod affine;
+pub mod controllers;
+pub mod deformers;
 pub mod doc;
 pub mod edit;
 pub mod error;
@@ -30,4 +32,4 @@ pub use solve::{BoneOut, NodeTransform, Output, solve, solve_at, solve_doc, solv
 pub use timeline::{Exposure, ExposureKey, FrameKey, Interp, Lane, Timeline};
 pub use vitruvian::{Shown, VGroup, VRef, VSet};
 
-pub const FORMAT: u32 = 6;
+pub const FORMAT: u32 = 7;
