@@ -10,6 +10,7 @@ from app.cmd.registry import CommandError
 from app.core import config
 from app.export import audio, ffmpeg
 from app.export.render import destination, stem, wav
+from app.toonity import service as toonity
 
 TEMPLATE = Path(__file__).resolve().parents[1] / "data" / "embed" / "index.html"
 PLAYER_PARTS = ("dist", "LICENSE-APACHE", "LICENSE-MIT", "THIRD-PARTY-NOTICES.md", "package.json")
@@ -91,7 +92,9 @@ def web(path: str | None = None, clip: str | None = None, voice: bool = True) ->
                 wav(info, mixed, part / "voice.wav")
                 sound = "./voice.wav"
         page = TEMPLATE.read_text(encoding="utf-8")
-        page = page.replace("__TITLE__", html.escape(_name())).replace("__CLIP__", json.dumps(clip)).replace("__VOICE__", json.dumps(sound))
+        posed = toonity.held()
+        pose = json.dumps({"rig": posed["rig"], "pose": posed["pose"], "time": posed["time"]} if posed else None).replace("</", "<\\/")
+        page = page.replace("__TITLE__", html.escape(_name())).replace("__CLIP__", json.dumps(clip)).replace("__VOICE__", json.dumps(sound)).replace("__TOONITY__", pose)
         (part / "index.html").write_text(page, encoding="utf-8")
         os.replace(part, out)
     except BaseException:

@@ -4,7 +4,7 @@ Living record of decisions and removed context for the engine, newest first. Rea
 
 ## A web page export carries @formavatar/player · 0.16.0 (export/files.py, data/embed/index.html)
 
-`player_dir` looks for `player_bg.wasm`, the name FormAvatar's player is built under, in the packed window, the built window and, in a checkout, `native/player-wasm/npm` itself (committed, so a checkout can export before `./formavatar build`). The page imports `./player/dist/wasm/player.js`. The copied files and their licences are the same set as before.
+When the tab holds a Toonity pose, the page carries it inline as `TOONITY` (rig, pose and time, with `</` escaped so a node id cannot close the script) and lays it on the player before the first frame, so the exported page shows what the Stage shows. `player_dir` looks for `player_bg.wasm`, the name FormAvatar's player is built under, in the packed window, the built window and, in a checkout, `native/player-wasm/npm` itself (committed, so a checkout can export before `./formavatar build`). The page imports `./player/dist/wasm/player.js`. The copied files and their licences are the same set as before.
 
 ## The engine holds each tab's Toonity rig, pose and time, and says when they change · 0.16.0 (toonity/service.py)
 

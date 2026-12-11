@@ -28,11 +28,13 @@
 
   const CLIP = __CLIP__;
   const VOICE = __VOICE__;
+  const TOONITY = __TOONITY__;
   const note = document.getElementById('note');
   try {
     await init();
     const file = await fetch('./character.clm');
     const player = await Player.create(wasm, document.getElementById('stage'), await file.arrayBuffer(), { background: 'transparent' });
+    if (TOONITY) player.toonityApply(TOONITY.rig, TOONITY.pose, TOONITY.time);
     player.frame();
     const play = () => { if (CLIP) player.play(CLIP); };
     play();
