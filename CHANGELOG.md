@@ -2,6 +2,21 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.24.0
+
+Toonity's pose controllers and curve deformers: one handle drives a grid of poses, and parts bend along curves.
+
+For the person using it:
+
+- Pose controllers: a 3 by 3 grid for a head turn, a slider, or scattered poses. Drag the handle on the Controllers panel's pad to key it; poses in between mix smoothly. Save Pose Here sets a pose from how a part is keyed; Bake turns the controller into ordinary keys with the same result, frame for frame.
+- Curve deformers (D): a tail, scarf or ribbon bends along a curve through points you drag or key. Works on drawn parts and Liquid Shapes.
+
+For developers:
+
+- `toonity-core` gains `controllers.rs` (poses are relative actions mixed by the handle on the lane `ctl:name`) and `deformers.rs` (Catmull-Rom curves, points keyed on `def:name:i`). The adapter fits shapes, then lays parts along curves, then skins. Documents with controllers or deformers are format 7.
+- `pose_get` also reports curve points. 8 new commands.
+- Not yet: envelope deformers, Bezier handles, a fuller Setup mode, Controllers lanes, and the constraints moved from 0.23.0.
+
 ## 0.23.0
 
 Toonity's IK and springs: pose a limb by where its end goes, keep feet planted while the body moves, and let hair swing after the head.
