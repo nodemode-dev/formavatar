@@ -30,6 +30,10 @@ pub struct Doc {
     pub vgroups: Vec<VGroup>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub shapes: Vec<crate::shapes::ShapeLayer>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub iks: Vec<crate::ik::Ik>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub springs: Vec<crate::ik::Spring>,
 }
 
 const fn format_one() -> u32 {
@@ -49,6 +53,8 @@ impl Default for Doc {
             inserts: Vec::new(),
             vgroups: Vec::new(),
             shapes: Vec::new(),
+            iks: Vec::new(),
+            springs: Vec::new(),
         }
     }
 }
@@ -76,6 +82,9 @@ impl Doc {
 
     #[must_use]
     pub fn needed_format(&self) -> u32 {
+        if !self.iks.is_empty() || !self.springs.is_empty() {
+            return 6;
+        }
         if self.bindings.iter().any(|b| b.mode == crate::Mode::Painted) {
             return 5;
         }
@@ -150,7 +159,8 @@ impl Doc {
         }
         crate::actions::check_all(self)?;
         crate::vitruvian::check_all(self)?;
-        crate::shapes::check_all(self)
+        crate::shapes::check_all(self)?;
+        crate::ik::check_all(self)
     }
 
     pub fn forget(&mut self, node: &str) -> Result<(), Refused> {
@@ -183,6 +193,17 @@ impl Doc {
         for a in &mut self.actions {
             a.timeline.forget(bone);
         }
+        let gone: Vec<String> = self
+            .iks
+            .iter()
+            .filter(|ik| ik.bones.iter().any(|b| b == bone))
+            .map(|ik| ik.name.clone())
+            .collect();
+        for name in gone {
+            self.timeline.forget(&crate::ik::lane_id(&name));
+        }
+        self.iks.retain(|ik| !ik.bones.iter().any(|b| b == bone));
+        self.springs.retain(|s| s.bone != bone);
         Ok(())
     }
 
