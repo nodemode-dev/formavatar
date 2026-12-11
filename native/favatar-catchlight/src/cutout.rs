@@ -53,6 +53,32 @@ pub fn sheet(x0: f32, y0: f32, w: f32, h: f32) -> ClmMesh {
     }
 }
 
+#[must_use]
+pub fn soup(x0: f32, y0: f32, w: f32, h: f32) -> ClmMesh {
+    let cols = ((w / CELL).ceil() as usize).clamp(1, MAX_CELLS);
+    let rows = ((h / CELL).ceil() as usize).clamp(1, MAX_CELLS);
+    let (mut verts, mut uvs, mut indices) = (Vec::new(), Vec::new(), Vec::new());
+    let mut next: u16 = 0;
+    for r in 0..rows {
+        for c in 0..cols {
+            for (dc, dr) in [(0, 0), (1, 0), (0, 1), (1, 1)] {
+                let u = (c + dc) as f32 / cols as f32;
+                let v = (r + dr) as f32 / rows as f32;
+                verts.extend([x0 + u * w, y0 - v * h]);
+                uvs.extend([u, v]);
+            }
+            indices.extend([next, next + 1, next + 2, next + 1, next + 3, next + 2]);
+            next += 4;
+        }
+    }
+    ClmMesh {
+        verts,
+        uvs,
+        indices: ClmIndices::U16(indices),
+        origin: [0.0; 2],
+    }
+}
+
 pub fn add_flat_part(
     model: &mut Model,
     name: &str,
@@ -74,7 +100,7 @@ pub fn add_flat_part(
     let id = NodeId::new(name).map_err(|why| format!("{name}: {why}"))?;
     let mut node = ModelNode::new(
         name,
-        ModelNodeKind::Part(ModelPart::new(sheet(x0, y1, x1 - x0, y1 - y0))),
+        ModelNodeKind::Part(ModelPart::new(soup(x0, y1, x1 - x0, y1 - y0))),
     );
     node.properties.z_order = z;
     model
