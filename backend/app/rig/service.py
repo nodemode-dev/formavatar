@@ -114,6 +114,27 @@ def _cutout_parts(folder: Path) -> tuple[list, float, float]:
     return out, width, height
 
 
+def cutout_switches(path: str) -> dict:
+    folder = Path(path).expanduser()
+    try:
+        info = json.loads((folder / "info.json").read_bytes())
+    except (OSError, ValueError):
+        return {}
+    found = info.get("switches") if isinstance(info, dict) else None
+    if not isinstance(found, dict):
+        return {}
+    parts = info.get("parts") or {}
+    out = {}
+    for node, drawings in found.items():
+        if not isinstance(drawings, list) or not drawings or node not in parts:
+            raise CommandError("info.json's switches give %s a list of its drawings, the part first." % node)
+        missing = [d for d in drawings if not isinstance(d, str) or d not in parts]
+        if missing:
+            raise CommandError("info.json's switch %s names drawings that are not parts: %s." % (node, ", ".join(map(str, missing))))
+        out[node] = drawings
+    return out
+
+
 def rig_cutout(path: str, again: bool = False) -> dict:
     folder = Path(path).expanduser()
     if not folder.is_absolute():
