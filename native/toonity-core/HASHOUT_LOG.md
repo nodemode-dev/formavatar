@@ -2,6 +2,10 @@
 
 Why Toonity's solver is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## solve(rig, pose, time) gives each moved node a turn about its pivot, and each bent part its offsets · 0.16.0 (src/solve.rs)
+
+`solve` samples every track at `time` (seconds) and gathers the channels per node into one `NodeTransform`: the pivot from the rig (the node's origin when the rig does not name it), the angle, the move and the scale, each at rest where no track sets it. `offsets` pass through. The output says what should happen in Toonity's own terms (turn by this much about this point) and not how a runtime stores it; turning that into an absolute transform about the node's origin is the adapter's work, because the compensation depends on the runtime's rest transform and its order of translate, rotate and scale. Only nodes a track or an offset set names are in the output, so the adapter writes, and later clears, exactly those. A time that is not a number is refused rather than sampled.
+
 ## A rig names nodes and their pivots; a pose is keyed tracks and vertex offsets · 0.16.0 (src/rig.rs, src/pose.rs)
 
 A `Rig` is, for now, the list of nodes Toonity knows and each one's pivot: the point the node turns and scales about, in the node's own frame, so a pivot drawn on the art stays on the art when a parent moves. Phase 1 grows it into the hierarchy with pegs, drawing pivots and rest transforms; the JSON keeps its shape by adding fields, never renaming them. Nodes are named by the character's node id, a string, since the solver must not hold catchlight's indices.
