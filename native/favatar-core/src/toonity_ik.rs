@@ -1,5 +1,5 @@
 use catchlight_core::Model;
-use favatar_catchlight::toonity_core::actions::sample;
+use favatar_catchlight::toonity_core::actions::{CAMERA, sample};
 use favatar_catchlight::toonity_core::deformers::lane_id as point_lane;
 use favatar_catchlight::toonity_core::ik::{Ik, Spring, lane_id};
 use favatar_catchlight::toonity_core::{Channel, Doc, Worlds, solve_posed};
@@ -179,6 +179,60 @@ pub fn edit(model: &Model, doc: &mut Doc, op: &str, args: &Value) -> PyResult<Va
                 })
                 .collect();
             Ok(json!({"frame": at, "bones": bones, "iks": iks, "curves": curves}))
+        }
+        "camera_set" => {
+            let f = frame(args)?;
+            let how = interp(args)?;
+            let mut keyed = 0;
+            for (key, channel, unit) in [
+                ("x", Channel::MoveX, 1.0),
+                ("y", Channel::MoveY, 1.0),
+                ("zoom", Channel::ScaleX, 1.0),
+                ("angle", Channel::Angle, std::f32::consts::PI / 180.0),
+            ] {
+                if let Some(v) = num(args, key)? {
+                    if key == "zoom" && !(0.05..=20.0).contains(&v) {
+                        return Err(refused("bad_value", "a camera zoom is 0.05 to 20"));
+                    }
+                    doc.timeline
+                        .set_key(CAMERA, channel, f, v * unit, how)
+                        .map_err(said)?;
+                    keyed += 1;
+                }
+            }
+            if keyed == 0 {
+                return Err(refused("nothing", "give x, y, zoom or angle"));
+            }
+            Ok(json!({"camera": f, "keyed": keyed}))
+        }
+        "lane_set" => {
+            let node = text(args, "node")?.to_string();
+            let mut found = 0;
+            for l in doc.timeline.lanes.iter_mut().filter(|l| l.node == node) {
+                let name = format!("{:?}", l.channel).to_lowercase();
+                if let Some(c) = opt_text(args, "channel")
+                    && c.replace('_', "") != name
+                {
+                    continue;
+                }
+                if let Some(e) = num(args, "every")? {
+                    if !(1.0..=12.0).contains(&e) {
+                        return Err(refused("bad_value", "every is 1 (every frame) to 12"));
+                    }
+                    l.every = e as u32;
+                }
+                if let Some(m) = args.get("muted").and_then(Value::as_bool) {
+                    l.muted = m;
+                }
+                found += 1;
+            }
+            if found == 0 {
+                return Err(refused(
+                    "no_lane",
+                    format!("{node} has no keyed channels to change"),
+                ));
+            }
+            Ok(json!({"node": node, "lanes": found}))
         }
         "level_set" => {
             let bone = text(args, "bone")?.to_string();
