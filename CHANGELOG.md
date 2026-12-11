@@ -2,6 +2,25 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.19.0
+
+Toonity's bones: bones bend drawings, parts bind to them, and joints keep to what a body can do, with limits and colliders. Cut-out art now comes in without the avatar auto-rigger, with two CC0 sample characters.
+
+For the person using it:
+
+- New Cut-Out Puppet from a Layer Folder: part pictures and an `info.json` make a Toonity character of plain parts, no auto-rig. Samples toon-male and toon-female (Kenney's Toon Characters, CC0).
+- A Bones panel with the Bone (B), Sketch (Shift+B), Bind (J) and Strength (Shift+S) tools, the skeleton as a tree, and binding the picked part to ticked bones.
+- Binding by layer, points, flexible, region, follow and joint patch. A one-drawing arm bends at the elbow, with a fold fix at the joint; a hand follows the wrist without bending.
+- Joint limits for puppet nodes and bones, and colliders on parts such as the head and torso: a raised arm stops beside the head instead of passing behind it. Keyed turns are clamped to the limit.
+- Bones turn and move with the Transform tool: Rig mode changes the rest skeleton, Animate keys it.
+
+For developers:
+
+- `toonity-core` gains `skeleton.rs` (bones posed about their heads along their own axis), `skin.rs` (bindings and the per-vertex skin with the smooth-joint fold fix) and `restrain.rs` (limits, colliders and back-off by bisection). Documents with any of them are format 2.
+- The adapter writes skins as vertex offsets against where each part was actually placed; `favatar-catchlight` gains `cutout.rs`, which builds a model from part pictures.
+- Native `rig_cutout`; 22 new commands, from `toonity.cutout_folder` and `bone_add` to `bind`, `limit_set` and `collider_set`.
+- `Player.toonityBones` gives each bone's posed ends.
+
 ## 0.18.0
 
 Toonity's puppet: build a cut-out puppet from a character's parts and pegs, put its pivots on the joints, and animate it on a timeline that saves and plays back the same everywhere.
