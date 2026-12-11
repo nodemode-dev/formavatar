@@ -61,6 +61,12 @@ def doc() -> dict:
     return json.loads(character.native_call(c.toonity_doc))
 
 
+def weights(node: str, set: str | None = None, points: bool = False) -> dict:
+    c, _tab = _now()
+    args = {k: v for k, v in {"node": node, "set": set, "points": points}.items() if v is not None}
+    return json.loads(character.native_call(c.toonity_edit, "weights_get", _text(args, "edit")))
+
+
 def state() -> dict:
     c, _tab = _now()
     native = character.native_call(c.toonity_state)
