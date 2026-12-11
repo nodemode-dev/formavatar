@@ -91,6 +91,20 @@ impl Doc {
 
     #[must_use]
     pub fn needed_format(&self) -> u32 {
+        let crafted = self.timeline.lanes.iter().any(|l| {
+            l.every > 1
+                || l.muted
+                || l.node == crate::actions::CAMERA
+                || l.keys.iter().any(|k| {
+                    !matches!(
+                        k.interp,
+                        crate::Interp::Linear | crate::Interp::Step | crate::Interp::Ease
+                    )
+                })
+        });
+        if crafted {
+            return 9;
+        }
         if !self.levels.is_empty() || self.iks.iter().any(|ik| ik.stretch) {
             return 8;
         }
