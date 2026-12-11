@@ -30,7 +30,7 @@ impl ToonityStage {
             scene: Rc::new(RefCell::new(Drawn::new(playback))),
             posed: Vec::new(),
             doc: None,
-            worlds: Worlds::default(),
+            worlds: filming(false),
             last: Output::default(),
         })
     }
@@ -38,8 +38,23 @@ impl ToonityStage {
     #[wasm_bindgen(js_name = setDoc)]
     pub fn set_doc(&mut self, doc: &str) -> Result<(), JsValue> {
         self.doc = Some(Doc::from_json(doc).map_err(thrown)?);
-        self.worlds = Worlds::default();
+        self.worlds = filming(!self.worlds.camera_off);
         Ok(())
+    }
+
+    /// Look through the scene camera (true) or at the rig as posed (false), from the next showFrame.
+    #[wasm_bindgen(js_name = setCamera)]
+    pub fn set_camera(&mut self, on: bool) {
+        self.worlds.camera_off = !on;
+    }
+
+    /// Whether the document keys a scene camera.
+    #[must_use]
+    #[wasm_bindgen(js_name = hasCamera)]
+    pub fn has_camera(&self) -> bool {
+        self.doc
+            .as_ref()
+            .is_some_and(|d| d.timeline.lanes.iter().any(|l| l.node == "camera"))
     }
 
     #[wasm_bindgen(js_name = showFrame)]
@@ -152,4 +167,10 @@ impl ToonityStage {
         let scene = self.scene.try_borrow().ok()?;
         extension::present(scene.scene.model())
     }
+}
+
+fn filming(on: bool) -> Worlds {
+    let mut worlds = Worlds::default();
+    worlds.camera_off = !on;
+    worlds
 }
