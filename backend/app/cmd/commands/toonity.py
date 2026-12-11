@@ -855,6 +855,95 @@ def toonity_switch_bake_voice(_doc, node: str, take: str, threshold: float | Non
     return service.switch_bake_voice(node, take, drawings["open"], drawings["closed"], 0.08 if threshold is None else threshold, frame or 0)
 
 
+CONTROLLER = Param("name", "string", "The controller's name.", True, 128)
+DEFORMER = Param("name", "string", "The curve deformer's name.", True, 128)
+
+
+@command(
+    "toonity.controller_add",
+    "Add a Pose Controller",
+    "Make a pose controller: a handle that mixes saved poses by where it sits. A slider has poses along -1 to 1 and mixes the two either side; a grid (3 by 3 by default, for a head turn) mixes the four around the handle; points mixes every pose by nearness. Each pose is a relative action named controller@u_v to key or save into. One undo step.",
+    params=(
+        CONTROLLER,
+        Param("kind", "string", "Optional: slider, grid or points; grid by default.", False, 8),
+        Param("cells", "array", "Optional: the poses' places, [[u, v], ...], each -1 to 1.", False),
+    ),
+    own_state=True,
+)
+def toonity_controller_add(_doc, name: str, kind=None, cells=None) -> dict:
+    return service.edit("controller_add", name=name, kind=kind, cells=cells)
+
+
+@command("toonity.controller_remove", "Remove a Pose Controller", "Remove a controller, its pose actions and its handle keys. One undo step.", params=(CONTROLLER,), own_state=True)
+def toonity_controller_remove(_doc, name: str) -> dict:
+    return service.edit("controller_remove", name=name)
+
+
+@command(
+    "toonity.controller_set",
+    "Move a Controller's Handle",
+    "Key where a controller's handle sits at a frame, [u, v] each -1 to 1; the pose is the mix of its saved poses there. Goes into the action being edited, if any. One undo step.",
+    params=(CONTROLLER, Param("at", "array", "The handle, [u, v].", True), Param("interp", "string", "Optional: linear, step or ease.", False, 8), FRAME),
+    own_state=True,
+)
+def toonity_controller_set(_doc, name: str, at: list, interp=None, frame=None) -> dict:
+    return service.edit("controller_set", name=name, at=at, interp=interp, frame=frame)
+
+
+@command(
+    "toonity.controller_pose_save",
+    "Save a Controller Pose",
+    "Save how the listed parts and bones are keyed at a frame of the timeline as the controller's pose at a place: pose them, then save. Each saved channel adds its difference from rest when that pose is mixed in. One undo step.",
+    params=(
+        CONTROLLER,
+        Param("at", "array", "The pose's place, [u, v], as the controller lists it.", True),
+        Param("nodes", "array", "The parts and bones the pose moves.", True),
+        Param("frame", "number", "Optional: the timeline frame to read, 0 by default.", False),
+    ),
+    own_state=True,
+)
+def toonity_controller_pose_save(_doc, name: str, at: list, nodes: list, frame=None) -> dict:
+    return service.edit("controller_pose_save", name=name, at=at, nodes=nodes, frame=frame)
+
+
+@command(
+    "toonity.controller_bake",
+    "Bake a Controller",
+    "Turn what a controller does over a span of frames into ordinary keys on the parts it moves, then remove the controller. One undo step.",
+    params=(CONTROLLER, Param("from", "number", "Optional: the first frame, 0 by default.", False), Param("to", "number", "Optional: the last frame, the timeline's end by default.", False)),
+    own_state=True,
+)
+def toonity_controller_bake(_doc, name: str, to=None, **start) -> dict:
+    return service.edit("controller_bake", name=name, to=to, **{"from": start.get("from")})
+
+
+@command(
+    "toonity.deformer_add",
+    "Add a Curve Deformer",
+    "Lay a part along a smooth curve through points, such as a tail or a scarf; moving or keying the points bends the part with the curve. The curve's rest points are where the part lies now. One undo step.",
+    params=(DEFORMER, RIG_NODE, Param("points", "array", "The curve, [[x, y], ...], 2 to 16 points at least 1 unit apart.", True)),
+    own_state=True,
+)
+def toonity_deformer_add(_doc, name: str, node: str, points: list) -> dict:
+    return service.edit("deformer_add", name=name, node=node, points=points)
+
+
+@command("toonity.deformer_remove", "Remove a Curve Deformer", "Remove a curve deformer and its keys. One undo step.", params=(DEFORMER,), own_state=True)
+def toonity_deformer_remove(_doc, name: str) -> dict:
+    return service.edit("deformer_remove", name=name)
+
+
+@command(
+    "toonity.deformer_point_set",
+    "Move a Curve Point",
+    "Move one of a curve deformer's points: in Rig mode its rest place, in Animate mode a key at the frame. One undo step.",
+    params=(DEFORMER, Param("index", "integer", "The point's number, from 0.", True), Param("at", "array", "The point, " + POINT + ".", True), Param("interp", "string", "Optional: linear, step or ease.", False, 8), FRAME, Param("mode", "string", "Optional: rig or animate, for this call only.", False, 8)),
+    own_state=True,
+)
+def toonity_deformer_point_set(_doc, name: str, index: int, at: list, interp=None, frame=None, mode=None) -> dict:
+    return service.edit("deformer_point_set", name=name, index=index, at=at, interp=interp, frame=frame, mode=mode)
+
+
 IK_NAME = Param("name", "string", "The IK chain's name.", True, 128)
 
 
