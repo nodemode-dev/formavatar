@@ -2,6 +2,12 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The Puppet panel: the rig tree, the mode, the transport and the lanes of the selected node · 0.18.0 (src/ui/toonity/puppet-panel.ts, src/styles/toonity.css)
+
+One panel carries what an animator touches most in Toonity: Rig and Animate (each pressed state in its mode's colour), the Transform and Pivot tools, a transport (previous, play, next, a frame slider and the frame count), the puppet as a tree with parents above children and each node's kind, buttons to build it (add the layer selected in Layers, a peg, the whole character tree, remove), and two lane groups for the selected node, Transforms and Exposures, whose ticks mark its keyed frames, with Key, Remove Key and the switch's previous and next drawing. The tree is keyed by node id: rows are created once, moved with `insertBefore` only when out of place, indented by a padding computed from depth, and removed when their node goes, so adding one peg adds one row. Ticks are keyed by frame the same way.
+
+Play runs in the page: each animation frame shows the timeline at the clock's frame through `Stage.toonityFrame`, and only when playback stops is the engine told the frame (`toonity.frame_set`), so playback costs no round trips and the engine, renders and the next edit agree on where the animator stopped. The slider shows frames as it moves and tells the engine on release. A new peg takes the first free `peg-N` name.
+
 ## The Transform and Pivot tools work on the Stage overlay · 0.18.0 (src/ui/toonity/tools.ts, src/ui/toonity/store.ts, src/ui/toonity/overlay.ts, src/ui/toonity/panel.ts, src/styles/toonity.css)
 
 `store.ts` holds the window's copy of the Toonity state (document, mode, frame) and the selected rig node, fed by the engine's `toonity` events and re-read after an open, close, undo or redo, so the panels and the tools agree without each asking the engine. The overlay draws a pivot mark per node (all of them in Rig mode, the selected one in Animate mode), each a keyed SVG group moved by its `transform` attribute only when it changed, read from the player's `toonityPivots` once per animation frame while the Toonity workspace shows, so the marks follow zoom, pan and playback without rebuilding anything.

@@ -13,6 +13,29 @@
 .tn-drag { fill: none; stroke: var(--accent-color); stroke-width: 1.5; stroke-dasharray: 4 3; }
 .tn-drag[hidden] { display: none; }
 
+.tn-puppet { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-2) var(--space-3); min-height: 0; }
+.tn-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
+.tn-gap { flex: 1; }
+.tn-mode[data-mode="rig"][aria-pressed="true"] { color: var(--danger); }
+.tn-mode[data-mode="animate"][aria-pressed="true"] { color: var(--ok); }
+.tn-tool[aria-pressed="true"], .tn-play[aria-pressed="true"] { color: var(--accent-color); }
+.tn-scrub { flex: 1; min-width: 6rem; accent-color: var(--accent-color); }
+.tn-frame { min-width: 5.5em; text-align: right; color: var(--text-secondary); font-size: var(--fs-12); font-variant-numeric: tabular-nums; }
+.tn-tree { list-style: none; margin: 0; padding: 0; overflow: auto; flex: 1; min-height: 4rem; }
+.tn-node { display: flex; gap: var(--space-2); align-items: baseline; padding-block: var(--space-1); cursor: pointer; border-radius: var(--radius-sm, 4px); }
+.tn-node:hover { background: var(--accent-color-dim); }
+.tn-node[aria-selected="true"] { background: var(--accent-color-dim); color: var(--text-primary); }
+.tn-kind { color: var(--text-muted); font-size: var(--fs-12); min-width: 3.5em; }
+.tn-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tn-empty { margin: 0; color: var(--text-muted); font-size: var(--fs-12); line-height: var(--lh); }
+.tn-empty[hidden] { display: none; }
+.tn-lanes { display: flex; flex-direction: column; gap: var(--space-1); }
+.tn-lane { display: grid; grid-template-columns: 6.5em 1fr; align-items: center; gap: var(--space-2); }
+.tn-lane-name { color: var(--text-secondary); font-size: var(--fs-12); }
+.tn-ticks { position: relative; height: 12px; border-radius: 3px; background: var(--accent-color-dim); }
+.tn-tick { position: absolute; top: 2px; width: 6px; height: 8px; margin-left: -3px; background: var(--accent-color); border-radius: 2px; }
+.tn-drawing { margin: 0; color: var(--text-muted); font-size: var(--fs-12); overflow-wrap: anywhere; min-height: calc(var(--fs-12) * var(--lh)); }
+
 .tn-panel { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); }
 .tn-panel-status { margin: 0; color: var(--text-primary); }
 .tn-panel-posed { margin: 0; color: var(--text-secondary); font-size: var(--fs-12); overflow-wrap: anywhere; min-height: calc(var(--fs-12) * var(--lh)); }
