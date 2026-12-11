@@ -5,7 +5,7 @@ use pyo3::PyResult;
 use serde_json::{Value, json};
 
 use crate::error::refused;
-use crate::toonity_edit::{frame, interp, num, point, rig_mode, said, text};
+use crate::toonity_edit::{frame, interp, num, opt_text, point, rig_mode, said, text};
 
 fn chain(doc: &Doc, name: &str) -> PyResult<usize> {
     doc.iks
@@ -48,6 +48,7 @@ pub fn edit(model: &Model, doc: &mut Doc, op: &str, args: &Value) -> PyResult<Va
                 target: [0.0, 0.0],
                 bend,
                 nailed: false,
+                keep: opt_text(args, "keep").map(str::to_string),
             };
             ik.target = match point(args, "target")? {
                 Some(p) => p,
@@ -135,6 +136,25 @@ pub fn edit(model: &Model, doc: &mut Doc, op: &str, args: &Value) -> PyResult<Va
             let i = chain(doc, &name)?;
             doc.iks[i].nailed = false;
             Ok(json!({"ik": name, "nailed": false}))
+        }
+        "pose_get" => {
+            let at = num(args, "frame")?.unwrap_or(0.0);
+            let out = solve_posed(doc, at, None, &mut Worlds::default()).map_err(said)?;
+            let bones: Vec<Value> = out
+                .bones
+                .iter()
+                .map(|b| json!({"bone": b.bone, "head": b.head, "tail": b.tail, "live": b.live}))
+                .collect();
+            let iks: Vec<Value> = doc
+                .iks
+                .iter()
+                .map(|ik| {
+                    let last = ik.bones.last().map(String::as_str).unwrap_or_default();
+                    let end = out.bones.iter().find(|b| b.bone == last).map(|b| b.tail);
+                    json!({"name": ik.name, "end": end, "nailed": ik.nailed})
+                })
+                .collect();
+            Ok(json!({"frame": at, "bones": bones, "iks": iks}))
         }
         "spring_set" => {
             let bone = text(args, "bone")?.to_string();

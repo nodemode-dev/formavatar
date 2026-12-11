@@ -92,7 +92,7 @@ impl Character {
             let base = toonity::baseline(&self.model, &self.puppet, &self.toonity);
             toonity_edit::edit(&self.model, &base, &mut doc, op, &args)?
         };
-        if op == "weights_get" {
+        if op == "weights_get" || op == "pose_get" {
             return Ok(result.to_string());
         }
         toonity::write(&mut next, &doc)?;
