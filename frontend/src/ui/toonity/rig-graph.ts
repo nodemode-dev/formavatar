@@ -5,7 +5,7 @@ import { noticeError } from '../notice';
 import { runCommand } from '../run';
 import { bones, listen, refresh, select, selection } from './store';
 
-interface GraphNode { id: string; kind: string; label: string; column: string; nailed?: boolean }
+interface GraphNode { id: string; kind: string; label: string; column: string; nailed?: boolean; stretch?: boolean }
 interface GraphEdge { from: string; to: string; kind: string }
 interface Graph { columns: string[]; nodes: GraphNode[]; edges: GraphEdge[] }
 
@@ -114,9 +114,9 @@ onCharacterView(({ dock }) => {
       const at = place.get(n.id) ?? [0, 0];
       attr(b.g, 'transform', `translate(${at[0]} ${at[1]})`);
       attr(b.g, 'data-kind', n.kind);
-      const target = n.id.startsWith('ik:') ? (graph.edges.filter((e) => e.from === n.id).pop()?.to ?? '') : n.id.startsWith('spring:') ? n.id.slice(7) : n.id;
+      const target = n.id.startsWith('ik:') ? (graph.edges.filter((e) => e.from === n.id).pop()?.to ?? '') : n.id.startsWith('spring:') ? n.id.slice(7) : n.id.startsWith('level:') ? n.id.slice(6) : n.id;
       attr(b.g, 'aria-selected', String(!!chosen && target === chosen));
-      const label = n.nailed ? `${n.label} (nailed)` : n.label;
+      const label = `${n.label}${n.nailed ? ' (nailed)' : ''}${n.stretch ? ' (stretch)' : ''}`;
       if (b.text.textContent !== label) b.text.textContent = label;
     }
     for (const [id, b] of boxes) if (!keepNodes.has(id)) { b.g.remove(); boxes.delete(id); }
@@ -159,6 +159,7 @@ onCharacterView(({ dock }) => {
     if (kind === 'drives') void runCommand('toonity.intelligent_bone_remove', { bone: from, action: to.slice(7) });
     else if (kind === 'ik') void runCommand('toonity.ik_remove', { name: from.slice(3) });
     else if (kind === 'spring') void runCommand('toonity.spring_set', { bone: to, clear: true });
+    else if (kind === 'level') void runCommand('toonity.level_set', { bone: to, on: false });
     else if (kind === 'binds') void runCommand('toonity.unbind', { node: to });
     else noticeError(new Error('Change the hierarchy in the Puppet panel and bones in the Bones panel; the graph removes IK, springs, drivers and bindings.'));
   };
@@ -222,6 +223,7 @@ onCharacterView(({ dock }) => {
       const last = graph.edges.filter((x) => x.from === id).pop()?.to;
       if (last) select(last);
     } else if (id.startsWith('spring:')) select(id.slice(7));
+    else if (id.startsWith('level:')) select(id.slice(6));
     else if (!id.includes(':')) select(id);
   });
   svg.addEventListener('pointermove', (e) => {
@@ -255,7 +257,7 @@ onCharacterView(({ dock }) => {
 
   listen((s) => {
     const d = s.doc;
-    const next = d ? JSON.stringify([d.rig?.nodes?.length, d.skeleton?.bones, d.bindings?.length, d.iks, d.springs, d.actions?.map((a) => a.name), d.drivers, d.controllers, d.deformers]) : '';
+    const next = d ? JSON.stringify([d.rig?.nodes?.length, d.skeleton?.bones, d.bindings?.length, d.iks, d.springs, d.levels, d.actions?.map((a) => a.name), d.drivers, d.controllers, d.deformers]) : '';
     if (next !== sign) { sign = next; void load(); } else paint();
   });
   dock.register('graph', 'Rig Graph', () => ({ id: 'graph', title: 'Rig Graph', el: root, shown: () => { void refresh(); void load(); } }));
