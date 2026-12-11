@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## The Linux AppImage uses the system's Wayland libraries · 0.16.0 (src/system_wayland.rs, src/main.rs)
+
+The AppImage carries libwayland-client, -cursor, -egl and -server from the machine that built it; the system's Mesa EGL driver loads libwayland-client too, on X11 as well, and on a newer system the bundled copy found first stops WebKitGTK with "Could not create default EGL display: EGL_BAD_PARAMETER". `system_wayland.rs` is the family's file from FormVis 2.10.1, its variable renamed: in an AppImage only, when the system has those libraries for this processor, the shell starts itself once more with them in `LD_PRELOAD`, before anything else in `main()`. `FORMAVATAR_BUNDLED_WAYLAND=1` keeps the AppImage's own copies. deb, rpm and macOS and Windows builds are not touched. `cargo check` passes; not run on a Wayland desktop here.
+
 ## The Windows installer ends a running engine first · 0.16.0 (windows/hooks.nsh, tauri.conf.json)
 
 The frozen engine is `engine/formavatar-engine.exe` among the app's resources, and while it runs Windows keeps its files open, so an installer started over a running FormAvatar (or one whose engine outlived its window) stopped with an error that a file could not be written. `windows/hooks.nsh` gives NSIS a pre-install and a pre-uninstall step, the family's: `taskkill /F /T /IM formavatar-engine.exe` from `$SYSDIR`, its exit code dropped (none running is not an error), then 800 ms for Windows to let go of the files. `bundle.windows.nsis.installerHooks` names it. Not built into an installer here; no Windows.
