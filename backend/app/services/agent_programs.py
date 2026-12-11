@@ -377,3 +377,29 @@ def open_terminal(kind: str, port: int, cols: int, rows: int, prompt: str | None
 
 
 FILED = {"antigravity": (write_antigravity, remove_antigravity), "grok": (write_grok, remove_grok)}
+
+
+def _forget_when_done(session: terminal.Session) -> None:
+    def wait() -> None:
+        while session.alive and session.id in terminal.SESSIONS:
+            time.sleep(1.0)
+        agent_lookup.forget()
+        _cache["value"] = None
+    threading.Thread(target=wait, name=f"install-{session.id}", daemon=True).start()
+
+
+def install_tab(kind: str, cols: int = 100, rows: int = 30) -> dict:
+    if kind not in KINDS:
+        raise ValueError(f"No agent program called {kind}")
+    title = f"Install {TITLES[kind]}"
+    line = agent_lookup.install(kind)
+    running = next((s for s in terminal.SESSIONS.values() if s.kind == "shell" and s.alive and s.title == title), None)
+    if running is not None:
+        return running.describe() | {"install": line}
+    words = agent_lookup.install_argv(kind, terminal.base_env())
+    if not words:
+        raise LookupError(f"FormAvatar has no install command for {TITLES[kind]} on this computer.")
+    session = terminal.open_session(str(Path.home()), cols, rows, title, words, terminal.base_env(), "shell")
+    terminal.feed_write(session, f"$ {line}\n")
+    _forget_when_done(session)
+    return session.describe() | {"install": line}

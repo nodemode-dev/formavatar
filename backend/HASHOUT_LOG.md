@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Install buttons run the maker's own install line in a terminal tab · 0.16.0 (app/services/agent_programs.py, app/routers/terminal.py)
+
+`POST /api/agents/install {kind, cols, rows}` (the window key, like every route that changes something; an agent's `/mcp` key cannot reach it) opens a shell tab titled "Install <Program>" in the home folder running `agent_lookup.install_argv(kind)`: the program's official line in PowerShell on Windows, an `.exe`, so cmd.exe reads none of it, and in the login shell elsewhere. The line is shown at the top of the tab (`$ <line>`) before the installer's own output. A kind with no line for this system is refused (404); a second click while an install of the same program runs returns that tab. When the tab ends, the finder's memory and the status cache are cleared, so the dock's next `agentStatus()` finds the new program and opens it (dock 2.3.0). Checked on Linux with a stand-in installer; the real install lines were not run here.
+
 ## The shell tab on Windows starts a shell that exists · 0.16.0 (app/services/terminal.py)
 
 The shell tab started `COMSPEC` as it was written, or a bare `cmd.exe` when it was unset. A `COMSPEC` in quotes (some installers write it so), or one naming a file that is gone, made the tab fail to start. `windows_shell` takes `COMSPEC` only when, without its quotes, it names a file, then Windows PowerShell by its path under `SystemRoot`, then `cmd.exe` there, and plain `powershell.exe` last. The shell is one word of the app's, its own path, and the folder (which may hold spaces) is handed to the pseudo-terminal as its working folder, never as words, so cmd.exe reads nothing of the app's. Checked on Linux by calling `windows_shell` with a quoted spaced `COMSPEC`, an empty one and a missing one, and by opening a tab in a folder named with a space. Not run on Windows.

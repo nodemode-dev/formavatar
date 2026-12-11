@@ -123,6 +123,7 @@ export function formavatarDock(): DockAdapter<Extra> {
       close: (id) => terminalApi.close(id),
       channel: (id) => socketChannel(termSocket(id)),
     },
+    install: async (kind, o) => (await terminalApi.install(kind, o.cols, o.rows)) as DockTerminal<Extra>,
     agentStatus: async () => {
       try {
         const { contract: _contract, ...programs } = await terminalApi.status();
@@ -152,6 +153,7 @@ export function formavatarDock(): DockAdapter<Extra> {
   };
 }
 
+const INSTALLS: ReadonlyArray<readonly [string, string]> = [['claude', 'Claude Code'], ['codex', 'Codex'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity'], ['grok', 'Grok']];
 let agentDock: Dock<Extra> | null = null;
 
 export const theAgentDock = (): Dock<Extra> | null => agentDock;
@@ -191,6 +193,17 @@ onShellMounted(({ hosts }) => {
         void dock.newTerminal();
       },
     },
+    ...INSTALLS.map(([kind, name]) => ({
+      id: `dock.install.${kind}`,
+      title: `Install ${name}`,
+      summary: `Run the maker's install command for ${name} in a new terminal tab of the agent dock, the command shown, and open ${name} when it is done.`,
+      icon: 'terminal',
+      group: 'Window',
+      run: () => {
+        focus.invite();
+        void dock.install(kind);
+      },
+    })),
   );
   const button = el<HTMLButtonElement>(`<button class="ui-icon-btn" type="button" data-cmd="dock.toggle">${icon('terminal')}</button>`);
   button.title = `Agent Dock · ${keyLabel(DOCK_KEYS)}`;

@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Grok and Install in the dock's adapter · 0.16.0 (src/dock-adapter.ts, src/io/terminal-api.ts)
+
+The adapter lists `grok` in `tabs().builtin` when the engine's contract is 2.3.0 or later (an older engine would refuse the kind), and gives the module `install(kind, {cols, rows})` over `POST /api/agents/install`, so a missing program gets the dock's Install button and Claude Code's not-installed note gets one too. The palette has Install Claude Code, Codex, Cursor, Antigravity and Grok (`dock.install.<kind>`), which open the dock and run the same install. The lines that name the agent programs (Home's Agents row, Preferences, the outside agents dialog, the dock command's summary) name Grok with the other four.
+
 ## The shared dock 2.3.0 · 0.16.0 (src/dock/)
 
 The dock folder is the family's module 2.3.0, copied whole with its `MANIFEST.json` and `CONTRACT.md`: the Grok tab, an Install button for a program that is not on the computer (when the adapter gives `install`), and Claude Code as the tab the dock opens on when it has no tab and Chat was not the last one shown. `setup/agents.py` records 2.3.0 (`DOCK_VERSION`) and fails `agents check` when the manifest names another version; `grok` joins the recorded tab list in `agents/manifest.json`. The adapter written for 2.2.1 compiles unchanged; Grok and Install are wired in their own commits.
