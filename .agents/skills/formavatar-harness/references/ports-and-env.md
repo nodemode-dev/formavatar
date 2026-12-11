@@ -31,7 +31,7 @@ Set them in the shell. A `backend/.env` file is read with `setdefault`, so a rea
 | `FORMAVATAR_API_DOCS` | engine | `1` turns on the generated API pages. |
 | `FORMAVATAR_LOG_LEVEL`, `FORMAVATAR_LOG_BYTES` | engine | The log's level and size before it rotates. |
 | `FORMAVATAR_WINDOW_KEY_STDOUT` | engine guard | Set by the desktop shell: the window key is handed over on standard output instead of in the page. |
-| `FORMAVATAR_CLAUDE_BIN`, `FORMAVATAR_CODEX_BIN`, `FORMAVATAR_CURSOR_BIN`, `FORMAVATAR_ANTIGRAVITY_BIN` | the dock's agent programs | A program path to use instead of the one found on `PATH`. |
+| `FORMAVATAR_CLAUDE_BIN`, `FORMAVATAR_CODEX_BIN`, `FORMAVATAR_CURSOR_BIN`, `FORMAVATAR_ANTIGRAVITY_BIN`, `FORMAVATAR_GROK_BIN` | the dock's agent programs | A program path to use instead of the one found on `PATH`. |
 | `FORMAVATAR_ENGINE_URL`, `FORMAVATAR_MCP_URL`, `FORMAVATAR_TAB_TOKEN`, `FORMAVATAR_TERMINAL`, `FORMAVATAR_TERMINAL_DIR` | set by the engine in a dock tab | How a program in a dock tab reaches this engine; not set by hand. |
 | `FORMAVATAR_PYI_ARCH`, `FORMAVATAR_RUST_TOOLCHAIN` | `setup/freeze_backend`, `setup/lib.sh` | Build only: PyInstaller's architecture, the Rust toolchain. |
 

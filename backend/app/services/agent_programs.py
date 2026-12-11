@@ -10,9 +10,9 @@ from pathlib import Path
 from app.core import config, guard
 from app.services import agent_lookup, batch_words, terminal
 
-CONTRACT = "2.2.1"
-KINDS = ("claude", "codex", "cursor", "antigravity")
-OVERRIDES = {"claude": ("FORMAVATAR_CLAUDE_BIN",), "codex": ("FORMAVATAR_CODEX_BIN",), "cursor": ("FORMAVATAR_CURSOR_BIN",), "antigravity": ("FORMAVATAR_ANTIGRAVITY_BIN",)}
+CONTRACT = "2.3.0"
+KINDS = ("claude", "codex", "cursor", "antigravity", "grok")
+OVERRIDES = {"claude": ("FORMAVATAR_CLAUDE_BIN",), "codex": ("FORMAVATAR_CODEX_BIN",), "cursor": ("FORMAVATAR_CURSOR_BIN",), "antigravity": ("FORMAVATAR_ANTIGRAVITY_BIN",), "grok": ("FORMAVATAR_GROK_BIN",)}
 SHELL_WAIT = 10.0
 CHECK_WAIT = 15.0
 CACHE_SECONDS = 60.0
@@ -21,10 +21,10 @@ TOKEN_VAR = "FORMAVATAR_TAB_TOKEN"
 MCP_URL_VAR = "FORMAVATAR_MCP_URL"
 HEADER = "X-FormAvatar-Token"
 SCOPE = ("/mcp",)
-OWN_FOLDER = ("cursor", "antigravity")
+OWN_FOLDER = ("cursor", "antigravity", "grok")
 SKILL = "formavatar-driving"
 SKIP_FILES = {".DS_Store"}
-TITLES = {"claude": "Claude Code", "codex": "Codex", "cursor": "Cursor", "antigravity": "Antigravity"}
+TITLES = {"claude": "Claude Code", "codex": "Codex", "cursor": "Cursor", "antigravity": "Antigravity", "grok": "Grok"}
 NOTE = ("You are running in a tab of the agent dock inside FormAvatar, the app open on this computer. "
         "The formavatar_tab MCP server is that window's engine: its formavatar_* tools act on the character open there, and the person sees every change. "
         "Use the formavatar-driving skill when it is available.")
@@ -133,8 +133,26 @@ def write_antigravity(folder: Path, port: int, token: str) -> None:
     _write_private(path, data)
 
 
+def grok_file(folder: Path) -> Path:
+    return folder / ".mcp.json"
+
+
+def write_grok(folder: Path, port: int, token: str) -> None:
+    path = grok_file(folder)
+    data = _servers(path)
+    data.setdefault("mcpServers", {})[SERVER] = {"type": "http", "url": mcp_url(port), "headers": {HEADER: token}}
+    _write_private(path, data)
+
+
+def remove_grok(folder: Path, token: str) -> None:
+    remove_entry(grok_file(folder), token)
+
+
 def remove_antigravity(folder: Path, token: str) -> None:
-    path = antigravity_file(folder)
+    remove_entry(antigravity_file(folder), token)
+
+
+def remove_entry(path: Path, token: str) -> None:
     try:
         data = _servers(path)
         entry = data.get("mcpServers", {}).get(SERVER)
@@ -234,23 +252,26 @@ def open_terminal(kind: str, port: int, cols: int, rows: int, prompt: str | None
         folder = own or Path(terminal.workdir())
         token = guard.issue_run_token(SCOPE, kind)
         env = agent_lookup.child_env(found.path, base=terminal.base_env(), extra={TOKEN_VAR: token, MCP_URL_VAR: mcp_url(port)}, shell_timeout=SHELL_WAIT)
-        filed = kind == "antigravity"
+        filed = FILED.get(kind)
         try:
             if own:
                 write_guide(kind, own)
             if kind == "cursor":
                 write_cursor(own)
             if filed:
-                write_antigravity(own, port, token)
+                filed[0](own, port, token)
             session = terminal.open_session(str(folder), cols, rows, found.title, argv, env, kind)
         except BaseException:
             guard.revoke_run_token(token)
             if filed:
-                remove_antigravity(own, token)
+                filed[1](own, token)
             raise
         if kind == "claude" and prompt:
             session.argv = start_words([found.path, *claude_args(port, None, resume)])
         session.on_close.append(lambda: guard.revoke_run_token(token))
         if filed:
-            session.on_close.append(lambda: remove_antigravity(own, token))
+            session.on_close.append(lambda: filed[1](own, token))
         return session.describe()
+
+
+FILED = {"antigravity": (write_antigravity, remove_antigravity), "grok": (write_grok, remove_grok)}

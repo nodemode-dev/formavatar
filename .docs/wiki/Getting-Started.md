@@ -27,7 +27,7 @@ cd formavatar
 | `doctor` | check the toolchain, the installs, the character module and the ports |
 | `mcp` · `cli` | the MCP server on stdio · a catalogue command from the command line |
 | `agents sync` · `check` · `status` · `install` | the agent kit: mirrors, manifest, registration |
-| `claude` · `codex` · `cursor` · `antigravity` | start that agent program here with FormAvatar's MCP server attached |
+| `claude` · `codex` · `cursor` · `antigravity` · `grok` | start that agent program here with FormAvatar's MCP server attached |
 | `clean [--all]` · `version` · `help` | remove build output · the version and commit · the usage |
 
 ## Ports

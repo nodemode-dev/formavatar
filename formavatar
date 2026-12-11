@@ -29,7 +29,7 @@ usage: ./formavatar [command] [options]
                         mirror skills into .claude/skills and .agents/skills and write agents/manifest.json;
                         check the kit; say per program what FormAvatar has given it (status [--json]);
                         register FormAvatar with Claude Code, Codex, Cursor and Antigravity
-  claude|codex|cursor|antigravity [--print-config] [args]
+  claude|codex|cursor|antigravity|grok [--print-config] [args]
                         start that agent program in this folder with FormAvatar's MCP server attached
   clean [--all]         remove build output (--all also the engine venv and node_modules)
   version               the version and build (also --version)
@@ -61,7 +61,7 @@ case "$cmd" in
   mcp) exec setup/mcp "$@" ;;
   cli) exec setup/cli "$@" ;;
   agents) exec setup/agents "$@" ;;
-  claude|codex|cursor|antigravity) exec "setup/$cmd" "$@" ;;
+  claude|codex|cursor|antigravity|grok) exec "setup/$cmd" "$@" ;;
   clean) exec setup/clean "$@" ;;
   version|--version|-V)
     printf 'FormAvatar %s' "$(version)"

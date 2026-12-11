@@ -488,6 +488,19 @@ def check_tab_files(problems):
         data = json.loads(path.read_text(encoding="utf-8"))
         if tabs.SERVER in data["mcpServers"] or "other" not in data["mcpServers"]:
             problems.append("closing an Antigravity tab does not take out only its own entry")
+        path = tabs.grok_file(root)
+        path.write_text(json.dumps({"mcpServers": {"other": {"command": "x"}}}), encoding="utf-8")
+        tabs.write_grok(root, 8320, "check-token")
+        data = json.loads(path.read_text(encoding="utf-8"))
+        entry = data["mcpServers"].get(tabs.SERVER) or {}
+        if os.name != "nt" and (path.stat().st_mode & 0o777) != 0o600:
+            problems.append("a Grok tab's .mcp.json is not mode 0600")
+        if entry.get("url") != tabs.mcp_url(8320) or (entry.get("headers") or {}).get(tabs.HEADER) != "check-token" or "other" not in data["mcpServers"]:
+            problems.append("a Grok tab's entry does not carry the address and its token beside the entries already there")
+        tabs.remove_grok(root, "check-token")
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if tabs.SERVER in data["mcpServers"] or "other" not in data["mcpServers"]:
+            problems.append("closing a Grok tab does not take out only its own entry")
         tabs.write_cursor(root)
         text = (root / ".cursor" / "mcp.json").read_text(encoding="utf-8")
         if "check-token" in text or tabs.TOKEN_VAR not in text:
@@ -521,7 +534,7 @@ def check_agent_files(problems):
             problems.append(".claude/settings.json must keep attribution off (commit and pr empty, sessionUrl false)")
 
 
-WORD_CARRIERS = (f"{LAUNCHER}.bat", "setup/claude.bat", "setup/codex.bat", "setup/cursor.bat", "setup/antigravity.bat", "setup/cli.bat", "setup/mcp.bat", "setup/agents.bat")
+WORD_CARRIERS = (f"{LAUNCHER}.bat", "setup/claude.bat", "setup/codex.bat", "setup/cursor.bat", "setup/antigravity.bat", "setup/grok.bat", "setup/cli.bat", "setup/mcp.bat", "setup/agents.bat")
 REREAD = re.compile(r"^\s*@?\s*(?:call|set|for|if|shift|echo)\b.*%\*", re.IGNORECASE)
 
 
@@ -692,7 +705,7 @@ def install(clients, dry):
     return 0
 
 
-PROGRAM_TITLES = {"claude": "Claude Code", "codex": "Codex", "cursor": "Cursor", "antigravity": "Antigravity"}
+PROGRAM_TITLES = {"claude": "Claude Code", "codex": "Codex", "cursor": "Cursor", "antigravity": "Antigravity", "grok": "Grok"}
 
 
 def finder():
@@ -727,13 +740,13 @@ def toml_server(path):
 def where_registered(kind, home):
     codex_home = Path(os.environ.get("CODEX_HOME", home / ".codex"))
     user = {"claude": (json_server, home / ".claude.json"), "codex": (toml_server, codex_home / "config.toml"),
-            "cursor": (json_server, home / ".cursor" / "mcp.json"), "antigravity": (json_server, home / ".gemini" / "config" / "mcp_config.json")}[kind]
+            "cursor": (json_server, home / ".cursor" / "mcp.json"), "antigravity": (json_server, home / ".gemini" / "config" / "mcp_config.json")}.get(kind)
     repo = {"claude": (json_server, ".mcp.json"), "codex": (toml_server, ".codex/config.toml"), "cursor": (json_server, ".cursor/mcp.json"),
-            "antigravity": (json_server, ".agents/mcp_config.json")}[kind]
+            "antigravity": (json_server, ".agents/mcp_config.json"), "grok": (json_server, ".mcp.json")}[kind]
     out = []
     if repo[0](Path(ROOT, *repo[1].split("/"))) is not None:
         out.append({"scope": "repository", "file": repo[1]})
-    entry = user[0](user[1])
+    entry = user[0](user[1]) if user else None
     if entry is not None:
         out.append({"scope": "user", "file": str(user[1]), "ours": ours(entry)})
     return out
@@ -754,7 +767,7 @@ def user_skills(kind, home):
 
 
 def instructions_of(kind):
-    files = {"claude": ["CLAUDE.md"], "codex": ["AGENTS.md"], "cursor": [".cursor/rules/formavatar.mdc", "AGENTS.md"], "antigravity": ["AGENTS.md"]}[kind]
+    files = {"claude": ["CLAUDE.md"], "codex": ["AGENTS.md"], "cursor": [".cursor/rules/formavatar.mdc", "AGENTS.md"], "antigravity": ["AGENTS.md"], "grok": ["AGENTS.md"]}[kind]
     return [f for f in files if os.path.isfile(os.path.join(ROOT, *f.split("/")))]
 
 

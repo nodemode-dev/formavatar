@@ -14,9 +14,9 @@ sys.path.insert(0, HERE)
 import agents
 
 LOOKUP = os.path.join(ROOT, "backend", "app", "services", "agent_lookup.py")
-KINDS = ("claude", "codex", "cursor", "antigravity")
-OVERRIDES = {"claude": "FORMAVATAR_CLAUDE_BIN", "codex": "FORMAVATAR_CODEX_BIN", "cursor": "FORMAVATAR_CURSOR_BIN", "antigravity": "FORMAVATAR_ANTIGRAVITY_BIN"}
-FILES = {"cursor": (".cursor", "mcp.json"), "antigravity": (".agents", "mcp_config.json")}
+KINDS = ("claude", "codex", "cursor", "antigravity", "grok")
+OVERRIDES = {"claude": "FORMAVATAR_CLAUDE_BIN", "codex": "FORMAVATAR_CODEX_BIN", "cursor": "FORMAVATAR_CURSOR_BIN", "antigravity": "FORMAVATAR_ANTIGRAVITY_BIN", "grok": "FORMAVATAR_GROK_BIN"}
+FILES = {"cursor": (".cursor", "mcp.json"), "antigravity": (".agents", "mcp_config.json"), "grok": (".mcp.json",)}
 SKILL = agents.USE_SKILLS[0]
 MESSAGE_VAR = "FORMAVATAR_MESSAGE"
 MESSAGE_FILE_VAR = "FORMAVATAR_MESSAGE_FILE"
@@ -141,7 +141,7 @@ def skill_hint(kind: str, folder: Path) -> str | None:
 
 def main(argv: list[str]) -> int:
     if not argv or argv[0] not in KINDS:
-        say(f"usage: ./formavatar claude|codex|cursor|antigravity [--print-config] [arguments for the program] [-- first message]; the first message may instead come in {MESSAGE_VAR} or in a file named by {MESSAGE_FILE_VAR}")
+        say(f"usage: ./formavatar claude|codex|cursor|antigravity|grok [--print-config] [arguments for the program] [-- first message]; the first message may instead come in {MESSAGE_VAR} or in a file named by {MESSAGE_FILE_VAR}")
         return 2
     kind, rest = argv[0], argv[1:]
     dry = bool(rest) and rest[0] == "--print-config"
