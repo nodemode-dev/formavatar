@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::Refused;
+use crate::hierarchy::{DrawingPivot, Kind, Xf};
 
 pub const MAX_NODES: usize = 4096;
 pub const MAX_KEY: usize = 128;
@@ -12,12 +13,24 @@ pub struct Rig {
     pub nodes: Vec<RigNode>,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 #[serde(deny_unknown_fields)]
 pub struct RigNode {
     pub node: String,
     #[serde(default)]
     pub pivot: [f32; 2],
+    #[serde(default)]
+    pub kind: Kind,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub parent: Option<String>,
+    #[serde(default, skip_serializing_if = "Xf::is_rest")]
+    pub rest: Xf,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub drawings: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub drawing: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub drawing_pivots: Vec<DrawingPivot>,
 }
 
 pub fn check_key(key: &str) -> Result<(), Refused> {
@@ -70,7 +83,7 @@ impl Rig {
                 ));
             }
         }
-        Ok(())
+        self.check_tree()
     }
 
     #[must_use]
@@ -99,6 +112,7 @@ impl Rig {
         self.nodes.push(RigNode {
             node: key.to_string(),
             pivot,
+            ..RigNode::default()
         });
         Ok(())
     }
