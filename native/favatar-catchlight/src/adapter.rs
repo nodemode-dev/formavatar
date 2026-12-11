@@ -258,11 +258,18 @@ pub fn apply(model: &Model, puppet: &mut Puppet, out: &Output) -> Applied {
         }
         actual = std::mem::take(&mut frames.actual);
     }
-    let skinned: Vec<(NodeIdx, Vec<Vec2>, String)> = out
+    let mut skinned: Vec<(NodeIdx, Vec<Vec2>, String)> = out
         .skins
         .iter()
         .filter_map(|s| skin_offsets(model, &base, &actual, puppet, s))
         .collect();
+    for (_, offsets, node) in &mut skinned {
+        if let Some(o) = out.offsets.iter().find(|o| &o.node == node) {
+            for (p, q) in offsets.iter_mut().zip(&o.offsets) {
+                *p += Vec2::from(*q);
+            }
+        }
+    }
     let mut deformed = false;
     for (idx, node, scratch, shear) in writes {
         if puppet.set_scratch_transform(idx, scratch) {
@@ -289,6 +296,9 @@ pub fn apply(model: &Model, puppet: &mut Puppet, out: &Output) -> Applied {
         puppet.combine_deforms();
     }
     for o in &out.offsets {
+        if skinned.iter().any(|s| s.2 == o.node) {
+            continue;
+        }
         let idx = NodeId::new(&o.node)
             .ok()
             .and_then(|id| puppet.node_idx(&id));
