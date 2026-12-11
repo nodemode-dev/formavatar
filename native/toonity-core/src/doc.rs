@@ -28,6 +28,8 @@ pub struct Doc {
     pub inserts: Vec<Insert>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub vgroups: Vec<VGroup>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub shapes: Vec<crate::shapes::ShapeLayer>,
 }
 
 const fn format_one() -> u32 {
@@ -46,6 +48,7 @@ impl Default for Doc {
             drivers: Vec::new(),
             inserts: Vec::new(),
             vgroups: Vec::new(),
+            shapes: Vec::new(),
         }
     }
 }
@@ -73,7 +76,7 @@ impl Doc {
 
     #[must_use]
     pub fn needed_format(&self) -> u32 {
-        if !self.vgroups.is_empty() {
+        if !self.vgroups.is_empty() || !self.shapes.is_empty() {
             return 4;
         }
         if !(self.actions.is_empty() && self.drivers.is_empty() && self.inserts.is_empty()) {
@@ -143,13 +146,15 @@ impl Doc {
             }
         }
         crate::actions::check_all(self)?;
-        crate::vitruvian::check_all(self)
+        crate::vitruvian::check_all(self)?;
+        crate::shapes::check_all(self)
     }
 
     pub fn forget(&mut self, node: &str) -> Result<(), Refused> {
         self.rig.remove(node)?;
         self.timeline.forget(node);
         self.bindings.retain(|b| b.node != node);
+        self.shapes.retain(|s| s.node != node);
         for a in &mut self.actions {
             a.timeline.forget(node);
             a.offsets.retain(|o| o.node != node);

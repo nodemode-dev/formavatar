@@ -35,6 +35,8 @@ pub struct Output {
     pub skins: Vec<Skin>,
     #[serde(skip)]
     pub worlds: Vec<Affine>,
+    #[serde(skip)]
+    pub fields: Vec<crate::shapes::Field>,
 }
 
 impl Output {
@@ -482,7 +484,42 @@ pub fn solve_posed(
     crate::vitruvian::choose(doc, &mut sampled);
     let mut out = solve_sampled(&doc.rig, &sampled, pose, worlds)?;
     rigged(doc, &sampled, &mut out);
+    shaped(doc, &sampled, &mut out);
     Ok(out)
+}
+
+fn shaped(doc: &Doc, sampled: &Sampled, out: &mut Output) {
+    if doc.shapes.is_empty() {
+        return;
+    }
+    out.fields = crate::shapes::fields(doc, sampled);
+    for layer in &doc.shapes {
+        if out.skins.iter().any(|s| s.node == layer.node) {
+            continue;
+        }
+        let fallback = doc
+            .rig
+            .index(&layer.node)
+            .and_then(|i| out.worlds.get(i).copied())
+            .unwrap_or(Affine::IDENTITY);
+        out.skins.push(Skin {
+            node: layer.node.clone(),
+            mode: Mode::Points,
+            bones: Vec::new(),
+            points: Vec::new(),
+            smooth: false,
+            fallback,
+        });
+        if !out.transforms.iter().any(|t| t.node == layer.node) {
+            out.transforms.push(NodeTransform {
+                node: layer.node.clone(),
+                matrix: fallback,
+                opacity: 1.0,
+                z: 0.0,
+                z_like: None,
+            });
+        }
+    }
 }
 
 pub fn solve_doc(doc: &Doc, frame: f32, worlds: &mut Worlds) -> Result<Output, Refused> {
