@@ -109,9 +109,9 @@
 
 <table>
   <tr>
-    <td width="33%" valign="top"><h4>Make</h4>Rig from FormVis · Layered PSD · Layer folder · Mouth sheet and closed-eyes drawing · Mesh editing · Arms and legs that bend · Hand poses and part swaps · Looks and proportions · Layer blend, opacity and tint · Physics for hair and cloth · Toonity workspace for cut-out puppets: pegs, pivots, switches, bones, binding, joint limits, colliders and a keyed timeline</td>
+    <td width="33%" valign="top"><h4>Make</h4>Rig from FormVis · Layered PSD · Layer folder · Mouth sheet and closed-eyes drawing · Mesh editing · Arms and legs that bend · Hand poses and part swaps · Looks and proportions · Layer blend, opacity and tint · Physics for hair and cloth · Toonity workspace for cut-out puppets: pegs, pivots, switches, bones, binding, joint limits, colliders, actions, Intelligent Bones, dials and levers, and a keyed timeline</td>
     <td width="33%" valign="top"><h4>Animate and speak</h4>Pose controls · Expressions · Timeline with keys, loop and snapping · Ease per key · Graph editor · Take recording · Motions (idle, nod, wave, shrug and more) · Local voice (Kokoro) · Voice server · Lip sync and Bake · Mouth chart</td>
-    <td width="33%" valign="top"><h4>Formats</h4>Opens: <code>.clm</code> · FormVis documents · PSD · layer folders · WAV takes · Saves: <code>.fav</code> projects · <code>.ftoon</code> Toonity projects · <code>.clm</code> · Exports: MP4 · WebM and MOV with alpha · GIF · PNG frames · stills · web page · to FormVFX and FormCut</td>
+    <td width="33%" valign="top"><h4>Formats</h4>Opens: <code>.clm</code> · FormVis documents · PSD · layer folders · WAV takes · Saves: <code>.fav</code> projects · <code>.ftoon</code> Toonity projects · <code>.ftaction</code> Toonity actions · <code>.clm</code> · Exports: MP4 · WebM and MOV with alpha · GIF · PNG frames · stills · web page · to FormVFX and FormCut</td>
   </tr>
 </table>
 
