@@ -12,7 +12,7 @@
 .ui-home-nav-show { left: var(--space-2); }
 .ui-home:not(.is-nav-hidden) > .ui-home-nav-show, .ui-home.is-nav-hidden > .ui-home-nav-hide { display: none; }
 .ui-home-nav { display: flex; flex-direction: column; gap: var(--space-1); min-height: 0; overflow-y: auto; padding: var(--space-3) var(--space-2); border-right: var(--line-w) solid var(--line-1); background: var(--bg-secondary); }
-.ui-home-nav-brand { display: flex; align-items: center; gap: 10px; flex: none; height: 36px; margin-bottom: 14px; padding: 0 8px; overflow: hidden; color: var(--text-primary); font-size: var(--fs-14); font-weight: var(--fw-bold); letter-spacing: -0.005em; white-space: nowrap; }
+.ui-home-nav-brand { display: flex; align-items: center; gap: 8px; flex: none; height: 36px; margin-bottom: 14px; padding: 0 2px; overflow: hidden; color: var(--text-primary); font-size: var(--fs-14); font-weight: var(--fw-bold); letter-spacing: -0.005em; white-space: nowrap; }
 .ui-home-nav-brand span { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--text-muted); font-size: var(--fs-12); font-weight: var(--fw-regular); letter-spacing: 0; }
 .ui-home-nav-mark { flex: none; width: 26px; height: 26px; border-radius: var(--radius); }
 .ui-home-nav-item { display: grid; grid-template-columns: var(--icon-lg) minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-2); min-height: var(--ctl-md); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-secondary); font-size: var(--fs-13); text-align: left; cursor: pointer; }
