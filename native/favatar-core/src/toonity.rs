@@ -1,6 +1,6 @@
 use catchlight_core::{Model, Puppet};
 use favatar_catchlight::toonity_core::{
-    Doc, Output, Pose, Refused, Rig, Worlds, solve, solve_posed,
+    Doc, Insert, Output, Pose, Refused, Rig, Timeline, Worlds, solve, solve_posed,
 };
 use favatar_catchlight::{Applied, apply, clear, extension};
 use pyo3::PyResult;
@@ -12,6 +12,29 @@ pub struct Held {
     output: Output,
     nodes: Vec<String>,
     frame: Option<f32>,
+    action: Option<String>,
+}
+
+fn previewing(doc: &Doc, action: &str) -> PyResult<Doc> {
+    let a = doc
+        .actions
+        .iter()
+        .find(|a| a.name == action)
+        .ok_or_else(|| refused("no_action", format!("there is no action {action}")))?;
+    let mut shown = doc.clone();
+    shown.timeline = Timeline {
+        fps: doc.timeline.fps,
+        length: a.length(),
+        ..Timeline::default()
+    };
+    if let Some(p) = shown.actions.iter_mut().find(|x| x.name == action) {
+        p.relative = false;
+    }
+    shown.inserts = vec![Insert {
+        action: action.to_string(),
+        at: 0,
+    }];
+    Ok(shown)
 }
 
 fn said(why: Refused) -> pyo3::PyErr {
@@ -38,6 +61,7 @@ pub fn run(
             output,
             nodes: applied.nodes.clone(),
             frame: None,
+            action: None,
         });
     }
     Ok(applied)
@@ -65,8 +89,12 @@ pub fn show(
     held: &mut Option<Held>,
     frame: f32,
     pose: Option<&str>,
+    action: Option<&str>,
 ) -> PyResult<Applied> {
-    let doc = doc(model)?;
+    let mut doc = doc(model)?;
+    if let Some(a) = action {
+        doc = previewing(&doc, a)?;
+    }
     let pose = pose.map(Pose::from_json).transpose().map_err(said)?;
     let seconds = frame / doc.timeline.fps;
     let output = solve_posed(
@@ -85,6 +113,7 @@ pub fn show(
             output,
             nodes: applied.nodes.clone(),
             frame: pose.is_none().then_some(frame),
+            action: action.map(str::to_string),
         });
     }
     Ok(applied)
@@ -100,11 +129,14 @@ pub fn again(model: &Model, puppet: &mut Puppet, held: &mut Option<Held>) {
     };
     if let Some(frame) = h.frame {
         let nodes = std::mem::take(&mut h.nodes);
+        let action = h.action.take();
         let mut base = puppet.clone();
         clear(&mut base, &nodes);
         *held = None;
         *puppet = base;
-        if show(model, puppet, held, frame, None).is_err() {
+        let shown = show(model, puppet, held, frame, None, action.as_deref())
+            .or_else(|_| show(model, puppet, held, frame, None, None));
+        if shown.is_err() {
             *held = None;
         }
         return;

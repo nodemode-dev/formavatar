@@ -93,12 +93,13 @@ impl Character {
         Ok(result.to_string())
     }
 
-    /// Toonity: show the timeline at a frame (fractional frames between keys), with an agent's pose over it.
-    #[pyo3(signature = (frame, pose=None))]
+    /// Toonity: show the timeline at a frame (fractional frames between keys), with an agent's pose over it, or one action alone while it is edited.
+    #[pyo3(signature = (frame, pose=None, action=None))]
     fn toonity_show(
         &mut self,
         frame: f32,
         pose: Option<&str>,
+        action: Option<&str>,
     ) -> PyResult<(Vec<String>, Vec<String>)> {
         let applied = toonity::show(
             &self.model,
@@ -106,6 +107,7 @@ impl Character {
             &mut self.toonity,
             frame,
             pose,
+            action,
         )?;
         Ok((applied.nodes, applied.missing))
     }
