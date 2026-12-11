@@ -92,6 +92,10 @@
   "head-back": {
    "xyxy": [172, 224, 620, 660],
    "depth_median": 0.95
+  },
+  "body-back": {
+   "xyxy": [232, 568, 528, 880],
+   "depth_median": 0.96
   }
  },
  "frame_size": [
