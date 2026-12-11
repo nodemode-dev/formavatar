@@ -17,7 +17,7 @@ export interface RigNode {
 export interface Collider { node: string; center: [number, number]; rx: number; ry: number; angle?: number }
 
 export interface FrameKey { frame: number; value: number }
-export interface Lane { node: string; channel: string; keys: FrameKey[] }
+export interface Lane { node: string; channel: string; keys: FrameKey[]; every?: number; muted?: boolean }
 export interface ExposureKey { frame: number; drawing: string }
 export interface Exposure { node: string; keys: ExposureKey[] }
 
@@ -77,6 +77,7 @@ export interface ToonityState {
   mode?: Mode;
   frame?: number;
   action?: string | null;
+  camera?: boolean;
   rig?: object | null;
   pose?: object | null;
 }
