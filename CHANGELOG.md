@@ -2,6 +2,36 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.16.0
+
+The FormAI suite release: Grok as the fifth agent, Install buttons, safer agent starts on Windows, the interface size, the family's 26 themes, and the AppImage on Wayland and in the applications menu.
+
+For the person using it:
+
+- Added: Grok (Grok Build) is the fifth agent program, beside Claude Code, Codex, Cursor and Antigravity: in the agent dock, its More agents row, Home and Preferences, connected to the open character like the others.
+- Added: Install buttons. A program that is not on this computer gets an Install button in the dock; one click runs its maker's own installer in a new terminal tab, with the command shown, and opens the program when it is done. The palette has Install Claude Code, Codex, Cursor, Antigravity and Grok.
+- Added: the dock opens on Claude Code when it is installed and nothing else is open.
+- Added: Interface size in Preferences, Appearance, with 75, 90, 100, 110, 125 and 150% and any size from 50 to 200%, and Interface Zoom In, Zoom Out and Actual Size in the View menu. Ctrl or Cmd with = - 0 still zoom the Stage.
+- Added: the Form family's 26 themes, with FORM-DARK, Paper, Mist, Sage and Blossom new, and FORM-DARK and the FormAvatar pink accent as the start for new users. If you already chose a theme or an accent, you keep it, and you can switch at any time in Preferences, Appearance. Ember, Violet Haze, Slate, Mono Ink, Deep Ocean, Rose Noir, Terminal Green and High Contrast leave the picker but stay applied for anyone who has one.
+- Added: on Linux, the AppImage adds itself to your applications menu with its icon, says so once with a Remove button, and Preferences, Appearance can turn it off at any time.
+- Added: the Home side panel opens with FormAvatar by nodemode.ai.
+- Changed: the engine now listens on 8420, was 8320, so FormAvatar and FormRef can run at the same time. The window stays on 6320. The desktop app is not affected; nothing you saved holds the old port.
+- Changed: AMOLED Black is true black on every surface; text drawn on the accent turns black or white, whichever reads.
+- Fixed: Linux AppImage no longer crashes at start on Wayland desktops; it uses the system's Wayland libraries when present; FORMAVATAR_BUNDLED_WAYLAND=1 keeps the AppImage's own copies; deb, rpm and Flatpak are not affected.
+- Fixed: the Windows installer ends a running FormAvatar engine before it replaces or removes its files, instead of stopping with a file in use.
+- Fixed: on Windows, Claude Code, Codex and Chat start when the command interpreter would refuse their words: the connection settings and the note go in private files, spaced paths are given by their short names, and a first prompt it would refuse is typed into the tab when Claude Code is ready.
+- Fixed: on Windows, the terminal tab starts your shell when COMSPEC is quoted or names a missing file.
+- Fixed: a prompt sent to a Claude Code tab that is already running arrives whole, even over several lines; an Install tab no longer counts toward the next terminal's number.
+
+For developers:
+
+- Security: the shared agent finder is 1.2.0. 1.0.1 started any `.cmd` or `.bat` through cmd.exe with no check of its words; 1.2.0 starts npm, pnpm and bun shims without the interpreter and lets another batch file through only with words cmd.exe passes unchanged. `agents check` holds it to the hash of its version, and the engine's own `batch_words.py` guard is retired in its favour.
+- The shared dock is module 2.3.0, recorded and checked; `grok` is in the recorded tab list and the engine reports contract 2.3.0. `POST /api/agents/install` opens an install tab (window key only).
+- A Grok tab gets the `formavatar_tab` entry in a `.mcp.json` of its own folder, mode 0600, taken out when it closes. `./formavatar grok` starts Grok with the stdio server in the caller's `.mcp.json`.
+- The MCP connection of a Claude Code tab, Chat and `./formavatar claude` is a private 0600 file, never inline JSON on the command line. Chat already sent every message on standard input as stream-json.
+- The shell's `system_wayland.rs`, `desktop_entry.rs` and `ui_scale.rs` are the family's modules; `windows/hooks.nsh` stops `formavatar-engine.exe`.
+- The README has the family's Live status badge, a version site from now on.
+
 ## 0.15.3
 
 The README's badge row. Nothing in the app changed.
