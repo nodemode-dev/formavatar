@@ -20,7 +20,7 @@ const VIEW = `<div class="tn-panel">
 <button class="ui-btn ui-btn-ghost" type="button" data-act="open">Open .ftoon</button>
 <button class="ui-btn ui-btn-ghost" type="button" data-act="save">Save as .ftoon</button>
 </div>
-<p class="tn-panel-note">Toonity rigs this character as a cut-out puppet. Pivots, bones and the Rig and Animate modes arrive in the next versions; for now a pose set by an agent or by toonity.apply shows here, on the Stage and in exports.</p>
+<p class="tn-panel-note">Toonity rigs this character as a cut-out puppet: build it in the Puppet panel, add bones, bindings, limits and colliders in the Bones panel, and key it in Animate mode. A pose set by an agent or by toonity.apply also shows here, on the Stage and in exports.</p>
 </div>`;
 
 onCharacterView(({ dock, stage }) => {
