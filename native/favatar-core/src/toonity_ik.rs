@@ -15,9 +15,7 @@ fn chain(doc: &Doc, name: &str) -> PyResult<usize> {
 }
 
 fn end_at(doc: &Doc, ik: &Ik, at: u32) -> PyResult<[f32; 2]> {
-    let mut plain = doc.clone();
-    plain.iks.retain(|o| o.name != ik.name);
-    let out = solve_posed(&plain, at as f32, None, &mut Worlds::default()).map_err(said)?;
+    let out = solve_posed(doc, at as f32, None, &mut Worlds::default()).map_err(said)?;
     let last = ik.bones.last().map(String::as_str).unwrap_or_default();
     out.bones
         .iter()
