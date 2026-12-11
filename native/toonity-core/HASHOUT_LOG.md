@@ -2,6 +2,10 @@
 
 Why Toonity's solver is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## IK stretch and independent angles · 0.25.0 (src/ik.rs, src/solve.rs, src/doc.rs)
+
+A stretching chain whose target is out of reach grows to reach it, blended by the IK weight. Only the root bone is scaled along its length, because the rest of the chain inherits that scale; scaling every bone compounded it and overshot by a quarter of the leg, which the probe caught. The chain is straight whenever it stretches, so inheriting the scale along the root's axis lengthens the others exactly. An independent bone (`levels`) holds its rest angle in world terms, plus its own keys, after IK: a head bone stays upright while the body leans. Measuring against the bone's layer instead, as the IK `keep` does for feet, left it leaning with the body. Documents with either are format 8.
+
 ## Pose controllers and curve deformers · 0.24.0 (src/controllers.rs, src/deformers.rs, src/actions.rs, src/solve.rs, src/doc.rs)
 
 A controller's saved poses are ordinary relative actions (one frame long, named `controller@u_v`), so saving, editing in action edit mode, exporting and every keying tool work on them unchanged; the controller only decides how much of each to add. Its handle is the lane `ctl:name` (move x and y, -1 to 1), sampled like any lane, so it can be keyed, eased and put inside actions. Mixing happens last in `sample`, after insertions and Intelligent Bones: a slider takes the two poses either side of the handle, a grid takes the four around it bilinearly (a corner or edge collapses to fewer), and scattered points use inverse-square distance. Each pose adds `weight * (value - rest)`, or scales by `1 + weight * (value - 1)` for scales and opacity, so mixed poses add up the way animators expect from additive layers. Switch drawings cannot blend, so only the strongest pose's drawings show. Baking samples each frame through this same path and keys the result, so a baked controller looks exactly the same; it was checked pixel for pixel.
