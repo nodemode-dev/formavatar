@@ -24,7 +24,8 @@ fn png_size(png: &[u8]) -> Option<(u32, u32)> {
     Some((w, h))
 }
 
-fn sheet(x0: f32, y0: f32, w: f32, h: f32) -> ClmMesh {
+#[must_use]
+pub fn sheet(x0: f32, y0: f32, w: f32, h: f32) -> ClmMesh {
     let cols = ((w / CELL).ceil() as usize).clamp(1, MAX_CELLS);
     let rows = ((h / CELL).ceil() as usize).clamp(1, MAX_CELLS);
     let (mut verts, mut uvs, mut indices) = (Vec::new(), Vec::new(), Vec::new());
@@ -50,6 +51,49 @@ fn sheet(x0: f32, y0: f32, w: f32, h: f32) -> ClmMesh {
         indices: ClmIndices::U16(indices),
         origin: [0.0; 2],
     }
+}
+
+pub fn add_flat_part(
+    model: &mut Model,
+    name: &str,
+    area: [f32; 4],
+    z: f32,
+    png: Vec<u8>,
+) -> Result<(), String> {
+    let [x0, y0, x1, y1] = area;
+    if !(x1 > x0 && y1 > y0) || area.iter().any(|v| !v.is_finite()) {
+        return Err(format!(
+            "{name}'s area needs a left below its right and a bottom below its top"
+        ));
+    }
+    let root = model
+        .roots()
+        .first()
+        .cloned()
+        .ok_or("the character has no root")?;
+    let id = NodeId::new(name).map_err(|why| format!("{name}: {why}"))?;
+    let mut node = ModelNode::new(
+        name,
+        ModelNodeKind::Part(ModelPart::new(sheet(x0, y1, x1 - x0, y1 - y0))),
+    );
+    node.properties.z_order = z;
+    model
+        .add_node_with_id(id.clone(), &root, node)
+        .map_err(|why| format!("{name}: {why}"))?;
+    recolour(model, name, png, 0)
+}
+
+pub fn recolour(model: &mut Model, name: &str, png: Vec<u8>, serial: u32) -> Result<(), String> {
+    let id = NodeId::new(name).map_err(|why| format!("{name}: {why}"))?;
+    let texture = ModelTexture {
+        encoding: TextureEncoding::Png,
+        alpha: TextureAlpha::Straight,
+        data: png.into(),
+    };
+    let tex = TexId::new(format!("tex-{name}-{serial}")).map_err(|why| why.to_string())?;
+    model
+        .add_texture_with_id(tex, &id, texture)
+        .map_err(|why| format!("{name}: {why}"))
 }
 
 pub fn build(parts: &[CutPart], frame: [f32; 2]) -> Result<Model, String> {
