@@ -163,7 +163,7 @@ export class ToonityStage {
     [Symbol.dispose](): void;
     apply(rig: string, pose: string, time: number): string[];
     /**
-     * Where each bone is after the last showFrame, in world units: head x, head y, tail x, tail y per bone, in skeleton order.
+     * Where each bone is after the last showFrame, in world units: head x, head y, tail x, tail y, then 1 when its Vitruvian Bones set is showing and 0 when not, per bone, in skeleton order.
      */
     bones(): Float32Array;
     clear(): number;

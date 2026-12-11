@@ -106,14 +106,18 @@ export class Player extends Playback {
             out.push([Number(flat[i]), Number(flat[i + 1])]);
         return out;
     }
-    /** Each bone's posed head and tail after the last toonityShow, in world units, in skeleton order. */
+    /** Each bone's posed head and tail after the last toonityShow, in world units, and whether its Vitruvian Bones set is showing, in skeleton order. */
     toonityBones() {
         if (!this.#stage || this.#closed)
             return [];
         const flat = this.#stage.bones();
         const out = [];
-        for (let i = 0; i + 3 < flat.length; i += 4) {
-            out.push({ head: [Number(flat[i]), Number(flat[i + 1])], tail: [Number(flat[i + 2]), Number(flat[i + 3])] });
+        for (let i = 0; i + 4 < flat.length; i += 5) {
+            out.push({
+                head: [Number(flat[i]), Number(flat[i + 1])],
+                tail: [Number(flat[i + 2]), Number(flat[i + 3])],
+                live: Number(flat[i + 4]) !== 0,
+            });
         }
         return out;
     }
