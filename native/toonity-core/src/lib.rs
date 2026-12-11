@@ -1,5 +1,6 @@
 pub mod affine;
 pub mod doc;
+pub mod edit;
 pub mod error;
 pub mod hierarchy;
 pub mod pose;

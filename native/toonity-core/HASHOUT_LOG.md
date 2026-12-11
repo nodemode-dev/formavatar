@@ -2,6 +2,10 @@
 
 Why Toonity's solver is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## Editing helpers: a temporary pivot, moves in screen space, keying a whole transform · 0.18.0 (src/edit.rs)
+
+The Transform tool works in screen space and the animator turns a part about wherever they grab, but the data is a move, an angle and scales about the node's permanent pivot in its parent's frame. `turn_about` converts a turn by `a` about any point `q` into the same keys about the pivot `p`: the move turns with it and gains `(q - p) - R(a)(q - p)`; checked numerically, the grabbed point stays within 1e-5 and the rest of the part turns about it by exactly `a`. This is the temporary pivot: it changes no stored pivot. `move_by_world` maps a screen drag through the inverse of the parent's linear part, so a forearm under a turned upper arm follows the mouse. `to_parent_space` and `world_of` give the engine the frames it needs to place pivots and handles. `key_xf` keys a transform at a frame: every channel that already has a lane or differs from rest, or exactly the channels asked for, so keying a turn does not litter lanes with rest values.
+
 ## Doc, and solving the whole tree at a frame to world matrices · 0.18.0 (src/doc.rs, src/solve.rs)
 
 `Doc` is what a Toonity character carries: the format number, the rig and the timeline. It reads from JSON or a JSON value (the extension's payload) with unknown fields refused, a format newer than this build refused rather than misread, and a 32 MB ceiling.
