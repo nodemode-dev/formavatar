@@ -17,8 +17,17 @@ const ROW_H = 32;
 const PAD = 16;
 const TITLES: Record<string, string> = { part: 'Parts', bone: 'Bones', constraint: 'IK and springs', action: 'Actions', control: 'Controllers and deformers' };
 
-const VIEW = `<div class="tn-graph" aria-label="Rig graph">
-<p class="tn-bound tn-graph-hint">Wire a bone to an action to make it an Intelligent Bone, or to the bone that hangs from it to make an IK chain. Click a node to select it.</p>
+const RIG_WIRES = new Set(['parent', 'layer', 'up', 'binds']);
+
+const VIEW = `<div class="tn-graph" aria-label="Rig graph" tabindex="0">
+<div class="tn-row">
+<div class="ui-segmented" role="group" aria-label="Wires to show">
+<button type="button" data-wires="all" aria-pressed="true">All Wires</button>
+<button type="button" data-wires="rig" aria-pressed="false">Hierarchy and Bindings</button>
+<button type="button" data-wires="motion" aria-pressed="false">IK, Springs and Drivers</button>
+</div>
+</div>
+<p class="tn-bound tn-graph-hint">Wire a bone to an action to make it an Intelligent Bone, or to the bone that hangs from it to make an IK chain. Click a node to select it; click an IK, spring, driver or binding wire and press Delete to remove it.</p>
 <div class="tn-graph-scroll"><svg class="tn-graph-art"><g class="tn-graph-heads"></g><g class="tn-graph-edges"></g><g class="tn-graph-nodes"></g><path class="tn-graph-drag" hidden></path></svg></div>
 </div>`;
 
@@ -46,6 +55,9 @@ onCharacterView(({ dock }) => {
   let ticket = 0;
   let sign = '';
   let dragFrom: string | null = null;
+  let showing: 'all' | 'rig' | 'motion' = 'all';
+  let pickedWire: string | null = null;
+  let lastSelected: string | null = null;
 
   const paint = (): void => {
     const cols = graph.columns;
@@ -117,11 +129,15 @@ onCharacterView(({ dock }) => {
         p = document.createElementNS(SVG, 'path');
         p.setAttribute('class', 'tn-graph-wire');
         p.dataset.kind = e.kind;
+        p.dataset.wire = key;
         edgeLayer.append(p);
         wires.set(key, p);
       }
       const a = place.get(e.from);
       const b = place.get(e.to);
+      const shown = showing === 'all' || (showing === 'rig') === RIG_WIRES.has(e.kind);
+      if (shown === p.hasAttribute('hidden')) p.toggleAttribute('hidden', !shown);
+      attr(p, 'data-picked', String(key === pickedWire));
       if (a && b && a[0] === b[0]) {
         const x = a[0];
         const y1 = a[1] + NODE_H / 2;
@@ -131,7 +147,39 @@ onCharacterView(({ dock }) => {
       } else if (a && b) attr(p, 'd', wire([a[0] + NODE_W, a[1] + NODE_H / 2], [b[0], b[1] + NODE_H / 2]));
     }
     for (const [key, p] of wires) if (!keepWires.has(key)) { p.remove(); wires.delete(key); }
+    if (pickedWire && !wires.has(pickedWire)) pickedWire = null;
+    if (chosen && chosen !== lastSelected) {
+      lastSelected = chosen;
+      boxes.get(chosen)?.g.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    }
   };
+
+  const removeWire = (key: string): void => {
+    const [from, to, kind] = key.split('>');
+    if (kind === 'drives') void runCommand('toonity.intelligent_bone_remove', { bone: from, action: to.slice(7) });
+    else if (kind === 'ik') void runCommand('toonity.ik_remove', { name: from.slice(3) });
+    else if (kind === 'spring') void runCommand('toonity.spring_set', { bone: to, clear: true });
+    else if (kind === 'binds') void runCommand('toonity.unbind', { node: to });
+    else noticeError(new Error('Change the hierarchy in the Puppet panel and bones in the Bones panel; the graph removes IK, springs, drivers and bindings.'));
+  };
+
+  root.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const w = t.closest<HTMLElement>('[data-wires]')?.dataset.wires as typeof showing | undefined;
+    if (w) {
+      showing = w;
+      for (const b of root.querySelectorAll<HTMLButtonElement>('[data-wires]')) attr(b, 'aria-pressed', String(b.dataset.wires === w));
+      paint();
+    }
+  });
+  root.addEventListener('keydown', (e) => {
+    if ((e.key === 'Delete' || e.key === 'Backspace') && pickedWire) {
+      e.preventDefault();
+      removeWire(pickedWire);
+      pickedWire = null;
+      paint();
+    }
+  });
 
   const load = async (): Promise<void> => {
     const t = ++ticket;
@@ -159,6 +207,13 @@ onCharacterView(({ dock }) => {
       svg.setPointerCapture(e.pointerId);
       dragPath.removeAttribute('hidden');
       e.preventDefault();
+      return;
+    }
+    const wireKey = (t as HTMLElement).dataset?.wire;
+    if (wireKey) {
+      pickedWire = wireKey;
+      root.focus();
+      paint();
       return;
     }
     const id = t.closest<SVGGElement>('.tn-graph-node')?.dataset.id;
