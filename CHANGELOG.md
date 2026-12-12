@@ -2,6 +2,12 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.16.1
+
+For the person using it:
+
+- Fixed: on Windows, FormAvatar could refuse to start after it was closed, saying it was "already running" with an engine process number, because the first window's engine had not ended with it. The engine now ends when its window closes, and a start that finds an engine left behind by a closed window ends it and opens normally. A FormAvatar that is really still open is still refused, as before.
+
 ## 0.16.0
 
 The FormAI suite release: Grok as the fifth agent, Install buttons, safer agent starts on Windows, the interface size, the family's 26 themes, and the AppImage on Wayland and in the applications menu.
