@@ -117,8 +117,12 @@ def open_in_formvis(node: str | None = None) -> dict:
     import subprocess
     import sys
 
+    from app.services import formportal_paths
+
     try:
-        if os.name == "nt":
+        if formportal_paths.open_with("formvis", ("formvis", "FormVis"), file):
+            pass
+        elif os.name == "nt":
             os.startfile(str(file))
         else:
             opener = "open" if sys.platform == "darwin" else "xdg-open"

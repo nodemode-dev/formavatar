@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## FormPortal's apps folder, read as FormPortal reads it · 0.17.0 (app/services/formportal_paths.py, app/rig/service.py, app/cmd/commands/export.py)
+
+The suite's contract C1 (formVFX #57): every Form app that reads FormPortal's records or starts another Form app resolves FormPortal's folder the way `formportal/core/src/portal.rs` does. `formportal_paths.py` has the family's names: `portal_root()` (`FORMPORTAL_ROOT`, else the per-system data root, with the older macOS `dev.formai.portal` while it is the only one), `apps_folder(product)` (`app_folders[product]`, then `apps_folder`, then `<root>/apps`, blanks ignored) and `install_path(product, channel)` (what `installed.json` records under `installs[].current.path`), plus `is_portal_install`, which compares against the product's folder from `apps_folder`, never against `<root>/apps` alone. FormAvatar starts one Form app itself: Open in FormVis. It now starts the FormVis that FormPortal installed (any channel, stable first; an `.app` on macOS through `open -a`, the AppImage or program elsewhere) and falls back to the system's handler for `.fvd` as before, so a FormVis kept in a custom apps folder is the one that opens. `export.family` also says where FormPortal installed FormVFX and FormCut, so an agent can tell "not running" from "not installed". The hand-offs themselves still find a running app by its own `engine.json`, which is not FormPortal's record.
+
 ## The one-engine lock on Windows: a live check, the engine's own window, and leaving with it · 0.16.1 (app/core/runtime.py, formavatar_engine.py)
 
 A Windows 11 tester ran the portable build, closed it, and on the next start got "FormAvatar is already running on ...\AppData\Roaming\FormAvatar (engine process 17720)". The first window's engine was still running, or was counted as running, and nothing ever ended it. On Windows, three things were missing that FormVFX's `app/core/startup.py` has had since FormVFX 0.60.0 (2026-11-20). This ports them.
