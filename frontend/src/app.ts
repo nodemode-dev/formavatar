@@ -15,10 +15,12 @@ const SHELL = `<div class="ui-app" data-view="home">
 <nav class="ui-menu-wrap" aria-label="Main menu"><button class="ui-icon-btn ui-menu-btn" type="button" hidden></button><div class="ui-menu" role="menu" aria-label="Menu" hidden></div></nav>
 <div class="ui-topbar-tools"></div>
 <p class="ui-topbar-title" aria-live="polite">FormAvatar</p>
+<div class="ui-caption" role="group" aria-label="Window"><button type="button" data-caption="min"></button><button type="button" data-caption="max"></button><button type="button" data-caption="close"></button></div>
 </header>
 <aside class="ui-panel ui-rail" aria-label="Stage tools"></aside>
 <main class="ui-main" aria-label="Character"></main>
 <footer class="ui-status"></footer>
+<div class="ui-edges" aria-hidden="true"><div class="ui-edge" data-edge="North"></div><div class="ui-edge" data-edge="South"></div><div class="ui-edge" data-edge="East"></div><div class="ui-edge" data-edge="West"></div><div class="ui-edge" data-edge="NorthEast"></div><div class="ui-edge" data-edge="NorthWest"></div><div class="ui-edge" data-edge="SouthEast"></div><div class="ui-edge" data-edge="SouthWest"></div></div>
 </div>`;
 
 export interface ShellHosts {

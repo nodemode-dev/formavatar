@@ -1,5 +1,23 @@
 .ui-topbar { position: relative; z-index: var(--z-chrome); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-3); min-width: 0; padding: 0 var(--space-2); border-bottom: var(--line-w) solid var(--line-0); background: linear-gradient(to bottom, var(--surface-2), var(--surface-1)); }
 :root[data-shell="mac"] .ui-topbar { padding-left: var(--mac-buttons-w); }
+:root.has-own-titlebar .ui-topbar { grid-template-columns: auto minmax(0, 1fr) auto auto; padding-right: 0; }
+.ui-caption { display: none; }
+:root.has-own-titlebar .ui-caption { display: flex; align-self: stretch; }
+.ui-caption button { display: inline-grid; place-items: center; width: var(--caption-w); padding: 0; border: 0; background: transparent; color: var(--text-secondary); cursor: default; }
+.ui-caption button:hover { background: var(--bg-hover); color: var(--text-primary); }
+.ui-caption button[data-caption="close"]:hover { background: var(--danger); color: var(--on-danger); }
+.ui-caption button:focus-visible { outline: 2px solid var(--accent-line); outline-offset: -2px; }
+.ui-edges { display: none; }
+:root.has-own-titlebar .ui-edges { display: contents; }
+.ui-edge { position: fixed; z-index: var(--z-overlay); }
+.ui-edge[data-edge="North"] { top: 0; left: var(--edge-w); right: var(--edge-w); height: var(--edge-w); cursor: n-resize; }
+.ui-edge[data-edge="South"] { bottom: 0; left: var(--edge-w); right: var(--edge-w); height: var(--edge-w); cursor: s-resize; }
+.ui-edge[data-edge="East"] { top: var(--edge-w); bottom: var(--edge-w); right: 0; width: var(--edge-w); cursor: e-resize; }
+.ui-edge[data-edge="West"] { top: var(--edge-w); bottom: var(--edge-w); left: 0; width: var(--edge-w); cursor: w-resize; }
+.ui-edge[data-edge="NorthEast"] { top: 0; right: 0; width: var(--edge-corner); height: var(--edge-corner); cursor: ne-resize; }
+.ui-edge[data-edge="NorthWest"] { top: 0; left: 0; width: var(--edge-corner); height: var(--edge-corner); cursor: nw-resize; }
+.ui-edge[data-edge="SouthEast"] { bottom: 0; right: 0; width: var(--edge-corner); height: var(--edge-corner); cursor: se-resize; }
+.ui-edge[data-edge="SouthWest"] { bottom: 0; left: 0; width: var(--edge-corner); height: var(--edge-corner); cursor: sw-resize; }
 .ui-brand { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; height: var(--ctl-md); padding: 0 var(--space-2); overflow: hidden; border: 0; border-radius: 7px; background: transparent; text-overflow: ellipsis; white-space: nowrap; color: var(--text-primary); font: inherit; font-size: var(--fs-13); font-weight: var(--fw-bold); cursor: pointer; }
 .ui-brand:hover { background: var(--bg-hover); }
 :root.has-native-menus .ui-menubar-item, :root.has-native-menus .ui-menu-wrap > .ui-menu { display: none; }
