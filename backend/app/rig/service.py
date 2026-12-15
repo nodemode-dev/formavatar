@@ -117,8 +117,11 @@ def open_in_formvis(node: str | None = None) -> dict:
     import subprocess
     import sys
 
+    from app.core import config
     from app.services import formportal_paths
 
+    if config.on_android():
+        raise CommandError(config.not_on_android("Opening a part in FormVis from here", "Open %s in FormVis yourself, change the layer, save, then Rig Again." % file.name))
     try:
         if formportal_paths.open_with("formvis", ("formvis", "FormVis"), file):
             pass

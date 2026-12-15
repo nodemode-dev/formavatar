@@ -26,6 +26,8 @@ def _load() -> dict:
         except (OSError, ValueError):
             data = {}
         _state.update(DEFAULTS)
+        if config.on_android():
+            _state["voice_engine"] = "server"
         if isinstance(data, dict) and data.get("rendering") in RENDERING:
             _state["rendering"] = data["rendering"]
         if isinstance(data, dict) and data.get("lip_sync") in LIP_SYNC:

@@ -81,6 +81,15 @@ async def list_models(body: dict = Body(...)) -> dict:
         raise HTTPException(502, str(exc)) from None
 
 
+@router.post("/providers/answers")
+async def answers(body: dict = Body(...)) -> dict:
+    data, _ = _stored()
+    p = providers.find(data, str(body.get("id") or ""))
+    if p is None:
+        raise HTTPException(404, "There is no such provider.")
+    return {"id": p["id"], "address": p["base_url"], "answers": await asyncio.to_thread(providers.answers, p)}
+
+
 def _tools(raw: object) -> list[dict]:
     out = []
     for t in raw if isinstance(raw, list) else []:
