@@ -25,6 +25,8 @@ export function openDropped(paths: string[]): void {
   }
 }
 
+(window as unknown as { formavatarOpenFiles?: (paths: string[]) => void }).formavatarOpenFiles = openDropped;
+
 if ('__TAURI_INTERNALS__' in window) {
   void import('@tauri-apps/api/webview').then(({ getCurrentWebview }) => getCurrentWebview().onDragDropEvent((e) => {
     if (e.payload.type === 'drop') openDropped(e.payload.paths);

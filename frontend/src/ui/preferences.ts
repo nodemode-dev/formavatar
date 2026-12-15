@@ -368,7 +368,7 @@ class Preferences extends Dialog {
   }
 }
 
-interface LocalVoice { ready?: boolean; model?: boolean; runtime?: boolean; runs_in?: string | null; running?: boolean; phase?: string; done?: number; error?: string | null; installing?: { running: boolean; phase: string; done: number; error: string | null } }
+interface LocalVoice { available?: boolean; why?: string; ready?: boolean; model?: boolean; runtime?: boolean; runs_in?: string | null; running?: boolean; phase?: string; done?: number; error?: string | null; installing?: { running: boolean; phase: string; done: number; error: string | null } }
 
 function paintLocalVoice(pages: HTMLElement, v: LocalVoice | null): void {
   if (!v) return;
@@ -379,9 +379,11 @@ function paintLocalVoice(pages: HTMLElement, v: LocalVoice | null): void {
   const ready = v.ready ?? (job.phase === 'Ready' && !job.error);
   let text = ready ? 'Ready: Kokoro runs on this computer.' : 'Not installed.';
   if (job.running) text = `${job.phase || 'Installing'}...`;
-  else if (job.error) text = job.error;  setText(state, text);
+  else if (job.error) text = job.error;
+  if (v.available === false) text = v.why ?? 'The local voice is not available here.';
+  setText(state, text);
   setClass(state, 'is-error', !job.running && !!job.error);
-  setHidden(install, ready || job.running);
+  setHidden(install, ready || job.running || v.available === false);
   install.disabled = job.running;
   setText(install, job.error ? 'Try again' : 'Install');
   const remove = q<HTMLButtonElement>(pages, '.ui-prefs-local-remove');

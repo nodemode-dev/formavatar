@@ -53,6 +53,8 @@ export async function listModels(id: string): Promise<Array<{ id: string; messag
   return (await call<{ models: Array<{ id: string; messages: boolean }> }>('POST', '/api/providers/models', { id })).models;
 }
 
+export const providerAnswers = (id: string): Promise<{ id: string; address: string; answers: boolean }> => call('POST', '/api/providers/answers', { id });
+
 export function activeProvider(view: ProvidersView): Provider | undefined {
   return view.providers.list.find((p) => p.id === view.providers.active);
 }

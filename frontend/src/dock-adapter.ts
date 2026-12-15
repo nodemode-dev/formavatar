@@ -23,8 +23,11 @@ import { ICONS, icon } from './ui/icons';
 import { onTheme } from './ui/themes';
 import { ASSISTANT, mountAssistant } from './ui/assistant';
 import { openPreferences } from './ui/preferences';
+import { onAndroid } from './ui/android';
+import { TERMUX, mountTermux } from './ui/termux';
 
 const assistantTab = { id: ASSISTANT.id, label: ASSISTANT.label, icon: ICONS.ai ?? ICONS.agent, mount: (host: HTMLElement) => mountAssistant(host, () => openPreferences('Providers')) };
+const termuxTab = { id: TERMUX.id, label: TERMUX.label, icon: ICONS.terminal, mount: (host: HTMLElement) => mountTermux(host, () => openPreferences('Providers')) };
 
 function showOwnTab(dock: Dock<Extra>, label: string): void {
   if (!dock.isOpen()) dock.toggle(true, 'none');
@@ -117,11 +120,11 @@ export function formavatarDock(): DockAdapter<Extra> {
       storage: { key: 'formavatar.agentDock' },
       sizes: { minHeight: 120, maxHeightShare: 0.7, defaultHeight: 280, minWidth: 520, maxWidthShare: 0.6, defaultWidth: 560, keepWidth: 640 },
     },
-    firstRun: () => !anyDialogOpen(),
+    firstRun: () => !anyDialogOpen() && !onAndroid(),
     chordLabel: () => keyLabel(DOCK_KEYS),
     isDockChord: (e) => comboOf(e) === DOCK_KEYS,
     passKey: windowKeyFromTerminal,
-    tabs: () => ({ builtin: offered, own: [assistantTab] }),
+    tabs: () => (onAndroid() ? { builtin: [], own: [assistantTab, termuxTab] } : { builtin: offered, own: [assistantTab] }),
     classes: { iconButton: 'ui-icon-btn', button: 'ui-btn', primaryButton: 'ui-btn ui-btn-primary', input: 'ui-input', select: 'ui-input', note: 'ui-note' },
     t: (_key, english) => english.replace(/\{(app|noun|start)\}/g, (_m, name: string) => WORDS[name as keyof typeof WORDS] ?? ''),
     onTheme: (handler) => { onTheme(() => handler()); },
@@ -216,12 +219,13 @@ onShellMounted(({ hosts }) => {
       summary: 'Open a new shell tab in the agent dock.',
       icon: 'terminal',
       group: 'Window',
+      enabled: () => !onAndroid(),
       run: () => {
         focus.invite();
         void dock.newTerminal();
       },
     },
-    ...INSTALLS.map(([kind, name]) => ({
+    ...(onAndroid() ? [] : INSTALLS).map(([kind, name]) => ({
       id: `dock.install.${kind}`,
       title: `Install ${name}`,
       summary: `Run the maker's install command for ${name} in a new terminal tab of the agent dock, the command shown, and open ${name} when it is done.`,

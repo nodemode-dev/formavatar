@@ -82,7 +82,12 @@
 })();
 if ('__TAURI_INTERNALS__' in window && /^Mac/.test(navigator.platform || '')) document.documentElement.dataset.shell = 'mac';
 (function () {
-  var root = document.documentElement, bar = window.__FORMAVATAR_TITLEBAR;
+  var root = document.documentElement, bar = window.__FORMAVATAR_TITLEBAR, plat = window.__FORM_PLATFORM__;
+  if (plat && plat.os === 'android') {
+    root.dataset.platform = 'android';
+    root.dataset.form = plat.form === 'desktop' || plat.form === 'tablet' ? plat.form : 'phone';
+    return;
+  }
   if (!('__TAURI_INTERNALS__' in window)) return;
   if (root.dataset.shell === 'mac' || bar === 'mac') { root.classList.add('has-native-menus'); return; }
   root.classList.add(bar === 'desktop' ? 'has-desktop-titlebar' : 'has-own-titlebar');
@@ -108,6 +113,7 @@ if ('__TAURI_INTERNALS__' in window && /^Mac/.test(navigator.platform || '')) do
   <link rel="stylesheet" href="/src/dock/dock.css">
   <link rel="stylesheet" href="/src/styles/dock-tokens.css">
   <link rel="stylesheet" href="/src/styles/assistant.css">
+  <link rel="stylesheet" href="/src/styles/android.css">
   <link rel="stylesheet" href="/src/styles/controls.css">
   <link rel="stylesheet" href="/src/styles/dialogs.css">
   <link rel="stylesheet" href="/src/styles/palette.css">
