@@ -143,7 +143,7 @@ The window, the command line and the MCP server call the same command catalogue,
 
 ### Providers and the Assistant
 
-Preferences, Providers holds the language model providers: OpenCode (`https://opencode.ai/inference/openai/v1`, with the right endpoint chosen per model), OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama and LM Studio, and any OpenAI-compatible provider of your own (address, key, and a model typed or picked from its list). Keys are kept encrypted in a file only you can read, in the data folder, and go only to their own provider. The Assistant, a tab of the agent dock (Window, Assistant), is off until you turn it on there; you ask it in words and it runs FormAvatar's own menu commands in the window, where you see each change and can undo it.
+Preferences, Providers holds the language model providers: OpenCode (`https://opencode.ai/inference/openai/v1`, with the right endpoint chosen per model), OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama and LM Studio, and any OpenAI-compatible provider of your own (address, key, and a model typed or picked from its list). Keys are kept in your system's keychain (where there is none, encrypted in a file only you can read, with its key kept apart from it) and go only to their own provider. The Assistant, a tab of the agent dock (Window, Assistant), is off until you turn it on there; you ask it in words and it runs FormAvatar's own menu commands in the window, where you see each change and can undo it.
 
 ## Menus and the titlebar
 

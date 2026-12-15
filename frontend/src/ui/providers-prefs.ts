@@ -64,7 +64,7 @@ export function mountProviders(host: HTMLElement): void {
     setHidden(nameRow, p.kind !== 'custom');
     setHidden(remove, p.kind !== 'custom');
     const k = v.keys.find((x) => x.id === p.id);
-    setText(keyNote, k?.present ? `A key is kept${k.last4 ? `, ending ${k.last4}` : ''}. It is sent only to ${p.base_url || 'this provider'}.` : local ? 'No key: a server on your computer or network usually needs none.' : 'No key yet. Paste it here and press Save key.');
+    setText(keyNote, k?.error ? k.error : k?.present ? `A key is kept${k.last4 ? `, ending ${k.last4}` : ''}. It is sent only to ${p.base_url || 'this provider'}.` : local ? 'No key: a server on your computer or network usually needs none.' : 'No key yet. Paste it here and press Save key.');
   };
 
   const run = async (step: () => Promise<ProvidersView>): Promise<void> => {

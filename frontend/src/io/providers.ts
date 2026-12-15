@@ -2,7 +2,7 @@ import { call } from './api';
 import { live } from './live';
 
 export interface Provider { id: string; kind: 'preset' | 'custom'; name: string; base_url: string; model: string; key_ref: string }
-export interface ProviderKey { id: string; present: boolean; last4: string | null }
+export interface ProviderKey { id: string; present: boolean; last4: string | null; error?: string }
 export interface Preset { id: string; name: string; base_url: string; local: boolean }
 export interface ProvidersView { providers: { active: string; list: Provider[] }; assistant: { enabled: boolean }; keys: ProviderKey[]; presets: Preset[]; kept: string }
 export interface AssistantStep { session: string; text: string; calls: Array<{ id: string; name: string }>; provider: string; model: string }

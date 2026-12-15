@@ -21,7 +21,7 @@ Read `laws-and-logs` first. The reasons for everything here are in the HASHOUT l
 
 - Stored under `providers` and `assistant` in the engine's `preferences.json`, read and written only by `backend/app/routers/assistant.py` behind the window key. No engine command exposes them, so agents cannot read keys or change providers.
 - Presets come from `backend/app/services/providers.py` `PRESETS`; OpenCode is `https://opencode.ai/inference/openai/v1` (a stored `https://opencode.ai/zen/v1` still works), with the endpoint chosen per model by `wire()`.
-- Keys live only in `provider-keys.sealed` (AES-GCM, 0600) in the data folder; on Android its key comes from the Android Keystore. Never log a key, never put one in a project or a URL.
+- Keys live in the OS keychain through `keyring` on the desktop. Only where none answers do they go to `provider-keys.sealed` (AES-GCM, 0600) in the data folder, its key in the system's config location, never beside it; on Android that key is unwrapped with an Android Keystore key, and a failed unwrap stops the engine's start. A file that does not open is reported and never overwritten. Never log a key, never put one in a project, a URL or a child's environment.
 - The Assistant (`frontend/src/ui/assistant.ts`) offers the window's menu items as tools and runs what the model asks in the window, one step per `POST /api/assistant`. A new window command in a menu is a new Assistant tool with no further work.
 
 ## The agent dock

@@ -4,4 +4,5 @@ ptyprocess==0.7.0; sys_platform != "win32"   # the agent dock's pseudo-terminals
 pywinpty==3.0.5; sys_platform == "win32"   # the agent dock's pseudo-terminals on Windows (ConPTY); MIT
 cryptography==50.0.2; sys_platform != "darwin" or platform_machine != "x86_64"   # AES-GCM for the language model providers' keys file; Apache-2.0 OR BSD-3-Clause
 cryptography==48.0.1; sys_platform == "darwin" and platform_machine == "x86_64"   # the last with a wheel for Intel Macs; Apache-2.0 OR BSD-3-Clause
-maturin==1.15.0  # builds native/favatar-core into this venv; build tool only, never frozen into the engine; MIT OR Apache-2.0
+keyring==25.7.0   # the providers' keys in the OS keychain (macOS Keychain, Windows Credential Locker, Secret Service on Linux); MIT
+maturin==1.15.0 # builds native/favatar-core into this venv; build tool only, never frozen into the engine; MIT OR Apache-2.0

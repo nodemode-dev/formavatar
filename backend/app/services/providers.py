@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import sys
 import threading
 import urllib.error
 import urllib.request
@@ -17,6 +18,7 @@ PLAIN_ID = re.compile(r"^[A-Za-z0-9-]{1,48}$")
 OPENCODE_LEGACY = "https://opencode.ai/zen/v1"
 OPENCODE_MODELS = "https://opencode.ai/inference/v1/models"
 OPENCODE_MESSAGES = "https://opencode.ai/inference/anthropic/v1/messages"
+KEYCHAIN_SERVICE = "FormAvatar model providers"
 SECRETS_FILE = "provider-keys.sealed"
 SECRETS_KEY_FILE = "provider-keys.key"
 SEAL_TAG = b"fav1"
@@ -128,9 +130,45 @@ def secrets_dir() -> Path:
     return config.data_dir()
 
 
+def sealing_dir() -> Path:
+    home = Path.home()
+    if sys.platform == "darwin":
+        base = home / "Library" / "Preferences"
+    elif os.name == "nt":
+        base = Path(os.environ.get("LOCALAPPDATA") or home / "AppData" / "Local")
+    else:
+        raw = os.environ.get("XDG_CONFIG_HOME") or ""
+        base = Path(raw) if raw and Path(raw).is_absolute() else home / ".config"
+    folder = base / "FormAvatar"
+    try:
+        same = folder.resolve() == secrets_dir().resolve()
+    except OSError:
+        same = False
+    return folder / "provider-sealing" if same else folder
+
+
+def _keyring():
+    if config.on_android():
+        return None
+    try:
+        import keyring
+        from keyring.backends import fail
+
+        ring = keyring.get_keyring()
+        if isinstance(ring, fail.Keyring) or type(ring).__module__.startswith("keyring.backends.null") or getattr(ring, "priority", 1) <= 0:
+            return None
+        return keyring
+    except Exception:
+        return None
+
+
 def where_kept() -> str:
-    sealed = "with a key from the Android Keystore" if os.environ.get("FORMAVATAR_PLATFORM") == "android" else "with a key beside it that only you can read"
-    return f"Keys are kept encrypted (AES-256-GCM, {sealed}) in {secrets_dir() / SECRETS_FILE}, readable only by you, and are sent only to the address of their own provider."
+    if config.on_android():
+        return f"Keys are kept encrypted (AES-256-GCM, with a key wrapped by the Android Keystore) in {secrets_dir() / SECRETS_FILE}, readable only by FormAvatar, and are sent only to the address of their own provider."
+    if _keyring() is not None:
+        return "Keys are kept in this computer's keychain and are sent only to the address of their own provider."
+    return (f"This computer has no keychain, so keys are kept encrypted (AES-256-GCM) in {secrets_dir() / SECRETS_FILE}, with its key in "
+            f"{sealing_dir() / SECRETS_KEY_FILE}, both readable only by you, and are sent only to the address of their own provider.")
 
 
 def _private_write(path: Path, data: bytes) -> None:
@@ -144,12 +182,18 @@ def _private_write(path: Path, data: bytes) -> None:
 def _sealing_key() -> bytes:
     if "key" in _sealing:
         return _sealing["key"]
-    held = secrets_dir() / SECRETS_KEY_FILE
+    if config.on_android():
+        raise ProviderError("FormAvatar for Android was given no key for the provider keys file, so the keys cannot be read or saved.")
+    held = sealing_dir() / SECRETS_KEY_FILE
     if not held.is_file():
+        if (secrets_dir() / SECRETS_FILE).exists():
+            raise ProviderError(f"The provider keys file {secrets_dir() / SECRETS_FILE} is there but its key {held} is not, so the keys cannot be read. "
+                                "Put the key file back, or remove the keys file and enter the keys again.")
+        held.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         _private_write(held, os.urandom(32))
     key = held.read_bytes()
     if len(key) != 32:
-        raise ProviderError(f"{held} is not a key FormAvatar wrote; remove it and save the provider keys again.")
+        raise ProviderError(f"{held} is not a key FormAvatar wrote, so the provider keys cannot be read.")
     _sealing["key"] = key
     return key
 
@@ -158,16 +202,19 @@ def _sealed() -> dict[str, str]:
     from cryptography.exceptions import InvalidTag
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
+    path = secrets_dir() / SECRETS_FILE
     try:
-        blob = (secrets_dir() / SECRETS_FILE).read_bytes()
-    except OSError:
+        blob = path.read_bytes()
+    except FileNotFoundError:
         return {}
+    except OSError as exc:
+        raise ProviderError(f"The provider keys file {path} could not be read: {exc.strerror or exc}.") from None
     if not blob.startswith(SEAL_TAG) or len(blob) < len(SEAL_TAG) + 12 + 16:
-        return {}
+        raise ProviderError(f"The provider keys file {path} is not one FormAvatar wrote, so it was left as it is.")
     try:
         data = json.loads(AESGCM(_sealing_key()).decrypt(blob[4:16], blob[16:], SEAL_TAG))
     except (InvalidTag, ValueError):
-        return {}
+        raise ProviderError(f"The provider keys file {path} does not open with its key, so it was left as it is and no key was changed.") from None
     return {k: v for k, v in data.items() if isinstance(k, str) and isinstance(v, str)} if isinstance(data, dict) else {}
 
 
@@ -184,11 +231,26 @@ def key_set(pid: str, key: str) -> None:
     key = key.strip()
     if not key or any(c.isspace() for c in key) or len(key) > 4096:
         raise ProviderError("That does not look like a key.")
+    ring = _keyring()
+    if ring is not None:
+        try:
+            ring.set_password(KEYCHAIN_SERVICE, key_ref(pid), key)
+        except Exception as exc:
+            raise ProviderError(f"The keychain did not keep the key: {exc}.") from None
+        return
     with _seal_lock:
         _seal_keys({**_sealed(), pid: key})
 
 
 def key_clear(pid: str) -> None:
+    ring = _keyring()
+    if ring is not None:
+        try:
+            if ring.get_password(KEYCHAIN_SERVICE, key_ref(pid)) is not None:
+                ring.delete_password(KEYCHAIN_SERVICE, key_ref(pid))
+        except Exception as exc:
+            raise ProviderError(f"The keychain did not remove the key: {exc}.") from None
+        return
     with _seal_lock:
         sealed = _sealed()
         if pid in sealed:
@@ -196,18 +258,35 @@ def key_clear(pid: str) -> None:
             _seal_keys(sealed)
 
 
+def _keys(pids: list[str]) -> dict[str, str]:
+    ring = _keyring()
+    if ring is None:
+        with _seal_lock:
+            return _sealed()
+    out = {}
+    for pid in pids:
+        try:
+            got = ring.get_password(KEYCHAIN_SERVICE, key_ref(pid))
+        except Exception as exc:
+            raise ProviderError(f"The keychain did not answer: {exc}.") from None
+        if got:
+            out[pid] = got
+    return out
+
+
 def _key(pid: str) -> str | None:
-    with _seal_lock:
-        return _sealed().get(pid)
+    return _keys([pid]).get(pid)
 
 
 def key_views(data: dict) -> list[dict]:
-    with _seal_lock:
-        sealed = _sealed()
+    try:
+        held, error = _keys([p["id"] for p in data["list"]]), None
+    except ProviderError as exc:
+        held, error = {}, str(exc)
     out = []
     for p in data["list"]:
-        key = sealed.get(p["id"])
-        out.append({"id": p["id"], "present": bool(key), "last4": key[-4:] if key and len(key) >= 8 else None})
+        key = held.get(p["id"])
+        out.append({"id": p["id"], "present": bool(key), "last4": key[-4:] if key and len(key) >= 8 else None, **({"error": error} if error else {})})
     return out
 
 

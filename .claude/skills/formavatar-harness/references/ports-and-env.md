@@ -47,4 +47,4 @@ Set them in the shell. A `backend/.env` file is read with `setdefault`, so a rea
 | `engine.port` | The running engine's pid and port; the stdio MCP server and `cli` read it to bridge to that engine. |
 | `agents.json`, `agents.key` | The person's standing choice for outside agents (ask, allowed, blocked, and the tools always allowed), sealed with the key so a hand edit is noticed and falls back to asking. |
 | `Logs/formavatar-engine.log` | The engine's log, rotated by size. |
-| `provider-keys.sealed`, `provider-keys.key` | The language model providers' keys, AES-GCM, mode 0600, and the key that seals them (on Android the sealing key comes from the Android Keystore and no `.key` file is written). |
+| `provider-keys.sealed` | Only where no OS keychain answers: the language model providers' keys, AES-GCM, mode 0600. Its key, `provider-keys.key`, is never here but in the system's config location (`~/.config/FormAvatar` and the like); on Android it comes from the Android Keystore. With a keychain the keys live only there. |
