@@ -40,10 +40,11 @@ Set them in the shell. A `backend/.env` file is read with `setdefault`, so a rea
 | File | Purpose |
 | --- | --- |
 | `library.json`, `preferences.json` | Recent projects and Trash (`backend/app/library/`), and the preferences the engine keeps (`backend/app/prefs/`). The open characters live in memory and in the `.fav` projects the person saves. |
-| `agent-tabs/` | Mode 0700: a folder of its own for each Cursor, Antigravity and Grok tab, and `files/`, the private 0600 MCP connection and note files of Claude Code tabs and Chat, each removed when its tab closes or Chat stops. |
+| `agent-tabs/` | Mode 0700: a folder of its own for each Cursor, Antigravity, Grok Build and OpenCode tab, and `files/`, the private 0600 MCP connection and note files of Claude Code and OpenCode tabs and Chat, each removed when its tab closes or Chat stops. |
 | `agent.token` | The outside agents' key of this start, mode 0600; sent as the header `x-formavatar-token`, good for `/mcp` only. The window key is never written: the desktop shell reads it from the engine's stdout, and a browser window claims it once with the launcher's one-time code (`FORMAVATAR_WINDOW_CLAIM`, the `#claim=` in the address the launcher prints). |
 | `agent-output/` | The agent folder, mode 0700: one of the folders an outside agent's path arguments must stay in (`formavatar_folders`). |
 | `engine.lock` | The pid of the engine that holds the folder, so a second engine on the same folder refuses to start. |
 | `engine.port` | The running engine's pid and port; the stdio MCP server and `cli` read it to bridge to that engine. |
 | `agents.json`, `agents.key` | The person's standing choice for outside agents (ask, allowed, blocked, and the tools always allowed), sealed with the key so a hand edit is noticed and falls back to asking. |
 | `Logs/formavatar-engine.log` | The engine's log, rotated by size. |
+| `provider-keys.sealed`, `provider-keys.key` | The language model providers' keys, AES-GCM, mode 0600, and the key that seals them (on Android the sealing key comes from the Android Keystore and no `.key` file is written). |
