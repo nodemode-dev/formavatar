@@ -32,13 +32,14 @@ function showOwnTab(dock: Dock<Extra>, label: string): void {
   tab?.click();
 }
 
-type Extra = 'antigravity' | 'grok';
+type Extra = 'antigravity' | 'grok' | 'opencode' | 'ollama';
 
 const WORDS = { app: 'FormAvatar', noun: 'character', start: './formavatar' } as const;
 const LEAD = "Ask Claude Code about your character. It works through FormAvatar's commands, and every change shows in the window.";
 
 const CODES: Record<string, DockErrorKind> = { refused: 'refused', unreachable: 'unreachable', not_installed: 'notInstalled', old_engine: 'oldEngine', busy: 'busy' };
-const ALL: Array<DockKind | Extra> = ['chat', 'shell', 'claude', 'codex', 'cursor', 'antigravity', 'grok'];
+const ALL: Array<DockKind | Extra> = ['chat', 'shell', 'claude', 'codex', 'opencode', 'grok', 'cursor', 'antigravity', 'ollama'];
+const ALL_AGENTS = 'Codex, OpenCode, Grok Build, Cursor, Antigravity and Ollama each get a button of their own here when they are on this computer, and More agents installs any that are missing.';
 const AGENT_KINDS_FROM = [2, 2];
 const GROK_FROM = [2, 3];
 let offered: Array<DockKind | Extra> = [...ALL];
@@ -54,7 +55,8 @@ async function engineOffers(): Promise<Array<DockKind | Extra>> {
     const c = await terminalApi.contract();
     if (!c.available) return ['chat'];
     if (atLeast(c.contract, GROK_FROM)) return [...ALL];
-    return atLeast(c.contract, AGENT_KINDS_FROM) ? ALL.filter((k) => k !== 'grok') : ALL.filter((k) => k !== 'antigravity' && k !== 'grok');
+    const newer = ['grok', 'opencode', 'ollama'];
+    return atLeast(c.contract, AGENT_KINDS_FROM) ? ALL.filter((k) => !newer.includes(k)) : ALL.filter((k) => k !== 'antigravity' && !newer.includes(k));
   } catch (err) {
     return errorKind(err) === 'oldEngine' ? ['chat', 'shell', 'claude'] : [...ALL];
   }
@@ -105,6 +107,11 @@ function errorKind(err: unknown): DockErrorKind | null {
 export function formavatarDock(): DockAdapter<Extra> {
   return {
     words: { app: WORDS.app, noun: WORDS.noun, lead: LEAD, example: 'open Lan and make her wave for two seconds', start: WORDS.start },
+    strings: {
+      grok: 'Grok Build',
+      tourInstalledBody: `Claude Code is installed. The robot button here opens it; the first time, it may ask you to sign in. ${ALL_AGENTS}`,
+      tourReadyBody: `Claude Code is installed and signed in. The robot button here opens it when you want it to take on a bigger job. ${ALL_AGENTS}`,
+    },
     placement: {
       mode: 'own',
       storage: { key: 'formavatar.agentDock' },
@@ -163,7 +170,7 @@ export function formavatarDock(): DockAdapter<Extra> {
   };
 }
 
-const INSTALLS: ReadonlyArray<readonly [string, string]> = [['claude', 'Claude Code'], ['codex', 'Codex'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity'], ['grok', 'Grok']];
+const INSTALLS: ReadonlyArray<readonly [string, string]> = [['claude', 'Claude Code'], ['codex', 'Codex'], ['opencode', 'OpenCode'], ['grok', 'Grok Build'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity'], ['ollama', 'Ollama']];
 let agentDock: Dock<Extra> | null = null;
 
 export const theAgentDock = (): Dock<Extra> | null => agentDock;
@@ -184,7 +191,7 @@ onShellMounted(({ hosts }) => {
     {
       id: 'dock.toggle',
       title: 'Agent Dock',
-      summary: `Show or hide the agent dock (${keyLabel(DOCK_KEYS)}): a terminal, Claude Code, Codex, Cursor, Antigravity and Grok with FormAvatar connected. Tabs keep running while it is hidden.`,
+      summary: `Show or hide the agent dock (${keyLabel(DOCK_KEYS)}): a terminal, Claude Code, Codex, OpenCode, Grok Build, Cursor and Antigravity with FormAvatar connected, Ollama, and the Assistant. Tabs keep running while it is hidden.`,
       icon: 'terminal',
       group: 'Window',
       run: () => {

@@ -2,6 +2,14 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## OpenCode and Ollama in the agent dock, Grok shown as Grok Build · 0.17.0 (app/services/agent_extra.py, app/services/agent_programs.py, app/routers/terminal.py, ../setup/agents.py)
+
+The suite's contract C3. The shared finder (`agent_lookup.py` 1.2.0) is hash-checked by `agents check`, so it is not edited: `agent_extra.register` adds OpenCode (`opencode`, OpenCode's own install line, npm on Windows) and Ollama (`ollama`, Ollama's install line) to its table at run time and renames Grok's title to Grok Build. The engine calls it when `agent_programs` loads; `setup/agents.py` loads the same module beside the finder, so `agents status` lists all seven. Every program has a `FORMAVATAR_<KIND>_BIN` override.
+
+- **OpenCode tabs** get a folder of their own (`agent-tabs/opencode`, with `AGENTS.md` and the driving skill, as Cursor, Antigravity and Grok Build have) and their MCP connection in a private file (`agent-tabs/files/<random>.json`, 0600) named by `OPENCODE_CONFIG`. It is OpenCode's remote entry, its address and header written as `{env:FORMAVATAR_MCP_URL}` and `{env:FORMAVATAR_TAB_TOKEN}`, so the token is never in the file; the file goes when the tab closes. A first prompt is typed once the tab is still, as Grok's is. `agents install opencode` writes a local `formavatar` entry (`./formavatar mcp`) into OpenCode's user config (`$XDG_CONFIG_HOME/opencode/opencode.json`), leaving any entry of that name FormAvatar did not write alone.
+- **Ollama tabs** run `ollama run` with the model chosen for Ollama in Preferences, Providers, or the first model `ollama list` shows, or `ollama list` when there is none; Ollama is not an MCP client, so the tab has no FormAvatar tools. The status names an Ollama server that answers at the Ollama provider's address (`server`), and when the program is not installed but a server answers, says to use it in the Assistant.
+- **Labels.** The status carries `label` (Claude Code, Codex, OpenCode, Grok Build, Cursor, Antigravity, Ollama), which the shared dock shows for kinds it has no word of its own for. Grok Bot never appears. The dock's More agents menu lists what is missing with its install line and button; the shared dock module 2.3.1 has no "Not found" heading of its own, and its files stay unchanged.
+
 ## Language model providers and the Assistant's engine side · 0.17.0 (app/services/providers.py, app/routers/assistant.py, app/prefs/service.py)
 
 The suite's contract C2. FormAvatar's only provider path before this was Speak's voice server, an OpenAI-compatible speech server on loopback; that is text to speech, not a language model, and it stays as it was (Preferences, Voice). Language models are new here, so there was no older stored shape to migrate.
