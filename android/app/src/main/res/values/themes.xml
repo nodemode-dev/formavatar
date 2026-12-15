@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="formavatar_background">#000000</color>
+
+    <style name="Theme.Formavatar" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/formavatar_background</item>
+        <item name="android:statusBarColor">@color/formavatar_background</item>
+        <item name="android:navigationBarColor">@color/formavatar_background</item>
+        <item name="colorPrimary">@color/formavatar_background</item>
+        <item name="colorAccent">#FF52A8</item>
+    </style>
+</resources>
