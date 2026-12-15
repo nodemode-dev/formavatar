@@ -17,8 +17,16 @@ import javax.crypto.spec.GCMParameterSpec
 
 object Files {
     private const val NAME_MAX = 120
+    private const val SIZE_CAP = 1L shl 30
     private val unsafe = Regex("[^A-Za-z0-9 ._()-]")
     val OPENED = setOf("fav", "clm", "fvd", "psd", "wav")
+    private val ENDINGS = mapOf(
+        "application/x-formavatar" to "fav",
+        "audio/wav" to "wav",
+        "audio/x-wav" to "wav",
+        "audio/vnd.wave" to "wav",
+        "image/vnd.adobe.photoshop" to "psd",
+    )
 
     fun home(context: Context): File = File(context.filesDir, "FormAvatar").canonicalFile.apply { mkdirs() }
 
@@ -34,18 +42,35 @@ object Files {
         }
     }.getOrNull() ?: uri.lastPathSegment?.substringAfterLast('/')
 
-    fun bringIn(context: Context, uri: Uri): File? = runCatching {
+    fun bringIn(context: Context, uri: Uri, mime: String?): File? = runCatching {
+        if (uri.scheme != "content") return null
         val given = displayName(context, uri)?.let { unsafe.replace(it, "_").trim('.', ' ') }.orEmpty()
         val typed = given.substringAfterLast('.', "").lowercase()
-        val ending = if (typed in OPENED) typed else "fav"
+        val ending = if (typed in OPENED) typed else ENDINGS[mime?.lowercase()] ?: return null
         val stem = given.ifEmpty { "Character.$ending" }.take(NAME_MAX)
         val name = if (stem.lowercase().endsWith(".$ending")) stem else "$stem.$ending"
         val inbox = File(home(context), "Inbox").apply { mkdirs() }
         var target = File(inbox, name)
         var n = 2
         while (target.exists()) target = File(inbox, "${name.removeSuffix(".$ending")} ($n).$ending").also { n++ }
-        context.contentResolver.openInputStream(uri)?.use { input -> FileOutputStream(target).use { input.copyTo(it) } }
-            ?: return null
+        val copied = context.contentResolver.openInputStream(uri)?.use { input ->
+            FileOutputStream(target).use { out ->
+                val buffer = ByteArray(1 shl 16)
+                var total = 0L
+                while (true) {
+                    val n = input.read(buffer)
+                    if (n < 0) break
+                    total += n
+                    if (total > SIZE_CAP) return@use false
+                    out.write(buffer, 0, n)
+                }
+                true
+            }
+        }
+        if (copied != true) {
+            target.delete()
+            return null
+        }
         target
     }.getOrNull()
 
@@ -74,17 +99,22 @@ object Secrets {
 
     fun key(context: Context): String {
         val file = File(Files.home(context), WRAPPED)
-        val wrap = wrapping()
-        val held = runCatching { file.readBytes() }.getOrNull()
-        if (held != null && held.size > 12) {
+        if (file.exists()) {
+            val held = file.readBytes()
+            val store = KeyStore.getInstance(STORE).apply { load(null) }
+            val wrap = (store.getEntry(ALIAS, null) as? KeyStore.SecretKeyEntry)?.secretKey
+                ?: error("the Android Keystore no longer holds the key that opens the provider keys; the saved provider keys were left as they are")
             val opened = runCatching {
+                require(held.size > 12)
                 Cipher.getInstance("AES/GCM/NoPadding").run {
                     init(Cipher.DECRYPT_MODE, wrap, GCMParameterSpec(TAG_BITS, held, 0, 12))
                     doFinal(held, 12, held.size - 12)
                 }
             }.getOrNull()
-            if (opened != null && opened.size == 32) return opened.joinToString("") { "%02x".format(it) }
+            check(opened != null && opened.size == 32) { "the key that opens the provider keys could not be unwrapped; the saved provider keys were left as they are" }
+            return opened.joinToString("") { "%02x".format(it) }
         }
+        val wrap = wrapping()
         val fresh = ByteArray(32).also { SecureRandom().nextBytes(it) }
         val cipher = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, wrap) }
         val sealed = cipher.iv + cipher.doFinal(fresh)

@@ -192,7 +192,7 @@ class MainActivity : AppCompatActivity() {
         } ?: return
         intent.action = Intent.ACTION_MAIN
         io.execute {
-            val file = Files.bringIn(this, uri)
+            val file = Files.bringIn(this, uri, intent.type ?: contentResolver.getType(uri))
             runOnUiThread {
                 when {
                     file == null -> Toast.makeText(this, R.string.open_failed, Toast.LENGTH_LONG).show()
