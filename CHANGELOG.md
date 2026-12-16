@@ -2,6 +2,13 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.17.1
+
+A small fix release.
+
+### Fixed
+- Android: FormAvatar for Android now carries FFmpeg, so video export works on the device. Before, there was no Android FFmpeg to carry and the Android build stopped.
+
 ## 0.17.0
 
 FormAvatar for Android, your own language model provider with the Assistant, OpenCode and Ollama in the agent dock, and FormAvatar's own titlebar on Linux and Windows.
