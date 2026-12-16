@@ -4,7 +4,7 @@ description: "Use when asked to install, boot, verify, debug or extend the FormA
 license: Apache-2.0
 metadata:
   product: FormAvatar
-  pack-version: "0.14.0"
+  pack-version: "0.17.0"
   audience: developer agent
 ---
 
@@ -33,6 +33,7 @@ The pack never repeats what the code can tell you. Command names come from the c
 | Voice takes, Speak, the local voice and its pinned download, Bake, live lip sync, the voice rows, the graph editor, the mouth chart, keeping eSpeak out of the engine | `sub-skills/voice-and-lipsync/SUB-SKILL.md` |
 | Export: the headless renderer, export jobs, FFmpeg and the mixed voice, the web page, the FormVFX and FormCut hand-offs, the Export dialog and its progress, the mesh overlay | `sub-skills/export-and-handoff/SUB-SKILL.md` |
 | The desktop app: toolchain, build_app, the frozen engine, bundles, running offline, WebKit, .fav association, icons | `sub-skills/desktop-build/SUB-SKILL.md` |
+| FormAvatar for Android and setup/build_android, language model providers and the Assistant, the agent dock's programs, the titlebar and menus on Linux, Windows and macOS | `sub-skills/android-providers-menus/SUB-SKILL.md` |
 
 For any task that edits files, load `laws-and-logs` as well as the specialist. It is short and its rules are not negotiable.
 

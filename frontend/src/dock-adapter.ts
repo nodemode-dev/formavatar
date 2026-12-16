@@ -19,16 +19,30 @@ const windowKeyFromTerminal = (e: KeyboardEvent): boolean => {
   const combo = comboOf(e);
   return /^Mod\+[^+]+$/.test(combo) && commands.forCombo(combo) !== undefined;
 };
-import { icon } from './ui/icons';
+import { ICONS, icon } from './ui/icons';
 import { onTheme } from './ui/themes';
+import { ASSISTANT, mountAssistant } from './ui/assistant';
+import { openPreferences } from './ui/preferences';
+import { onAndroid } from './ui/android';
+import { TERMUX, mountTermux } from './ui/termux';
 
-type Extra = 'antigravity' | 'grok';
+const assistantTab = { id: ASSISTANT.id, label: ASSISTANT.label, icon: ICONS.ai ?? ICONS.agent, mount: (host: HTMLElement) => mountAssistant(host, () => openPreferences('Providers')) };
+const termuxTab = { id: TERMUX.id, label: TERMUX.label, icon: ICONS.terminal, mount: (host: HTMLElement) => mountTermux(host, () => openPreferences('Providers')) };
+
+function showOwnTab(dock: Dock<Extra>, label: string): void {
+  if (!dock.isOpen()) dock.toggle(true, 'none');
+  const tab = Array.from(document.querySelectorAll<HTMLElement>('.ft-dock-tab.is-app')).find((t) => t.textContent?.trim() === label);
+  tab?.click();
+}
+
+type Extra = 'antigravity' | 'grok' | 'opencode' | 'ollama';
 
 const WORDS = { app: 'FormAvatar', noun: 'character', start: './formavatar' } as const;
 const LEAD = "Ask Claude Code about your character. It works through FormAvatar's commands, and every change shows in the window.";
 
 const CODES: Record<string, DockErrorKind> = { refused: 'refused', unreachable: 'unreachable', not_installed: 'notInstalled', old_engine: 'oldEngine', busy: 'busy' };
-const ALL: Array<DockKind | Extra> = ['chat', 'shell', 'claude', 'codex', 'cursor', 'antigravity', 'grok'];
+const ALL: Array<DockKind | Extra> = ['chat', 'shell', 'claude', 'codex', 'opencode', 'grok', 'cursor', 'antigravity', 'ollama'];
+const ALL_AGENTS = 'Codex, OpenCode, Grok Build, Cursor, Antigravity and Ollama each get a button of their own here when they are on this computer, and More agents installs any that are missing.';
 const AGENT_KINDS_FROM = [2, 2];
 const GROK_FROM = [2, 3];
 let offered: Array<DockKind | Extra> = [...ALL];
@@ -44,7 +58,8 @@ async function engineOffers(): Promise<Array<DockKind | Extra>> {
     const c = await terminalApi.contract();
     if (!c.available) return ['chat'];
     if (atLeast(c.contract, GROK_FROM)) return [...ALL];
-    return atLeast(c.contract, AGENT_KINDS_FROM) ? ALL.filter((k) => k !== 'grok') : ALL.filter((k) => k !== 'antigravity' && k !== 'grok');
+    const newer = ['grok', 'opencode', 'ollama'];
+    return atLeast(c.contract, AGENT_KINDS_FROM) ? ALL.filter((k) => !newer.includes(k)) : ALL.filter((k) => k !== 'antigravity' && !newer.includes(k));
   } catch (err) {
     return errorKind(err) === 'oldEngine' ? ['chat', 'shell', 'claude'] : [...ALL];
   }
@@ -95,16 +110,21 @@ function errorKind(err: unknown): DockErrorKind | null {
 export function formavatarDock(): DockAdapter<Extra> {
   return {
     words: { app: WORDS.app, noun: WORDS.noun, lead: LEAD, example: 'open Lan and make her wave for two seconds', start: WORDS.start },
+    strings: {
+      grok: 'Grok Build',
+      tourInstalledBody: `Claude Code is installed. The robot button here opens it; the first time, it may ask you to sign in. ${ALL_AGENTS}`,
+      tourReadyBody: `Claude Code is installed and signed in. The robot button here opens it when you want it to take on a bigger job. ${ALL_AGENTS}`,
+    },
     placement: {
       mode: 'own',
       storage: { key: 'formavatar.agentDock' },
       sizes: { minHeight: 120, maxHeightShare: 0.7, defaultHeight: 280, minWidth: 520, maxWidthShare: 0.6, defaultWidth: 560, keepWidth: 640 },
     },
-    firstRun: () => !anyDialogOpen(),
+    firstRun: () => !anyDialogOpen() && !onAndroid(),
     chordLabel: () => keyLabel(DOCK_KEYS),
     isDockChord: (e) => comboOf(e) === DOCK_KEYS,
     passKey: windowKeyFromTerminal,
-    tabs: () => ({ builtin: offered }),
+    tabs: () => (onAndroid() ? { builtin: [], own: [assistantTab, termuxTab] } : { builtin: offered, own: [assistantTab] }),
     classes: { iconButton: 'ui-icon-btn', button: 'ui-btn', primaryButton: 'ui-btn ui-btn-primary', input: 'ui-input', select: 'ui-input', note: 'ui-note' },
     t: (_key, english) => english.replace(/\{(app|noun|start)\}/g, (_m, name: string) => WORDS[name as keyof typeof WORDS] ?? ''),
     onTheme: (handler) => { onTheme(() => handler()); },
@@ -153,7 +173,7 @@ export function formavatarDock(): DockAdapter<Extra> {
   };
 }
 
-const INSTALLS: ReadonlyArray<readonly [string, string]> = [['claude', 'Claude Code'], ['codex', 'Codex'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity'], ['grok', 'Grok']];
+const INSTALLS: ReadonlyArray<readonly [string, string]> = [['claude', 'Claude Code'], ['codex', 'Codex'], ['opencode', 'OpenCode'], ['grok', 'Grok Build'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity'], ['ollama', 'Ollama']];
 let agentDock: Dock<Extra> | null = null;
 
 export const theAgentDock = (): Dock<Extra> | null => agentDock;
@@ -174,7 +194,7 @@ onShellMounted(({ hosts }) => {
     {
       id: 'dock.toggle',
       title: 'Agent Dock',
-      summary: `Show or hide the agent dock (${keyLabel(DOCK_KEYS)}): a terminal, Claude Code, Codex, Cursor, Antigravity and Grok with FormAvatar connected. Tabs keep running while it is hidden.`,
+      summary: `Show or hide the agent dock (${keyLabel(DOCK_KEYS)}): a terminal, Claude Code, Codex, OpenCode, Grok Build, Cursor and Antigravity with FormAvatar connected, Ollama, and the Assistant. Tabs keep running while it is hidden.`,
       icon: 'terminal',
       group: 'Window',
       run: () => {
@@ -183,17 +203,29 @@ onShellMounted(({ hosts }) => {
       },
     },
     {
+      id: 'assistant.show',
+      title: 'Assistant',
+      summary: "Open the Assistant in the agent dock: ask it in words and it runs FormAvatar's own commands with the language model provider chosen in Preferences, Providers. Off until turned on there.",
+      icon: 'ai',
+      group: 'Window',
+      run: () => {
+        focus.invite();
+        showOwnTab(dock, ASSISTANT.label);
+      },
+    },
+    {
       id: 'dock.terminal',
       title: 'New Terminal Tab',
       summary: 'Open a new shell tab in the agent dock.',
       icon: 'terminal',
       group: 'Window',
+      enabled: () => !onAndroid(),
       run: () => {
         focus.invite();
         void dock.newTerminal();
       },
     },
-    ...INSTALLS.map(([kind, name]) => ({
+    ...(onAndroid() ? [] : INSTALLS).map(([kind, name]) => ({
       id: `dock.install.${kind}`,
       title: `Install ${name}`,
       summary: `Run the maker's install command for ${name} in a new terminal tab of the agent dock, the command shown, and open ${name} when it is done.`,

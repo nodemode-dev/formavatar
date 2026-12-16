@@ -13,6 +13,7 @@ VOICE_ENGINES = ("local", "server")
 WHEEL = ("pan", "zoom")
 DEFAULTS = {"rendering": "auto", "voice_engine": "local", "voice_server": "http://127.0.0.1:8880/v1", "voice_model": "kokoro", "voice": "af_heart", "lip_sync": "fitted", "wheel": "pan"}
 LOOPBACK = ("127.0.0.1", "localhost", "::1", "[::1]")
+SECTIONS = ("providers", "assistant")
 
 _lock = threading.RLock()
 _state: dict = {}
@@ -25,6 +26,8 @@ def _load() -> dict:
         except (OSError, ValueError):
             data = {}
         _state.update(DEFAULTS)
+        if config.on_android():
+            _state["voice_engine"] = "server"
         if isinstance(data, dict) and data.get("rendering") in RENDERING:
             _state["rendering"] = data["rendering"]
         if isinstance(data, dict) and data.get("lip_sync") in LIP_SYNC:
@@ -36,7 +39,27 @@ def _load() -> dict:
         for key in ("voice_server", "voice_model", "voice"):
             if isinstance(data, dict) and isinstance(data.get(key), str) and data[key].strip():
                 _state[key] = data[key].strip()
+        for key in SECTIONS:
+            if isinstance(data, dict) and isinstance(data.get(key), dict):
+                _state[key] = data[key]
     return _state
+
+
+def section(name: str) -> dict:
+    with _lock:
+        value = _load().get(name)
+    return dict(value) if isinstance(value, dict) else {}
+
+
+def set_sections(values: dict) -> None:
+    with _lock:
+        _load()
+        for name, value in values.items():
+            if name in SECTIONS and isinstance(value, dict):
+                _state[name] = value
+        _save()
+    for name in values:
+        events.publish({"type": name})
 
 
 def _save() -> None:
@@ -52,7 +75,7 @@ def _save() -> None:
 
 def read() -> dict:
     with _lock:
-        prefs = dict(_load())
+        prefs = {k: v for k, v in _load().items() if k not in SECTIONS}
     return {
         **prefs,
         "rendering_choices": list(RENDERING),
@@ -61,7 +84,7 @@ def read() -> dict:
         "wheel_choices": list(WHEEL),
         "data_folder": str(config.data_dir()),
         "data_folder_source": config.data_dir_source(),
-        "network": "FormAvatar sends nothing over the network on its own: no account, no telemetry, no update check. The engine listens on this computer only. The one download is the local voice (Kokoro, about 350 MB from GitHub, kokoro-onnx from PyPI, and a standalone Python 3.12 from GitHub when the computer has no Python 3.10 to 3.13), made only when you press Install in Preferences, Voice, or run ./formavatar install; each model file is checked against its pinned checksum. Speak runs on this computer, or talks to a voice server on this computer.",
+        "network": "FormAvatar sends nothing over the network on its own: no account, no telemetry, no update check. The engine listens on this computer only. The one download is the local voice (Kokoro, about 350 MB from GitHub, kokoro-onnx from PyPI, and a standalone Python 3.12 from GitHub when the computer has no Python 3.10 to 3.13), made only when you press Install in Preferences, Voice, or run ./formavatar install; each model file is checked against its pinned checksum. Speak runs on this computer, or talks to a voice server on this computer. The Assistant, off until you turn it on in Preferences, Providers, sends what you ask it and the names of FormAvatar's commands to the language model provider you chose there, and nowhere else.",
     }
 
 

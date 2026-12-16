@@ -87,6 +87,14 @@ def is_desktop() -> bool:
     return os.environ.get("FORMAVATAR_DESKTOP") == "1"
 
 
+def on_android() -> bool:
+    return os.environ.get("FORMAVATAR_PLATFORM") == "android"
+
+
+def not_on_android(what: str, instead: str = "") -> str:
+    return f"{what} is not available in FormAvatar for Android." + (f" {instead}" if instead else "")
+
+
 def cors_origins() -> list[str]:
     raw = os.environ.get("FORMAVATAR_CORS_ORIGINS")
     if raw:

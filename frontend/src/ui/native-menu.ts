@@ -80,8 +80,7 @@ async function build(): Promise<void> {
     await menu.setAsAppMenu();
     document.documentElement.classList.add('has-native-menus');
   } catch (err) {
-    document.documentElement.classList.remove('has-native-menus');
-    console.warn('[formavatar] the macOS menu bar could not be built; the in-window bar stays', err);
+    console.warn('[formavatar] the macOS menu bar could not be built; on macOS no menu bar is drawn in the window, so Search Commands (Cmd+K) reaches every command', err);
   } finally {
     building = false;
     if (again) { again = false; schedule(0); }

@@ -320,6 +320,7 @@
         "add-command",
         "add-pane",
         "add-router",
+        "android-providers-menus",
         "desktop-build",
         "export-and-handoff",
         "family-look",
@@ -354,9 +355,12 @@
       "chat",
       "claude-code",
       "codex",
+      "opencode",
+      "grok-build",
       "cursor",
       "antigravity",
-      "grok",
+      "ollama",
+      "assistant",
       "outside-agents"
     ]
   },

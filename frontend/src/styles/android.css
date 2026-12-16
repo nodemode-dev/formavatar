@@ -1,0 +1,12 @@
+:root[data-platform="android"] .ui-menu-wrap { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+:root[data-platform="android"] .ui-menu-wrap::-webkit-scrollbar { display: none; }
+:root[data-platform="android"] .ui-menu-wrap > .ui-menu { position: fixed; }
+:root[data-platform="android"] .ui-menubar-item { flex: none; }
+:root[data-platform="android"][data-form="tablet"], :root[data-platform="android"][data-form="phone"] { --topbar-h: 48px; --status-h: 32px; }
+:root[data-platform="android"][data-form="tablet"] .ui-menubar-item, :root[data-platform="android"][data-form="phone"] .ui-menubar-item { height: var(--touch-ctl); padding: 0 var(--space-3); }
+:root[data-platform="android"][data-form="tablet"] .ui-topbar-tools > .ui-icon-btn, :root[data-platform="android"][data-form="phone"] .ui-topbar-tools > .ui-icon-btn { width: var(--touch-ctl); height: var(--touch-ctl); }
+:root[data-platform="android"][data-form="tablet"] .ui-menu-item, :root[data-platform="android"][data-form="phone"] .ui-menu-item { min-height: var(--touch-ctl); }
+:root[data-platform="android"][data-form="phone"] .ui-app { grid-template-columns: 0 minmax(0, 1fr) var(--ui-dock-w); }
+:root[data-platform="android"][data-form="phone"] .ui-panel { visibility: hidden; }
+:root[data-platform="android"][data-form="phone"] .ui-brand { gap: 0; font-size: 0; }
+:root[data-platform="android"][data-form="phone"] .ui-topbar-title { display: none; }

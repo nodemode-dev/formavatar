@@ -2,6 +2,35 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.17.0
+
+FormAvatar for Android, your own language model provider with the Assistant, OpenCode and Ollama in the agent dock, and FormAvatar's own titlebar on Linux and Windows.
+
+For the person using it:
+
+- Added: FormAvatar for Android (Android 14 or newer, arm64). The same engine and window run inside the app. A wide window with a mouse gets the desktop layout, a tablet a touch-sized one, a phone one column, and the full menu row is on each, scrolling sideways when it does not fit. A `.fav` opened or shared from another app opens in FormAvatar, and a finished export can be saved to the device.
+- Added: Preferences, Providers. Choose a language model provider: OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama, LM Studio, or any OpenAI-compatible provider of your own with its address, key and model. Keys are kept in your system's keychain (where there is none, encrypted in a file only you can read, with its key kept apart from it) and go only to their own provider.
+- Added: the Assistant, a tab of the agent dock (Window, Assistant). Ask it in words and it runs FormAvatar's own menu commands in the window, where you see each change and can undo it. It is off until you turn it on in Preferences, Providers.
+- Added: OpenCode and Ollama in the agent dock, its More agents menu and the Install commands. OpenCode tabs are connected to the open character like the others; an Ollama tab runs the model chosen in Preferences, Providers.
+- Added: on Linux and Windows, FormAvatar's own titlebar with the menus in it, the title in the middle, minimise, maximise or restore and close on the right, and resize edges on every side. A double-click on the empty bar maximises or restores. Window has Minimise and Maximise or Restore.
+- Added: on Linux, "Use the desktop's titlebar" in Preferences, Appearance, for your desktop's own titlebar with the menus in a row under it.
+- Added: on Android, the agent dock has Termux agents: Claude Code, Codex, OpenCode and Grok Build started in Termux, listed when Termux has them, or the two setup steps when Termux is not ready, and whether an Ollama server answers at its address.
+- Changed: Grok is shown as Grok Build everywhere.
+- Changed: the Commands menu sits before Window, so the menus read File, Edit, View, Character, Commands, Window, Help.
+- Changed: Open in FormVis starts the FormVis that FormPortal installed, also when FormPortal keeps its apps in a folder of your choice.
+- Fixed: on macOS, no menu bar is drawn in the window even when the system menu bar cannot be built; Search Commands reaches every command.
+- Known limits on Android: the local voice (Kokoro) is not there, because its phonemizer is a separate GPL program; Speak uses a voice server, such as one in Termux, and takes import as WAV. Video export needs the FFmpeg the app carries, and a build made before formai-binaries publishes its Android FFmpeg says video export is not in that build; PNG frames, stills, `.clm` files and web pages work. Open in FormVis is not available there.
+
+For developers:
+
+- Android: `android/` is FormPDF's Kotlin and Chaquopy shell with FormAvatar's names (`ai.nodemode.formavatar`, minSdk 34, arm64-v8a); `setup/build_android [VERSION]` writes `release-dist/formavatar-VERSION-android-arm64.apk`. `setup/android_wheels.py` builds `native/favatar-core` and pydantic-core for `aarch64-linux-android`; `setup/android_binaries.py` packs FFmpeg from formai-binaries as `jniLibs/arm64-v8a/libffmpeg.so`, `libffprobe.so` and its libraries, checked against `setup/android_ffmpeg_record.py`, and stops the build while no Android release exists unless `FORMAI_ANDROID_ALLOW_MISSING_BINARIES=1`. `backend/formavatar_android.py` is the engine's Android entry.
+- The family's shared `Termux.kt` and `EngineProvider.kt` are copied unchanged but for the package line; the engine provider answers only apps signed with the same key and is cleared when the engine stops, fails to start or ends.
+- Providers: `GET/PUT /api/providers`, `POST /api/providers/key`, `/models`, `/answers` and `POST /api/assistant`, all behind the window key; stored under `providers` and `assistant` in `preferences.json`; keys in the OS keychain through `keyring`, or, only where none answers, in `provider-keys.sealed` (AES-GCM, 0600) with its key in the system's config folder (on Android unwrapped by the Android Keystore; a failed unwrap stops the start). Android intents accept only `content:` URIs of the imported types, with a 1 GiB cap. New dependencies: keyring 25.7.0, and cryptography 50.0.2 (48.0.1 on Intel Macs; 42.0.8 from Chaquopy's index on Android).
+- `backend/app/services/formportal_paths.py` resolves FormPortal's data root, apps folder and installs as FormPortal does (`portal_root`, `apps_folder`, `install_path`); `export.family` also reports where FormVFX and FormCut are installed.
+- Agents: `backend/app/services/agent_extra.py` registers OpenCode and Ollama with the shared finder at run time and names Grok Build, so the finder and the dock module stay unchanged and hash-checked. `./formavatar agents install opencode` writes OpenCode's user config; `agents status` lists all seven programs.
+- Desktop shell: `src-tauri/src/titlebar.rs` builds the main window undecorated on Linux and Windows (or decorated on Linux when `titlebar.json` asks for the desktop's titlebar) and tells the page with `window.__FORMAVATAR_TITLEBAR`; new commands `titlebar_get` and `titlebar_set`.
+- Skills: the harness pack gains `android-providers-menus`; tag-shaped placeholders are written `[id]`.
+
 ## 0.16.1
 
 For the person using it:

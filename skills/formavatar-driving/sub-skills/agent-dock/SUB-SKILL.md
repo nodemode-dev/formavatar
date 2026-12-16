@@ -21,7 +21,13 @@ The agent dock is a panel of the FormAvatar window with a terminal tab and one t
 2. One command per step while the person follows along, so each undo step is one of yours. `formavatar_undo` takes back theirs and yours alike: undo only what you made.
 3. When the person is editing in the window at the same time, read `formavatar_get_doc` again before acting on an id.
 
+## The programs and tabs
+
+- Claude Code, Codex, OpenCode, Grok Build, Cursor and Antigravity tabs are connected to `formavatar_tab` as above. An Ollama tab runs a local model with no FormAvatar tools.
+- The Assistant tab is not an agent program: it uses the language model provider chosen in Preferences, Providers and runs the window's own menu commands. It is off until the person turns it on.
+- On Android the dock has only the Assistant and Termux agents: Claude Code, Codex, OpenCode or Grok Build started in Termux, listed only when Termux reports them. There, connect over MCP to the engine's `/mcp` address another Form app publishes, or work through the Assistant.
+
 ## When something is missing
 
-- A program that is not installed shows how to install it in its tab. FormAvatar does not install it; the person does.
+- A program that is not installed shows how to install it in its tab, and More agents offers its install command. The person starts the install.
 - The terminal tab is a shell in the app's checkout when it runs from source, and in the home folder in the desktop app (`FORMAVATAR_TERMINAL_DIR` moves it). Commands typed there are the person's, not yours to run.

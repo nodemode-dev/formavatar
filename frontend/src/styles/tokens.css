@@ -171,6 +171,11 @@
 
   --topbar-h: 40px;
   --mac-buttons-w: 78px;
+  --caption-w: 46px;
+  --edge-w: 4px;
+  --edge-corner: 10px;
+  --on-danger: #ffffff;
+  --touch-ctl: 44px;
   --status-h: 28px;
   --status-rev-w: 15ch;
   --status-export-w: 420px;
