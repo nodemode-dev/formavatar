@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## The Android FFmpeg record names ffmpeg-7.1.5-3 · 0.17.1 (android_ffmpeg_record.py, the comment in build_android)
+
+formai-binaries published `ffmpeg-7.1.5-3`, the first release with an `aarch64-linux-android` build (its four desktop builds are 7.1.5-2's, byte for byte). As the entry below says, its record lines went into `android_ffmpeg_record.py` by hand: `RELEASE` is 7.1.5-3 and the nine Android files carry the SHA-256 of the published `ffmpeg-licence.json`, whose own hash the release's `SHA256SUMS` lists. The file keeps only the Android triple: the desktop app still never downloads or bundles FFmpeg, so it has no desktop pins and no other record names a release. `build_android`'s comment no longer says no release carries one. Checked against the real release: `android_binaries.py --jnilibs [temp]/jniLibs --texts [temp]/ffmpeg` exits 0, every file matches, `libffmpeg.so` and `libffprobe.so` land in `jniLibs/arm64-v8a` with the seven libraries, and `notices_android.py`'s FFmpeg section names 7.1.5-3.
+
 ## setup/build_android and its helpers · 0.17.0 (build_android, android_wheels.py, android_binaries.py, android_ffmpeg_record.py, notices_android.py)
 
 The suite's contract C5. `build_android [VERSION]` is FormPDF's five steps with FormAvatar's: the window and its web player (`npm run build`), the wheels no index publishes (`android_wheels.py`: pydantic-core from its sdist and `native/favatar-core` from this tree, both with maturin 1.16.0 for `aarch64-linux-android` against Chaquopy's libpython; favatar-core is abi3, so its library is renamed `.abi3.so`), FFmpeg (`android_binaries.py`), the engine and window staged for Chaquopy, the notices, then Gradle. It adds the Android target to the character module's own pinned toolchain as well as the default one, since maturin builds inside `native/favatar-core` where `rust-toolchain.toml` chooses Rust 1.100.1.

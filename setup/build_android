@@ -13,7 +13,7 @@
 # here unless NDK_HOME already names one.
 #
 # Video export needs FFmpeg, which the APK carries from formai-binaries' aarch64-linux-android release (checked against
-# setup/android_ffmpeg_record.py); while no release carries one the build stops, unless
+# setup/android_ffmpeg_record.py, which names ffmpeg-7.1.5-3); when the record has no Android files the build stops, unless
 # FORMAI_ANDROID_ALLOW_MISSING_BINARIES=1, and then the app says video export is not in this build.
 #
 # The APK is signed with the family's release key when FORMAI_ANDROID_KEYSTORE (a path), FORMAI_ANDROID_KEYSTORE_PASSWORD,
