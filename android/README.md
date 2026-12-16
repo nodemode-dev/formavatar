@@ -9,7 +9,7 @@ export ANDROID_SDK_ROOT=/path/to/android-sdk
 setup/build_android [VERSION]
 ```
 
-The APK is `release-dist/formavatar-VERSION-android-arm64.apk`; VERSION defaults to `src-tauri/tauri.conf.json`'s. It needs Java 17, Node 22, Python 3.13 as `python3.13` and rustup; the NDK (28.2.13676358) is installed unless `NDK_HOME` names one. Video export needs FFmpeg from formai-binaries' `aarch64-linux-android` release, checked against `setup/android_ffmpeg_record.py`; until that release exists the build stops, and `FORMAI_ANDROID_ALLOW_MISSING_BINARIES=1` builds without it.
+The APK is `release-dist/formavatar-VERSION-android-arm64.apk`; VERSION defaults to `src-tauri/tauri.conf.json`'s. It needs Java 17, Node 22, Python 3.13 as `python3.13` and rustup; the NDK (28.2.13676358) is installed unless `NDK_HOME` names one. Video export needs FFmpeg from formai-binaries' `aarch64-linux-android` release, checked against `setup/android_ffmpeg_record.py`, which names ffmpeg-7.1.5-3; with a record that has no Android files the build stops, and `FORMAI_ANDROID_ALLOW_MISSING_BINARIES=1` builds without it.
 
 Signing: the release key when `FORMAI_ANDROID_KEYSTORE` (a path), `FORMAI_ANDROID_KEYSTORE_PASSWORD`, `FORMAI_ANDROID_KEY_ALIAS` and `FORMAI_ANDROID_KEY_PASSWORD` are set (the `FORMPDF_ANDROID_*` names still work), Android's debug key otherwise.
 
