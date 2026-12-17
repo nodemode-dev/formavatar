@@ -4,9 +4,9 @@ The window is vanilla TypeScript and Vite with no framework (`frontend/src`). It
 
 ## Layout
 
-- **Title bar:** the FormAvatar mark (it opens Home), the File, Edit, View, Character, Window and Commands menus, undo and redo, Search Commands (Mod+K), and on a Mac the global menu bar instead of the in-window one.
+- **Title bar:** the FormAvatar mark (it opens Home), the File, Edit, View, Character, Commands, Window and Help menus (`MENUS` in `frontend/src/ui/menu.ts`, each a list of window and engine command ids; Commands lists every engine command), undo and redo, Search Commands (Mod+K), and on a Mac the global menu bar (`frontend/src/ui/native-menu.ts`) instead of the in-window one. On Linux and Windows the shell draws its own titlebar with the menus in it (`src-tauri/src/titlebar.rs`); Linux can keep the desktop's titlebar (Preferences, Appearance). On Android the full menu row scrolls sideways when it does not fit.
 - **Tabs:** one per open character, with its own undo; Mod+Alt+Left and Right move between them.
-- **Dock:** FormVFX's panel dock with four workspaces: Animate, Layers and Mesh, Character, Voice (Alt+1 to Alt+4). Panels move between columns, fold to icons, and keep their layout under `formavatar.dock`; Preferences, Window puts them back. On a short window the timeline takes at most 36% of the height.
+- **Dock:** FormVFX's panel dock with four workspaces: Animate, Layers and Mesh, Character, Voice (Alt+1 to Alt+4). Panels move between columns, fold to icons, and keep their layout under `formavatar.dock`; Window, Reset the Workspace puts them back. On a short window the timeline takes at most 36% of the height.
 - **Stage:** catchlight's web player (WebAssembly, WebGPU or WebGL2). It pans and zooms as FormVis's canvas does: wheel, trackpad pinch, touch, Space or H to pan, Mod+0 to fit, Mod+1 for 100%.
 - **Status bar:** the engine link, the undo count and the version.
 - **Home:** recent projects with pins and a Trash that never deletes a file, the demo characters, the agents and Preferences.
@@ -21,4 +21,8 @@ Every dialog is the family's: a scrim, focus kept inside, Escape to close. Expor
 
 ## The zero-flash rules
 
-Nothing blinks, shifts or rebuilds. A container is built once and patched in place; text and images load into space already reserved; a list adds or hides rows rather than rebuilding; the Stage redraws on a fresh canvas behind the current one and swaps when it is ready. Every UI change is checked under throttling ([Verification](Verification)).
+Nothing blinks, shifts or rebuilds. A container is built once and patched in place; text and images load into space already reserved; a list adds or hides rows rather than rebuilding; the Stage redraws on a fresh canvas behind the current one and swaps when it is ready. Every UI change is checked under throttling ([[Verification]]).
+
+## Related
+
+[[Architecture]] · [[Keyboard-Shortcuts]] · [[User-Manual]]
