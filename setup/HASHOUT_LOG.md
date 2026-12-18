@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## The dash check leaves catchlight's notices as written · 0.27.0 (../.github/workflows/ci.yml)
+
+`native/player-wasm/npm/THIRD-PARTY-NOTICES.md` is catchlight's own notices file, copied unmodified with its player (0.17.0), and it uses em dashes in its headings and lines. The scripts job's "No long dash in tracked markdown" step failed on it once the Toonity line met `main`'s check. The notices stay byte for byte as catchlight wrote them, since the licences ask for their notices to be kept, so the step names that one path in `verbatim` and skips only the dash test there; it is still scanned for pictographs, and every other markdown file is checked as before. A file goes in `verbatim` only when it is third-party text kept unmodified.
+
 ## android_wheels.py builds the character module by its source, not its version · 0.27.0 (android_wheels.py)
 
 `have()` found a wheel by name and version, and `native/favatar-core` is `0.1.0` in every release, so once a machine had built 0.17.1's wheel every later build reused it: the Toonity line's new path crates (`favatar-catchlight`, and through it `toonity-core`) and the catchlight 0.11.0 move never reached the APK, and the engine's Toonity commands would have met a module without them. The script now hashes the module and every crate it reaches by a `path` dependency (found from each `Cargo.toml`, so a new crate needs no edit here): `Cargo.toml`, `Cargo.lock`, `pyproject.toml`, `rust-toolchain.toml` and every file under `src/`, each with its repository path. The hash sits in `favatar_core.source` beside the wheels; a missing or different stamp builds again, and the old `favatar_core-*.whl` files are removed first so `--find-links` sees one. pydantic-core is still found by version, which its pin changes. Gradle's half is in `android/HASHOUT_LOG.md`.
