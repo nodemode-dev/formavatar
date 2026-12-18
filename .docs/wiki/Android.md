@@ -27,7 +27,7 @@ FormAvatar for Android is the desktop app's own engine and window in a small Kot
 
 ## What works on Android
 
-Rigging, posing, clips and the timeline, looks and meshes, the Assistant and the language model providers, and export: video (with the FFmpeg the app carries since v0.17.1), PNG frames, stills, `.clm` files and web pages. A `.fav` opened or shared from another app opens in FormAvatar (files from `content:` addresses only). The layout follows the device: the desktop layout on a wide window with a mouse, a touch-sized one on a tablet, one column on a phone, with the full menu row scrolling sideways when it does not fit.
+Rigging, posing, clips and the timeline, looks and meshes, [[Toonity]] (from v0.27.0, with touch on the Stage overlay and a button for every tool), the Assistant and the language model providers, and export: video (with the FFmpeg the app carries since v0.17.1), PNG frames, stills, `.clm` files and web pages. A `.fav` opened or shared from another app opens in FormAvatar (files from `content:` addresses only). The layout follows the device: the desktop layout on a wide window with a mouse, a touch-sized one on a tablet, one column on a phone, with the full menu row scrolling sideways when it does not fit.
 
 ## What does not
 
@@ -47,6 +47,7 @@ The agent dock lists Claude Code, Codex, OpenCode and Grok Build when Termux has
 ## Gotchas
 
 - No run on an Android device or emulator is recorded in the CHANGELOG or the HASHOUT logs.
+- The character module's crate version stays `0.1.0`, which `backend/requirements_android.txt` pins, so neither the wheel's name nor the requirements file says when its code changed. `android_wheels.py` keeps a SHA-256 of the module's sources and of every crate it reaches by path in `staged/wheels/favatar_core.source` and builds again when it differs, and `android/app/build.gradle.kts` makes `staged/wheels` an input of Chaquopy's `install<Variant>PythonRequirements` task, which otherwise tracks only the requirements file (v0.27.0). Before that, a machine that had built 0.17.1 kept its old module and shipped none of Toonity's native code.
 - If the wrapped provider key file is there but the Keystore key is gone or the unwrap fails, the engine does not start; a fresh key is made only when no wrapped key exists, so saved provider keys are never silently locked away (v0.17.0).
 
 ## Related

@@ -2,6 +2,15 @@
 
 Toonity is FormAvatar's fifth workspace: cut-out puppet rigging and animation. A layered character is rigged as a puppet (hierarchy, pivots, bones, Intelligent Bones, Vitruvian Bones, Liquid Shapes, IK, deformers and controllers), animated in scenes with a camera, and saved as a Toonity project (`.ftoon`). It arrives over several versions; this page says what each one adds.
 
+## 0.27.0 · Toonity on Android
+
+Toonity joins FormAvatar for Android: the same workspace, panels and commands, built into the APK's character module.
+
+- **Touch on the Stage**: with a Toonity tool on, a finger drags a pivot, bone, ring or curve point instead of scrolling the page, picks within 28 px where a mouse picks within 14, and two fingers still pinch and pan the Stage (the second finger lets go of the tool's drag first).
+- **Every tool has a button**: Deform (Controllers panel) and Intelligent (Bones panel) join the tool buttons, so D and Shift+D are no longer the only way to them. Rig and Animate, Transform and Pivot, Bone, Sketch, Bind, Strength, Shape, Weight and IK already had theirs.
+- **Tablet sizes**: Toonity's panel buttons are touch-sized on an Android tablet. On a phone the panels are hidden as for every workspace, and the Stage still plays the puppet.
+- **The build**: `setup/android_wheels.py` builds the character module again whenever its source or a crate it reaches by path (`favatar-catchlight`, `toonity-core`) changed, and Gradle reinstalls the Python requirements when the staged wheels change, so an APK always carries the Toonity code of its commit. See [[Android]].
+
 ## 0.26.0 · timing and the camera
 
 Time the animation and film it.
