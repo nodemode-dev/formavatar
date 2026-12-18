@@ -39,6 +39,7 @@ function freshName(stem: string, taken: Set<string>): string {
 }
 
 const PICK_PX = 14;
+const TOUCH_PICK_PX = 28;
 
 let shared: ToonityTools | null = null;
 
@@ -68,6 +69,9 @@ export class ToonityTools {
   private visible = false;
   private raf = 0;
   private listeners = new Set<(tool: Tool) => void>();
+  private pickPx = PICK_PX;
+  private fingers = new Map<number, [number, number]>();
+  private spread: { d: number; z: number; mx: number; my: number } | null = null;
 
   constructor(private readonly overlay: ToonityOverlay, private readonly stage: Stage) {
     const root = overlay.root;
@@ -75,6 +79,8 @@ export class ToonityTools {
     root.addEventListener('pointermove', (e) => this.move(e));
     root.addEventListener('pointerup', (e) => this.up(e));
     root.addEventListener('pointercancel', () => this.cancel());
+    root.addEventListener('pointerup', (e) => this.lift(e));
+    root.addEventListener('pointercancel', (e) => this.lift(e));
     listen((s) => {
       overlay.setMode(s.mode ?? 'animate');
       overlay.setAction(s.action ?? null);
@@ -209,7 +215,7 @@ export class ToonityTools {
     let best: { b: ScreenBone; d: number } | null = null;
     for (const b of this.bonesOnScreen()) {
       const d = segmentDistance(at, b.head, b.tail);
-      if (d <= PICK_PX && (!best || d < best.d)) best = { b, d };
+      if (d <= this.pickPx && (!best || d < best.d)) best = { b, d };
     }
     return best?.b ?? null;
   }
@@ -269,12 +275,22 @@ export class ToonityTools {
     let best: { node: string; world: [number, number]; d: number } | null = null;
     for (const p of this.pivotsOnScreen()) {
       const d = Math.hypot(p.at[0] - at[0], p.at[1] - at[1]);
-      if (d <= PICK_PX && (!best || d < best.d)) best = { node: p.node, world: p.world, d };
+      if (d <= this.pickPx && (!best || d < best.d)) best = { node: p.node, world: p.world, d };
     }
     return best;
   }
 
   private down(e: PointerEvent): void {
+    if (e.pointerType === 'touch') {
+      this.fingers.set(e.pointerId, [e.clientX, e.clientY]);
+      if (this.fingers.size > 1) {
+        this.cancel();
+        const m = this.measure();
+        this.spread = m && { d: Math.max(1, m.d), z: this.stage.zoomNow(), mx: m.mx, my: m.my };
+        return;
+      }
+    }
+    this.pickPx = e.pointerType === 'touch' ? TOUCH_PICK_PX : PICK_PX;
     if (!this.tool || e.button !== 0 || this.overlay.root.dataset.camera === 'true') return;
     const at = this.local(e);
     const world = this.stage.worldPoint(e.clientX, e.clientY);
@@ -298,7 +314,7 @@ export class ToonityTools {
         c.points.forEach((p, index) => {
           const s = this.stage.overlayPoint(p);
           const d = s ? Math.hypot(s[0] - at[0], s[1] - at[1]) : Infinity;
-          if (d <= PICK_PX && (!best || d < best.d)) best = { name: c.name, index, d };
+          if (d <= this.pickPx && (!best || d < best.d)) best = { name: c.name, index, d };
         });
       }
       const hit = best as { name: string; index: number; d: number } | null;
@@ -309,7 +325,7 @@ export class ToonityTools {
       return;
     }
     if (this.tool === 'ik') {
-      const end = this.ikEndsOnScreen().find((x) => Math.hypot(x.at[0] - at[0], x.at[1] - at[1]) <= PICK_PX);
+      const end = this.ikEndsOnScreen().find((x) => Math.hypot(x.at[0] - at[0], x.at[1] - at[1]) <= this.pickPx);
       if (!end) return;
       e.preventDefault();
       const chain = (current().doc?.iks ?? []).find((c) => c.name === end.name);
@@ -446,7 +462,7 @@ export class ToonityTools {
     }
     const chosen = selection();
     const from = isBone(chosen) ? this.bonesOnScreen().find((b) => b.bone === chosen) : undefined;
-    const chain = from && Math.hypot(from.tail[0] - at[0], from.tail[1] - at[1]) <= PICK_PX ? from : undefined;
+    const chain = from && Math.hypot(from.tail[0] - at[0], from.tail[1] - at[1]) <= this.pickPx ? from : undefined;
     this.overlay.root.setPointerCapture(e.pointerId);
     this.drag = {
       id: e.pointerId,
@@ -461,6 +477,17 @@ export class ToonityTools {
   }
 
   private move(e: PointerEvent): void {
+    if (this.fingers.has(e.pointerId)) {
+      this.fingers.set(e.pointerId, [e.clientX, e.clientY]);
+      const m = this.spread && this.measure();
+      if (this.spread && m) {
+        this.stage.panBy(m.mx - this.spread.mx, m.my - this.spread.my);
+        this.stage.zoomAt(this.spread.z * (m.d / this.spread.d), m.mx, m.my);
+        this.spread.mx = m.mx;
+        this.spread.my = m.my;
+        return;
+      }
+    }
     const d = this.drag;
     if (!d || e.pointerId !== d.id) return;
     if (d.how === 'ik' || d.how === 'deform') {
@@ -578,6 +605,17 @@ export class ToonityTools {
       return true;
     }
     return false;
+  }
+
+  private measure(): { d: number; mx: number; my: number } | null {
+    const [a, b] = Array.from(this.fingers.values());
+    if (!a || !b) return null;
+    return { d: Math.hypot(a[0] - b[0], a[1] - b[1]), mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2 };
+  }
+
+  private lift(e: PointerEvent): void {
+    this.fingers.delete(e.pointerId);
+    if (this.fingers.size < 2) this.spread = null;
   }
 
   private cancel(): void {

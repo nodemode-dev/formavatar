@@ -312,6 +312,8 @@ export class Stage {
 
   zoomStep(inward: boolean): void { this.zoomAt(this.zoom * (inward ? ZOOM_STEP : 1 / ZOOM_STEP)); }
 
+  zoomNow(): number { return this.zoom; }
+
   fitView(): void { this.zoom = 1; this.offset = [0, 0]; this.fit(this.player); }
 
   panBy(dx: number, dy: number): void { this.offset = [this.offset[0] + dx, this.offset[1] + dy]; this.fit(this.player); }
