@@ -2,6 +2,12 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Toonity on a touch screen · 0.27.0 (src/ui/toonity/tools.ts, src/styles/toonity.css, src/ui/stage.ts, src/ui/toonity/bones-panel.ts, src/ui/toonity/controllers-panel.ts)
+
+The overlay is a sibling of the Stage's canvases, not inside them, so while a Toonity tool is on (`data-tool`, `pointer-events: auto`) the Stage's own finger handling never sees a touch. Without `touch-action: none` the Android WebView took a finger drag as a page scroll and sent `pointercancel` a few pixels in, so every drag ended at once; the overlay now claims the gesture only while a tool is on, which leaves the page as it was with no tool. A pick radius is a fingertip on touch (28 px) and stays 14 px for a mouse or pen, chosen per press from `pointerType`, so a tablet with a mouse keeps the fine pick. Two fingers on the overlay do what two fingers on the canvases do: the second finger cancels the tool's drag (nothing is sent, as on Escape) and pinches and pans through `Stage.panBy` and `Stage.zoomAt` from the zoom at the start (`Stage.zoomNow`, read-only), the same arithmetic as `bindNavigation`. Finger bookkeeping is a separate `lift` on pointerup and pointercancel, because `cancel` also runs when the second finger lands.
+
+D (Deformer) and Shift+D (Intelligent Bones) were the two tools with no button, which left them out of reach without a keyboard. Each now has a `.tn-tool` button in the panel that owns its subject, marked pressed by the same `onTool` listener the other panels use. Panel buttons get `--touch-ctl` as a minimum height on an Android tablet; a phone hides panels for every workspace (`android.css`).
+
 ## Scene and Camera panel · 0.26.0 (src/ui/toonity/scene-panel.ts, stage.ts, overlay.ts, tools.ts)
 
 The panel patches its lines and buttons in place from the store. With nothing selected its timing controls act on the camera, so the camera can be put on twos too. Looking through the camera hides the overlay art and ignores Stage tool presses, because the rig handles are in rig space and the shot is not: drawing them over a zoomed shot would put them in the wrong place. The Stage asks the player for the camera before every show, so a change of view takes effect on the next frame with no reload.

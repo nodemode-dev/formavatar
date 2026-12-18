@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the Android app, newest first. Read before editing.
 
+## The staged wheels are an input of Chaquopy's requirements task · 0.27.0 (app/build.gradle.kts)
+
+Chaquopy 17.2's `install<Variant>PythonRequirements` declares as inputs the requirements file and any requirement that is a local file (`PythonTasks.kt`, `registerReqsTask`), not a `--find-links` folder. `requirements_android.txt` pins `favatar-core==0.1.0` and never changes with the module's code, so a rebuilt wheel left the task up to date and `build/python/pip` kept the old module. `build.gradle.kts` adds `staged/wheels` as an optional input of every task with that name pattern (relative paths, so the build folder's place does not matter); a changed wheel or its `favatar_core.source` stamp now reruns the install. `setup/HASHOUT_LOG.md` has the wheel side.
+
 ## A wrapped key that will not open stops the start; files only from content: URIs · 0.17.0 (Files.kt, MainActivity.kt, AndroidManifest.xml)
 
 Review of the first take. `Secrets.key` made a fresh key whenever the wrapped one would not open, which would have locked the saved provider keys away for good. Now a fresh key is made only when no wrapped key exists; if the file is there but the Android Keystore key is gone or the unwrap fails, `key` throws, the engine does not start, and the shell shows "FormAvatar could not start its engine" with the reason. Nothing overwrites the wrapped key. Intents: VIEW takes only `content:` URIs of `application/x-formavatar`; SEND takes only what FormAvatar imports (`application/x-formavatar`, WAV as `audio/wav`, `audio/x-wav` or `audio/vnd.wave`, and `image/vnd.adobe.photoshop`), and the `.fav` path patterns, `file:` and `application/octet-stream` are gone. `Files.bringIn` refuses any other scheme or type, and stops a copy past 1 GiB, deleting the part it wrote.
