@@ -4,11 +4,15 @@ import { noticeError } from '../notice';
 import { runCommand } from '../run';
 import { current, listen, refresh, selection } from './store';
 import type { Lane, ToonityState } from './store';
+import { sharedTools } from './tools';
 
 const PAD = 160;
 const SVG = 'http://www.w3.org/2000/svg';
 
 const VIEW = `<div class="tn-puppet tn-controllers">
+<div class="tn-row" role="group" aria-label="Deformer tool">
+<button class="ui-btn ui-btn-ghost tn-tool" type="button" data-tool="deform" aria-pressed="false" title="Deformer tool (D): drag a curve deformer's point to bend its part; in Animate mode this keys it">Deform</button>
+</div>
 <ol class="tn-tree tn-controller-list" aria-label="Pose controllers"></ol>
 <p class="tn-empty">No pose controllers. Name one and make a grid or a slider.</p>
 <div class="tn-row">
@@ -138,6 +142,7 @@ onCharacterView(({ dock }) => {
     const t = e.target as HTMLElement;
     const row = t.closest<HTMLElement>('.tn-node');
     if (row?.dataset.controller) { picked = row.dataset.controller; paint(current()); return; }
+    if (t.closest<HTMLElement>('.tn-tool')?.dataset.tool === 'deform') { sharedTools()?.setTool('deform'); return; }
     const act = t.closest<HTMLElement>('[data-act]')?.dataset.act;
     if (!act) return;
     if (act === 'grid' || act === 'slider') {
@@ -158,6 +163,9 @@ onCharacterView(({ dock }) => {
     if (act === 'remove') void runCommand('toonity.controller_remove', { name: c.name });
   });
 
+  sharedTools()?.onTool((tool) => {
+    for (const b of root.querySelectorAll<HTMLButtonElement>('.tn-tool')) setAttr(b, 'aria-pressed', String(b.dataset.tool === tool));
+  });
   listen((s) => paint(s));
   dock.register('controllers', 'Controllers', () => ({ id: 'controllers', title: 'Controllers', el: root, shown: () => void refresh() }));
 });

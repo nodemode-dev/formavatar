@@ -13,6 +13,7 @@ const VIEW = `<div class="tn-puppet tn-bones">
 <button class="ui-btn ui-btn-ghost tn-tool" type="button" data-tool="sketch" aria-pressed="false" title="Sketch tool (Shift+B): draw a stroke to lay a chain of bones along it">Sketch</button>
 <button class="ui-btn ui-btn-ghost tn-tool" type="button" data-tool="bind" aria-pressed="false" title="Bind tool (J): with a part selected, click a bone to bind the part to it; Shift adds or takes a bone from a region binding">Bind</button>
 <button class="ui-btn ui-btn-ghost tn-tool" type="button" data-tool="strength" aria-pressed="false" title="Strength tool (Shift+S): drag out from a bone to set how far it reaches">Strength</button>
+<button class="ui-btn ui-btn-ghost tn-tool" type="button" data-tool="intelligent" aria-pressed="false" title="Intelligent Bones tool (Shift+D): tap a bone to make an action that its angle drives, from 0 to 90 degrees">Intelligent</button>
 </div>
 <ol class="tn-tree tn-bone-list" aria-label="Bones, each under the bone it hangs from"></ol>
 <p class="tn-empty">No bones yet. Select a peg or group in the Puppet panel, then drag with the Bone tool, or sketch a chain.</p>
