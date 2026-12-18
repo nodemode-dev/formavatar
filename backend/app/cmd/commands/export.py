@@ -42,7 +42,10 @@ def export_formats(_doc) -> dict:
 
 @command("export.family", "Family Apps Running", "Whether FormVFX and FormCut are running on this computer now, so a hand-off goes straight in.", read_only=True, own_state=True)
 def export_family(_doc) -> dict:
-    return {"formvfx": handoff.formvfx_url() is not None, "formcut": handoff.formcut_url() is not None}
+    from app.services import formportal_paths
+
+    installed = {app: str(formportal_paths.installed(app) or "") for app in handoff.APPS}
+    return {"formvfx": handoff.formvfx_url() is not None, "formcut": handoff.formcut_url() is not None, "installed": installed}
 
 
 @command("export.send", "Send to a Family App", "Render a clip for FormVFX (an alpha PNG sequence and voice.wav, imported into its open composition) or FormCut (ProRes 4444 with alpha and PCM sound, imported into its media library). The app asks its person to allow FormAvatar; when it is not running the files wait in the exports folder. Returns a job; export.status follows it.", params=(Param("app", "string", "formvfx or formcut.", True, 16), CLIP, *SIZE_PARAMS), own_state=True)

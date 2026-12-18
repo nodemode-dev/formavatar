@@ -57,7 +57,7 @@
     <td width="25%" valign="top"><h3>Rigged from layers</h3>A FormVis document in, a posable character out: meshes, head and body turns, blinks, gaze, swaying hair and a mouth that speaks.</td>
     <td width="25%" valign="top"><h3>Animated</h3>A timeline of the character's controls with an ease per key, live take recording, motions such as a wave or a nod, and arms and legs that bend.</td>
     <td width="25%" valign="top"><h3>Given a voice</h3>Kokoro speaks a typed line on this computer, the mouth follows it live, and Bake turns it into keys you can edit.</td>
-    <td width="25%" valign="top"><h3>Agent-ready</h3>One command catalogue drives the window's palette, a command line and an MCP server for Claude Code, Codex, Cursor, Antigravity and Grok.</td>
+    <td width="25%" valign="top"><h3>Agent-ready</h3>One command catalogue drives the window's palette, a command line and an MCP server for Claude Code, Codex, OpenCode, Grok Build, Cursor and Antigravity, and an Assistant on your own language model provider.</td>
   </tr>
 </table>
 
@@ -134,12 +134,24 @@ The window, the command line and the MCP server call the same command catalogue,
 
 ```sh
 ./formavatar cli help                     # the command line over the same catalogue
-./formavatar mcp                          # MCP server on stdio for Claude Code, Codex, Cursor, Antigravity and Grok
+./formavatar mcp                          # MCP server on stdio for Claude Code, Codex, OpenCode, Grok Build, Cursor and Antigravity
 ./formavatar agents install [--dry-run]   # register the server with each agent program
 ./formavatar agents sync | check          # write or check agents/manifest.json, the command reference and the mirrors
 ```
 
-`.mcp.json` (read by Claude Code and Grok), `.codex/config.toml` and `.cursor/mcp.json` are already wired in this repo. Three skill packs live in [`skills/`](skills): `formavatar-harness` for changing this code, `formavatar-driving` for using the running app and `formavatar-rigging` for drawing a character the rigger takes. The agent dock in the window runs a terminal and Claude Code, Codex, Cursor, Antigravity and Grok beside the character, opens on Claude Code, and installs a program that is missing with its maker's own installer in one click. See [`AGENTS.md`](AGENTS.md).
+`.mcp.json` (read by Claude Code and Grok), `.codex/config.toml` and `.cursor/mcp.json` are already wired in this repo. Three skill packs live in [`skills/`](skills): `formavatar-harness` for changing this code, `formavatar-driving` for using the running app and `formavatar-rigging` for drawing a character the rigger takes. The agent dock in the window runs a terminal and Claude Code, Codex, OpenCode, Grok Build, Cursor, Antigravity and Ollama beside the character, opens on Claude Code, and installs a program that is missing with its maker's own installer in one click. See [`AGENTS.md`](AGENTS.md).
+
+### Providers and the Assistant
+
+Preferences, Providers holds the language model providers: OpenCode (`https://opencode.ai/inference/openai/v1`, with the right endpoint chosen per model), OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama and LM Studio, and any OpenAI-compatible provider of your own (address, key, and a model typed or picked from its list). Keys are kept in your system's keychain (where there is none, encrypted in a file only you can read, with its key kept apart from it) and go only to their own provider. The Assistant, a tab of the agent dock (Window, Assistant), is off until you turn it on there; you ask it in words and it runs FormAvatar's own menu commands in the window, where you see each change and can undo it.
+
+## Menus and the titlebar
+
+On Linux and Windows FormAvatar draws its own titlebar: the icon, the menus (File, Edit, View, Character, Commands, Window, Help), the title in the middle, and minimise, maximise and close on the right, with resize edges on every side. On Linux, Preferences, Appearance has "Use the desktop's titlebar" for your desktop's own; the menus then sit in a row under it. On macOS the menus are only in the global menu bar at the top of the screen, never in the window.
+
+## Android
+
+FormAvatar for Android (Android 14 or newer, arm64) is the same engine and window: the engine, with the character module built for arm64, runs inside the app, and the window is shown full screen. Tablets and Chromebook-class devices come first: a wide window with a mouse gets the desktop layout, a tablet a touch-sized one, a phone one column, and the full menu row is there on each, scrolling sideways when it does not fit. A `.fav` opened or shared from another app opens in FormAvatar, and an export can be saved to the device. Video export uses the FFmpeg the APK carries from [formai-binaries](https://github.com/nodemode-dev/formai-binaries); a build made before formai-binaries publishes its Android FFmpeg says video export is not in that build, while PNG frames, stills, `.clm` and web pages work. The local voice is not on Android (its phonemizer is a separate GPL program); Speak uses a voice server, such as one running in Termux, and takes import as WAV. The agent dock there has the Assistant and Termux agents: Claude Code, Codex, OpenCode and Grok Build started in Termux, listed when Termux has them, with the two setup steps shown otherwise, and an Ollama server by its address. Build it with `setup/build_android`; see [`android/README.md`](android/README.md).
 
 ## Extensions
 
@@ -155,8 +167,8 @@ FormAvatar does not host Form extensions yet: it has no Extensions menu or panel
 - **Voice:** Kokoro-82M and kokoro-onnx in a separate voice runtime (with eSpeak NG, GPL-3.0, never bundled), or an OpenAI-compatible voice server on 127.0.0.1 only. Lip sync is catchlight's reader both live and in Bake.
 - **Export:** frames drawn by the GPU on this computer, video encoded by the FFmpeg you have (never bundled), the placed takes mixed in.
 - **Desktop:** a Tauri 2 shell that starts the frozen engine beside the window.
-- **Size:** about 11,500 lines of TypeScript, 1,300 of CSS, 10,300 of Python and 4,200 of Rust (product code, the offline demos and the web player's copy of catchlight's TypeScript excluded; counted with `git ls-files` and `wc -l`).
-- **Network:** nothing on its own: no account, no telemetry, no update check. The one download is the local voice, only when you ask for it, each file checked against its pinned SHA-256.
+- **Size:** about 12,100 lines of TypeScript, 1,400 of CSS, 11,800 of Python and 4,300 of Rust (product code, the offline demos and the web player's copy of catchlight's TypeScript excluded; counted with `git ls-files` and `wc -l`).
+- **Network:** nothing on its own: no account, no telemetry, no update check. The one download is the local voice, only when you ask for it, each file checked against its pinned SHA-256. The Assistant, once you turn it on, talks only to the provider you chose.
 
 ## Download
 

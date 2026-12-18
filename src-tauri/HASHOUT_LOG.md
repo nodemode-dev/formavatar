@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## FormAvatar's own titlebar on Linux and Windows, the desktop's as a Linux setting · 0.17.0 (src/titlebar.rs, src/main.rs, build.rs, capabilities/default.json)
+
+The suite's contract C4 (discussion #43). The main window is built with `decorations(titlebar::decorated(handle))`: false on Linux and Windows, so the page's topbar is the window's only titlebar (icon, the menu bar, the centred title, minimise, maximise or restore, close), true on macOS, which keeps its traffic lights and the global menu bar and never shows menus in the window. On Linux, `titlebar.json` in the app's config folder (`{"desktop": true}`) asks for the desktop's titlebar instead; it is read before the window is built, so the window is never redecorated after it shows, and `titlebar_set` writes it and changes the open window at once when the person flips the setting in Preferences. The page learns the mode from `window.__FORMAVATAR_TITLEBAR` ("own", "desktop" or "mac"), an initialization script set before any of the page runs, and its boot script sets the class before the first paint. The capability adds `start-resize-dragging` (the page's resize edges on all sides of an undecorated window), `internal-toggle-maximize` (a double-click on the drag region) and the two commands.
+
 ## Interface size is the window's page zoom · 0.16.0 (src/ui_scale.rs, src/main.rs, build.rs, capabilities/default.json)
 
 The family's `ui_scale.rs`, laid out to this shell's rustfmt: the interface size (50 to 200%) is kept in `ui-scale.json` in the config folder and set with the web view's own zoom, so text stays sharp and each monitor's system scaling still applies on top. It is applied when each page starts loading (`PageLoadEvent::Started`, beside the existing Finished handler), so a reload or the first load never paints at 100% first. `ui_scale_get` and `ui_scale_set` are app commands with allow permissions, and `core:webview:allow-set-webview-zoom` is listed for the remote origin. In a browser the window's `ui-scale.ts` uses CSS zoom on the root instead, before the app is revealed.

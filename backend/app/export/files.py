@@ -39,6 +39,8 @@ def reveal(path: Path) -> dict:
 
     if not path.exists():
         raise CommandError("%s is not there any more." % path)
+    if config.on_android():
+        return {"shown": str(path), "android": True}
     try:
         if os.name == "nt":
             subprocess.run(["explorer", "/select,", str(path)], check=False, timeout=15)

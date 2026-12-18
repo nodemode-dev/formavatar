@@ -4,11 +4,11 @@ A FormAvatar project is a `.fav` file: a zip, written by `backend/app/project/`.
 
 | Member | What it holds |
 | --- | --- |
-| `project.json` | The manifest (below), deflated |
+| project.json | The manifest (below), deflated |
 | `character.clm` | The catchlight character, stored as is: parts, meshes, textures, params, bindings, controls, expressions, visemes and clips |
 | `takes/<id>.wav` | Each voice take the project keeps, deflated |
 
-## `project.json`
+## project.json
 
 | Field | Meaning |
 | --- | --- |
@@ -24,7 +24,15 @@ A FormAvatar project is a `.fav` file: a zip, written by `backend/app/project/`.
 
 ## Saving
 
-Saving writes a `.part` file beside the project and moves it into place, so a failed save never leaves half a project. A file that exists and is not the open project is never replaced. A project missing `project.json` or the character is not opened.
+Saving writes a `.part` file beside the project and moves it into place, so a failed save never leaves half a project. A file that exists and is not the open project is never replaced. A project missing project.json or the character is not opened.
+
+## On Android
+
+Save Project on Android writes the `.fav` into the app's own data folder through the window's built-in file browser; it does not go through Android's save sheet (ACTION_CREATE_DOCUMENT), which only exports use. This is a known gap: a `.fav` cannot be saved to the device's own folders yet. The character itself can leave through Export, `.clm`, which does use the save sheet. The shell also has a share bridge (`ACTION_SEND`), but the window never calls it. See [[Android]].
+
+## Related
+
+[[Engine-Service]] · [[Characters-and-Rigging]] · [[Manual-Projects-and-Export]]
 
 ## The character file
 

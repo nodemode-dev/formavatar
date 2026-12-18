@@ -7,8 +7,10 @@ import { Dialog } from './dialogs';
 import { el, q, setAttr, setClass, setHidden, setText, setTitle, store, stored } from './dom';
 import { icon } from './icons';
 import { noticeError } from './notice';
+import { PROVIDERS_BODY, mountProviders } from './providers-prefs';
 import { runCommand } from './run';
 import { showShortcuts } from './shortcut-editor';
+import { linuxSetting, useDesktopTitlebar, watchTitlebar } from './titlebar';
 import { PICKER, THEMES, currentChoice, onTheme, setAccent, setIntensity, setProfile } from './themes';
 import { UI_SCALE_EVENT, UI_SCALE_PRESETS, readScale, setScale } from './ui-scale';
 
@@ -25,13 +27,14 @@ const ACCENTS: [string, string][] = [['#ff52a8', 'FormAvatar pink'], ['#f97316',
 const group = (label: string, inner: string): string => `<section class="ui-prefs-group"><h3 class="ui-prefs-label">${label}</h3>${inner}</section>`;
 
 const SECTIONS: Section[] = [
-  { name: 'Appearance', glyph: 'sun', body: group('Appearance', '<div class="ui-prefs-swatches" role="radiogroup" aria-label="Appearance"></div><p class="ui-note">The Form family\'s appearances, the same in every Form app. Kept on this computer for the next start.</p>') + group('Accent', '<div class="ui-prefs-accents" role="radiogroup" aria-label="Accent colour"></div><label class="ui-prefs-row"><span>Accent strength</span><input class="ui-range ui-prefs-intensity" type="range" min="0" max="150" step="5" aria-label="Accent strength"></label>') + group('Interface size', `<div class="ui-segmented ui-prefs-scale" role="radiogroup" aria-label="Interface size">${UI_SCALE_PRESETS.map((v) => `<button type="button" role="radio" aria-checked="false" data-scale="${v}">${Math.round(v * 100)}%</button>`).join('')}</div><label class="ui-prefs-row"><span>Custom size, 50 to 200%</span><input class="ui-num ui-prefs-scale-num" type="number" min="50" max="200" step="5" aria-label="Custom interface size in percent"></label><p class="ui-note">The size of every panel, menu and word in the window, kept on this computer. View has Interface Zoom In, Zoom Out and Actual Size; Ctrl or Cmd with = - 0 stay with the Stage's own zoom.</p>`) + group('Panels', '<div class="ui-prefs-row"><span>The side column\'s order, folding and sizes</span><button class="ui-btn ui-prefs-panels" type="button">Put the panels back</button></div><p class="ui-note">Pose above Layers, the tabs in their first order, the column unfolded and split as it first was.</p>') + '<section class="ui-prefs-group ui-prefs-entry-group" hidden><h3 class="ui-prefs-label">Applications menu</h3><label class="ui-prefs-row"><span>Add to the applications menu (AppImage)</span><input class="ui-prefs-check ui-prefs-entry" type="checkbox"></label><p class="ui-note">The AppImage puts FormAvatar, with its icon, in your desktop\'s applications menu and keeps the entry pointing at the file when it moves. Off removes the entry.</p></section>' },
+  { name: 'Appearance', glyph: 'sun', body: group('Appearance', '<div class="ui-prefs-swatches" role="radiogroup" aria-label="Appearance"></div><p class="ui-note">The Form family\'s appearances, the same in every Form app. Kept on this computer for the next start.</p>') + group('Accent', '<div class="ui-prefs-accents" role="radiogroup" aria-label="Accent colour"></div><label class="ui-prefs-row"><span>Accent strength</span><input class="ui-range ui-prefs-intensity" type="range" min="0" max="150" step="5" aria-label="Accent strength"></label>') + group('Interface size', `<div class="ui-segmented ui-prefs-scale" role="radiogroup" aria-label="Interface size">${UI_SCALE_PRESETS.map((v) => `<button type="button" role="radio" aria-checked="false" data-scale="${v}">${Math.round(v * 100)}%</button>`).join('')}</div><label class="ui-prefs-row"><span>Custom size, 50 to 200%</span><input class="ui-num ui-prefs-scale-num" type="number" min="50" max="200" step="5" aria-label="Custom interface size in percent"></label><p class="ui-note">The size of every panel, menu and word in the window, kept on this computer. View has Interface Zoom In, Zoom Out and Actual Size; Ctrl or Cmd with = - 0 stay with the Stage's own zoom.</p>`) + group('Panels', '<div class="ui-prefs-row"><span>The side column\'s order, folding and sizes</span><button class="ui-btn ui-prefs-panels" type="button">Put the panels back</button></div><p class="ui-note">Pose above Layers, the tabs in their first order, the column unfolded and split as it first was.</p>') + '<section class="ui-prefs-group ui-prefs-titlebar-group" hidden><h3 class="ui-prefs-label">Titlebar</h3><label class="ui-prefs-row"><span>Use the desktop\'s titlebar</span><input class="ui-prefs-check ui-prefs-titlebar" type="checkbox"></label><p class="ui-note">Off, FormAvatar draws its own titlebar with the menus in it, the same on every Linux desktop. On, your desktop draws the titlebar and its buttons, and the menus sit in a row of their own under it. Kept on this computer; the window is built this way at the next start too.</p></section>' + '<section class="ui-prefs-group ui-prefs-entry-group" hidden><h3 class="ui-prefs-label">Applications menu</h3><label class="ui-prefs-row"><span>Add to the applications menu (AppImage)</span><input class="ui-prefs-check ui-prefs-entry" type="checkbox"></label><p class="ui-note">The AppImage puts FormAvatar, with its icon, in your desktop\'s applications menu and keeps the entry pointing at the file when it moves. Off removes the entry.</p></section>' },
   { name: 'Rendering', glyph: 'layers', body: group('Renderer', '<label class="ui-prefs-row"><span>Draw the character with</span><select class="ui-input ui-prefs-rendering" aria-label="Renderer"></select></label><p class="ui-note">The Stage chooses for itself today: WebGPU where this computer has it, else WebGL2. Your choice is kept and will apply once the character runtime lets FormAvatar choose.</p>') },
   { name: 'Navigation', glyph: 'hand', body: group('The Stage', '<label class="ui-prefs-row"><span>The mouse wheel</span><select class="ui-input ui-prefs-wheel" aria-label="The mouse wheel"><option value="pan">Pans (Ctrl or Cmd with it zooms)</option><option value="zoom">Zooms (Shift with it pans)</option></select></label><p class="ui-note">As in FormVis. On a trackpad two fingers always pan and a pinch always zooms. Space or the middle button, dragged, pans; Ctrl or Cmd with Space, dragged up or down, zooms. Mod+= and Mod+- zoom, Mod+0 fits, Mod+1 is 100%.</p>') },
   { name: 'Keyboard', glyph: 'key', body: group('Shortcuts', '<div class="ui-prefs-row"><span>Every command\'s keys, window and engine alike</span><button class="ui-btn ui-prefs-keys" type="button">Change shortcuts</button></div><p class="ui-note">Find a command, press its new keys, or clear them. Kept on this computer; the menus and the macOS menu bar show what you choose.</p>') },
   { name: 'Voice', glyph: 'voice', body: group('Speak with', '<label class="ui-prefs-row"><span>Voice</span><select class="ui-input ui-prefs-voice-engine" aria-label="Speak with"><option value="local">The local voice (Kokoro on this computer)</option><option value="server">A voice server on this computer</option></select></label>') + group('Local voice', '<div class="ui-prefs-row"><span class="ui-prefs-local-state">Asking...</span><button class="ui-btn ui-prefs-local-install" type="button" hidden>Install</button></div><div class="ui-prefs-local-bar" hidden><span class="ui-prefs-local-fill"></span></div><div class="ui-prefs-row"><span>Its files, in the data folder</span><button class="ui-btn ui-btn-ghost ui-prefs-local-remove" type="button" disabled>Remove</button></div><p class="ui-note">Kokoro-82M, the same voice FormCut uses, runs on this computer with no server and no account. Installing downloads its two model files once (about 350 MB from GitHub, each checked against its pinned checksum) and kokoro-onnx into a voice runtime beside your data, made from a Python 3.10 to 3.13 on this computer, or from a standalone Python 3.12 it fetches when there is none. Its phonemizer, eSpeak NG, is GPL-3.0, so it stays in that runtime and is never part of the app.</p>') + group('Voice server', '<label class="ui-prefs-row"><span>Server on this computer</span><input class="ui-input ui-prefs-voice" data-voice="server" type="text" spellcheck="false" aria-label="Voice server address"></label><label class="ui-prefs-row"><span>Model</span><input class="ui-input ui-prefs-voice" data-voice="model" type="text" spellcheck="false" aria-label="Voice model"></label><label class="ui-prefs-row"><span>Voice</span><input class="ui-input ui-prefs-voice" data-voice="voice" type="text" spellcheck="false" aria-label="Voice name"></label><div class="ui-prefs-row"><button class="ui-btn ui-btn-ghost ui-prefs-voice-test" type="button">Test the server</button><span class="ui-note ui-prefs-voice-said" aria-live="polite"></span></div><p class="ui-note">With A voice server chosen above, Speak asks an OpenAI-compatible speech server on this computer, such as FormMorpheus\'s voice or Kokoro-FastAPI, for each line. Takes from FormMorpheus or any recorder come in as WAV under Voice, Import.</p>') + group('Lip sync', '<label class="ui-prefs-row"><span>Read the voice with</span><select class="ui-input ui-prefs-lipsync" aria-label="Lip-sync reader"></select></label><p class="ui-note">How a voice becomes mouth shapes, in Bake and on the Stage. Fitted is catchlight\'s default, a small network fitted to synthesized speech. Formants reads the vowels by rule, with no fitted data. Bake again after changing it.</p>') },
   { name: 'Export', glyph: 'export', body: group('Export', '<div class="ui-prefs-row"><span>Renders on</span><span class="ui-note ui-prefs-gpu">Asking...</span></div><div class="ui-prefs-row"><span>Encodes video with</span><span class="ui-note ui-prefs-ffmpeg">Asking...</span></div><div class="ui-prefs-row"><span>Exports folder</span><button class="ui-btn ui-btn-ghost ui-prefs-exports" type="button">Show</button></div><p class="ui-note">Frames are drawn by the GPU on this computer. Video uses an FFmpeg already installed (or FORMAVATAR_FFMPEG); FormAvatar never downloads one. FormVFX and FormCut come first in Export.</p>') },
-  { name: 'Agents', glyph: 'agent', body: group('Outside agents', '<p class="ui-note">Whether agents outside this window, such as Claude Code, Codex, Cursor, Antigravity or Grok in a terminal, may change your character without asking.</p><button class="ui-btn ui-prefs-agents" type="button">Outside agents...</button>') },
+  { name: 'Agents', glyph: 'agent', body: group('Outside agents', '<p class="ui-note">Whether agents outside this window, such as Claude Code, Codex, OpenCode, Grok Build, Cursor or Antigravity in a terminal, may change your character without asking.</p><button class="ui-btn ui-prefs-agents" type="button">Outside agents...</button>') },
+  { name: 'Providers', glyph: 'globe', body: `<div class="ui-prefs-providers">${PROVIDERS_BODY}</div>` },
   { name: 'Data folder', glyph: 'folder', body: group('Where FormAvatar keeps its data', '<p class="ui-prefs-path"></p><p class="ui-note ui-prefs-source"></p>') },
   { name: 'Network', glyph: 'offline', body: group('What FormAvatar sends', '<p class="ui-note ui-prefs-network">FormAvatar sends nothing over the network.</p>') },
 ];
@@ -118,6 +121,13 @@ class Preferences extends Dialog {
     this.intensity.addEventListener('input', () => setIntensity(Number(this.intensity.value) / 100));
     onTheme(() => this.paintTheme());
     q(this.pages, '.ui-prefs-agents').addEventListener('click', () => { this.close(); openOutsideAgents(); });
+    mountProviders(q(this.pages, '.ui-prefs-providers'));
+    const desktopBar = q<HTMLInputElement>(this.pages, '.ui-prefs-titlebar');
+    watchTitlebar((mode) => {
+      setHidden(q(this.pages, '.ui-prefs-titlebar-group'), !linuxSetting());
+      if (desktopBar.checked !== (mode === 'desktop')) desktopBar.checked = mode === 'desktop';
+    });
+    desktopBar.addEventListener('change', () => { useDesktopTitlebar(desktopBar.checked).catch(noticeError); });
     const scaleNum = q<HTMLInputElement>(this.pages, '.ui-prefs-scale-num');
     const scaleButtons = Array.from(this.pages.querySelectorAll<HTMLButtonElement>('.ui-prefs-scale > button'));
     const paintScale = (scale: number): void => {
@@ -165,7 +175,7 @@ class Preferences extends Dialog {
     this.sections.set(s.name, page);
   }
 
-  private go(name: string): void {
+  go(name: string): void {
     const sec = this.sections.get(name);
     if (!sec) return;
     if (sec.classList.contains('is-folded')) this.fold(name);
@@ -358,7 +368,7 @@ class Preferences extends Dialog {
   }
 }
 
-interface LocalVoice { ready?: boolean; model?: boolean; runtime?: boolean; runs_in?: string | null; running?: boolean; phase?: string; done?: number; error?: string | null; installing?: { running: boolean; phase: string; done: number; error: string | null } }
+interface LocalVoice { available?: boolean; why?: string; ready?: boolean; model?: boolean; runtime?: boolean; runs_in?: string | null; running?: boolean; phase?: string; done?: number; error?: string | null; installing?: { running: boolean; phase: string; done: number; error: string | null } }
 
 function paintLocalVoice(pages: HTMLElement, v: LocalVoice | null): void {
   if (!v) return;
@@ -370,9 +380,10 @@ function paintLocalVoice(pages: HTMLElement, v: LocalVoice | null): void {
   let text = ready ? 'Ready: Kokoro runs on this computer.' : 'Not installed.';
   if (job.running) text = `${job.phase || 'Installing'}...`;
   else if (job.error) text = job.error;
+  if (v.available === false) text = v.why ?? 'The local voice is not available here.';
   setText(state, text);
   setClass(state, 'is-error', !job.running && !!job.error);
-  setHidden(install, ready || job.running);
+  setHidden(install, ready || job.running || v.available === false);
   install.disabled = job.running;
   setText(install, job.error ? 'Try again' : 'Install');
   const remove = q<HTMLButtonElement>(pages, '.ui-prefs-local-remove');
@@ -385,17 +396,18 @@ function paintLocalVoice(pages: HTMLElement, v: LocalVoice | null): void {
 
 let dialog: Preferences | null = null;
 
-export function openPreferences(): void {
+export function openPreferences(section?: string): void {
   dialog ??= new Preferences();
-  void dialog.show();
+  const shown = dialog;
+  void shown.show().then(() => { if (section) shown.go(section); });
 }
 
 commands.add({
   id: 'preferences.open',
   title: 'Preferences...',
-  summary: 'Open Preferences: the theme, the renderer, outside agents, the data folder and what FormAvatar sends over the network.',
+  summary: 'Open Preferences: the theme, the renderer, outside agents, language model providers and the Assistant, the data folder and what FormAvatar sends over the network.',
   icon: 'settings',
   group: 'Window',
   keys: 'Mod+,',
-  run: openPreferences,
+  run: () => openPreferences(),
 });

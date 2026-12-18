@@ -51,6 +51,10 @@ def _run(path: str, *args: str) -> str:
 def probe(refresh: bool = False) -> dict:
     path = find()
     if path is None:
+        from app.core import config
+
+        if config.on_android():
+            return {"found": False, "why": config.not_on_android("Video export", "This build carries no FFmpeg. PNG frames, stills, .clm files and web pages need none.")}
         return {"found": False, "why": MISSING}
     if not refresh and path in _cache:
         return _cache[path]

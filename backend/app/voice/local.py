@@ -29,6 +29,7 @@ FILES = {
     "voices-v1.0.bin": ("https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/voices-v1.0.bin", "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d", 60_000_000),
 }
 LANGUAGES = ("en-us", "en-gb", "es", "fr-fr", "it", "pt-br", "ja", "cmn", "hi")
+ANDROID = config.not_on_android("The local voice (Kokoro)", "Its phonemizer is a separate GPL program that runs beside a desktop app only. Choose A voice server in Preferences, Voice (one running in Termux on this device, or on a computer you name), or import takes as WAV.")
 SPOKEN = {"a": "en-us", "b": "en-gb", "e": "es", "f": "fr-fr", "i": "it", "p": "pt-br", "j": "ja", "z": "cmn", "h": "hi"}
 
 
@@ -122,6 +123,8 @@ def status() -> dict:
         "runtime": where is not None,
         "runs_in": None if where is None else ("the engine" if where == ENGINE else where),
         "ready": model_ready() and where is not None,
+        "available": not config.on_android(),
+        "why": ANDROID if config.on_android() else "",
         "installing": dict(_install),
         "models_folder": str(models_dir()),
         "licence": "Kokoro-82M weights Apache-2.0; kokoro-onnx MIT; its phonemizer loads eSpeak NG (GPL-3.0), kept outside the app",
@@ -145,6 +148,8 @@ def _worker_env() -> dict:
 
 def synthesise(text: str, voice: str, speed: float, language: str | None = None) -> bytes:
     language = language or language_of(voice)
+    if config.on_android():
+        raise CommandError(ANDROID)
     if not model_ready():
         raise CommandError("The local voice is not installed. Install it in Preferences, Voice (it downloads Kokoro once, about 350 MB), or run ./formavatar install.")
     where = interpreter()
@@ -356,6 +361,8 @@ def install_runtime(report=lambda phase, done: None) -> None:
 
 def install(background: bool = True) -> dict:
     """The runtime and the model, as one job: Preferences' Install, and ./formavatar install."""
+    if config.on_android():
+        raise CommandError(ANDROID)
     with _lock:
         if _install["running"]:
             return status()

@@ -5,6 +5,7 @@ import { q, setHidden, setText, setTitle } from './dom';
 import { icon } from './icons';
 import { notice } from './notice';
 import { runCommand } from './run';
+import { mimeOf, onAndroid, saveToDevice } from './android';
 
 interface Job { id: string; title: string; state: string; phase: string; frame: number; frames: number; path: string | null; message: string | null; sent?: boolean; app_message?: string; took?: number }
 
@@ -26,9 +27,17 @@ onShellMounted(({ hosts }) => {
   stop.addEventListener('click', () => {
     if (current) void runCommand('export.cancel', { job: current });
   });
+  let finishedPath = '';
   show.addEventListener('click', () => {
-    if (finished) void runCommand('export.show', { job: finished });
+    if (!finished) return;
+    if (!onAndroid()) { void runCommand('export.show', { job: finished }); return; }
+    if (!mimeOf(finishedPath)) { notice(`It is in FormAvatar's data folder on this device: ${finishedPath}`, 'info'); return; }
+    void saveToDevice(finishedPath).then((name) => { if (name) notice(`Saved ${name}.`, 'ok'); });
   });
+  if (onAndroid()) {
+    show.title = 'Save it to this device';
+    show.setAttribute('aria-label', 'Save the export to this device');
+  }
 
   const running = (on: boolean): void => {
     setHidden(bar, !on);
@@ -53,6 +62,7 @@ onShellMounted(({ hosts }) => {
     setHidden(chip, true);
     if (job.state === 'done' && job.path) {
       finished = job.id;
+      finishedPath = job.path;
       running(false);
       setText(text, `Exported: ${job.path.replace(/^.*[\\/]/, '')}`);
       setTitle(chip, job.path);

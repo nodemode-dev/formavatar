@@ -9,11 +9,14 @@ import time
 from pathlib import Path
 
 from app.core import config, guard
-from app.services import agent_lookup, terminal
+from app.services import agent_extra, agent_lookup, providers, terminal
 
-CONTRACT = "2.3.0"
-KINDS = ("claude", "codex", "cursor", "antigravity", "grok")
-OVERRIDES = {"claude": ("FORMAVATAR_CLAUDE_BIN",), "codex": ("FORMAVATAR_CODEX_BIN",), "cursor": ("FORMAVATAR_CURSOR_BIN",), "antigravity": ("FORMAVATAR_ANTIGRAVITY_BIN",), "grok": ("FORMAVATAR_GROK_BIN",)}
+agent_extra.register(agent_lookup)
+CONTRACT = "2.3.1"
+KINDS = agent_extra.KINDS
+OVERRIDES = {kind: (f"FORMAVATAR_{kind.upper()}_BIN",) for kind in KINDS}
+OPENCODE_VAR = "OPENCODE_CONFIG"
+OLLAMA_WAIT = 15.0
 SHELL_WAIT = 10.0
 CHECK_WAIT = 15.0
 CACHE_SECONDS = 60.0
@@ -22,12 +25,12 @@ TOKEN_VAR = "FORMAVATAR_TAB_TOKEN"
 MCP_URL_VAR = "FORMAVATAR_MCP_URL"
 HEADER = "X-FormAvatar-Token"
 SCOPE = ("/mcp",)
-OWN_FOLDER = ("cursor", "antigravity", "grok")
+OWN_FOLDER = ("cursor", "antigravity", "grok", "opencode")
 SKILL = "formavatar-driving"
 SKIP_FILES = {".DS_Store"}
 BESIDE = ".formavatar-tab"
 PASTE = ("\x1b[200~", "\x1b[201~")
-TITLES = {"claude": "Claude Code", "codex": "Codex", "cursor": "Cursor", "antigravity": "Antigravity", "grok": "Grok"}
+TITLES = agent_extra.TITLES
 NOTE = ("You are running in a tab of the agent dock inside FormAvatar, the app open on this computer. "
         "The formavatar_tab MCP server is that window's engine: its formavatar_* tools act on the character open there, and the person sees every change. "
         "Use the formavatar-driving skill when it is available.")
@@ -96,11 +99,40 @@ def report(fresh: bool = False) -> dict:
         install = agent_lookup.install(kind)
         ask = {"claude": signed_in, "codex": codex_signed_in}.get(kind)
         signed = ask(found.path) if ask and found.state == "runs" and found.path else None
-        out[kind] = agent_lookup.answer(found, install, "") | {"signedIn": signed, "install": install, "title": found.title}
+        out[kind] = agent_lookup.answer(found, install, "") | {"signedIn": signed, "install": install, "title": found.title, "label": TITLES[kind]}
         if found.state != "runs":
             out[kind]["note"] = brief(found)
+    address = ollama_entry().get("base_url") or ""
+    if address and providers.answers({"id": "ollama", "name": "Ollama", "kind": "preset", "base_url": address}):
+        out["ollama"]["server"] = address
+        if not out["ollama"]["installed"]:
+            out["ollama"]["note"] = f"An Ollama server answers at {address}. Choose Ollama in Preferences, Providers to use its models in the Assistant tab."
     _cache.update(at=time.time(), value=out)
     return out
+
+
+def ollama_entry() -> dict:
+    from app.prefs import service as prefs
+
+    return providers.find(providers.normalised(prefs.section("providers")), "ollama") or {}
+
+
+def ollama_model(path: str, env: dict) -> str | None:
+    chosen = ollama_entry().get("model")
+    if chosen:
+        return chosen
+    try:
+        out = agent_lookup.run([path, "list"], env, OLLAMA_WAIT)
+    except (OSError, subprocess.SubprocessError, agent_lookup.CommandLineRefused):
+        return None
+    rows = [line.split()[0] for line in (out.stdout or "").splitlines()[1:] if line.strip()]
+    return rows[0] if rows else None
+
+
+def opencode_file(files: list[Path]) -> Path:
+    entry = {"type": "remote", "url": "{env:" + MCP_URL_VAR + "}", "headers": {HEADER: "{env:" + TOKEN_VAR + "}"}, "enabled": True}
+    files.append(private_file(files_folder(), ".json", json.dumps({"$schema": "https://opencode.ai/config.json", "mcp": {SERVER: entry}})))
+    return files[-1]
 
 
 def tab_folder(kind: str) -> Path:
@@ -340,6 +372,11 @@ def open_terminal(kind: str, port: int, cols: int, rows: int, prompt: str | None
         try:
             if kind == "claude":
                 argv, again, later = claude_words(found.path, mcp_url(port), prompt, resume, folder, files)
+            elif kind == "ollama":
+                model = ollama_model(found.path, child_env(found.path))
+                argv, again, later = start_words([found.path, "run", model] if model else [found.path, "list"]), None, None
+            elif kind == "opencode":
+                argv, again, later = start_words([found.path]), None, prompt
             else:
                 argv, again, later = codex_words(found.path, port) if kind == "codex" else start_words([found.path]), None, None
         except agent_lookup.CommandLineRefused as err:
@@ -352,6 +389,8 @@ def open_terminal(kind: str, port: int, cols: int, rows: int, prompt: str | None
         env = agent_lookup.child_env(found.path, base=terminal.base_env(), extra={TOKEN_VAR: token, MCP_URL_VAR: mcp_url(port)}, shell_timeout=SHELL_WAIT)
         filed = FILED.get(kind)
         try:
+            if kind == "opencode":
+                env[OPENCODE_VAR] = str(opencode_file(files))
             if own:
                 write_guide(kind, own)
             if kind == "cursor":
