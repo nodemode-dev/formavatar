@@ -1,7 +1,7 @@
 {
   "name": "formavatar",
   "private": true,
-  "version": "0.17.1",
+  "version": "0.27.0",
   "description": "FormAvatar · 2.5D character avatars of the FormAI family: rig, pose, animate and voice",
   "license": "Apache-2.0",
   "type": "module",
@@ -16,9 +16,9 @@
     "tauri": "tauri"
   },
   "dependencies": {
-    "@catchlight/player": "0.8.0",
     "@fontsource/inter": "5.3.0",
     "@fontsource/jetbrains-mono": "5.3.0",
+    "@formavatar/player": "file:../native/player-wasm/npm",
     "@tauri-apps/api": "2.12.5",
     "@tauri-apps/plugin-dialog": "2.8.1",
     "@xterm/addon-fit": "0.11.0",

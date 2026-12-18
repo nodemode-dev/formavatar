@@ -2,6 +2,215 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.27.0
+
+Toonity, FormAvatar's cut-out puppet workspace, in one release with FormAvatar for Android, and working on Android too. This release carries the Toonity sections below, 0.17.0 to 0.26.0, which were never published on their own.
+
+For the person using it:
+
+- Toonity on Android: with a Toonity tool on, a finger drags pivots, bones, IK rings and curve points on the Stage instead of scrolling the page, picks within a fingertip, and two fingers still pinch and pan the Stage.
+- Deform and Intelligent buttons in the Controllers and Bones panels, so every Toonity tool can be chosen without a keyboard.
+- Toonity's panel buttons are touch-sized on an Android tablet.
+- Everything from 0.16.1, 0.17.0 and 0.17.1 is in the Toonity line: FormAvatar for Android, Providers and the Assistant, OpenCode and Ollama in the agent dock, FormAvatar's own titlebar on Linux and Windows, and the Windows engine that ends with its window. The Window menu lists Toonity after Voice.
+
+For developers:
+
+- `setup/android_wheels.py` builds `favatar-core` again whenever a SHA-256 of its sources, and of every crate it reaches by path (`favatar-catchlight`, `toonity-core`), differs from `staged/wheels/favatar_core.source`. Before, a wheel of version `0.1.0` already there was reused, so an APK built on a machine that had built 0.17.1 carried no Toonity native code.
+- `android/app/build.gradle.kts` makes `staged/wheels` an input of Chaquopy's `install<Variant>PythonRequirements`, which otherwise tracks only `requirements_android.txt`.
+- `Stage.zoomNow()` reads the Stage's zoom for the overlay's pinch.
+- The Toonity line was merged with live `main` (0.17.1) with one merge commit; the Toonity section first numbered 0.17.0 is headed Toonity 0.17.0 below, beside the Android 0.17.0.
+
+## 0.26.0
+
+Toonity timing and the scene camera.
+
+For the person using it:
+
+- New key modes: ease in, ease out, bounce and elastic, beside linear, step and ease.
+- Animate on twos, threes or fours: a part holds each pose for that many frames without its keys changing. Mute turns a part's keys off without losing them.
+- A scene camera you key for pan, zoom and roll, with multiplane parallax: plates set further back move less, props set forward move more.
+- The Scene and Camera panel keys the camera, sets timing and mute, and turns Camera View on to look through the camera. The rig handles hide while you do, and come back when you turn it off to edit.
+
+For developers:
+
+- `toonity.camera_set`, `toonity.camera_view` and `toonity.lane_set` are new; every keying command's `interp` takes `ease_in`, `ease_out`, `bounce` and `elastic`.
+- The camera is applied after the whole rig solve, so IK, colliders and pose reads stay in rig space. Documents using any of this are format 9.
+- `favatar_core.Render` takes an optional fixed `area`, so a camera move is not refit away. The player's `toonityCamera(on)` turns the camera on in pages.
+- 3 new commands.
+
+## 0.25.0
+
+Toonity's node view: the rig as a graph you can wire, with IK stretch and independent angles.
+
+For the person using it:
+
+- The Rig Graph, beside the Timeline: every part, bone, IK chain, spring, action, controller and deformer as nodes in columns, with the wires between them. Selection is shared with the panels. Wire a bone to an action for an Intelligent Bone, or to its child bone for an IK chain; pick a wire and press Delete to remove it. Each is one undo step.
+- IK chains can stretch to reach past their length.
+- Independent Angle keeps a bone upright whatever it hangs from.
+
+For developers:
+
+- `toonity.graph_get` builds the graph in the engine from the document. `level_set` and `stretch` on IK commands are new; documents with either are format 8.
+- 2 new commands.
+
+## 0.24.0
+
+Toonity's pose controllers and curve deformers: one handle drives a grid of poses, and parts bend along curves.
+
+For the person using it:
+
+- Pose controllers: a 3 by 3 grid for a head turn, a slider, or scattered poses. Drag the handle on the Controllers panel's pad to key it; poses in between mix smoothly. Save Pose Here sets a pose from how a part is keyed; Bake turns the controller into ordinary keys with the same result, frame for frame.
+- Curve deformers (D): a tail, scarf or ribbon bends along a curve through points you drag or key. Works on drawn parts and Liquid Shapes.
+
+For developers:
+
+- `toonity-core` gains `controllers.rs` (poses are relative actions mixed by the handle on the lane `ctl:name`) and `deformers.rs` (Catmull-Rom curves, points keyed on `def:name:i`). The adapter fits shapes, then lays parts along curves, then skins. Documents with controllers or deformers are format 7.
+- `pose_get` also reports curve points. 8 new commands.
+- Not yet: envelope deformers, Bezier handles, a fuller Setup mode, Controllers lanes, and the constraints moved from 0.23.0.
+
+## 0.23.0
+
+Toonity's IK and springs: pose a limb by where its end goes, keep feet planted while the body moves, and let hair swing after the head.
+
+For the person using it:
+
+- IK chains: two bones bend exactly toward a target, longer chains reach by FABRIK, one bone points at its target. The IK tool (I) drags a chain's end ring to key its target; Flip Bend chooses the knee's side; joint limits still hold.
+- Planted feet: key a foot's target in one place while it stands and it does not slide; a foot bone can be kept level while the knee bends.
+- Nail (N): hold a chain's end where it is until freed. A keyable IK weight blends between keyed and IK posing.
+- Springs: a bone swings after whatever it hangs from, with stiffness and damping, the same whether played or scrubbed.
+- An IK and Springs panel, and Posed Bones (`toonity.pose_get`) to read where every bone and IK end is.
+
+For developers:
+
+- `toonity-core` gains `ik.rs`: chains, targets on the lane `ik:name` (opacity is the IK weight), nails, level-keeping bones and springs simulated over the 48 frames before the one shown. Bones are posed from keys, then springs, then IK, then colliders. Documents with IK or springs are format 6.
+- 9 new commands.
+- Not yet: independent angle, squash and stretch, control bones, two-point stretch, gates, follow path, animated parenting, the hold tool.
+
+## 0.22.0
+
+Toonity's painted weights: paint how much each bone moves each point of a part, then smooth, mirror and normalize.
+
+For the person using it:
+
+- A Weights panel: start painted weights from a part's regions, choose the bone to paint, the brush mode (add, subtract, smooth), radius and strength, normalize, mirror from another part, and a table of each bone's mean weight.
+- The Weight brush (Shift+W): in Rig mode, drag over the selected part; Shift subtracts. Each drag is one undo step, and the chosen bone's weight shows on the Stage as dots.
+- Painted weights are saved with the puppet and come back identical when the project is reopened.
+
+For developers:
+
+- `Binding.weights`: one `u16` per vertex per bone for the new `painted` mode, divided by the row's sum when used; a missing or empty row falls back to region weights. Documents with painted weights are format 5.
+- Native `weights_*` edits work on the baseline puppet's rest positions and pack rows to sum exactly; `weights_get` writes nothing.
+- 6 new commands.
+
+## 0.21.0
+
+Toonity's Vitruvian Bones and Liquid Shapes: the whole character swaps to another view at once, and filled shapes are built from simple ones, animated and bent with bones.
+
+For the person using it:
+
+- A Vitruvian Bones panel: groups of alternative sets, such as front and back, one live at a time. Bones and bindings can belong to a set, and a set chooses which drawing each switch shows, so the back set shows the back of the head and the back of the body together. Key the live set, also inside an action, so a dial can turn the whole character.
+- Switches can be made and keyed directly, and a voice take can be baked into a mouth switch, open and closed.
+- Liquid Shapes (a Liquid Shapes panel and the Shape tool, S): a layer filled from ellipses, rectangles and polygons combined by union, subtract, intersect or a soft blend. Key each shape's move, turn and scale; holes and separate pieces such as a splash's droplets work; bind the layer to bones and it bends with them.
+- The cut-out samples carry the back of each body and start with their head and body as switches. A layer folder can list its switches in `info.json`.
+
+Fixed:
+
+- The 0.20.0 notes called its turnaround dial a working head turn. It turned only the head to the back drawing while the body stayed facing front, which looks like a broken neck. A turnaround now uses Vitruvian Bones to show the back of the head and body together, and the head keeps a neck limit.
+- A new or recoloured part is drawn on the Stage straight away, without the view moving.
+- The samples' spare heads (focus, shock, back) showed as a second outline whenever the head moved without a switch; they now start inside a head switch.
+
+For developers:
+
+- `toonity-core` gains `vitruvian.rs` (groups, sets and the live set per frame) and `shapes.rs` (signed distance fields per layer, keyed per shape on lanes named `node:prim`). Documents with either are format 4.
+- The adapter fits a shape layer's cell grid to its field each frame, before skins; `cutout::soup` builds the grid with cells that own their corners.
+- Native edits `shape_add` and `shape_style_set` change the model as well as the document, as one undo step; the engine publishes them as the character change `shaped`.
+- The web player's `bones()` gives five numbers a bone, the fifth whether its set is live.
+- 15 new commands.
+
+## 0.20.0
+
+Toonity's Intelligent Bones and actions: short animations kept with the puppet, inserted by reference or copied, and played by bones, dials and levers.
+
+For the person using it:
+
+- An Actions panel (All, Regular, Intelligent Bones): make an action, edit it alone (the Stage outlined in amber), insert it linked or copied, make it relative or absolute, export and import `.ftaction` files.
+- Intelligent Bones (Shift+D, or the Actions panel): a bone plays an action as it turns or stretches, both directions, or round a full turn for a 360-degree dial. Point offsets in an action add corrective shapes, such as an elbow at half bend.
+- Make Dial and Make Lever: a control bone, its action and the Intelligent Bone in one step.
+- Colliders are drawn on the Stage in Rig mode.
+- The cut-out samples carry their focus, shock and back heads for switches.
+
+Fixed:
+
+- A switch's shown drawing kept its own draw order, so a drawing stored behind the body was covered by it; it now draws at the switch's place.
+
+For developers:
+
+- `toonity-core` gains `actions.rs`: actions, point-offset lanes, linked insertions and drivers, and `sample`, which builds each frame before the solver poses it. Documents with actions are format 3.
+- `NodeTransform.z_like` asks the adapter to draw a node at another node's depth.
+- Native `toonity_show` takes an action to preview; 12 new commands.
+
+## 0.19.0
+
+Toonity's bones: bones bend drawings, parts bind to them, and joints keep to what a body can do, with limits and colliders. Cut-out art now comes in without the avatar auto-rigger, with two CC0 sample characters.
+
+For the person using it:
+
+- New Cut-Out Puppet from a Layer Folder: part pictures and an `info.json` make a Toonity character of plain parts, no auto-rig. Samples toon-male and toon-female (Kenney's Toon Characters, CC0).
+- A Bones panel with the Bone (B), Sketch (Shift+B), Bind (J) and Strength (Shift+S) tools, the skeleton as a tree, and binding the picked part to ticked bones.
+- Binding by layer, points, flexible, region, follow and joint patch. A one-drawing arm bends at the elbow, with a fold fix at the joint; a hand follows the wrist without bending.
+- Joint limits for puppet nodes and bones, and colliders on parts such as the head and torso: a raised arm stops beside the head instead of passing behind it. Keyed turns are clamped to the limit.
+- Bones turn and move with the Transform tool: Rig mode changes the rest skeleton, Animate keys it.
+
+For developers:
+
+- `toonity-core` gains `skeleton.rs` (bones posed about their heads along their own axis), `skin.rs` (bindings and the per-vertex skin with the smooth-joint fold fix) and `restrain.rs` (limits, colliders and back-off by bisection). Documents with any of them are format 2.
+- The adapter writes skins as vertex offsets against where each part was actually placed; `favatar-catchlight` gains `cutout.rs`, which builds a model from part pictures.
+- Native `rig_cutout`; 18 new commands, from `toonity.cutout_folder` and `bone_add` to `bind`, `limit_set` and `collider_set`.
+- `Player.toonityBones` gives each bone's posed ends.
+
+## 0.18.0
+
+Toonity's puppet: build a cut-out puppet from a character's parts and pegs, put its pivots on the joints, and animate it on a timeline that saves and plays back the same everywhere.
+
+For the person using it:
+
+- A Puppet panel in the Toonity workspace: the puppet as a tree, with Add Layer, Add Peg, Start From the Character's Tree and Remove. Parenting never makes the character jump.
+- Rig and Animate modes (Tab). Rig changes the rest pose; Animate keys what you change at the current frame.
+- The Transform tool (T): drag to move, Shift to turn about the pivot, Ctrl or Cmd to turn about where you pressed. The Pivot tool (P) puts a pivot on its joint.
+- Switches swap drawings such as mouth shapes, keyed per frame, each drawing with its own pivot if needed.
+- A transport (play, step, scrub), key lanes for the selected node, Key and Remove Key, and draw-order nudges.
+- New Toonity Project, and a Toonity project from a `.fav`. Exported web pages loop the timeline.
+
+For developers:
+
+- `toonity-core` gains an affine type, a hierarchy with dirty-flag world solving, a frame timeline with linear, step and ease keys and switch exposures, the `Doc` stored in the character's Toonity extension, and edit helpers that keep world placement across reparenting.
+- The Catchlight adapter places each node from a full world matrix; shear reaches parts and mesh groups as vertex offsets.
+- 14 new native edit operations behind `toonity_edit`, `toonity_doc` and `toonity_show`; 18 new commands, including `toonity.ftoon_new` and `toonity.ftoon_from_fav`.
+- The player and `@formavatar/player` gain `toonitySetDoc`, `toonityShow`, `toonityLength` and `toonityPivots`.
+- `solve.rs` and most of `adapter.rs` were rewritten for the matrix model, recorded in the HASHOUT logs.
+
+## Toonity 0.17.0
+
+Toonity's first section was numbered 0.17.0 on its own branch, beside the Android release of the same number below; neither Toonity section was published before 0.27.0.
+
+The foundation of Toonity, a fifth workspace for cut-out puppet rigging and animation, and Rig Again now keeps your clips.
+
+For the person using it:
+
+- A Toonity workspace (Alt+5) with a Toonity panel and a green Stage outline. Make Toonity Character adds the Toonity rig to a character as one undo step; it rides inside the `.clm`, so the character still opens everywhere else.
+- Toonity projects: Save as .ftoon and Open .ftoon. A `.ftoon` holds the character with its rig and the scene it stands in.
+- A Toonity pose set by an agent shows on the Stage, in a PNG still and in an exported web page, the same in all three. Clear the Pose lets go of it.
+- Rig Again rebuilds the character in the same tab and keeps its clips, as the wiki always said. A notice names how many clips were kept and any lane the new rig could not play.
+
+For developers:
+
+- catchlight 0.11.0, pinned exactly, for the seven crates and the player. The three sample characters are unchanged; fresh rigs use the standard control names, which FormAvatar already maps.
+- `native/toonity-core`, Toonity's solver, with no character runtime in it: `Rig`, `Pose` and `solve(rig, pose, time)`.
+- `native/favatar-catchlight`, the one crate that calls into catchlight: it turns the solver's answer into scratch transforms and deforms, turning nodes about their pivots, and carries the `nodemode.toonity` extension (version 1).
+- `native/player-wasm`, built as `@formavatar/player`: catchlight's web player (git, commit d6aab4a) with a `ToonityStage` over the same puppet. The window, the exported web pages and the offline demos use it, and its built output is committed, so building FormAvatar needs no wasm toolchain. `./formavatar build-player` rebuilds it.
+- The character module has 50 methods, with `carry_clips` and `toonity_apply`, `toonity_clear`, `toonity_mark`, `toonity_state` and `toonity_local`; `capabilities()` gains `toonity`.
+- Seven commands: `toonity.state`, `apply`, `clear`, `mark`, `debug_turn`, `ftoon_open` and `ftoon_save`, with the `.ftoon` paths held to an agent's granted folders.
+- `AGENTS.md` and `CLAUDE.md` record the owner's ruling that Vitruvian Bones and Liquid Shapes keep their names.
 ## 0.17.1
 
 A small fix release.

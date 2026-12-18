@@ -1,0 +1,37 @@
+/**
+ * `@formavatar/player`: loads and plays a Catchlight character on a canvas,
+ * and poses it with Toonity.
+ *
+ * Modified by FormAvatar from catchlight 0.11.0 (packages/player/src/index.ts):
+ * exports WasmToonityStage. Licensed under the Apache License 2.0.
+ */
+
+export { Player } from "./player.js";
+export type { Background, FrameOptions, PlayerOptions, Rect, SnapshotOptions } from "./player.js";
+export { encodeImage } from "./image.js";
+export type { HitTester, HitTesterOptions, Touch, TouchedPart } from "./hit.js";
+export { Playback } from "./playback.js";
+export type {
+  ExpressOptions,
+  LiveInputs,
+  Param,
+  Playing,
+  ShapeReader,
+  Unsubscribe,
+  Voice,
+} from "./playback.js";
+export { startLipSync } from "./lipsync.js";
+export type { LipSync, LipSyncOptions, VoiceSource } from "./lipsync.js";
+export { clampHeight, DEFAULT_CAMERA, fitCamera, panTo, screenAt, wheelNotches, worldAt, worldPerPixel, zoomAbout, ZOOM_PER_NOTCH } from "./camera.js";
+export type { Bounds, Camera, Point, Size } from "./camera.js";
+export { READBACK, Viewport, devicePixelSize } from "./viewport.js";
+export type {
+  PlayerModule,
+  WasmFrame,
+  WasmGpu,
+  WasmHitTester,
+  WasmOwned,
+  WasmPlayer,
+  WasmToonityStage,
+  WasmViewport,
+} from "./wasm.js";

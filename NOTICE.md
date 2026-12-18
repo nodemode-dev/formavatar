@@ -29,14 +29,14 @@ FormAvatar's character runtime is catchlight (https://github.com/hyperlogue/catc
 
 | Work | Licence | Where |
 | --- | --- | --- |
-| catchlight-core 0.8.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: the character model, its file format, posing and saving |
-| catchlight-extension-humanoid 0.8.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: standard controls |
-| catchlight-extension-expressions 0.8.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: expressions, visemes, the standard viseme set and lip sync from sound (Bake) |
-| catchlight-extension-animations 0.8.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: animation clips, edited and sampled for the timeline |
+| catchlight-core 0.11.0 (0.8.0 until FormAvatar 0.17.0) | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: the character model, its file format, posing and saving |
+| catchlight-extension-humanoid 0.11.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: standard controls |
+| catchlight-extension-expressions 0.11.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: expressions, visemes, the standard viseme set and lip sync from sound (Bake) |
+| catchlight-extension-animations 0.11.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: animation clips, edited and sampled for the timeline |
 | serde_json 1.0.156 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: clips passed to the engine as JSON (already in the tree through catchlight-core) |
-| catchlight-editor-core 0.8.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: the edit history behind undo and redo |
-| catchlight-auto-rig 0.8.0, default features off (no `gpt`, so no network client) | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: rigging a character from named part layers (a FormVis document, a layered PSD or a layer folder) |
-| catchlight-wgpu 0.8.0, default features off (no GPU profiler) | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: drawing frames headless for export |
+| catchlight-editor-core 0.11.0 | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: the edit history behind undo and redo |
+| catchlight-auto-rig 0.11.0, default features off (no `gpt`, so no network client) | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: rigging a character from named part layers (a FormVis document, a layered PSD or a layer folder) |
+| catchlight-wgpu 0.11.0, default features off (no GPU profiler) | MIT OR Apache-2.0, used under Apache-2.0 | `native/favatar-core/Cargo.toml`: drawing frames headless for export |
 | wgpu 30.0.2 (with naga, wgpu-core, wgpu-hal and their crates) | MIT OR Apache-2.0 | `native/favatar-core/Cargo.toml`: the GPU behind export, on Vulkan, Metal or DX12 |
 | pollster 1.0.3, glam 0.33.12, png 0.18.1 | Apache-2.0 OR MIT, MIT OR Apache-2.0, MIT OR Apache-2.0 | `native/favatar-core/Cargo.toml`: waiting on the GPU, world points, writing PNG frames (all already in the tree through catchlight) |
 | image 0.25.10, default features off, PNG and TGA only | MIT OR Apache-2.0 | `native/favatar-core/Cargo.toml` from 0.15.0: decoding a part's picture for Layers' thumbnails and the Mesh panel's picture under the triangles (already in the tree through catchlight, so no new crate) |
@@ -44,7 +44,7 @@ FormAvatar's character runtime is catchlight (https://github.com/hyperlogue/catc
 | inochi2d, nijilive, inox2d (through catchlight) | BSD-2-Clause | texts in `LICENSES/catchlight-THIRD-PARTY-NOTICES.txt` |
 | inmath (through catchlight) | MIT | text in `LICENSES/catchlight-THIRD-PARTY-NOTICES.txt` |
 | pyo3 0.29.3 | MIT OR Apache-2.0 | `native/favatar-core/Cargo.toml`: the Python binding |
-| The crates these pull in (glam, ciborium, serde, png, fdeflate, smallvec, bytemuck and others, exact versions in `native/favatar-core/Cargo.lock`) | permissive only, 84 crates (from 0.3.0 also allocator-api2, equivalent, foldhash, hashbrown and robust; from 0.9.0, 182 with wgpu's, adding ISC, BSD-3-Clause OR Apache-2.0 and Unlicense OR MIT): MIT OR Apache-2.0 for most, the others MIT, Apache-2.0, Zlib, Unicode-3.0, Apache-2.0 WITH LLVM-exception, ISC, or a choice that includes MIT or Apache-2.0; none GPL, MPL or unlicensed (read from `cargo metadata` at this version) | linked into the native module |
+| The crates these pull in (glam, ciborium, serde, png, fdeflate, smallvec, bytemuck and others, exact versions in `native/favatar-core/Cargo.lock`) | permissive only, 84 crates (from 0.3.0 also allocator-api2, equivalent, foldhash, hashbrown and robust; from 0.9.0, 182 with wgpu's, adding ISC, BSD-3-Clause OR Apache-2.0 and Unlicense OR MIT; from 0.17.0, 181 on catchlight 0.11.0, which drops wgpu-profiler and adds no licence): MIT OR Apache-2.0 for most, the others MIT, Apache-2.0, Zlib, Unicode-3.0, Apache-2.0 WITH LLVM-exception, ISC, or a choice that includes MIT or Apache-2.0; none GPL, MPL or unlicensed (read from `cargo metadata` at this version) | linked into the native module |
 
 ### Characters
 
@@ -55,6 +55,7 @@ The demo characters FormAvatar carries. Each is dedicated to the public domain b
 | Lan, catchlight's sample character (hyperlogue/catchlight, `tests/models/lan.clm` at commit c6bb2f4, 11,513,086 bytes) | CC0-1.0 | `backend/app/data/characters/lan.clm` |
 | han-chuan, a catchlight sample character (hyperlogue/catchlight, `assets/characters/han-chuan.clm` at commit c6bb2f4, 7,459,710 bytes) | CC0-1.0 | `backend/app/data/characters/han-chuan.clm` |
 | tang-yue, a catchlight sample character (hyperlogue/catchlight, `assets/characters/tang-yue.clm` at commit c6bb2f4, 13,115,072 bytes) | CC0-1.0 | `backend/app/data/characters/tang-yue.clm` |
+| Toon Characters 1 by Kenney (kenney.nl, also opengameart.org/content/toon-characters-1): the Male person and Female person "Parts HD" limbs, read from the shorepine/kenney mirror at commit 3694c68; placed to the pack's idle pose and scaled four times as two cut-out layer folders, then made into Toonity characters with `toonity.cutout_folder` | CC0-1.0 (credit to Kenney, as the pack asks but does not require) | `backend/app/data/cutout/toon-male/`, `backend/app/data/cutout/toon-female/`, `backend/app/data/characters/toon-male.clm`, `backend/app/data/characters/toon-female.clm` |
 
 ### Window (frontend)
 
@@ -62,7 +63,7 @@ The demo characters FormAvatar carries. Each is dedicated to the public domain b
 | --- | --- | --- |
 | @fontsource/inter 5.3.0, @fontsource/jetbrains-mono 5.3.0 | OFL-1.1 (fonts), MIT (package) | `frontend/package.json` |
 | @tauri-apps/api 2.12.5 | Apache-2.0 OR MIT | `frontend/package.json` |
-| @catchlight/player 0.8.0 (TypeScript and its WebAssembly build of catchlight's runtime and renderer), Copyright (c) 2026 The catchlight authors | MIT OR Apache-2.0, used under Apache-2.0; its third-party notices, the same text as the crates', are in `LICENSES/catchlight-THIRD-PARTY-NOTICES.txt` | `frontend/package.json`: the Stage and thumbnails |
+| @catchlight/player 0.11.0 (TypeScript and its WebAssembly build of catchlight's runtime and renderer), Copyright (c) 2026 The catchlight authors | MIT OR Apache-2.0, used under Apache-2.0; its third-party notices, the same text as the crates', are in `LICENSES/catchlight-THIRD-PARTY-NOTICES.txt` | `frontend/package.json`: the Stage and thumbnails |
 | @xterm/xterm 6.0.0, @xterm/addon-fit 0.11.0 | MIT, Copyright (c) 2017-2019 The xterm.js authors and others; the agent dock's terminal, loaded only when a tab opens | `frontend/package.json` |
 | @tauri-apps/cli 2.12.5, typescript 7.0.2, vite 8.3.5 | Apache-2.0 OR MIT, Apache-2.0, MIT | build tools, not shipped |
 

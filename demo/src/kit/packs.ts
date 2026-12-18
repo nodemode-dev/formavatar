@@ -1,5 +1,5 @@
-import { Player, type PlayerModule } from '@catchlight/player';
-import init, * as wasm from '@catchlight/player/wasm';
+import { Player, type PlayerModule } from '@formavatar/player';
+import init, * as wasm from '@formavatar/player/wasm';
 
 interface Pack { bytes: number; sha256: string; data: string }
 declare global { interface Window { FORMAVATAR_PACKS?: Record<string, Pack> } }

@@ -10,9 +10,18 @@ mod picture;
 mod render;
 mod rig;
 mod swap;
+mod toonity;
+mod toonity_actions;
+mod toonity_bones;
+mod toonity_controls;
+mod toonity_edit;
+mod toonity_ik;
+mod toonity_sets;
+mod toonity_shapes;
+mod toonity_weights;
 mod voice;
 
-use catchlight_core::extension::register_official;
+use catchlight_core::extension::{register, register_official};
 use catchlight_core::formats::clm::{FORMAT_VERSION, MAGIC};
 use catchlight_extension_animations::Animations;
 use catchlight_extension_expressions::Expressions;
@@ -20,7 +29,7 @@ use catchlight_extension_humanoid::Humanoid;
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 
-const METHODS: [&str; 44] = [
+const METHODS: [&str; 53] = [
     "summary",
     "tree",
     "params",
@@ -55,6 +64,7 @@ const METHODS: [&str; 44] = [
     "set_clip",
     "replace_clip",
     "remove_clip",
+    "carry_clips",
     "sample_clip",
     "set_opacity",
     "set_blend",
@@ -65,6 +75,14 @@ const METHODS: [&str; 44] = [
     "add_standard_visemes",
     "sample_lane",
     "mesh",
+    "toonity_apply",
+    "toonity_local",
+    "toonity_doc",
+    "toonity_edit",
+    "toonity_show",
+    "toonity_clear",
+    "toonity_mark",
+    "toonity_state",
 ];
 
 #[pyfunction]
@@ -86,6 +104,7 @@ fn capabilities(py: Python<'_>) -> PyResult<Bound<'_, PyDict>> {
         "clip_lanes",
         ["param", "control", "expression", "viseme"].to_vec(),
     )?;
+    out.set_item("toonity", favatar_catchlight::toonity_core::FORMAT)?;
     Ok(out)
 }
 
@@ -98,6 +117,7 @@ fn register_extensions() -> PyResult<()> {
     register_official::<Humanoid>().map_err(|why| error::refused("extension", why))?;
     register_official::<Expressions>().map_err(|why| error::refused("extension", why))?;
     register_official::<Animations>().map_err(|why| error::refused("extension", why))?;
+    register::<favatar_catchlight::Toonity>().map_err(|why| error::refused("extension", why))?;
     Ok(())
 }
 
@@ -110,6 +130,7 @@ fn favatar_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(is_character, m)?)?;
     m.add_function(wrap_pyfunction!(rig::rig_layers, m)?)?;
     m.add_function(wrap_pyfunction!(rig::rig_psd, m)?)?;
+    m.add_function(wrap_pyfunction!(rig::rig_cutout, m)?)?;
     m.add_function(wrap_pyfunction!(voice::listen_py, m)?)?;
     m.add_class::<render::Render>()?;
     m.add_function(wrap_pyfunction!(render::gpu, m)?)?;

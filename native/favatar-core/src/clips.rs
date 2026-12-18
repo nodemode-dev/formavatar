@@ -1,5 +1,5 @@
-use catchlight_core::Model;
-use catchlight_extension_animations::{Animations, Clip, LaneTarget};
+use catchlight_core::{Model, ParamId};
+use catchlight_extension_animations::{Animations, Clip, Lane, LaneTarget};
 use pyo3::PyResult;
 
 use crate::error::refused;
@@ -84,6 +84,65 @@ pub fn remove(model: &mut Model, name: &str) -> PyResult<()> {
         .map_err(|why| refused("clip_unreadable", why))?
         .remove(name);
     Ok(())
+}
+
+#[derive(Default)]
+pub struct Carried {
+    pub clips: Vec<String>,
+    pub renamed: Vec<(String, String)>,
+    pub dropped: Vec<(String, String)>,
+}
+
+fn lane_on(into: &Model, lane: &mut Lane) -> Option<Option<(String, String)>> {
+    let LaneTarget::Param(param) = &lane.target else {
+        return Some(None);
+    };
+    if into.param(param).is_some() {
+        return Some(None);
+    }
+    let was = param.as_str().to_string();
+    let other = crate::humanoid::other_name(&was)?;
+    let id = ParamId::new(other).ok()?;
+    into.param(&id)?;
+    lane.target = LaneTarget::Param(id);
+    Some(Some((was, other.to_string())))
+}
+
+pub fn carry(from: &Model, into: &mut Model) -> PyResult<Carried> {
+    let mut out = Carried::default();
+    let Ok(animations) = from.extension::<Animations>() else {
+        return Ok(out);
+    };
+    let mut moved = Vec::new();
+    for mut clip in animations.clips() {
+        let mut lanes = Vec::with_capacity(clip.lanes.len());
+        for mut lane in clip.lanes.drain(..) {
+            match lane_on(into, &mut lane) {
+                Some(rename) => {
+                    if let Some(pair) = rename
+                        && !out.renamed.contains(&pair)
+                    {
+                        out.renamed.push(pair);
+                    }
+                    lanes.push(lane);
+                }
+                None => out
+                    .dropped
+                    .push((clip.name.clone(), target_name(&lane.target).1)),
+            }
+        }
+        clip.lanes = lanes;
+        check(into, &clip)?;
+        out.clips.push(clip.name.clone());
+        moved.push(clip);
+    }
+    let target = into
+        .extension_or_default::<Animations>()
+        .map_err(|why| refused("clip_unreadable", why))?;
+    for clip in moved {
+        target.insert(clip);
+    }
+    Ok(out)
 }
 
 pub fn target_name(target: &LaneTarget) -> (&'static str, String) {

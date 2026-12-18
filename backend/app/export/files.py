@@ -10,6 +10,7 @@ from app.cmd.registry import CommandError
 from app.core import config
 from app.export import audio, ffmpeg
 from app.export.render import destination, stem, wav
+from app.toonity import service as toonity
 
 TEMPLATE = Path(__file__).resolve().parents[1] / "data" / "embed" / "index.html"
 PLAYER_PARTS = ("dist", "LICENSE-APACHE", "LICENSE-MIT", "THIRD-PARTY-NOTICES.md", "package.json")
@@ -59,8 +60,8 @@ def player_dir() -> Path | None:
 
     built = config.dist_dir()
     packed = Path(getattr(sys, "_MEIPASS", "")) / "frontend_dist" / "embed-player" if getattr(sys, "frozen", False) else None
-    for folder in (packed, (built / "embed-player") if built else None, config.REPO_DIR / "frontend" / "node_modules" / "@catchlight" / "player"):
-        if folder and (folder / "dist" / "wasm" / "catchlight_bg.wasm").is_file():
+    for folder in (packed, (built / "embed-player") if built else None, config.REPO_DIR / "native" / "player-wasm" / "npm"):
+        if folder and (folder / "dist" / "wasm" / "player_bg.wasm").is_file():
             return folder
     return None
 
@@ -93,7 +94,13 @@ def web(path: str | None = None, clip: str | None = None, voice: bool = True) ->
                 wav(info, mixed, part / "voice.wav")
                 sound = "./voice.wav"
         page = TEMPLATE.read_text(encoding="utf-8")
-        page = page.replace("__TITLE__", html.escape(_name())).replace("__CLIP__", json.dumps(clip)).replace("__VOICE__", json.dumps(sound))
+        posed = toonity.held()
+        puppet = toonity.doc()
+        carried = {"rig": posed["rig"], "pose": posed["pose"], "time": posed["time"]} if posed else {}
+        if puppet.get("rig", {}).get("nodes"):
+            carried.update(doc=puppet, frame=toonity.view()["frame"])
+        pose = json.dumps(carried or None).replace("</", "<\\/")
+        page = page.replace("__TITLE__", html.escape(_name())).replace("__CLIP__", json.dumps(clip)).replace("__VOICE__", json.dumps(sound)).replace("__TOONITY__", pose)
         (part / "index.html").write_text(page, encoding="utf-8")
         os.replace(part, out)
     except BaseException:

@@ -36,7 +36,8 @@ pub struct Render {
 #[pymethods]
 impl Render {
     #[new]
-    #[pyo3(signature = (character, clip, width, height, background=None, margin=0.08))]
+    #[pyo3(signature = (character, clip, width, height, background=None, margin=0.08, area=None))]
+    #[allow(clippy::too_many_arguments)]
     fn new(
         py: Python<'_>,
         character: &Character,
@@ -45,7 +46,16 @@ impl Render {
         height: u32,
         background: Option<(f64, f64, f64, f64)>,
         margin: f64,
+        area: Option<(f32, f32, f32, f32)>,
     ) -> PyResult<Self> {
+        if let Some((l, b, r, t)) = area
+            && !(l.is_finite() && b.is_finite() && r > l && t > b)
+        {
+            return Err(refused(
+                "bad_area",
+                "the area is left, bottom, right, top with right past left and top above bottom",
+            ));
+        }
         size_ok(width, height)?;
         if !margin.is_finite() || !(0.0..=1.0).contains(&margin) {
             return Err(refused("bad_margin", "the margin is 0 to 1"));
@@ -54,7 +64,18 @@ impl Render {
         let clip = clip.map(|name| clips::read(&model, name)).transpose()?;
         let pose = clip.is_none().then(|| character.puppet.clone());
         let clear = clear_colour(background)?;
-        py.detach(|| Self::build(model, clip, pose, width, height, clear, margin as f32))
+        let area = area.map(|(l, b, r, t)| (Vec2::new(l, b), Vec2::new(r, t)));
+        py.detach(|| {
+            Self::build(
+                model,
+                clip,
+                pose,
+                (width, height),
+                clear,
+                margin as f32,
+                area,
+            )
+        })
     }
 
     /// How many frames the clip gives: one for a still.
@@ -137,10 +158,10 @@ impl Render {
         model: Model,
         clip: Option<Clip>,
         pose: Option<Puppet>,
-        width: u32,
-        height: u32,
+        (width, height): (u32, u32),
         clear: wgpu::Color,
         margin: f32,
+        area: Option<(Vec2, Vec2)>,
     ) -> PyResult<Self> {
         let mut ctx = pollster::block_on(RenderContext::new(width, height))
             .map_err(|why| refused("no_gpu", gpu_sentence(&why)))?;
@@ -152,7 +173,10 @@ impl Render {
         let (frames, step) = clip
             .as_ref()
             .map_or((1, 1.0 / 30.0), |c| (c.length.max(1), c.timestep));
-        let bounds = fit(&model, clip.as_ref(), pose.clone(), frames, step)?;
+        let bounds = match area {
+            Some(a) => a,
+            None => fit(&model, clip.as_ref(), pose.clone(), frames, step)?,
+        };
         let framing = frame(bounds, width, height, margin);
         let (puppet, player) = start(&model, clip.as_ref(), pose);
         Ok(Self {

@@ -153,12 +153,13 @@ jobs:
           python3 - <<'PY'
           import subprocess, sys
           bad = []
+          verbatim = {'native/player-wasm/npm/THIRD-PARTY-NOTICES.md'}
           for path in subprocess.check_output(['git', 'ls-files'], text=True).split():
               try:
                   text = open(path, encoding='utf-8').read()
               except (UnicodeDecodeError, IsADirectoryError, FileNotFoundError):
                   continue
-              markdown = path.endswith('.md')
+              markdown = path.endswith('.md') and path not in verbatim
               for ch in text:
                   cp = ord(ch)
                   if (markdown and cp in (0x2013, 0x2014)) or 0x1F000 <= cp <= 0x1FAFF or 0x2600 <= cp <= 0x27BF:

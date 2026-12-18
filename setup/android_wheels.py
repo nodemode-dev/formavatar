@@ -46,6 +46,30 @@ def core_version() -> str:
     return tomllib.loads((CORE / "Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
 
 
+def core_crates() -> list[Path]:
+    crates, todo = [], [CORE]
+    while todo:
+        crate = todo.pop()
+        if crate in crates:
+            continue
+        crates.append(crate)
+        manifest = tomllib.loads((crate / "Cargo.toml").read_text(encoding="utf-8"))
+        for spec in (manifest.get("dependencies") or {}).values():
+            if isinstance(spec, dict) and "path" in spec:
+                todo.append((crate / spec["path"]).resolve())
+    return crates
+
+
+def core_source() -> str:
+    digest = hashlib.sha256()
+    for crate in sorted(core_crates()):
+        named = [crate / n for n in ("Cargo.toml", "Cargo.lock", "pyproject.toml", "rust-toolchain.toml")]
+        for file in named + sorted(p for p in (crate / "src").rglob("*") if p.is_file()):
+            if file.is_file():
+                digest.update(file.relative_to(REPO).as_posix().encode() + b"\0" + file.read_bytes() + b"\0")
+    return digest.hexdigest()
+
+
 def fetch(url: str, tries: int = 6) -> bytes:
     for attempt in range(tries):
         try:
@@ -136,6 +160,10 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
     wanted = {"pydantic_core": pinned("pydantic-core"), "favatar_core": core_version()}
     missing = {stem: v for stem, v in wanted.items() if not have(out, stem, v)}
+    stamp, core_hash = out / "favatar_core.source", core_source()
+    if "favatar_core" not in missing and (not stamp.is_file() or stamp.read_text(encoding="utf-8").strip() != core_hash):
+        print(f"favatar-core {wanted['favatar_core']}: its source changed since the wheel here was built, so it is built again")
+        missing["favatar_core"] = wanted["favatar_core"]
     for stem in sorted(set(wanted) - set(missing)):
         print(f"{stem} {wanted[stem]}: already built")
     if not missing:
@@ -151,7 +179,10 @@ def main() -> int:
         if "favatar_core" in missing:
             (work / "core").mkdir()
             wheel = maturin(CORE, args.ndk, work / "core", libs, True)
+            for old in out.glob("favatar_core-*.whl"):
+                old.unlink()
             shutil.copy2(wheel, out / wheel.name)
+            stamp.write_text(core_hash + "\n", encoding="utf-8")
             print(f"favatar-core {missing['favatar_core']}: built {wheel.name}")
     return 0
 

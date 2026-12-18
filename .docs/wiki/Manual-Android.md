@@ -21,7 +21,7 @@ Open or share a `.fav` project from another app and it opens in FormAvatar. File
 
 ## What works and what does not
 
-Rigging, posing, clips, looks and meshes, the Assistant, and exports (video with the FFmpeg the app carries since v0.17.1, PNG frames, stills, `.clm` files and web pages) work. The local voice (Kokoro) is not in the Android app: Speak uses a voice server instead (one running in Termux, for example), and takes import as WAV. Open in FormVis is not available.
+Rigging, posing, clips, looks and meshes, Toonity (drag with a finger while a tool is on, pinch with two to zoom; every tool has a button in its panel), the Assistant, and exports (video with the FFmpeg the app carries since v0.17.1, PNG frames, stills, `.clm` files and web pages) work. The local voice (Kokoro) is not in the Android app: Speak uses a voice server instead (one running in Termux, for example), and takes import as WAV. Open in FormVis is not available.
 
 ## Agents through Termux
 

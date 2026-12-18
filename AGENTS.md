@@ -15,7 +15,7 @@ Read `CLAUDE.md` first; its laws apply to every agent, whichever program it runs
 - A FormAvatar project is a `.fav` file, read and written only by `backend/app/project/service.py`; an edit to a character goes through the native history so undo takes it back.
 - Character files are read and written only by the Rust module in `native/favatar-core/`, through `backend/app/character/service.py`; after changing the crate, `./formavatar install-native` rebuilds it.
 - A new command goes into the engine's registry once; then run `./formavatar agents sync` and commit what it writes. `./formavatar agents check` must pass.
-- Write from functional specs only; never copy or name another vendor's product.
+- Write from functional specs only; never copy or name another vendor's product. One exception, ruled by the owner on 10 December 2026: Toonity's features are named Vitruvian Bones and Liquid Shapes in code, commands and the window.
 - License every dependency before adding it and record it in `NOTICE.md`.
 - Log why in the `HASHOUT_LOG.md` beside the code, in the same commit.
 

@@ -2,14 +2,14 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const WASM_URL = "new URL('catchlight_bg.wasm', import.meta.url)";
+const WASM_URL = "new URL('player_bg.wasm', import.meta.url)";
 
 /** The runtime's WASM travels in demo/assets/media/runtime.js and is handed to init as bytes, so the glue's own URL
  *  for it is never used; without this Vite would copy a second 5 MB file next to every page. */
 const noWasmUrl = {
   name: 'formavatar-demo-no-wasm-url',
   transform(code, id) {
-    if (!id.replace(/\\/g, '/').endsWith('@catchlight/player/dist/wasm/catchlight.js') || !code.includes(WASM_URL)) return null;
+    if (!id.replace(/\\/g, '/').endsWith('player-wasm/npm/dist/wasm/player.js') || !code.includes(WASM_URL)) return null;
     return { code: code.split(WASM_URL).join('undefined'), map: null };
   },
 };
@@ -23,8 +23,8 @@ export function demoConfig(here, name, port) {
     plugins: [noWasmUrl],
     resolve: {
       alias: [
-        { find: /^@catchlight\/player\/wasm$/, replacement: resolve(repo, 'frontend/node_modules/@catchlight/player/dist/wasm/catchlight.js') },
-        { find: /^@catchlight\/player$/, replacement: resolve(repo, 'frontend/node_modules/@catchlight/player/dist/index.js') },
+        { find: /^@formavatar\/player\/wasm$/, replacement: resolve(repo, 'native/player-wasm/npm/dist/wasm/player.js') },
+        { find: /^@formavatar\/player$/, replacement: resolve(repo, 'native/player-wasm/npm/dist/index.js') },
       ],
     },
     server: { host: false, port, strictPort: true, fs: { allow: [repo] } },

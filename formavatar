@@ -16,6 +16,8 @@ usage: ./formavatar [command] [options]
   install-desktop       install PyInstaller and check the Rust and Tauri toolchain
   install-native [--dev]
                         rebuild the character module (native/favatar-core) into the engine's venv
+  build-player          rebuild the web player (native/player-wasm) into native/player-wasm/npm/dist,
+                        which is committed; needs Rust's wasm32 target and wasm-bindgen 0.2.130
   backend               boot the engine only
   frontend              boot the window only
   build                 production build of the frontend into frontend/dist
@@ -43,6 +45,7 @@ case "$cmd" in
   install) exec setup/install_all "$@" ;;
   install-desktop) exec setup/install_desktop "$@" ;;
   install-native) exec setup/build_native "$@" ;;
+  build-player) exec setup/build_player "$@" ;;
   install-voice) exec setup/setup_local_voice "$@" ;;
   backend) exec setup/boot_backend "$@" ;;
   frontend) exec setup/boot_frontend "$@" ;;

@@ -1,4 +1,4 @@
-import { startLipSync, type LipSync, type Player, type ShapeReader } from '@catchlight/player';
+import { startLipSync, type LipSync, type Player, type ShapeReader } from '@formavatar/player';
 import { icon } from '../../../frontend/src/ui/icons';
 import { label, q, setClass, setText, startShell } from '../../../demo/src/kit/shell';
 import './voice.css';

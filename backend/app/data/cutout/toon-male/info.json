@@ -1,0 +1,100 @@
+{
+ "parts": {
+  "leg-r": {
+   "xyxy": [
+    232,
+    792,
+    376,
+    1024
+   ],
+   "depth_median": 0.7
+  },
+  "leg-l": {
+   "xyxy": [
+    392,
+    792,
+    536,
+    1024
+   ],
+   "depth_median": 0.7
+  },
+  "body": {
+   "xyxy": [
+    232,
+    568,
+    536,
+    880
+   ],
+   "depth_median": 0.5
+  },
+  "arm-r": {
+   "xyxy": [
+    134,
+    578,
+    296,
+    850
+   ],
+   "depth_median": 0.3
+  },
+  "arm-l": {
+   "xyxy": [
+    472,
+    578,
+    634,
+    850
+   ],
+   "depth_median": 0.3
+  },
+  "hand-r": {
+   "xyxy": [
+    112,
+    836,
+    260,
+    972
+   ],
+   "depth_median": 0.2
+  },
+  "hand-l": {
+   "xyxy": [
+    508,
+    836,
+    656,
+    972
+   ],
+   "depth_median": 0.2
+  },
+  "head": {
+   "xyxy": [
+    184,
+    276,
+    608,
+    660
+   ],
+   "depth_median": 0.1
+  },
+  "head-focus": {
+   "xyxy": [184, 276, 608, 660],
+   "depth_median": 0.95
+  },
+  "head-shock": {
+   "xyxy": [184, 276, 608, 660],
+   "depth_median": 0.95
+  },
+  "head-back": {
+   "xyxy": [184, 276, 608, 660],
+   "depth_median": 0.95
+  },
+  "body-back": {
+   "xyxy": [232, 568, 536, 880],
+   "depth_median": 0.96
+  }
+ },
+ "switches": {
+  "head": ["head", "head-focus", "head-shock", "head-back"],
+  "body": ["body", "body-back"]
+ },
+ "frame_size": [
+  1024,
+  768
+ ]
+}

@@ -24,15 +24,27 @@
 </footer>
 <script type="module">
   import { Player, startLipSync } from './player/dist/index.js';
-  import init, * as wasm from './player/dist/wasm/catchlight.js';
+  import init, * as wasm from './player/dist/wasm/player.js';
 
   const CLIP = __CLIP__;
   const VOICE = __VOICE__;
+  const TOONITY = __TOONITY__;
   const note = document.getElementById('note');
   try {
     await init();
     const file = await fetch('./character.clm');
     const player = await Player.create(wasm, document.getElementById('stage'), await file.arrayBuffer(), { background: 'transparent' });
+    if (TOONITY && TOONITY.doc) {
+      player.toonitySetDoc(TOONITY.doc);
+      const fps = TOONITY.doc.timeline.fps, frames = TOONITY.doc.timeline.length;
+      const moving = TOONITY.doc.timeline.lanes.length + TOONITY.doc.timeline.exposures.length > 0;
+      player.toonityShow(TOONITY.frame || 0);
+      if (moving) {
+        const start = performance.now();
+        const tick = (now) => { player.toonityShow(((now - start) / 1000 * fps) % frames); requestAnimationFrame(tick); };
+        requestAnimationFrame(tick);
+      }
+    } else if (TOONITY) player.toonityApply(TOONITY.rig, TOONITY.pose, TOONITY.time);
     player.frame();
     const play = () => { if (CLIP) player.play(CLIP); };
     play();

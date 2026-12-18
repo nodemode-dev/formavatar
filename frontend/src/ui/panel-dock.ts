@@ -51,7 +51,7 @@ const MIME = 'application/x-formavatar-panel';
 
 const g = (panels: string[], size = 1): GroupSpec => ({ panels, active: panels[0], size });
 
-/** The three workspaces the character head switches between, plus a fourth for voice work. */
+/** The three workspaces the character head switches between, a fourth for voice work and a fifth for Toonity. */
 export const WORKSPACES: Record<string, Layout> = {
   Animate: {
     left: [g(['layers', 'properties'])],
@@ -88,6 +88,15 @@ export const WORKSPACES: Record<string, Layout> = {
     leftW: 240,
     rightW: 360,
     bottomH: 320,
+  },
+  Toonity: {
+    left: [g(['puppet'], 1), g(['layers'], 1)],
+    center: [g(['stage'])],
+    right: [g(['toonity', 'actions', 'vitruvian', 'controllers', 'scene'], 1), g(['bones', 'ik', 'weights', 'shapes', 'properties'], 1)],
+    bottom: [g(['timeline', 'graph'])],
+    leftW: 260,
+    rightW: 320,
+    bottomH: 260,
   },
 };
 export const DEFAULT_WORKSPACE = 'Animate';
@@ -440,6 +449,7 @@ export class Dock {
     this.stackFloats();
     this.applySizes();
     this.onWorkspace?.(name);
+    this.el.dispatchEvent(new CustomEvent('dock-workspace', { detail: name }));
   }
 
   load(): void {

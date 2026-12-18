@@ -1,4 +1,4 @@
-import { Player, fitCamera, startLipSync, type HitTester, type LipSync, type ShapeReader, type VoiceSource } from '@catchlight/player';
+import { Player, fitCamera, startLipSync, type HitTester, type LipSync, type ShapeReader, type VoiceSource } from '@formavatar/player';
 import { api, binary } from '../io/api';
 import { live } from '../io/live';
 import { playerRuntime } from '../io/runtime';
@@ -14,13 +14,27 @@ export const STAGE_ZOOM = 'formavatar:stage-zoom';
 /** Sent on window with a zoom (1 is 100%) to zoom the Stage to it about its centre. */
 export const STAGE_ZOOM_TO = 'formavatar:stage-zoom-to';
 const ZOOM_STEP = 1.25;
-const RELOAD = new Set(['opened', 'shown', 'hidden', 'moved', 'undone', 'redone', 'param_default', 'reset', 'mapped', 'unmapped', 'expression_set', 'expression_removed', 'look', 'reordered', 'swapped', 'motion']);
+const RELOAD = new Set(['opened', 'shown', 'hidden', 'moved', 'undone', 'redone', 'param_default', 'reset', 'mapped', 'unmapped', 'expression_set', 'expression_removed', 'look', 'reordered', 'swapped', 'motion', 'shaped']);
 
 const VIEW = `<div class="ui-stage" aria-label="Stage"><div class="ui-stage-canvases"></div><div class="ui-stage-zones" aria-hidden="true" hidden></div><svg class="ui-stage-mesh" aria-hidden="true" hidden><path class="ui-stage-mesh-edges"/><path class="ui-stage-mesh-points"/></svg><svg class="ui-stage-draft" aria-hidden="true" hidden><image class="ui-stage-draft-tex" width="1" height="1" preserveAspectRatio="none" visibility="hidden"/><path class="ui-stage-draft-tris"/><path class="ui-stage-draft-edges"/><path class="ui-stage-draft-points"/><path class="ui-stage-draft-picked"/><rect class="ui-stage-draft-box" width="0" height="0"/><path class="ui-stage-draft-lasso"/></svg>
 <div class="ui-stage-tools" role="toolbar" aria-label="Stage"><div class="ui-segmented" role="group" aria-label="Framing"><button type="button" data-zone="">Whole</button><button type="button" data-zone="head">Head</button></div><span class="ui-stage-gap"></span><button class="ui-icon-btn" type="button" data-zoom="-1" title="Zoom out" aria-label="Zoom out">${icon('zoomOut')}</button><button class="ui-stage-zoom" type="button" data-zoom-readout title="Zoom to 100% (Mod+1); at 100%, fit again (Mod+0)">100%</button><button class="ui-icon-btn" type="button" data-zoom="1" title="Zoom in" aria-label="Zoom in">${icon('zoomIn')}</button><button class="ui-icon-btn" type="button" data-fit title="Fit the framing again" aria-label="Fit">${icon('fit')}</button><button class="ui-icon-btn" type="button" data-still title="Save a PNG still of the pose, with alpha, in the exports folder" aria-label="Save a still of the pose">${icon('image')}</button></div>
 <p class="ui-stage-note" role="status" hidden></p></div>`;
 
 interface ParamRow { id: string; default: number; value: number }
+interface ToonityAction { name: string; relative?: boolean; timeline?: { length?: number; fps?: number } }
+interface ToonityDoc { rig?: { nodes?: unknown[] }; timeline?: { fps?: number; lanes?: unknown[]; exposures?: unknown[] }; actions?: ToonityAction[]; inserts?: unknown[] }
+interface ToonityState { rig?: object | null; pose?: object | null; time?: number | null; doc?: ToonityDoc | null; frame?: number | null; action?: string | null; camera?: boolean }
+
+function previewing(doc: ToonityDoc, action: string | null | undefined): ToonityDoc {
+  const found = action ? doc.actions?.find((a) => a.name === action) : undefined;
+  if (!found) return doc;
+  return {
+    ...doc,
+    timeline: { fps: doc.timeline?.fps ?? 24, lanes: [], exposures: [], length: Math.max(1, found.timeline?.length ?? 24) } as ToonityDoc['timeline'],
+    actions: doc.actions?.map((a) => (a.name === action ? { ...a, relative: false } : a)),
+    inserts: [{ action, at: 0 }],
+  };
+}
 interface Camera { center: [number, number]; height: number }
 interface Wire { points: [number, number][]; triangles: [number, number, number][] }
 export interface Draft { vertices: [number, number][]; triangles: [number, number, number][]; edges: [number, number][] }
@@ -142,6 +156,67 @@ export class Stage {
     new ResizeObserver(() => this.fit(this.player)).observe(this.root);
     window.addEventListener(STAGE_ZOOM_TO, (e) => { const z = Number((e as CustomEvent<number>).detail); if (Number.isFinite(z) && z > 0) this.zoomAt(z); });
     live.on('character', (msg) => this.receive(msg));
+    live.on('toonity', (msg) => { if (this.player) this.toonity(this.player, msg as ToonityState); });
+  }
+
+  private toonityDoc = '';
+
+  private toonity(player: Player, state: ToonityState): void {
+    if (!player.toonity) return;
+    try {
+      const doc = state.doc;
+      if (doc && (doc.rig?.nodes?.length ?? 0) > 0) {
+        const text = JSON.stringify(previewing(doc, state.action));
+        if (text !== this.toonityDoc) {
+          player.toonitySetDoc(text);
+          this.toonityDoc = text;
+        }
+        player.toonityCamera(!!state.camera);
+        player.toonityShow(state.frame ?? 0, state.pose ?? undefined);
+      } else if (state.rig && state.pose) {
+        this.toonityDoc = '';
+        player.toonityApply(state.rig, state.pose, state.time ?? 0);
+      } else {
+        this.toonityDoc = '';
+        player.toonityClear();
+      }
+    } catch (err) {
+      this.say(`The Stage could not show the Toonity pose: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
+  /** A point under the pointer in world units (Y up), for the Toonity tools. */
+  worldPoint(clientX: number, clientY: number): [number, number] | null {
+    return this.toWorld(clientX, clientY);
+  }
+
+  /** Where a world point is drawn, in pixels from the Stage's top left, for the Toonity overlay. */
+  overlayPoint(world: [number, number]): [number, number] | null {
+    const s = this.scale();
+    if (!s) return null;
+    const root = this.root.getBoundingClientRect();
+    return [s.box.left - root.left + s.w / 2 + (world[0] - s.cam.center[0]) * s.k, s.box.top - root.top + s.h / 2 - (world[1] - s.cam.center[1]) * s.k];
+  }
+
+  /** Each Toonity rig node's pivot after the last frame shown, in world units, in rig order. */
+  toonityPivots(): Array<[number, number]> {
+    return this.player?.toonity && this.toonityDoc ? this.player.toonityPivots() : [];
+  }
+
+  toonityBones(): Array<{ head: [number, number]; tail: [number, number]; live: boolean }> {
+    return this.player?.toonity && this.toonityDoc ? this.player.toonityBones() : [];
+  }
+
+  /** Toonity playback in the page: show the kept document at a frame with no round trip to the engine. */
+  toonityFrame(frame: number): boolean {
+    const player = this.player;
+    if (!player?.toonity || !this.toonityDoc) return false;
+    try {
+      player.toonityShow(frame);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   /** Zoom to `next` keeping the point under (x, y) (client pixels) where it is, as FormVis's zoomTo does; with no point,
@@ -236,6 +311,8 @@ export class Stage {
   }
 
   zoomStep(inward: boolean): void { this.zoomAt(this.zoom * (inward ? ZOOM_STEP : 1 / ZOOM_STEP)); }
+
+  zoomNow(): number { return this.zoom; }
 
   fitView(): void { this.zoom = 1; this.offset = [0, 0]; this.fit(this.player); }
 
@@ -726,7 +803,7 @@ export class Stage {
       void this.holdControls(this.player);
       return;
     }
-    if (RELOAD.has(change)) void this.load();
+    if (RELOAD.has(change)) void this.load(change === 'shaped');
   }
 
   private drop(): void {
@@ -737,8 +814,9 @@ export class Stage {
     this.canvas = null;
   }
 
-  async load(): Promise<void> {
+  async load(keepFraming = false): Promise<void> {
     const ticket = ++this.ticket;
+    const kept = keepFraming ? this.camera : null;
     try {
       const [wasm, bytes] = await Promise.all([playerRuntime(), binary('GET', '/api/character/clm')]);
       if (ticket !== this.ticket || !bytes) return;
@@ -755,7 +833,11 @@ export class Stage {
       const reply = (await api.run('character.params')) as { result?: { params?: ParamRow[] } };
       for (const p of reply.result?.params ?? []) if (p.value !== p.default) player.setParam(p.id, p.value);
       await this.holdControls(player);
+      const posed = (await api.run('toonity.state')) as { result?: ToonityState };
+      this.toonityDoc = '';
+      if (posed.result?.rig || (posed.result?.doc?.rig?.nodes?.length ?? 0) > 0) this.toonity(player, posed.result ?? {});
       this.fit(player);
+      if (kept) player.setCamera(kept);
       this.live(player);
       requestAnimationFrame(() => {
         if (ticket !== this.ticket) { player.dispose(); back.remove(); return; }
@@ -765,7 +847,7 @@ export class Stage {
         old?.remove();
         this.player = player;
         this.canvas = back;
-        this.camera = this.framing(player);
+        this.camera = kept ?? this.framing(player);
         this.paintMesh();
         if (this.draft) void this.restPose();
         this.root.dispatchEvent(new CustomEvent('stage-loaded'));

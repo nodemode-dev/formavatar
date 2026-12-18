@@ -20,6 +20,18 @@ const ALIASES: [(&str, &str); 10] = [
     ("teeth_upper_raise", "teeth_upper_height"),
 ];
 
+pub fn other_name(name: &str) -> Option<&'static str> {
+    ALIASES.iter().find_map(|(standard, old)| {
+        if *standard == name {
+            Some(*old)
+        } else if *old == name {
+            Some(*standard)
+        } else {
+            None
+        }
+    })
+}
+
 const ZONES: [(&str, &str); 2] = [("head", "mg-head"), ("full_body", "mg-body")];
 
 fn param_named(model: &Model, name: &str) -> Option<ParamId> {

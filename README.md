@@ -14,8 +14,8 @@
 </p>
 
 <p align="center">
-  <img alt="Status: Live - v0.17.1" src="https://img.shields.io/badge/status-Live%20--%20v0.17.1-2ea043?style=flat-square">
-  <img alt="version 0.17.1" src="https://img.shields.io/badge/version-0.17.1-eef0f4?style=flat-square">
+  <img alt="Status: Live - v0.27.0" src="https://img.shields.io/badge/status-Live%20--%20v0.27.0-2ea043?style=flat-square">
+  <img alt="version 0.27.0" src="https://img.shields.io/badge/version-0.27.0-eef0f4?style=flat-square">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="Python" src="https://img.shields.io/badge/Python-FastAPI-3776ab?style=flat-square">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-native-2f7bf5?style=flat-square">
@@ -109,9 +109,9 @@
 
 <table>
   <tr>
-    <td width="33%" valign="top"><h4>Make</h4>Rig from FormVis · Layered PSD · Layer folder · Mouth sheet and closed-eyes drawing · Mesh editing · Arms and legs that bend · Hand poses and part swaps · Looks and proportions · Layer blend, opacity and tint · Physics for hair and cloth</td>
+    <td width="33%" valign="top"><h4>Make</h4>Rig from FormVis · Layered PSD · Layer folder · Mouth sheet and closed-eyes drawing · Mesh editing · Arms and legs that bend · Hand poses and part swaps · Looks and proportions · Layer blend, opacity and tint · Physics for hair and cloth · Toonity workspace for cut-out puppets: pegs, pivots, switches, bones, binding, joint limits, colliders, actions, Intelligent Bones, dials and levers, Vitruvian Bones for whole-character turns, Liquid Shapes, painted weights, IK with planted feet, springs, pose controllers, curve deformers, a rig graph to wire it all, a keyed timeline with bounce and elastic keys, timing on twos and muted channels, and a scene camera with multiplane parallax</td>
     <td width="33%" valign="top"><h4>Animate and speak</h4>Pose controls · Expressions · Timeline with keys, loop and snapping · Ease per key · Graph editor · Take recording · Motions (idle, nod, wave, shrug and more) · Local voice (Kokoro) · Voice server · Lip sync and Bake · Mouth chart</td>
-    <td width="33%" valign="top"><h4>Formats</h4>Opens: <code>.clm</code> · FormVis documents · PSD · layer folders · WAV takes · Saves: <code>.fav</code> projects · <code>.clm</code> · Exports: MP4 · WebM and MOV with alpha · GIF · PNG frames · stills · web page · to FormVFX and FormCut</td>
+    <td width="33%" valign="top"><h4>Formats</h4>Opens: <code>.clm</code> · FormVis documents · PSD · layer folders · WAV takes · Saves: <code>.fav</code> projects · <code>.ftoon</code> Toonity projects · <code>.ftaction</code> Toonity actions · <code>.clm</code> · Exports: MP4 · WebM and MOV with alpha · GIF · PNG frames · stills · web page · to FormVFX and FormCut</td>
   </tr>
 </table>
 
@@ -151,7 +151,7 @@ On Linux and Windows FormAvatar draws its own titlebar: the icon, the menus (Fil
 
 ## Android
 
-FormAvatar for Android (Android 14 or newer, arm64) is the same engine and window: the engine, with the character module built for arm64, runs inside the app, and the window is shown full screen. Tablets and Chromebook-class devices come first: a wide window with a mouse gets the desktop layout, a tablet a touch-sized one, a phone one column, and the full menu row is there on each, scrolling sideways when it does not fit. A `.fav` opened or shared from another app opens in FormAvatar, and an export can be saved to the device. Video export uses the FFmpeg the APK carries from [formai-binaries](https://github.com/nodemode-dev/formai-binaries); a build made before formai-binaries publishes its Android FFmpeg says video export is not in that build, while PNG frames, stills, `.clm` and web pages work. The local voice is not on Android (its phonemizer is a separate GPL program); Speak uses a voice server, such as one running in Termux, and takes import as WAV. The agent dock there has the Assistant and Termux agents: Claude Code, Codex, OpenCode and Grok Build started in Termux, listed when Termux has them, with the two setup steps shown otherwise, and an Ollama server by its address. Build it with `setup/build_android`; see [`android/README.md`](android/README.md).
+FormAvatar for Android (Android 14 or newer, arm64) is the same engine and window: the engine, with the character module built for arm64, runs inside the app, and the window is shown full screen. Tablets and Chromebook-class devices come first: a wide window with a mouse gets the desktop layout, a tablet a touch-sized one, a phone one column, and the full menu row is there on each, scrolling sideways when it does not fit. A `.fav` opened or shared from another app opens in FormAvatar, and an export can be saved to the device. Toonity works there too: a finger drags on the Stage while a tool is on, two fingers pinch it, and every tool has a button. Video export uses the FFmpeg the APK carries from [formai-binaries](https://github.com/nodemode-dev/formai-binaries); a build made before formai-binaries publishes its Android FFmpeg says video export is not in that build, while PNG frames, stills, `.clm` and web pages work. The local voice is not on Android (its phonemizer is a separate GPL program); Speak uses a voice server, such as one running in Termux, and takes import as WAV. The agent dock there has the Assistant and Termux agents: Claude Code, Codex, OpenCode and Grok Build started in Termux, listed when Termux has them, with the two setup steps shown otherwise, and an Ollama server by its address. Build it with `setup/build_android`; see [`android/README.md`](android/README.md).
 
 ## Extensions
 
@@ -162,11 +162,12 @@ FormAvatar does not host Form extensions yet: it has no Extensions menu or panel
 - **Window:** vanilla TypeScript and Vite, no framework, with FormVFX's dock, FormDeck's icons and the Form family's 26 appearances (FORM-DARK by default); colours, spacing and layers come from one tokens file, and the appearance is on the page before its first frame.
 - **Engine:** Python and FastAPI bound to 127.0.0.1; every route that changes something needs the window's key. Commands are modules that register themselves in `backend/app/cmd/`.
 - **Characters:** `native/favatar-core`, a Rust module built with maturin over [catchlight](https://github.com/hyperlogue/catchlight)'s runtime, its humanoid, expressions and animations extensions and its editor core's undo history; the auto-rigger and the headless wgpu renderer for export run there too.
-- **Stage:** catchlight's player in the window (WebAssembly, WebGPU or WebGL2), redrawn behind the current frame so nothing flashes.
+- **Stage:** `@formavatar/player`, catchlight's player with Toonity's solver built in (WebAssembly, WebGPU or WebGL2), redrawn behind the current frame so nothing flashes; exported web pages carry the same player.
+- **Toonity:** `native/toonity-core`, a Rust solver with no character runtime in it, and `native/favatar-catchlight`, the one crate that writes its answers onto catchlight's puppet, linked into both the engine and the web player so a pose is the same on the Stage, in a render and in a page.
 - **Voice:** Kokoro-82M and kokoro-onnx in a separate voice runtime (with eSpeak NG, GPL-3.0, never bundled), or an OpenAI-compatible voice server on 127.0.0.1 only. Lip sync is catchlight's reader both live and in Bake.
 - **Export:** frames drawn by the GPU on this computer, video encoded by the FFmpeg you have (never bundled), the placed takes mixed in.
 - **Desktop:** a Tauri 2 shell that starts the frozen engine beside the window.
-- **Size:** about 11,400 lines of TypeScript, 1,300 of CSS, 10,000 of Python and 3,300 of Rust (product code, the offline demos excluded; counted with `git ls-files` and `wc -l`).
+- **Size:** about 12,100 lines of TypeScript, 1,400 of CSS, 11,800 of Python and 4,300 of Rust (product code, the offline demos and the web player's copy of catchlight's TypeScript excluded; counted with `git ls-files` and `wc -l`).
 - **Network:** nothing on its own: no account, no telemetry, no update check. The one download is the local voice, only when you ask for it, each file checked against its pinned SHA-256. The Assistant, once you turn it on, talks only to the provider you chose.
 
 ## Download

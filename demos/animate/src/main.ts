@@ -1,4 +1,4 @@
-import type { Player } from '@catchlight/player';
+import type { Player } from '@formavatar/player';
 import { icon } from '../../../frontend/src/ui/icons';
 import { label, q, setClass, setText, startShell } from '../../../demo/src/kit/shell';
 import './animate.css';

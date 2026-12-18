@@ -1,4 +1,4 @@
-import type { Player } from '@catchlight/player';
+import type { Player } from '@formavatar/player';
 import { label, q, setClass, setText, startShell } from './kit/shell';
 
 const SIDE = `<div class="demo-tabs" role="tablist"><button type="button" class="is-active" data-tab="pose">Pose</button><button type="button" data-tab="faces">Faces</button><button type="button" data-tab="clips">Clips</button></div>

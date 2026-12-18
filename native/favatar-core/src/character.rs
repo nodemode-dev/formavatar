@@ -10,7 +10,7 @@ use pyo3::types::{PyBytes, PyDict};
 use crate::edit::{Edits, carry_pose, name, node_id};
 use crate::error::refused;
 use crate::humanoid;
-use crate::{clips, mesh, meshedit, parts, picture, swap, voice};
+use crate::{clips, mesh, meshedit, parts, picture, swap, toonity, toonity_edit, voice};
 
 #[pyclass(module = "favatar_core")]
 pub struct Character {
@@ -18,6 +18,7 @@ pub struct Character {
     pub(crate) puppet: Puppet,
     edits: Edits,
     mesh_edit: Option<meshedit::Edit>,
+    toonity: Option<toonity::Held>,
 }
 
 #[pymethods]
@@ -32,7 +33,111 @@ impl Character {
             puppet,
             edits,
             mesh_edit: None,
+            toonity: None,
         })
+    }
+
+    /// Toonity: solve a rig and pose at a time and lay the result on the puppet, in place of the last one.
+    fn toonity_apply(
+        &mut self,
+        rig: &str,
+        pose: &str,
+        time: f32,
+    ) -> PyResult<(Vec<String>, Vec<String>)> {
+        let applied = toonity::run(
+            &self.model,
+            &mut self.puppet,
+            &mut self.toonity,
+            rig,
+            pose,
+            time,
+        )?;
+        Ok((applied.nodes, applied.missing))
+    }
+
+    fn toonity_local(&self, node: &str, x: f32, y: f32) -> PyResult<(f32, f32)> {
+        node_id(&self.model, node)?;
+        favatar_catchlight::local_point(&self.model, &self.puppet, node, [x, y])
+            .map(|[a, b]| (a, b))
+            .ok_or_else(|| {
+                refused(
+                    "no_frame",
+                    format!("{node} is scaled to nothing, so it has no frame to map into"),
+                )
+            })
+    }
+
+    /// Toonity: the rig and timeline this character carries, as JSON.
+    fn toonity_doc(&self) -> PyResult<String> {
+        toonity::doc(&self.model)?
+            .to_json()
+            .map_err(|why| refused(why.code, why.why))
+    }
+
+    /// Toonity: one rig or timeline edit, as one undo step; gives back what it did, as JSON.
+    fn toonity_edit(&mut self, op: &str, args: &str) -> PyResult<String> {
+        if args.len() > 1024 * 1024 {
+            return Err(refused(
+                "too_large",
+                "a Toonity edit's arguments are at most 1 MB",
+            ));
+        }
+        let args: serde_json::Value =
+            serde_json::from_str(args).map_err(|why| refused("bad_args", why))?;
+        let mut doc = toonity::doc(&self.model)?;
+        let mut next = self.model.clone();
+        let result = if matches!(op, "shape_add" | "shape_style_set") {
+            crate::toonity_shapes::model_edit(&mut next, &mut doc, op, &args)?
+        } else {
+            let base = toonity::baseline(&self.model, &self.puppet, &self.toonity);
+            toonity_edit::edit(&self.model, &base, &mut doc, op, &args)?
+        };
+        if op == "weights_get" || op == "pose_get" {
+            return Ok(result.to_string());
+        }
+        toonity::write(&mut next, &doc)?;
+        self.commit(next)?;
+        Ok(result.to_string())
+    }
+
+    /// Toonity: show the timeline at a frame (fractional frames between keys), with an agent's pose over it, or one action alone while it is edited.
+    #[pyo3(signature = (frame, pose=None, action=None, camera=false))]
+    fn toonity_show(
+        &mut self,
+        frame: f32,
+        pose: Option<&str>,
+        action: Option<&str>,
+        camera: bool,
+    ) -> PyResult<(Vec<String>, Vec<String>)> {
+        let applied = toonity::show(
+            &self.model,
+            &mut self.puppet,
+            &mut self.toonity,
+            (frame, camera),
+            pose,
+            action,
+        )?;
+        Ok((applied.nodes, applied.missing))
+    }
+
+    fn toonity_clear(&mut self) -> usize {
+        toonity::stop(&mut self.puppet, &mut self.toonity)
+    }
+
+    fn toonity_mark(&mut self) -> PyResult<bool> {
+        let mut next = self.model.clone();
+        if !toonity::mark(&mut next)? {
+            return Ok(false);
+        }
+        self.commit(next)?;
+        Ok(true)
+    }
+
+    fn toonity_state<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
+        let out = PyDict::new(py);
+        out.set_item("extension", toonity::version(&self.model))?;
+        out.set_item("posed", toonity::nodes(&self.toonity))?;
+        Ok(out)
     }
 
     fn undo(&mut self) -> PyResult<bool> {
@@ -444,6 +549,7 @@ impl Character {
 
     fn reset(&mut self) {
         self.puppet = Puppet::new(&self.model);
+        self.toonity = None;
     }
 
     fn tick(&mut self, seconds: f64) -> PyResult<bool> {
@@ -620,6 +726,26 @@ impl Character {
         self.commit(next)
     }
 
+    /// Before its first edit: take every clip of another character, lanes renamed through the alias table, lanes it cannot play left out.
+    #[allow(clippy::type_complexity)]
+    fn carry_clips(
+        &mut self,
+        other: PyRef<'_, Character>,
+    ) -> PyResult<(Vec<String>, Vec<(String, String)>, Vec<(String, String)>)> {
+        if self.edits.depths() != (0, 0) {
+            return Err(refused(
+                "edited",
+                "clips are carried only into a character nobody has changed yet",
+            ));
+        }
+        let mut next = self.model.clone();
+        let carried = clips::carry(&other.model, &mut next)?;
+        self.edits = Edits::new(&next);
+        self.puppet = carry_pose(&next, &self.puppet);
+        self.model = next;
+        Ok((carried.clips, carried.renamed, carried.dropped))
+    }
+
     fn mesh(&self, node: &str) -> PyResult<mesh::Wire> {
         let id = node_id(&self.model, node)?;
         mesh::wire(&self.model, &self.puppet, &id)
@@ -749,6 +875,7 @@ impl Character {
             puppet,
             edits,
             mesh_edit: None,
+            toonity: None,
         }
     }
 
@@ -773,6 +900,7 @@ impl Character {
         self.edits.record(&next)?;
         self.puppet = carry_pose(&next, &self.puppet);
         self.model = next;
+        toonity::again(&self.model, &mut self.puppet, &mut self.toonity);
         Ok(())
     }
 
@@ -782,6 +910,7 @@ impl Character {
         };
         self.puppet = carry_pose(&model, &self.puppet);
         self.model = model;
+        toonity::again(&self.model, &mut self.puppet, &mut self.toonity);
         Ok(true)
     }
 
