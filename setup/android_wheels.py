@@ -160,8 +160,8 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
     wanted = {"pydantic_core": pinned("pydantic-core"), "favatar_core": core_version()}
     missing = {stem: v for stem, v in wanted.items() if not have(out, stem, v)}
-    stamp, source = out / "favatar_core.source", core_source()
-    if "favatar_core" not in missing and (not stamp.is_file() or stamp.read_text(encoding="utf-8").strip() != source):
+    stamp, core_hash = out / "favatar_core.source", core_source()
+    if "favatar_core" not in missing and (not stamp.is_file() or stamp.read_text(encoding="utf-8").strip() != core_hash):
         print(f"favatar-core {wanted['favatar_core']}: its source changed since the wheel here was built, so it is built again")
         missing["favatar_core"] = wanted["favatar_core"]
     for stem in sorted(set(wanted) - set(missing)):
@@ -182,7 +182,7 @@ def main() -> int:
             for old in out.glob("favatar_core-*.whl"):
                 old.unlink()
             shutil.copy2(wheel, out / wheel.name)
-            stamp.write_text(source + "\n", encoding="utf-8")
+            stamp.write_text(core_hash + "\n", encoding="utf-8")
             print(f"favatar-core {missing['favatar_core']}: built {wheel.name}")
     return 0
 
