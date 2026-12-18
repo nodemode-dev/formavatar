@@ -2,6 +2,24 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.27.0
+
+Toonity, FormAvatar's cut-out puppet workspace, in one release with FormAvatar for Android, and working on Android too. This release carries the Toonity sections below, 0.17.0 to 0.26.0, which were never published on their own.
+
+For the person using it:
+
+- Toonity on Android: with a Toonity tool on, a finger drags pivots, bones, IK rings and curve points on the Stage instead of scrolling the page, picks within a fingertip, and two fingers still pinch and pan the Stage.
+- Deform and Intelligent buttons in the Controllers and Bones panels, so every Toonity tool can be chosen without a keyboard.
+- Toonity's panel buttons are touch-sized on an Android tablet.
+- Everything from 0.16.1, 0.17.0 and 0.17.1 is in the Toonity line: FormAvatar for Android, Providers and the Assistant, OpenCode and Ollama in the agent dock, FormAvatar's own titlebar on Linux and Windows, and the Windows engine that ends with its window. The Window menu lists Toonity after Voice.
+
+For developers:
+
+- `setup/android_wheels.py` builds `favatar-core` again whenever a SHA-256 of its sources, and of every crate it reaches by path (`favatar-catchlight`, `toonity-core`), differs from `staged/wheels/favatar_core.source`. Before, a wheel of version `0.1.0` already there was reused, so an APK built on a machine that had built 0.17.1 carried no Toonity native code.
+- `android/app/build.gradle.kts` makes `staged/wheels` an input of Chaquopy's `install<Variant>PythonRequirements`, which otherwise tracks only `requirements_android.txt`.
+- `Stage.zoomNow()` reads the Stage's zoom for the overlay's pinch.
+- The Toonity line was merged with live `main` (0.17.1) with one merge commit; the Toonity section first numbered 0.17.0 is headed Toonity 0.17.0 below, beside the Android 0.17.0.
+
 ## 0.26.0
 
 Toonity timing and the scene camera.
