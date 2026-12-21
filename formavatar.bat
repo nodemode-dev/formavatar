@@ -10,8 +10,10 @@ if /i "%CMD%"=="antigravity" goto :arm
 if /i "%CMD%"=="grok" goto :arm
 if /i "%CMD%"=="cli" goto :to_engine
 if /i "%CMD%"=="mcp" goto :to_engine
+if /i "%CMD%"=="--mcp" goto :to_engine
 if /i "%CMD%"=="agents" goto :to_agents
 set "ARG=%~2"
+if /i "%CMD% %ARG%"=="run mcp" goto :to_engine
 if "%CMD%"=="" set "CMD=boot"
 if /i "%CMD%"=="boot" ( call setup\boot_all.bat & goto :done )
 if /i "%CMD%"=="dev" ( call setup\boot_all.bat & goto :done )
@@ -57,5 +59,5 @@ exit /b 0
 :usage
 echo formavatar.bat [command]
 echo   boot ^| install [--lite] ^| install-desktop ^| install-native [--dev] ^| build-player ^| install-voice ^| backend ^| frontend ^| build ^| serve ^| freeze
-echo   desktop dev ^| desktop build [--config file] ^| doctor ^| mcp ^| cli [command] ^| agents sync^|check^|status^|install [--dry-run] ^| claude^|codex^|cursor^|antigravity^|grok [--print-config] ^| clean [--all] ^| version ^| help
+echo   desktop dev ^| desktop build [--config file] ^| doctor ^| run mcp [--check] ^| cli [command] ^| agents sync^|check^|status^|install [--dry-run] ^| claude^|codex^|cursor^|antigravity^|grok [--print-config] ^| clean [--all] ^| version ^| help
 exit /b 0

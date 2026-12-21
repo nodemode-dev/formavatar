@@ -134,7 +134,7 @@ The window, the command line and the MCP server call the same command catalogue,
 
 ```sh
 ./formavatar cli help                     # the command line over the same catalogue
-./formavatar mcp                          # MCP server on stdio for Claude Code, Codex, OpenCode, Grok Build, Cursor and Antigravity
+./formavatar run mcp                      # MCP server on stdio (--check lists its tools and ends) for Claude Code, Codex, OpenCode, Grok Build, Cursor and Antigravity
 ./formavatar agents install [--dry-run]   # register the server with each agent program
 ./formavatar agents sync | check          # write or check agents/manifest.json, the command reference and the mirrors
 ```

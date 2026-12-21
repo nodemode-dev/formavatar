@@ -2,7 +2,7 @@
   "mcpServers": {
     "formavatar": {
       "command": "${workspaceFolder}/formavatar",
-      "args": ["mcp"]
+      "args": ["run", "mcp"]
     }
   }
 }
