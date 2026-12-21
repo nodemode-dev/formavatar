@@ -79,8 +79,9 @@ def log_path(data: Path) -> Path:
 
 
 def start_logging(data: Path) -> Path:
-    stop_logging()
     path = log_path(data)
+    reopened = any(h.get_name() == "formavatar-file" and h.baseFilename == os.path.abspath(path) for h in logging.getLogger("formavatar").handlers)
+    stop_logging()
     try:
         size = int(os.environ.get("FORMAVATAR_LOG_BYTES", "") or LOG_BYTES)
     except ValueError:
@@ -96,7 +97,8 @@ def start_logging(data: Path) -> Path:
         log.addFilter(_REDACT)
         if name == "formavatar" or log.level == logging.NOTSET or log.level > level:
             log.setLevel(level)
-    logging.getLogger("formavatar").info("engine started, pid %s, data folder %s", os.getpid(), data)
+    if not reopened:
+        logging.getLogger("formavatar").info("engine started, pid %s, data folder %s", os.getpid(), data)
     return path
 
 

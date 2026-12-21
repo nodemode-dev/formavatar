@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A start that cannot hang in silence · 0.28.0 (engine_start.py, formavatar_engine.py, app/core/runtime.py)
+
+`engine_start.py` is the family's module, copied whole, and `prepare()` runs before any other import. On Windows Python 3.12 and later asks WMI about the machine, and a stuck WMI service can hold the engine for ever before its first line; `prepare()` makes Python answer without WMI. The log now opens as the first act of the start, and `watch_start` writes every thread's stack to it when the server is not up in time, so a stuck start leaves a cause. `starting.set()` ends that watch just before the server runs. `runtime.py` no longer repeats the "engine started" line when the log is opened a second time.
+
 ## Camera and channel timing commands · 0.26.0 (toonity/service.py, cmd/commands/toonity.py)
 
 `camera_set` keys into the action being edited like any keyed edit, so it is in `KEYED`. Whether the Stage looks through the camera is view state, kept per tab beside the mode and frame, not in the document: it changes what is shown, never what is saved, and is off by default so the bones and handles line up with the art while editing. The interp descriptions name the shared `MODES` string, defined beside `FRAME` because the commands that use it are declared at import.
