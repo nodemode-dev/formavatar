@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The menus work as the desktop's do · 0.28.0 (src/ui/menu.ts, src/styles/topbar.css)
+
+A menu opens on press, not on release, as it does in FormVis. Alt alone goes to the bar, F10 opens the first menu, Alt with a letter opens that menu, and the letters are underlined only while Alt is held; macOS has none of the Alt keys. Typing in an open menu goes to the next row that starts with it. Escape and leaving the window close it, and focus returns to where it was. The Commands menu, which lists every engine command, has a line between families of commands, since it is the one menu long enough to scroll.
+
 ## Toonity on a touch screen · 0.27.0 (src/ui/toonity/tools.ts, src/styles/toonity.css, src/ui/stage.ts, src/ui/toonity/bones-panel.ts, src/ui/toonity/controllers-panel.ts)
 
 The overlay is a sibling of the Stage's canvases, not inside them, so while a Toonity tool is on (`data-tool`, `pointer-events: auto`) the Stage's own finger handling never sees a touch. Without `touch-action: none` the Android WebView took a finger drag as a page scroll and sent `pointercancel` a few pixels in, so every drag ended at once; the overlay now claims the gesture only while a tool is on, which leaves the page as it was with no tool. A pick radius is a fingertip on touch (28 px) and stays 14 px for a mouse or pen, chosen per press from `pointerType`, so a tablet with a mouse keeps the fine pick. Two fingers on the overlay do what two fingers on the canvases do: the second finger cancels the tool's drag (nothing is sent, as on Escape) and pinches and pans through `Stage.panBy` and `Stage.zoomAt` from the zoom at the start (`Stage.zoomNow`, read-only), the same arithmetic as `bindNavigation`. Finger bookkeeping is a separate `lift` on pointerup and pointercancel, because `cancel` also runs when the second finger lands.

@@ -1,7 +1,8 @@
 import { onShellMounted } from '../app';
 import { catalogue, type CatalogueCommand } from '../io/catalogue';
 import { commands, keyCaps, keyLabel, type WindowCommand } from './commands';
-import { el, patchList, q, setAttr, setHidden, setHtml, setText, setTitle } from './dom';
+import { anyDialogOpen } from './dialogs';
+import { el, isMac, patchList, q, setAttr, setClass, setHidden, setHtml, setText, setTitle } from './dom';
 import { icon } from './icons';
 import { keysFor, onKeys } from './keymap';
 import { barFloor, menuCap, MORE_PILL, moreHint } from './menu-fit';
@@ -48,7 +49,10 @@ export const MENUS: Record<string, string[]> = {
 };
 
 export function itemsOf(name: string): Item[] {
-  if (MENUS[name]?.[0] === '*') return catalogue.all().map(fromEngine);
+  if (MENUS[name]?.[0] === '*') {
+    const family = (c: CatalogueCommand): string => c.name.split('.')[0];
+    return catalogue.all().flatMap((c, i, all) => (i && family(c) !== family(all[i - 1]) ? [{ ...SEP, key: `sep:${i}` }, fromEngine(c)] : [fromEngine(c)]));
+  }
   const out: Item[] = [];
   for (const ref of MENUS[name] ?? []) {
     if (ref === '-') { if (out.length && out[out.length - 1] !== SEP) out.push(SEP); continue; }
@@ -81,6 +85,11 @@ onShellMounted(({ hosts }) => {
   const empty = q(menu, '.ui-menu-empty');
   const items = new Map<string, Item>();
   let current: HTMLButtonElement = tops[0];
+  let back: HTMLElement | null = null;
+  const hold = (): void => {
+    const at = document.activeElement;
+    if (at instanceof HTMLElement && at !== document.body && !bar.contains(at)) back = at;
+  };
 
   const paint = (): void => {
     const shown = itemsOf(current.dataset.menu ?? '');
@@ -100,10 +109,12 @@ onShellMounted(({ hosts }) => {
     if (menu.hidden) return;
     setHidden(menu, true);
     for (const t of tops) setAttr(t, 'aria-expanded', 'false');
-    if (refocus) current.focus();
+    if (refocus && back?.isConnected) back.focus();
+    back = null;
   };
 
   const open = (top: HTMLButtonElement, focusFirst = true): void => {
+    hold();
     current = top;
     paint();
     menu.style.visibility = 'hidden';
@@ -122,12 +133,14 @@ onShellMounted(({ hosts }) => {
   };
 
   for (const top of tops) {
-    top.addEventListener('click', () => { if (!menu.hidden && current === top) close(true); else open(top); });
-    top.addEventListener('pointerenter', () => { if (!menu.hidden && current !== top) open(top, false); });
-    top.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowDown') { e.preventDefault(); open(top); }
-      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); tops[(tops.indexOf(top) + (e.key === 'ArrowRight' ? 1 : tops.length - 1)) % tops.length].focus(); }
+    const flip = (keyboard: boolean): void => { if (!menu.hidden && current === top) close(keyboard); else open(top, keyboard); };
+    top.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || e.pointerType === 'touch') return;
+      e.preventDefault();
+      flip(false);
     });
+    top.addEventListener('click', (e) => { if (e.detail === 0 || (e as PointerEvent).pointerType === 'touch') flip(e.detail === 0); });
+    top.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch' && !menu.hidden && current !== top) open(top, false); });
   }
   menu.addEventListener('click', (e) => {
     const node = (e.target as HTMLElement).closest<HTMLElement>('.ui-menu-item');
@@ -136,21 +149,89 @@ onShellMounted(({ hosts }) => {
     close(false);
     item.run();
   });
-  menu.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); return; }
+  let altLone = false;
+  let typed = '';
+  let typedAt = 0;
+  const initial = (b: HTMLElement): string => (b.textContent ?? '').trim().charAt(0).toLowerCase();
+  const shownBar = (): boolean => tops[0].offsetParent !== null;
+  const step = (list: HTMLElement[], from: number, by: number): void => list[(from + by + list.length) % list.length]?.focus();
+  const openFor = (letter: string): boolean => {
+    const hit = tops.find((t) => initial(t) === letter);
+    if (hit) open(hit);
+    return !!hit;
+  };
+  const jump = (rows: HTMLElement[], at: number, letter: string): void => {
+    const now = performance.now();
+    typed = now - typedAt < 700 ? typed + letter : letter;
+    typedAt = now;
+    const from = typed.length === 1 ? at + 1 : Math.max(0, at);
+    for (let k = 0; k < rows.length; k += 1) {
+      const row = rows[(from + k) % rows.length];
+      if (row && q(row, '.ui-menu-label').textContent?.trim().toLowerCase().startsWith(typed)) { row.focus(); return; }
+    }
+  };
+  const barKey = (e: KeyboardEvent): boolean => {
+    if (anyDialogOpen() || e.ctrlKey || e.metaKey || !shownBar()) return false;
+    const at = tops.indexOf(document.activeElement as HTMLButtonElement);
+    if (at >= 0 && !e.altKey && !e.shiftKey) {
+      if (e.key === 'ArrowRight') step(tops, at, 1);
+      else if (e.key === 'ArrowLeft') step(tops, at, -1);
+      else if (e.key === 'Home') step(tops, 0, 0);
+      else if (e.key === 'End') step(tops, -1, 0);
+      else if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) open(tops[at]);
+      else if (e.key === 'Escape') { if (back?.isConnected) back.focus(); else tops[at].blur(); back = null; }
+      else return e.key.length === 1 && /\S/.test(e.key) && openFor(e.key.toLowerCase());
+      return true;
+    }
+    if (e.key === 'F10' && !e.altKey && !e.shiftKey) { open(tops[0]); return true; }
+    return e.altKey && !e.shiftKey && !isMac && /^Key[A-Z]$/.test(e.code) && openFor(e.code.slice(3).toLowerCase());
+  };
+  const menuKey = (e: KeyboardEvent): boolean => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return false;
     const rows = buttons();
-    if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); rows[e.key === 'Home' ? 0 : rows.length - 1]?.focus(); return; }
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); open(tops[(tops.indexOf(current) + (e.key === 'ArrowRight' ? 1 : tops.length - 1)) % tops.length]); return; }
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-    e.preventDefault();
     const at = rows.indexOf(document.activeElement as HTMLButtonElement);
-    rows[(at + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length]?.focus();
-  });
+    if (e.key === 'Escape' || e.key === 'Tab') close(true);
+    else if (e.key === 'ArrowDown') step(rows, at, 1);
+    else if (e.key === 'ArrowUp') step(rows, at < 0 ? 0 : at, -1);
+    else if (e.key === 'Home') step(rows, 0, 0);
+    else if (e.key === 'End') step(rows, -1, 0);
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') open(tops[(tops.indexOf(current) + (e.key === 'ArrowRight' ? 1 : tops.length - 1)) % tops.length]);
+    else if ((e.key === 'Enter' || e.key === ' ') && at >= 0) rows[at].click();
+    else if (e.key.length === 1 && /\S/.test(e.key) && !e.shiftKey) jump(rows, at, e.key.toLowerCase());
+    else return false;
+    return true;
+  };
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Alt') {
+      altLone = !e.repeat && !isMac && menu.hidden && !anyDialogOpen() && !e.ctrlKey && !e.metaKey && !e.shiftKey && shownBar();
+      setClass(document.documentElement, 'is-menu-mnemonics', altLone);
+      return;
+    }
+    altLone = false;
+    if (!(menu.hidden ? barKey(e) : menuKey(e))) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }, true);
+  document.addEventListener('keyup', (e) => {
+    if (e.key !== 'Alt') return;
+    setClass(document.documentElement, 'is-menu-mnemonics', false);
+    if (!altLone || !menu.hidden || anyDialogOpen()) return;
+    altLone = false;
+    e.preventDefault();
+    hold();
+    tops[0].focus();
+  }, true);
   document.addEventListener('pointerdown', (e) => {
+    altLone = false;
     if (!menu.hidden && !menu.contains(e.target as Node) && !bar.contains(e.target as Node)) close(false);
-  });
+  }, true);
   catalogue.onChange(() => { if (!menu.hidden) { paint(); moreHint(menu, list); } });
   onKeys(() => { if (!menu.hidden) paint(); });
   window.addEventListener('resize', () => close(false));
+  window.addEventListener('blur', () => {
+    close(false);
+    altLone = false;
+    setClass(document.documentElement, 'is-menu-mnemonics', false);
+  });
   paint();
 });
