@@ -2,6 +2,12 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## The window's settings are kept by the shell, and a splash in the family's look · 0.28.0 (src/window_store.rs, src/main.rs, src/reveal.rs, build.rs, capabilities/default.json, ../frontend/public/splash.html)
+
+`window_store.rs` is FormPath's module. Web storage belongs to an address with its port, and the engine takes another port when its usual one is busy, so the look, the panel sizes and the dock tour's mark started empty then. An initialization script puts the saved entries back before any page script and sends changes to `window-store.json` in the config folder. It holds no key or token: those are in the engine's key store.
+
+The splash follows FormVis's: the mark at 72 px on near-black, "Starting FormAvatar" and a thin bar in FormAvatar's own gradient. The window behind it is the same near-black (`BACKGROUND`), so no lighter frame shows before the page paints. How long it stays is as it was.
+
 ## FormAvatar's own titlebar on Linux and Windows, the desktop's as a Linux setting · 0.17.0 (src/titlebar.rs, src/main.rs, build.rs, capabilities/default.json)
 
 The suite's contract C4 (discussion #43). The main window is built with `decorations(titlebar::decorated(handle))`: false on Linux and Windows, so the page's topbar is the window's only titlebar (icon, the menu bar, the centred title, minimise, maximise or restore, close), true on macOS, which keeps its traffic lights and the global menu bar and never shows menus in the window. On Linux, `titlebar.json` in the app's config folder (`{"desktop": true}`) asks for the desktop's titlebar instead; it is read before the window is built, so the window is never redecorated after it shows, and `titlebar_set` writes it and changes the open window at once when the person flips the setting in Preferences. The page learns the mode from `window.__FORMAVATAR_TITLEBAR` ("own", "desktop" or "mac"), an initialization script set before any of the page runs, and its boot script sets the class before the first paint. The capability adds `start-resize-dragging` (the page's resize edges on all sides of an undecorated window), `internal-toggle-maximize` (a double-click on the drag region) and the two commands.

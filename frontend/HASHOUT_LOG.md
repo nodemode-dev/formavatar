@@ -2,6 +2,18 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Home's side panel has the family's arrow and edge · 0.28.0 (src/ui/home.ts, src/styles/home.css)
+
+The arrow that hides the panel showed only under the pointer, so a person who never hovered there did not know the panel could go. It is now a tab on the panel's edge, always visible, 14 by 56 px, and the same tab on the window's edge brings the panel back. The edge resizes by pointer as before, resets on a double-click, and takes Left, Right (Shift for bigger steps), Home, End and Enter from the keyboard. It runs from 180 to 420 px, with 232 as the usual width.
+
+## Preferences, the gear, the family's looks and one dock tour · 0.28.0 (src/ui/preferences.ts, src/ui/profiles.ts, src/ui/themes.ts, src/dock-tour.ts, src/dock-adapter.ts, src/ui/topbar.ts, src/styles/prefs.css, ../index.html)
+
+The family has 26 looks and five were missing here (Graphite, Dusk, Fjord, Aurora, Cocoa). `FAMILY_THEMES` lists the 26 in the family's order; FormAvatar's own thirteen follow under More looks, with the ids they were saved by, so nobody's choice changes. A new look must be in `index.html` too, which paints before any module loads.
+
+The two floating panels move by their heading and stay where they were put (`formavatar.dialogSpots`); a place that would be off the window is brought back inside. The rail takes the arrow keys, Tab stays within the panels, and the keys that open Preferences close it.
+
+The dock's tour marked itself seen only when a person finished it, so closing the window during it brought it back every time. `firstRun` now marks it seen as it starts. Preferences, Agents and the command `dock.tour` clear that mark. The mark lives in `formavatar.agentDock`, the dock's own entry, read and written only through `dock-tour.ts`.
+
 ## The menus work as the desktop's do · 0.28.0 (src/ui/menu.ts, src/styles/topbar.css)
 
 A menu opens on press, not on release, as it does in FormVis. Alt alone goes to the bar, F10 opens the first menu, Alt with a letter opens that menu, and the letters are underlined only while Alt is held; macOS has none of the Alt keys. Typing in an open menu goes to the next row that starts with it. Escape and leaving the window close it, and focus returns to where it was. The Commands menu, which lists every engine command, has a line between families of commands, since it is the one menu long enough to scroll.
