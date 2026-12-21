@@ -6,10 +6,12 @@
 .ui-home-resizer { position: absolute; top: 0; bottom: 0; left: calc(var(--home-nav-w) - 3px); width: 6px; z-index: var(--z-raised); cursor: col-resize; }
 .ui-home-resizer:hover, .ui-home-resizer.is-dragging { background: var(--accent-color-dim); }
 .ui-home.is-nav-hidden > .ui-home-resizer { display: none; }
-.ui-home-nav-hide, .ui-home-nav-show { position: absolute; top: 50%; z-index: var(--z-raised); transform: translateY(-50%); background: var(--bg-secondary); }
-.ui-home-nav-hide { left: calc(var(--home-nav-w) - var(--ctl) / 2); opacity: 0; }
-.ui-home-nav:hover ~ .ui-home-nav-hide, .ui-home-nav-hide:hover, .ui-home-nav-hide:focus-visible { opacity: 1; }
-.ui-home-nav-show { left: var(--space-2); }
+.ui-home-nav-hide, .ui-home-nav-show { position: absolute; top: 50%; z-index: var(--z-raised); display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 56px; margin-top: -28px; padding: 0; border: var(--line-w) solid var(--line-2); border-left: 0; border-radius: 0 var(--radius-md) var(--radius-md) 0; background: var(--surface-1); color: var(--text-secondary); cursor: pointer; }
+.ui-home-nav-hide .ui-icon, .ui-home-nav-show .ui-icon { width: 14px; height: 14px; }
+.ui-home-nav-hide:hover, .ui-home-nav-show:hover { background: var(--bg-hover); color: var(--text-primary); }
+.ui-home-nav-hide:focus-visible, .ui-home-nav-show:focus-visible, .ui-home-resizer:focus-visible { outline: 2px solid var(--accent-line); outline-offset: -1px; }
+.ui-home-nav-hide { left: var(--home-nav-w); }
+.ui-home-nav-show { left: 0; }
 .ui-home:not(.is-nav-hidden) > .ui-home-nav-show, .ui-home.is-nav-hidden > .ui-home-nav-hide { display: none; }
 .ui-home-nav { display: flex; flex-direction: column; gap: var(--space-1); min-height: 0; overflow-y: auto; padding: var(--space-3) var(--space-2); border-right: var(--line-w) solid var(--line-1); background: var(--bg-secondary); }
 .ui-home-nav-brand { display: flex; align-items: center; gap: 8px; flex: none; height: 36px; margin-bottom: 14px; padding: 0 2px; overflow: hidden; color: var(--text-primary); font-size: var(--fs-14); font-weight: var(--fw-bold); letter-spacing: -0.005em; white-space: nowrap; }

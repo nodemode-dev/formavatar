@@ -32,12 +32,12 @@ ${NAV_ITEM('trash', 'trash', 'Trash', 'trash')}
 <button class="ui-home-nav-item" type="button" data-home-act="agents" title="Which agents outside this window may change your character">${icon('agent')}<span class="ui-home-nav-label">Claude Code, Codex, OpenCode, Grok Build, Cursor, Antigravity</span></button>
 <div class="ui-home-nav-foot">
 <div class="ui-home-nav-item is-static" title="Your characters and projects stay on this computer">${icon('offline')}<span class="ui-home-nav-label">Local only</span></div>
-<button class="ui-home-nav-item" type="button" data-home-act="prefs" aria-haspopup="dialog">${icon('settings')}<span class="ui-home-nav-label">Preferences</span></button>
+<button class="ui-home-nav-item" type="button" data-home-act="prefs" data-prefs-open aria-haspopup="dialog" aria-expanded="false">${icon('settings')}<span class="ui-home-nav-label">Preferences</span></button>
 </div>
 </nav>
-<div class="ui-home-resizer" role="separator" aria-orientation="vertical" aria-label="Resize the side panel"></div>
-<button class="ui-icon-btn ui-home-nav-hide" type="button" title="Hide the side panel" aria-label="Hide the side panel">${icon('chevronLeft')}</button>
-<button class="ui-icon-btn ui-home-nav-show" type="button" title="Show the side panel" aria-label="Show the side panel">${icon('chevronRight')}</button>
+<div class="ui-home-resizer" role="separator" aria-orientation="vertical" aria-label="Resize the side panel" tabindex="0" aria-valuemin="180" aria-valuemax="420" title="Drag to resize, double-click to reset"></div>
+<button class="ui-home-nav-hide" type="button" title="Hide the side panel" aria-label="Hide the side panel">${icon('chevronLeft')}</button>
+<button class="ui-home-nav-show" type="button" title="Show the side panel" aria-label="Show the side panel">${icon('chevronRight')}</button>
 <div class="ui-home-main">
 <div class="ui-home-back"><button class="ui-btn" type="button" data-home-act="back" disabled>${icon('chevronLeft')}<span class="ui-home-back-label">Back to the Stage</span></button><span class="ui-home-open" aria-label="Also open"><span class="ui-note ui-home-open-label">Also open</span></span></div>
 <div class="ui-home-page" data-page="start">
@@ -101,6 +101,9 @@ function fillTrash(row: HTMLElement, e: LibraryEntry): void {
 
 const NAV_W = 'formavatar.homeNav';
 const NAV_HIDDEN = 'formavatar.homeNavHidden';
+const NAV_MIN = 180;
+const NAV_MAX = 420;
+const NAV_DEFAULT = 232;
 
 function sidePanel(home: HTMLElement): void {
   const w = stored(NAV_W);
@@ -133,6 +136,21 @@ function sidePanel(home: HTMLElement): void {
     };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
+  });
+  const width = (): number => parseFloat(home.style.getPropertyValue('--home-nav-w')) || NAV_DEFAULT;
+  const size = (to: number): void => {
+    home.style.setProperty('--home-nav-w', `${Math.round(Math.max(NAV_MIN, Math.min(NAV_MAX, to)))}px`);
+    setAttr(bar, 'aria-valuenow', String(width()));
+    save();
+  };
+  setAttr(bar, 'aria-valuenow', String(width()));
+  bar.addEventListener('dblclick', () => size(NAV_DEFAULT));
+  bar.addEventListener('keydown', (e) => {
+    const step = e.shiftKey ? 32 : 8;
+    const to = e.key === 'ArrowRight' ? width() + step : e.key === 'ArrowLeft' ? width() - step : e.key === 'Home' ? NAV_MIN : e.key === 'End' ? NAV_MAX : e.key === 'Enter' ? NAV_DEFAULT : NaN;
+    if (Number.isNaN(to)) return;
+    e.preventDefault();
+    size(to);
   });
 }
 

@@ -56,6 +56,8 @@
 .ui-prefs-choice input { accent-color: var(--accent-color); }
 .ui-prefs-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: var(--space-2); }
 .ui-prefs-swatch { display: flex; align-items: center; gap: var(--space-2); height: var(--ctl-lg); padding: 0 10px 0 6px; border: var(--line-w) solid var(--line-1); border-radius: var(--radius-md); background: var(--surface-2); color: var(--text-secondary); font-size: var(--fs-12); text-align: left; cursor: pointer; }
+.ui-prefs-more { grid-column: 1 / -1; margin: var(--space-2) 0 0; color: var(--text-muted); font-size: var(--fs-11); font-weight: 400; }
+.ui-prefs-tour-note { min-height: 16px; }
 .ui-prefs-swatch:hover { border-color: var(--line-2); color: var(--text-primary); }
 .ui-prefs-swatch.is-active { border-color: var(--accent-line); background: var(--accent-soft); color: var(--text-primary); }
 .ui-prefs-swatch-chip { flex: none; width: 24px; height: 24px; border: var(--line-w) solid var(--sw-line); border-radius: var(--radius); background: linear-gradient(135deg, var(--sw-bg) 55%, var(--sw-ink) 55%); }

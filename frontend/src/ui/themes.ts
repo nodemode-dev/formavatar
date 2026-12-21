@@ -1,8 +1,8 @@
 import { commands } from './commands';
-import { PICKER, THEMES, applyTheme, clampIntensity, readChoice, saveChoice, type ThemeChoice } from './profiles';
+import { FAMILY_THEMES, MORE_LOOKS, THEMES, applyTheme, clampIntensity, readChoice, saveChoice, type ThemeChoice } from './profiles';
 
 export type Theme = 'dark' | 'light';
-export { PICKER, THEMES };
+export { FAMILY_THEMES, MORE_LOOKS, THEMES };
 
 const listeners = new Set<(theme: Theme) => void>();
 
