@@ -2,6 +2,26 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.28.0
+
+FormAvatar looks and works like the rest of the Form family: the same menus, Preferences, looks, Home and splash, and one command that starts its MCP server.
+
+For the person using it:
+
+- All 26 of the family's appearances are in Preferences, with Graphite, Dusk, Fjord, Aurora and Cocoa added. FormAvatar's own follow under More looks, and the one you chose stays chosen.
+- The menu bar opens when you press a menu, and takes the keyboard on Linux and Windows: Alt goes to it, F10 opens the first menu, Alt with a menu's first letter opens that menu, and typing in an open menu jumps to a row.
+- The agent dock's tour shows once. To see it again, choose Show agent dock tour again in Preferences, Agents.
+- Preferences can be moved by its heading and stays where you put it. The arrow keys move between its sections.
+- Home's side panel has an arrow on its edge that hides and shows it. Drag the edge to resize it, or double-click it for the usual width.
+- Opening Preferences no longer makes your system ask for a password for each saved provider key. The first time after this update it may ask once more. A key your keychain refuses is now kept encrypted on this computer.
+- Your appearance, panel sizes and other window settings are kept even when FormAvatar has to start on another port.
+- On Windows, two ways a start could hang are closed. The engine no longer asks a system service (WMI) that may never answer, and nothing it loads or starts can wait on the pipe to its window, which stopped FormWav on one PC. Neither was reported for FormAvatar. A slow start writes what it was waiting for to the log.
+
+For developers:
+
+- `./formavatar run mcp` starts the MCP server, as in every Form app; `mcp` and `--mcp` still work. `./formavatar run mcp --check` starts it, counts its tools, prints one line and ends. `./formavatar agents install` moves an older registration to the new command.
+- The checks take Linux packages from the fastest mirror and cache pip and cargo.
+
 ## 0.27.0
 
 Toonity, FormAvatar's cut-out puppet workspace, in one release with FormAvatar for Android, and working on Android too. This release carries the Toonity sections below, 0.17.0 to 0.26.0, which were never published on their own.
