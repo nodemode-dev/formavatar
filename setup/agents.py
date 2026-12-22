@@ -43,8 +43,8 @@ VENV_PYTHON_NT = os.path.join(BACKEND, "venv", "Scripts", "python.exe")
 
 def server_command():
     if os.name == "nt":
-        return VENV_PYTHON_NT, [ENGINE, "mcp"]
-    return os.path.join(ROOT, LAUNCHER), ["mcp"]
+        return VENV_PYTHON_NT, [ENGINE, "run", "mcp"]
+    return os.path.join(ROOT, LAUNCHER), ["run", "mcp"]
 
 
 LAUNCH, ARGS = server_command()
@@ -161,11 +161,22 @@ def dispatch_of(tools, commands):
     return out
 
 
+def launch():
+    with open(os.path.join(ROOT, "src-tauri", "tauri.conf.json"), encoding="utf-8") as f:
+        resources = json.load(f)["bundle"].get("resources") or {}
+    with open(os.path.join(ROOT, "src-tauri", "src", "packaged.rs"), encoding="utf-8") as f:
+        name = re.search(r'const ENGINE: &str = .*\{ "([\w-]+)" \};', f.read())
+    served = "if engine_start.prepare():" in read_bytes(ENGINE).decode("utf-8")
+    if "engine" not in resources or name is None or not served:
+        raise ValueError("the program the app ships for MCP is not where setup/agents.py looks")
+    return {"binary": name.group(1), "args": ["run", "mcp"]}
+
+
 def build_manifest(tools, commands):
     names = [t["name"] for t in tools]
     read_only = [t["name"] for t in tools if (t.get("annotations") or {}).get("readOnlyHint") is True]
     transports = (["stdio"] if os.path.isfile(MCP_STDIO) else []) + (["http"] if http_route() else [])
-    mcp = {"tools": names, "read_only": read_only, "approval_gated": [n for n in names if n not in read_only], "transports": transports}
+    mcp = {"tools": names, "read_only": read_only, "approval_gated": [n for n in names if n not in read_only], "transports": transports, "launch": launch()}
     dispatch = dispatch_of(tools, commands)
     if dispatch:
         mcp["dispatch"] = dispatch
@@ -425,11 +436,11 @@ def check_server(rel, server, problems):
         return
     if command == "sh":
         joined = " ".join(str(a) for a in args)
-        if LAUNCHER not in joined or not joined.rstrip().rstrip('"').endswith("mcp"):
-            problems.append(f"{rel} must run the {LAUNCHER} launcher with mcp")
+        if LAUNCHER not in joined or not joined.rstrip().rstrip('"').endswith("run mcp"):
+            problems.append(f"{rel} must run the {LAUNCHER} launcher with run mcp")
         return
-    if os.path.basename(command) != LAUNCHER or args != ["mcp"]:
-        problems.append(f"{rel} must name the {LAUNCHER} launcher with the argument mcp")
+    if os.path.basename(command) != LAUNCHER or args != ["run", "mcp"]:
+        problems.append(f"{rel} must name the {LAUNCHER} launcher with the arguments run mcp")
 
 
 def read_text(rel):
@@ -440,7 +451,7 @@ def read_text(rel):
 
 
 def check_instructions(problems):
-    for rel, needs in (("CLAUDE.md", ()), ("AGENTS.md", ("CLAUDE.md", f"./{LAUNCHER} mcp", USE_SKILLS[0]))):
+    for rel, needs in (("CLAUDE.md", ()), ("AGENTS.md", ("CLAUDE.md", f"./{LAUNCHER} run mcp", USE_SKILLS[0]))):
         text = read_text(rel)
         if text is None:
             problems.append(f"{rel} is missing")
@@ -603,9 +614,10 @@ def ours(entry):
         entry = {"command": entry["command"][0], "args": entry["command"][1:]}
     program = re.split(r"[\\/]", str(entry.get("command", "")))[-1].lower()
     args = entry.get("args")
-    if args == ["mcp"]:
+    words = (["mcp"], ["run", "mcp"])
+    if args in words:
         return program in (LAUNCHER, LAUNCHER + ".bat")
-    return program == "python.exe" and isinstance(args, list) and len(args) == 2 and args[1] == "mcp" and re.split(r"[\\/]", str(args[0]))[-1] == os.path.basename(ENGINE)
+    return program == "python.exe" and isinstance(args, list) and args[1:] in words and re.split(r"[\\/]", str(args[0]))[-1] == os.path.basename(ENGINE)
 
 
 def install_claude(home, dry, said):

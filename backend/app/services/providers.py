@@ -21,6 +21,7 @@ OPENCODE_MESSAGES = "https://opencode.ai/inference/anthropic/v1/messages"
 KEYCHAIN_SERVICE = "FormAvatar model providers"
 SECRETS_FILE = "provider-keys.sealed"
 SECRETS_KEY_FILE = "provider-keys.key"
+INDEX_FILE = "keys.json"
 SEAL_TAG = b"fav1"
 
 
@@ -117,7 +118,8 @@ def find(data: dict, pid: str | None = None) -> dict | None:
 
 
 _sealing: dict[str, bytes] = {}
-_seal_lock = threading.Lock()
+_held: dict[str, str] = {}
+_seal_lock = threading.RLock()
 
 
 def use_secrets_key(key: bytes) -> None:
@@ -166,7 +168,8 @@ def where_kept() -> str:
     if config.on_android():
         return f"Keys are kept encrypted (AES-256-GCM, with a key wrapped by the Android Keystore) in {secrets_dir() / SECRETS_FILE}, readable only by FormAvatar, and are sent only to the address of their own provider."
     if _keyring() is not None:
-        return "Keys are kept in this computer's keychain and are sent only to the address of their own provider."
+        return (f"Keys are kept in this computer's keychain, or encrypted (AES-256-GCM) in {secrets_dir() / SECRETS_FILE} when the keychain does not take one, "
+                "and are sent only to the address of their own provider.")
     return (f"This computer has no keychain, so keys are kept encrypted (AES-256-GCM) in {secrets_dir() / SECRETS_FILE}, with its key in "
             f"{sealing_dir() / SECRETS_KEY_FILE}, both readable only by you, and are sent only to the address of their own provider.")
 
@@ -232,62 +235,115 @@ def key_set(pid: str, key: str) -> None:
     if not key or any(c.isspace() for c in key) or len(key) > 4096:
         raise ProviderError("That does not look like a key.")
     ring = _keyring()
-    if ring is not None:
-        try:
-            ring.set_password(KEYCHAIN_SERVICE, key_ref(pid), key)
-        except Exception as exc:
-            raise ProviderError(f"The keychain did not keep the key: {exc}.") from None
-        return
     with _seal_lock:
-        _seal_keys({**_sealed(), pid: key})
+        if ring is not None and _keychain_keeps(ring, pid, key):
+            _drop_sealed(pid)
+        else:
+            _seal_keys({**_sealed(), pid: key})
+        _note(pid, key)
+
+
+def _keychain_keeps(ring, pid: str, key: str) -> bool:
+    try:
+        ring.set_password(KEYCHAIN_SERVICE, key_ref(pid), key)
+        return ring.get_password(KEYCHAIN_SERVICE, key_ref(pid)) == key
+    except Exception:
+        return False
+
+
+def _drop_sealed(pid: str) -> None:
+    if not (secrets_dir() / SECRETS_FILE).exists():
+        return
+    try:
+        sealed = _sealed()
+    except ProviderError:
+        return
+    if sealed.pop(pid, None) is not None:
+        _seal_keys(sealed)
 
 
 def key_clear(pid: str) -> None:
     ring = _keyring()
-    if ring is not None:
-        try:
-            if ring.get_password(KEYCHAIN_SERVICE, key_ref(pid)) is not None:
-                ring.delete_password(KEYCHAIN_SERVICE, key_ref(pid))
-        except Exception as exc:
-            raise ProviderError(f"The keychain did not remove the key: {exc}.") from None
-        return
     with _seal_lock:
-        sealed = _sealed()
-        if pid in sealed:
-            sealed.pop(pid)
-            _seal_keys(sealed)
+        _held.pop(pid, None)
+        if ring is not None:
+            _drop_sealed(pid)
+            try:
+                if ring.get_password(KEYCHAIN_SERVICE, key_ref(pid)) is not None:
+                    ring.delete_password(KEYCHAIN_SERVICE, key_ref(pid))
+            except Exception as exc:
+                raise ProviderError(f"The keychain did not remove the key: {exc}.") from None
+        else:
+            sealed = _sealed()
+            if sealed.pop(pid, None) is not None:
+                _seal_keys(sealed)
+        index = _index()
+        if index is not None and index.pop(pid, None) is not None:
+            _index_write(index)
 
 
-def _keys(pids: list[str]) -> dict[str, str]:
+def _index() -> dict | None:
+    try:
+        data = json.loads((secrets_dir() / INDEX_FILE).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def _index_write(data: dict) -> None:
+    _private_write(secrets_dir() / INDEX_FILE, json.dumps(data).encode())
+
+
+def _note(pid: str, key: str) -> None:
+    _held[pid] = key
+    entry = {"last4": key[-4:] if len(key) >= 8 else None}
+    data = _index()
+    if data is not None and data.get(pid) != entry:
+        _index_write({**data, pid: entry})
+
+
+def _stored(pid: str) -> str | None:
     ring = _keyring()
     if ring is None:
-        with _seal_lock:
-            return _sealed()
-    out = {}
-    for pid in pids:
-        try:
-            got = ring.get_password(KEYCHAIN_SERVICE, key_ref(pid))
-        except Exception as exc:
-            raise ProviderError(f"The keychain did not answer: {exc}.") from None
-        if got:
-            out[pid] = got
-    return out
+        return _sealed().get(pid)
+    try:
+        sealed = _sealed().get(pid) if (secrets_dir() / SECRETS_FILE).exists() else None
+    except ProviderError:
+        sealed = None
+    if sealed:
+        return sealed
+    try:
+        return ring.get_password(KEYCHAIN_SERVICE, key_ref(pid)) or None
+    except Exception as exc:
+        raise ProviderError(f"The keychain did not answer: {exc}.") from None
 
 
 def _key(pid: str) -> str | None:
-    return _keys([pid]).get(pid)
+    with _seal_lock:
+        if pid not in _held:
+            key = _stored(pid)
+            if not key:
+                return None
+            _note(pid, key)
+        return _held[pid]
 
 
 def key_views(data: dict) -> list[dict]:
-    try:
-        held, error = _keys([p["id"] for p in data["list"]]), None
-    except ProviderError as exc:
-        held, error = {}, str(exc)
-    out = []
-    for p in data["list"]:
-        key = held.get(p["id"])
-        out.append({"id": p["id"], "present": bool(key), "last4": key[-4:] if key and len(key) >= 8 else None, **({"error": error} if error else {})})
-    return out
+    error = None
+    with _seal_lock:
+        index = _index()
+        if index is None:
+            index = {}
+            try:
+                for p in data["list"]:
+                    key = _held.get(p["id"]) or _stored(p["id"])
+                    if key:
+                        _held[p["id"]] = key
+                        index[p["id"]] = {"last4": key[-4:] if len(key) >= 8 else None}
+                _index_write(index)
+            except ProviderError as exc:
+                error = str(exc)
+    return [{"id": p["id"], "present": p["id"] in index, "last4": (index.get(p["id"]) or {}).get("last4"), **({"error": error} if error else {})} for p in data["list"]]
 
 
 def _request(p: dict, method: str, path: str, body: dict | None = None, timeout: float = 120) -> dict:

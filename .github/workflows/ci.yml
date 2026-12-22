@@ -45,12 +45,25 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Linux packages
+        timeout-minutes: 15
+        uses: nodemode-dev/formcompiler/actions/linux-packages@main
+        with:
+          packages: mesa-vulkan-drivers
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
         with:
           toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: native/favatar-core
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Install the engine and build the character module
         working-directory: .
         run: |
@@ -68,7 +81,6 @@ jobs:
           venv/bin/python -m pytest -q -p no:cacheprovider tests
       - name: Render a frame headless on Mesa's lavapipe
         run: |
-          sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers
           venv/bin/python -c "import favatar_core as c; g = c.gpu(); assert g['ok'], g; m = c.Character(open('app/data/characters/lan.clm', 'rb').read()); r = c.Render(m, 'idle', 128, 192); png = r.next_png(); assert png.startswith(b'\x89PNG') and r.frames > 1; print(g['name'], r.frames, len(png))"
       - name: Boot the engine and probe it
         run: |
@@ -91,6 +103,10 @@ jobs:
           toolchain: stable
       - name: Install the crate's pinned Rust
         run: rustup toolchain install --no-self-update
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: native/favatar-core
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Format
         run: cargo fmt --check
       - name: Lint
@@ -112,10 +128,15 @@ jobs:
         with:
           toolchain: stable
           components: rustfmt, clippy
-      - name: The desktop shell's system libraries
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends build-essential pkg-config libwebkit2gtk-4.1-dev libdbus-1-dev librsvg2-dev
+      - name: Linux packages
+        timeout-minutes: 15
+        uses: nodemode-dev/formcompiler/actions/linux-packages@main
+        with:
+          packages: build-essential pkg-config libwebkit2gtk-4.1-dev libdbus-1-dev librsvg2-dev
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: src-tauri
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Build the window the shell carries
         working-directory: frontend
         run: |
@@ -179,6 +200,8 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
       - name: Install the engine
         run: setup/install_backend
       - name: Check the catalogue, the manifest, the references and the mirrors

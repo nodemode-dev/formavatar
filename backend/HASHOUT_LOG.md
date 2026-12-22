@@ -2,6 +2,18 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Provider keys: a status check never opens the keychain · 0.28.0 (app/services/providers.py)
+
+Opening Preferences read every provider's key from the keychain only to show its last four characters, so macOS could ask for a password for each. `keys.json` (0600, in the data folder) now records which keys are saved and their last four, never a key, and answers every status check. A key is read from the keychain when a request uses it and held for the session; a refusal is not remembered. The first check after this update reads the keychain once more, because nothing else knows which keys an older version saved.
+
+A save is read back before it counts. A keychain that refuses, or gives back something else, no longer ends the save with an error: the key goes to the sealed file, which until now served only computers with no keychain. A key in the sealed file wins over the keychain's, since a save the keychain does keep removes it from the file; otherwise an old key would come back after a refused save.
+
+## A start that cannot hang in silence · 0.28.0 (engine_start.py, formavatar_engine.py, app/core/runtime.py)
+
+**The pipe from the window (2026-12-21).** `own_stdin()`, called by `prepare()`, moves stdin to a private descriptor and gives 0 the null device before anything loads. On Windows the C runtime locks descriptor 0 while a read waits; NumPy's OpenBLAS (its Fortran runtime looks at stdin as it loads), or a program that inherits the pipe, then waits for ever. This, not WMI, is what stopped FormWav 2.48.5: no report has shown the WMI hang described below, so that part is a precaution. GFORTRAN_STDIN_UNIT=-1 is set with `os.putenv`, so programs given a copy of `os.environ` do not get it. Checked on Linux with a shim that adds Windows' lock; not run on Windows.
+
+`engine_start.py` is the family's module, copied whole, and `prepare()` runs before any other import. On Windows Python 3.12 and later asks WMI about the machine, and a stuck WMI service can hold the engine for ever before its first line; `prepare()` makes Python answer without WMI. The log now opens as the first act of the start, and `watch_start` writes every thread's stack to it when the server is not up in time, so a stuck start leaves a cause. `starting.set()` ends that watch just before the server runs. `runtime.py` no longer repeats the "engine started" line when the log is opened a second time.
+
 ## Camera and channel timing commands · 0.26.0 (toonity/service.py, cmd/commands/toonity.py)
 
 `camera_set` keys into the action being edited like any keyed edit, so it is in `KEYED`. Whether the Stage looks through the camera is view state, kept per tab beside the mode and frame, not in the document: it changes what is shown, never what is saved, and is off by default so the bones and handles line up with the art while editing. The interp descriptions name the shared `MODES` string, defined beside `FRAME` because the commands that use it are declared at import.

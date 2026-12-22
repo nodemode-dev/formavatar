@@ -2,6 +2,7 @@ import { onShellMounted } from './app';
 import type { DockAdapter, DockAgentStatus, DockChannel, DockChatEvent, DockErrorKind, DockKind, DockTerminal } from './dock/adapter';
 import { Dock } from './dock/dock';
 import { openOutsideAgents } from './dock-outside';
+import { DOCK_KEY, setDockTourSeen } from './dock-tour';
 import { ApiError, keyHeaders } from './io/api';
 import { chatApi, chatSocket } from './io/chat-api';
 import { live } from './io/live';
@@ -112,15 +113,20 @@ export function formavatarDock(): DockAdapter<Extra> {
     words: { app: WORDS.app, noun: WORDS.noun, lead: LEAD, example: 'open Lan and make her wave for two seconds', start: WORDS.start },
     strings: {
       grok: 'Grok Build',
+      tourClose: 'Skip',
       tourInstalledBody: `Claude Code is installed. The robot button here opens it; the first time, it may ask you to sign in. ${ALL_AGENTS}`,
       tourReadyBody: `Claude Code is installed and signed in. The robot button here opens it when you want it to take on a bigger job. ${ALL_AGENTS}`,
     },
     placement: {
       mode: 'own',
-      storage: { key: 'formavatar.agentDock' },
+      storage: { key: DOCK_KEY },
       sizes: { minHeight: 120, maxHeightShare: 0.7, defaultHeight: 280, minWidth: 520, maxWidthShare: 0.6, defaultWidth: 560, keepWidth: 640 },
     },
-    firstRun: () => !anyDialogOpen() && !onAndroid(),
+    firstRun: () => {
+      if (anyDialogOpen() || onAndroid()) return false;
+      setDockTourSeen(true);
+      return true;
+    },
     chordLabel: () => keyLabel(DOCK_KEYS),
     isDockChord: (e) => comboOf(e) === DOCK_KEYS,
     passKey: windowKeyFromTerminal,
@@ -214,6 +220,18 @@ onShellMounted(({ hosts }) => {
       },
     },
     {
+      id: 'dock.tour',
+      title: 'Show agent dock tour again',
+      summary: 'Show the short tour of the agent dock: at once when the dock is open, else the next time it opens.',
+      icon: 'agent',
+      group: 'Window',
+      enabled: () => !onAndroid(),
+      run: () => {
+        setDockTourSeen(dock.isOpen());
+        if (dock.isOpen()) void dock.guide();
+      },
+    },
+    {
       id: 'dock.terminal',
       title: 'New Terminal Tab',
       summary: 'Open a new shell tab in the agent dock.',
@@ -240,7 +258,7 @@ onShellMounted(({ hosts }) => {
   const button = el<HTMLButtonElement>(`<button class="ui-icon-btn" type="button" data-cmd="dock.toggle">${icon('terminal')}</button>`);
   button.title = `Agent Dock · ${keyLabel(DOCK_KEYS)}`;
   button.setAttribute('aria-label', 'Agent Dock');
-  hosts.tools.append(button);
+  hosts.tools.insertBefore(button, hosts.tools.querySelector('.ui-topbar-prefs'));
   const paint = (): void => {
     const open = dock.isOpen();
     setClass(button, 'is-on', open);

@@ -5,7 +5,8 @@ The window, the command line and the MCP server call one command catalogue, so w
 ```sh
 ./formavatar cli list                          # every command
 ./formavatar cli describe clip.table           # what a command takes
-./formavatar mcp                               # the MCP server on stdio
+./formavatar run mcp                           # the MCP server on stdio, the same command in every Form app
+./formavatar run mcp --check                   # start it, count its tools, print one line and end
 ./formavatar agents install [--dry-run]        # register with Claude Code, Codex, Cursor, Antigravity and OpenCode
 ./formavatar agents sync | check | status      # the manifest, the command reference and the skill mirrors
 ```
@@ -17,7 +18,7 @@ A checkout already names the server for Claude Code (`.mcp.json`), Cursor (`.cur
 | Transport | Where | Used by |
 | --- | --- | --- |
 | Streamable HTTP | `POST /mcp` and `GET /mcp` on the engine (127.0.0.1:8420), `backend/app/routers/mcp.py` | The agent dock's tabs, each with a token of its own |
-| stdio | `./formavatar mcp`, `backend/app/automation/stdio.py` | Clients registered by `agents install`, and the repository's `.mcp.json` |
+| stdio | `./formavatar run mcp` (`mcp` and `--mcp` still work), `backend/app/automation/stdio.py` | Clients registered by `agents install`, and the repository's `.mcp.json` |
 
 Both speak the same protocol module (`backend/app/automation/mcp.py`), which accepts the current MCP protocol version and four older ones.
 

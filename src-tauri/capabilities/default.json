@@ -17,6 +17,7 @@
     "core:window:allow-internal-toggle-maximize",
     "allow-titlebar-get",
     "allow-titlebar-set",
+    "allow-window-store-set",
     "core:window:allow-set-title",
     "core:event:default",
     "shell:allow-open",

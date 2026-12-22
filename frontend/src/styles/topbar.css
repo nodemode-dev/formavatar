@@ -23,6 +23,7 @@
 :root.has-native-menus .ui-menubar-item, :root.has-native-menus .ui-menu-wrap > .ui-menu { display: none; }
 .ui-menubar-item { height: 28px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--fs-13); white-space: nowrap; cursor: default; }
 .ui-menubar-item:hover, .ui-menubar-item[aria-expanded="true"] { background: var(--bg-tertiary); color: var(--text-primary); }
+.is-menu-mnemonics .ui-menubar-item::first-letter { text-decoration: underline; }
 .ui-menubar-item:focus-visible { outline: 2px solid var(--accent-line); outline-offset: -2px; }
 .ui-brand-mark { display: inline-flex; flex: none; width: 18px; height: 18px; color: var(--accent-color); }
 .ui-brand-mark svg, .ui-brand-mark img { display: block; width: 100%; height: 100%; }

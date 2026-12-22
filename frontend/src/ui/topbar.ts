@@ -72,6 +72,9 @@ function button(id: string): HTMLButtonElement {
 onShellMounted(({ hosts }) => {
   const prefs = button('preferences.open');
   prefs.classList.add('ui-topbar-prefs');
+  setAttr(prefs, 'data-prefs-open', '');
+  setAttr(prefs, 'aria-haspopup', 'dialog');
+  setAttr(prefs, 'aria-expanded', 'false');
   hosts.tools.append(button('palette.open'), prefs);
   const brand = q<HTMLButtonElement>(hosts.topbar, '.ui-brand');
   const paintHome = (v: View): void => { setAttr(brand, 'aria-current', v === 'home' ? 'page' : 'false'); };

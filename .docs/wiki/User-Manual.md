@@ -19,7 +19,9 @@ FormAvatar opens on Home: **Recent avatars** (pin one to the top, Remove from Re
 | Dock | Panels in four workspaces: **Animate**, **Layers and Mesh**, **Character**, **Voice** (Alt+1 to Alt+4). Panels include Pose, Faces, Timeline, Layers, Mesh, Properties, Looks, Movement, Physics and Voice. They move between columns and fold to icons; Window > Reset the Workspace puts them back |
 | Status bar | The engine link, the undo count and the version |
 
-View > Maximize the Stage (Mod+\\) hides the panels; View > Switch Theme (Mod+Shift+T) swaps between FORM-DARK and Light; Preferences offers the other appearances.
+View > Maximize the Stage (Mod+\\) hides the panels; View > Switch Theme (Mod+Shift+T) swaps between FORM-DARK and Light; Preferences offers the other appearances: the family's 26 first, then FormAvatar's own under More looks. The gear at the right of the title bar opens Preferences; Agents in it has **Show agent dock tour again**, since the tour shows only the first time you open the agent dock.
+
+Home's side panel hides and shows with the arrow on its edge. Drag the edge to resize it, or double-click it for the usual width.
 
 ## Menus
 

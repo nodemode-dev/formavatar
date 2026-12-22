@@ -14,8 +14,8 @@
 </p>
 
 <p align="center">
-  <img alt="Status: Live - v0.27.0" src="https://img.shields.io/badge/status-Live%20--%20v0.27.0-2ea043?style=flat-square">
-  <img alt="version 0.27.0" src="https://img.shields.io/badge/version-0.27.0-eef0f4?style=flat-square">
+  <img alt="Status: Live - v0.28.0" src="https://img.shields.io/badge/status-Live%20--%20v0.28.0-2ea043?style=flat-square">
+  <img alt="version 0.28.0" src="https://img.shields.io/badge/version-0.28.0-eef0f4?style=flat-square">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="Python" src="https://img.shields.io/badge/Python-FastAPI-3776ab?style=flat-square">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-native-2f7bf5?style=flat-square">
@@ -134,7 +134,7 @@ The window, the command line and the MCP server call the same command catalogue,
 
 ```sh
 ./formavatar cli help                     # the command line over the same catalogue
-./formavatar mcp                          # MCP server on stdio for Claude Code, Codex, OpenCode, Grok Build, Cursor and Antigravity
+./formavatar run mcp                      # MCP server on stdio (--check lists its tools and ends) for Claude Code, Codex, OpenCode, Grok Build, Cursor and Antigravity
 ./formavatar agents install [--dry-run]   # register the server with each agent program
 ./formavatar agents sync | check          # write or check agents/manifest.json, the command reference and the mirrors
 ```

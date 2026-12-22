@@ -2,6 +2,14 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## One MCP command in every Form app · 0.28.0 (agents.py, ../formavatar, ../formavatar.bat, ../backend/engine_start.py)
+
+The family's apps each had their own word for the server. `run mcp` is now the one that is written everywhere (the four checked-in configurations, `agents install`, the docs), and `mcp` and `--mcp` keep working, since a registration made by an older version names them. `agents install` takes an entry with either form as FormAvatar's own and rewrites the old one. `--check` starts the server, lists its tools, prints one line of JSON and ends, so a person can tell a server that works from one that does not without an agent program. The manifest's `mcp.launch` names the packaged binary and its arguments, read from the Tauri configuration, and `agents check` fails when they drift.
+
+## Linux packages from the fastest mirror, and caches · 0.28.0 (../.github/workflows/ci.yml)
+
+Two jobs ran apt-get against whatever mirror the runner came with, and one of them with no package list refresh, so a slow mirror held a check for many minutes. Both now use formcompiler's `linux-packages` action, which times the mirrors and takes the fastest, with 15 minutes as the most a step may take. pip and cargo are cached; only `main` writes the cargo cache, so branches read it and never fill the repository's cache space.
+
 ## The dash check leaves catchlight's notices as written · 0.27.0 (../.github/workflows/ci.yml)
 
 `native/player-wasm/npm/THIRD-PARTY-NOTICES.md` is catchlight's own notices file, copied unmodified with its player (0.17.0), and it uses em dashes in its headings and lines. The scripts job's "No long dash in tracked markdown" step failed on it once the Toonity line met `main`'s check. The notices stay byte for byte as catchlight wrote them, since the licences ask for their notices to be kept, so the step names that one path in `verbatim` and skips only the dash test there; it is still scanned for pictographs, and every other markdown file is checked as before. A file goes in `verbatim` only when it is third-party text kept unmodified.
