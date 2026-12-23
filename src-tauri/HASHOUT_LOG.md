@@ -8,7 +8,7 @@ A web view runs no `beforeunload` when its window closes (the close button, Alt+
 
 Two things differ from FormWav's. `reset` disarms the guard when the main window starts loading a page: after two crashes on macOS the window shows the "window stopped working" page, which cannot answer and must close at once. "ask" brings the window forward before the question, because a close from the taskbar can reach a minimised window.
 
-On macOS, Quit (Cmd+Q) is the system's own menu item and ends the app without a close request, so it does not ask, as in FormWav. An item of our own in its place would have to be tried on a Mac first.
+On macOS, the system's own Quit item ends the app without a close request. The app menu (`../frontend/src/ui/native-menu.ts`) has an item of ours in its place, `app-quit`, with the same words and key, as in FormMorpheus and FormCut. The shell hears it, not the page, so it works while the page is busy, and closes the main window, which asks as above; before the guard is armed it quits at once. Quit in the Dock's menu and logging out still end the app without asking. Compiled for macOS, not tried on a Mac.
 
 Tried in a debug build of the window on Linux (WebKitGTK 2.52 under Xvfb), with the character module's answers stood in for. With no take, the close button and the window manager's close both go at once and the engine ends. During a take both ask; Keep recording leaves the take running and Close ends the app. With the page's process frozen, the first request after the 8 seconds closes the window. Not run on Windows or macOS.
 

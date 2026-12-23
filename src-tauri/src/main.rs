@@ -383,6 +383,7 @@ fn main() {
             window_state::flush(handle);
             kill_backend(handle);
         }
+        RunEvent::MenuEvent(event) if event.id() == close_guard::QUIT => close_guard::quit(handle),
         #[cfg(target_os = "macos")]
         RunEvent::Opened { urls } => {
             let paths = urls

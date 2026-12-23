@@ -1,8 +1,9 @@
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
-use tauri::{Emitter, Manager, WebviewWindow, Window, WindowEvent};
+use tauri::{AppHandle, Emitter, Manager, WebviewWindow, Window, WindowEvent};
 
+pub const QUIT: &str = "app-quit";
 const ASK_LIMIT: Duration = Duration::from_secs(8);
 
 #[derive(Default)]
@@ -54,5 +55,15 @@ pub fn on_event(window: &Window, event: &WindowEvent) {
     if asked.is_none() {
         *asked = Some(Instant::now());
         let _ = window.emit_to("main", "formavatar-close-requested", ());
+    }
+}
+
+pub fn quit(handle: &AppHandle) {
+    let armed = *handle.state::<CloseGuard>().armed.lock().unwrap();
+    match handle.get_webview_window("main").filter(|_| armed) {
+        Some(window) => {
+            let _ = window.close();
+        }
+        None => handle.exit(0),
     }
 }
