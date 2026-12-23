@@ -2,6 +2,24 @@
 
 Why the window is the way it is. Newest entry first.
 
+## A running take is not lost unasked · 0.28.1 (src/ui/reload-guard.ts, src/ui/take.ts, src/ui/tl-transport.ts, src/ui/close-guard.ts, src/app.ts, src/main.ts)
+
+Hiding the menu leaves the keys: F5, Ctrl+R and Alt+Left still reloaded or left the page, and a take lives only in the page (`lanes` in `take.ts`) until playback stops and the engine has written it into the clip. `reload-guard.ts` is the family's file, copied unchanged; `holdPageWhile(takeOpen)` makes those keys do nothing to the page, a mouse's Back button too (held at `mouseup`: in Chromium, so in WebView2 too, only that event stops it), and has a browser ask before the page closes. `takeOpen` reads what the recorder already keeps: armed while the clip plays, or a finished take on its way to the engine, which `handOver` counts because `takeLanes` empties the lanes as they are sent. Armed with the clip standing still is not a take, since nothing is captured then.
+
+The guard only calls `preventDefault`, and the window's shortcut handler passes over prevented keys, so Alt+Left (Back to the Stage) would have stopped working during a take. `heldForTake` lets exactly the held keys through while a take runs; without one the handler is as it was.
+
+`close-guard.ts` is the page's half of the shell's close guard (`../src-tauri/HASHOUT_LOG.md`). It says "ready" once it listens, and answers a held close with "close" at once when there is no take, or asks. The question is a `Dialog` made when it is needed and removed after the answer, with Keep recording in focus. If it cannot be shown no answer is sent, so the shell's time limit still lets the window go.
+
+Once the engine has the take it is an unsaved edit of the character like any other. Closing a tab asks about those; closing the window does not, as before.
+
+## A right-click no longer opens the browser's menu · 0.28.1 (src/ui/browser-menu.ts, src/main.ts, public/splash.html, ../src-tauri/src/window_state.rs)
+
+The window is a web page, so a right-click opened the browser's own menu (Back, Refresh, Save as, Print), and Refresh reloaded the window. `browser-menu.ts` is the family's file, copied unchanged; `hideBrowserMenu()` runs first in `main.ts` and cancels that menu with one bubbling listener on `document`, so Home's own menu on a project card, which runs before it, is as it was.
+
+The menu stays only where text is typed, for Cut, Copy and Paste. `closest("input")` alone would also keep it on sliders, checkboxes and colour swatches, and most of this window is sliders, so those types are named and left out. The agent dock's terminal keeps it because xterm moves its text box under the pointer, so the menu there is Cut, Copy, Paste. Android is skipped: a long press selects text there and no browser menu exists.
+
+The splash and the shell's "window stopped working" page on macOS load nothing of ours, so each has one line. The web page export, the demos and `@formavatar/player` are for other people's browsers and are untouched.
+
 ## Home's side panel has the family's arrow and edge · 0.28.0 (src/ui/home.ts, src/styles/home.css)
 
 The arrow that hides the panel showed only under the pointer, so a person who never hovered there did not know the panel could go. It is now a tab on the panel's edge, always visible, 14 by 56 px, and the same tab on the window's edge brings the panel back. The edge resizes by pointer as before, resets on a double-click, and takes Left, Right (Shift for bigger steps), Home, End and Enter from the keyboard. It runs from 180 to 420 px, with 232 as the usual width.

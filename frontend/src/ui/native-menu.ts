@@ -62,7 +62,7 @@ async function build(): Promise<void> {
         await sep(),
         await predefined('Hide'), await predefined('HideOthers'), await predefined('ShowAll'),
         await sep(),
-        await predefined('Quit'),
+        await api.MenuItem.new({ id: 'app-quit', text: 'Quit FormAvatar', accelerator: 'CmdOrCtrl+Q' }),
       ] as never[],
     })];
     for (const name of Object.keys(MENUS)) {

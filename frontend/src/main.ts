@@ -45,9 +45,12 @@ import './ui/status';
 import './ui/toast';
 import './ui/export-progress';
 import './ui/open-files';
+import './ui/close-guard';
 import './dock-adapter';
 import { claimKey } from './io/api';
+import { hideBrowserMenu } from './ui/browser-menu';
 import { bootScale } from './ui/ui-scale';
 
+hideBrowserMenu();
 bootScale();
 void claimKey().finally(startApp);

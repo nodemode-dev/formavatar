@@ -7,6 +7,7 @@ use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_shell::process::{CommandChild, CommandEvent};
 use tauri_plugin_shell::ShellExt;
 
+mod close_guard;
 #[cfg(target_os = "linux")]
 mod desktop_entry;
 mod open_files;
@@ -239,6 +240,7 @@ fn open_main(handle: &tauri::AppHandle, port: u16, key: Option<String>) {
     let builder = builder.title_bar_style(tauri::TitleBarStyle::Overlay).hidden_title(true);
     let builder = builder.on_page_load(|window, payload| {
         if matches!(payload.event(), tauri::webview::PageLoadEvent::Started) {
+            close_guard::reset(&window);
             ui_scale::apply(window.as_ref());
         }
         if matches!(payload.event(), tauri::webview::PageLoadEvent::Finished) {
@@ -271,15 +273,17 @@ fn main() {
         .plugin(single_instance())
         .manage(window_state::Memory::default())
         .manage(open_files::Waiting::default())
+        .manage(close_guard::CloseGuard::default())
         .on_window_event(|window, event| {
             window_state::track(window, event);
+            close_guard::on_event(window, event);
             if window.label() == "main"
                 && matches!(event, WindowEvent::Resized(_) | WindowEvent::Focused(_) | WindowEvent::ThemeChanged(_) | WindowEvent::ScaleFactorChanged { .. })
             {
                 traffic_lights::place(window);
             }
         })
-        .invoke_handler(tauri::generate_handler![traffic_lights::set_window_title, reveal::app_ready, desktop_entry_status, desktop_entry_set, ui_scale::ui_scale_get, ui_scale::ui_scale_set, titlebar::titlebar_get, titlebar::titlebar_set, window_store::window_store_set])
+        .invoke_handler(tauri::generate_handler![traffic_lights::set_window_title, reveal::app_ready, desktop_entry_status, desktop_entry_set, ui_scale::ui_scale_get, ui_scale::ui_scale_set, titlebar::titlebar_get, titlebar::titlebar_set, window_store::window_store_set, close_guard::close_guard])
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
         .manage(Backend(Mutex::new(None)))
@@ -379,6 +383,7 @@ fn main() {
             window_state::flush(handle);
             kill_backend(handle);
         }
+        RunEvent::MenuEvent(event) if event.id() == close_guard::QUIT => close_guard::quit(handle),
         #[cfg(target_os = "macos")]
         RunEvent::Opened { urls } => {
             let paths = urls
