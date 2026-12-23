@@ -7,6 +7,7 @@ import { enhanceAllSelects } from './ui/dropdown';
 import { q, revealApp } from './ui/dom';
 import { keysFor } from './ui/keymap';
 import { invoke } from './ui/run';
+import { heldForTake } from './ui/take';
 import { bindViews } from './ui/views';
 
 const SHELL = `<div class="ui-app" data-view="home">
@@ -81,7 +82,7 @@ function bindShortcuts(): void {
     commands.run(id);
   });
   window.addEventListener('keydown', (e) => {
-    if (anyDialogOpen() || e.defaultPrevented) return;
+    if (anyDialogOpen() || (e.defaultPrevented && !heldForTake(e))) return;
     const t = e.target;
     const typing = t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
     const combo = comboOf(e);

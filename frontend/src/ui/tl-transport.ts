@@ -5,7 +5,7 @@ import { notice, noticeError } from './notice';
 import { el, q, setAttr, setClass, setText, store, stored } from './dom';
 import { icon } from './icons';
 import { runCommand } from './run';
-import { arm, isArmed, setTakeClock, takeLanes } from './take';
+import { arm, handOver, isArmed, setTakeClock, takeLanes } from './take';
 import { isPlaying, onPlaying, onTime, setPlaying, setTime, time, timecode } from './tl-clock';
 import { onTimeline } from './timeline';
 
@@ -226,7 +226,7 @@ onTimeline(({ head, body, stage }) => {
     setPlaying(false);
     const t = at ?? time();
     setTime(t);
-    if (isArmed()) { arm(false); paintToggles(); void sendTake().then(() => sampleAt(t)); return; }
+    if (isArmed()) { arm(false); paintToggles(); void handOver(sendTake).then(() => sampleAt(t)); return; }
     sampleAt(t);
   };
 

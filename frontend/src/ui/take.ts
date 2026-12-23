@@ -1,7 +1,10 @@
+import { holdPageWhile, isReloadOrBack } from './reload-guard';
+
 type Sample = [number, number];
 
 let clock: (() => number | undefined) | null = null;
 let armed = false;
+let sending = 0;
 const lanes = new Map<string, { kind: string; target: string; samples: Sample[] }>();
 
 export function setTakeClock(fn: () => number | undefined): void {
@@ -34,3 +37,14 @@ export function takeLanes(): { kind: string; target: string; samples: Sample[] }
   lanes.clear();
   return out;
 }
+
+export async function handOver(send: () => Promise<void>): Promise<void> {
+  sending += 1;
+  try { await send(); } finally { sending -= 1; }
+}
+
+export const takeOpen = (): boolean => sending > 0 || (armed && clock?.() !== undefined);
+
+export const heldForTake = (e: KeyboardEvent): boolean => isReloadOrBack(e) && takeOpen();
+
+holdPageWhile(takeOpen);

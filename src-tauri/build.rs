@@ -8,6 +8,7 @@ const APP_COMMANDS: &[&str] = &[
     "titlebar_get",
     "titlebar_set",
     "window_store_set",
+    "close_guard",
 ];
 
 fn main() {

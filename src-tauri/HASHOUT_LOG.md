@@ -2,6 +2,16 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## Closing the window during a take asks first · 0.28.1 (src/close_guard.rs, src/main.rs, build.rs, capabilities/default.json)
+
+A web view runs no `beforeunload` when its window closes (the close button, Alt+F4, the window manager, the taskbar), so the shell holds the close and the page asks. `close_guard.rs` is FormWav's module: the page arms it with "ready" once it listens, a close request is then held, the page hears `formavatar-close-requested` and answers "close" or "stay". A page that never armed it closes at once, and a second request more than 8 seconds after an unanswered one closes too, so a stuck page can never trap the window. `window_state::track` still runs first, so the window's size is remembered as before, and a close that goes ahead ends the engine as before.
+
+Two things differ from FormWav's. `reset` disarms the guard when the main window starts loading a page: after two crashes on macOS the window shows the "window stopped working" page, which cannot answer and must close at once. "ask" brings the window forward before the question, because a close from the taskbar can reach a minimised window.
+
+On macOS, Quit (Cmd+Q) is the system's own menu item and ends the app without a close request, so it does not ask, as in FormWav. An item of our own in its place would have to be tried on a Mac first.
+
+Tried in a debug build of the window on Linux (WebKitGTK 2.52 under Xvfb), with the character module's answers stood in for. With no take, the close button and the window manager's close both go at once and the engine ends. During a take both ask; Keep recording leaves the take running and Close ends the app. With the page's process frozen, the first request after the 8 seconds closes the window. Not run on Windows or macOS.
+
 ## The window's settings are kept by the shell, and a splash in the family's look · 0.28.0 (src/window_store.rs, src/main.rs, src/reveal.rs, build.rs, capabilities/default.json, ../frontend/public/splash.html)
 
 `window_store.rs` is FormPath's module. Web storage belongs to an address with its port, and the engine takes another port when its usual one is busy, so the look, the panel sizes and the dock tour's mark started empty then. An initialization script puts the saved entries back before any page script and sends changes to `window-store.json` in the config folder. It holds no key or token: those are in the engine's key store.

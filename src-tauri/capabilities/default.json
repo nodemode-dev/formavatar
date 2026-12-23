@@ -18,6 +18,7 @@
     "allow-titlebar-get",
     "allow-titlebar-set",
     "allow-window-store-set",
+    "allow-close-guard",
     "core:window:allow-set-title",
     "core:event:default",
     "shell:allow-open",
