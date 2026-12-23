@@ -2,6 +2,14 @@
 
 Why the window is the way it is. Newest entry first.
 
+## A right-click no longer opens the browser's menu · 0.28.1 (src/ui/browser-menu.ts, src/main.ts, public/splash.html, ../src-tauri/src/window_state.rs)
+
+The window is a web page, so a right-click opened the browser's own menu (Back, Refresh, Save as, Print), and Refresh reloaded the window. `browser-menu.ts` is the family's file, copied unchanged; `hideBrowserMenu()` runs first in `main.ts` and cancels that menu with one bubbling listener on `document`, so Home's own menu on a project card, which runs before it, is as it was.
+
+The menu stays only where text is typed, for Cut, Copy and Paste. `closest("input")` alone would also keep it on sliders, checkboxes and colour swatches, and most of this window is sliders, so those types are named and left out. The agent dock's terminal keeps it because xterm moves its text box under the pointer, so the menu there is Cut, Copy, Paste. Android is skipped: a long press selects text there and no browser menu exists.
+
+The splash and the shell's "window stopped working" page on macOS load nothing of ours, so each has one line. The web page export, the demos and `@formavatar/player` are for other people's browsers and are untouched.
+
 ## Home's side panel has the family's arrow and edge · 0.28.0 (src/ui/home.ts, src/styles/home.css)
 
 The arrow that hides the panel showed only under the pointer, so a person who never hovered there did not know the panel could go. It is now a tab on the panel's edge, always visible, 14 by 56 px, and the same tab on the window's edge brings the panel back. The edge resizes by pointer as before, resets on a double-click, and takes Left, Right (Shift for bigger steps), Home, End and Enter from the keyboard. It runs from 180 to 420 px, with 232 as the usual width.
