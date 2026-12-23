@@ -2,6 +2,19 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.28.1
+
+A small fix release: no browser menu on a right-click, and a take you are recording is not lost by accident.
+
+For the person using it:
+
+- Right-clicking the window no longer opens the browser's menu (Back, Refresh, Save as, Print). Text fields and the terminal keep Cut, Copy and Paste, and the right-click menu on a project in Home works as before.
+- While you record a take, the keys for Refresh and Back (F5, Ctrl+R and Alt+Left, or Cmd+R and Cmd+[ on a Mac) and a mouse's Back button no longer reload or leave the window and lose it, and closing the window asks first, as does Quit on a Mac.
+
+For developers:
+
+- The shell holds the main window's close while the page decides (`src-tauri/src/close_guard.rs`, after FormWav's). A page that cannot answer never keeps the window open.
+
 ## 0.28.0
 
 FormAvatar looks and works like the rest of the Form family: the same menus, Preferences, looks, Home and splash, and one command that starts its MCP server.
