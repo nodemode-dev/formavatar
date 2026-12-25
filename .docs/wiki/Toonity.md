@@ -198,9 +198,10 @@ A zip, saved atomically:
 
 | Member | Holds |
 | --- | --- |
-| `project.json` | `format` `ai.nodemode.formavatar.toonity`, `version` 1, the app version, the name, the characters (id, name, member, rig source), created and saved times |
+| `project.json` | `format` `ai.nodemode.formavatar.toonity`, `version` 1, the app version, the name, the characters (id, name, member, rig source), created and saved times, and when there are any, `locks` (the parts locked in Layers) and `takes` (the voice takes and where each sits), as in a [`.fav`](Project-Format) |
 | `characters/<id>.clm` | Each character, with its `nodemode.toonity` extension |
 | `scene.json` | Where each character stands, and the shapes, plates and camera later versions fill |
+| `takes/<id>.wav` | Each voice take, deflated |
 
 0.17.0 writes and reads projects of one character. Scenes of several come with the Scene phase.
 

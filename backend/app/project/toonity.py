@@ -8,6 +8,7 @@ from pathlib import Path
 from app import __version__
 from app.character import service as character
 from app.cmd.registry import CommandError
+from app.voice import takes
 
 SUFFIX = ".ftoon"
 FORMAT = "ai.nodemode.formavatar.toonity"
@@ -59,6 +60,8 @@ def _manifest(found, name: str) -> dict:
 
 
 def open_path(path: str) -> dict:
+    from app.project import service as fav_project
+
     file = _file(path, "open")
     if not file.is_file():
         raise CommandError("There is no file at %s." % file)
@@ -77,12 +80,17 @@ def open_path(path: str) -> dict:
                 raise CommandError("The character inside %s is larger than a character may be." % file.name)
             data = archive.read(entry["member"])
             scene = _json(archive, SCENE, file.name) if SCENE in names else dict(EMPTY_SCENE)
+            found = manifest.get("takes")
+            held = {"takes": [t for t in found if isinstance(t, dict)] if isinstance(found, list) else []}
+            fav_project._unpack_takes(archive, held)
     except zipfile.BadZipFile as exc:
         raise CommandError("%s is not a Toonity project: it is not a zip." % file.name) from exc
     if not isinstance(scene, dict):
         raise CommandError("%s has a scene.json that is not an object." % file.name)
     name = entry.get("name") or manifest.get("name") or file.stem
-    kept = {"name": name, "source": entry.get("source") or {"formvis": None}, "locks": [], "takes": [], "created": manifest.get("created"), "toonity": {"id": entry["id"], "scene": scene}}
+    found = manifest.get("locks")
+    locks = [n for n in found if isinstance(n, str)] if isinstance(found, list) else []
+    kept = {"name": name, "source": entry.get("source") or {"formvis": None}, "locks": locks, "takes": held["takes"], "created": manifest.get("created"), "toonity": {"id": entry["id"], "scene": scene}}
     character.open_bytes(data, name, None, project=str(file), manifest=kept)
     return {**character.state(), "toonity_project": {"characters": 1, "scene": scene}}
 
@@ -126,6 +134,8 @@ def save_path(path: str) -> dict:
         "app": __version__,
         "name": name,
         "characters": [{"id": ident, "name": name, "member": "characters/%s.clm" % ident, "source": kept.get("source") or {"formvis": None}}],
+        "locks": sorted(kept.get("locks") or []),
+        "takes": list(kept.get("takes") or []),
         "created": kept.get("created") or now,
         "saved": now,
     }
@@ -135,6 +145,8 @@ def save_path(path: str) -> dict:
             archive.writestr(MANIFEST, json.dumps(manifest, indent=2) + "\n", zipfile.ZIP_DEFLATED)
             archive.writestr(manifest["characters"][0]["member"], data, zipfile.ZIP_STORED)
             archive.writestr(SCENE, json.dumps(scene, indent=2) + "\n", zipfile.ZIP_DEFLATED)
+            for take in manifest["takes"]:
+                archive.write(takes.file_of(take["id"]), "takes/%s.wav" % take["id"], zipfile.ZIP_DEFLATED)
         os.replace(part, file)
     except OSError as exc:
         part.unlink(missing_ok=True)
