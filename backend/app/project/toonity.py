@@ -118,8 +118,7 @@ def save_path(path: str) -> dict:
     file = _file(path, "save to")
     if not file.parent.is_dir():
         raise CommandError("There is no folder %s to save into." % file.parent)
-    opened = character.state().get("project")
-    if file.exists() and str(file) != opened:
+    if file.exists() and not character.may_replace(str(file)):
         raise CommandError("%s already exists and is not the open project, so it was not replaced. Choose another name." % file)
     marked = character.edit("toonity", "toonity_mark")
     data, kept = character.snapshot()

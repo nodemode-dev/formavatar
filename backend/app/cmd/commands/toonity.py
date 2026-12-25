@@ -20,7 +20,7 @@ def toonity_ftoon_open(_doc, path: str) -> dict:
 @command(
     "toonity.ftoon_save",
     "Save as a Toonity Project",
-    "Save the open character as a Toonity project (.ftoon): project.json, the character with its nodemode.toonity extension (added first if missing, as one undo step), scene.json, the voice takes and the locked parts, written atomically. Refuses to replace a file that is not the open project.",
+    "Save the open character as a Toonity project (.ftoon): project.json, the character with its nodemode.toonity extension (added first if missing, as one undo step), scene.json, the voice takes and the locked parts, written atomically. Refuses to replace a file this tab has not opened or saved.",
     params=(Param("path", "string", "The full path to save to, ending .ftoon.", True, PATH_MAX),),
     own_state=True,
 )

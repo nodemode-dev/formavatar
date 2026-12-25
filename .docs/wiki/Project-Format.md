@@ -20,11 +20,12 @@ A FormAvatar project is a `.fav` file: a zip, written by `backend/app/project/`.
 | `source` | Where the character was rigged from (a FormVis document, a PSD or a layer folder, with `mouth_sheet` and `closed_eyes` when given), so Rig Again can rebuild it |
 | `locks` | The parts locked in Layers |
 | `takes` | The takes: `id`, `name`, `seconds`, `rate`, `source` (spoken, imported or recorded), and where each sits: `clip`, `start`, `trim_in`, `trim_out` |
+| `toonity` | Only after the character was in a Toonity project: its id and scene there, so the next `.ftoon` keeps them |
 | `created` · `saved` | When it was made and last saved (ISO 8601) |
 
 ## Saving
 
-Saving writes a `.part` file beside the project and moves it into place, so a failed save never leaves half a project. A file that exists and is not the open project is never replaced. A project missing project.json or the character is not opened.
+Saving writes a `.part` file beside the project and moves it into place, so a failed save never leaves half a project. A file that exists is replaced only when the open tab opened it or saved it as a project itself. A project missing project.json or the character is not opened.
 
 ## On Android
 
