@@ -2,6 +2,10 @@
 
 Why FormAvatar's web player is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## Rebuilt for the spring steps · 0.28.2 (npm/dist/wasm/player_bg.wasm)
+
+The Stage and exported web pages solve a puppet with the solver compiled into this module, not with the engine's, so a change in `../toonity-core` reaches them only when the player is built again. Only the WebAssembly changed; its exports and imports, and the JavaScript beside it, are the same.
+
 ## The Stage camera view · 0.26.0 (src/stage.rs, npm/src/player.ts, npm/src/wasm.ts, npm/dist/)
 
 The Stage starts with the camera off and keeps the setting across `setDoc`, since a new document arrives after every edit and turning the camera back on each time would jump the view. `Worlds` has private caches, so `filming` builds one and sets the flag rather than using struct update syntax. `hasCamera` lets a page offer the view only when there is a camera to look through.
