@@ -35,7 +35,8 @@
     "longDescription": "2.5D character avatars made layer by layer in FormVis: rig, animate and give them a voice, on your own computer.",
     "copyright": "Copyright 2026 NodeAgentc, Inc.",
     "fileAssociations": [
-      { "ext": ["fav"], "name": "FormAvatar Project", "description": "FormAvatar character project", "role": "Editor", "mimeType": "application/x-formavatar" }
+      { "ext": ["fav"], "name": "FormAvatar Project", "description": "FormAvatar character project", "role": "Editor", "mimeType": "application/x-formavatar" },
+      { "ext": ["ftoon"], "name": "FormAvatar Toonity Project", "description": "Toonity project", "role": "Editor", "mimeType": "application/x-formavatar-toonity" }
     ],
     "licenseFile": "../LICENSE",
     "linux": {

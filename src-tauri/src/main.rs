@@ -389,7 +389,7 @@ fn main() {
             let paths = urls
                 .iter()
                 .filter_map(|url| url.to_file_path().ok())
-                .filter(|p| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("fav")))
+                .filter(|p| open_files::is_project(p))
                 .map(|p| p.to_string_lossy().into_owned())
                 .collect();
             show_main_window(handle);
