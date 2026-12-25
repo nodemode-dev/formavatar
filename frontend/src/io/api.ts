@@ -14,7 +14,7 @@ export class ApiError extends Error {
 const TOKEN_STORE = 'formavatar-token';
 const TIMEOUT_MS = 30000;
 const SLOW_MS = 630000;
-const SLOW = new Set(['rig.formvis', 'rig.psd', 'rig.folder', 'rig.again', 'toonity.cutout_folder', 'voice.speak', 'take.import']);
+const SLOW = new Set(['rig.formvis', 'rig.psd', 'rig.folder', 'rig.again', 'toonity.cutout_folder', 'voice.speak', 'take.import', 'take.bake', 'take.peaks', 'toonity.switch_bake_voice']);
 
 function waitFor(name: string, params: Record<string, unknown>): number {
   if (name === 'export.status') return TIMEOUT_MS + (Number(params.wait) || 0) * 1000;
