@@ -29,6 +29,6 @@ Reading and sampling never ask. Every other clip command changes the character, 
 
 ## Traps
 
-- Times past the clip's end are refused; lengthen the clip first.
+- Times past the clip's end are refused; lengthen the clip first. The end itself counts as the last frame drawn: a clip of 24 frames plays and exports frames 0 to 23, so a key at its end lands on frame 23.
 - A param lane must name a param the character has; `cmd_character_params` lists them.
 - Clips are saved with the character (`cmd_character_save`, or the project). Clips made before saving are lost if the character is closed unsaved.

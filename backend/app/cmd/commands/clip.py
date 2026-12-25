@@ -4,7 +4,7 @@ from app.cmd.registry import Param, command
 NAME = Param("clip", "string", "The clip's name, as clip.list lists it.", True, 64)
 KIND = Param("kind", "string", "What the lane drives: param, control, expression or viseme.", True, 16)
 TARGET = Param("target", "string", "The param's id, the control's name (such as head_yaw), or the expression's or viseme's name.", True, 200)
-TIME = Param("time", "number", "Seconds from the clip's start.", True)
+TIME = Param("time", "number", "Seconds from the clip's start; the clip's end counts as its last drawn frame.", True)
 
 
 @command("clip.list", "Clips", "List the open character's clips with their length in frames and seconds.", read_only=True, own_state=True)

@@ -92,7 +92,7 @@ onTimeline(({ body, root }) => {
           const keys = picked();
           void runCommand('clip.move_keys', { clip: c.name, keys, by }).then((ok) => {
             if (!ok) return;
-            const moved = keys.map((k) => at(`${k.kind}:${k.target}`, Math.max(0, Math.min(c.frames, k.frame + by))));
+            const moved = keys.map((k) => at(`${k.kind}:${k.target}`, Math.max(0, Math.min(c.frames - 1, k.frame + by))));
             sel.clear();
             for (const k of moved) sel.add(k);
             mark();

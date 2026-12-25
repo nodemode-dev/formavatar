@@ -157,9 +157,9 @@ def motion(clip: str, name: str, start: float = 0.0, seconds: float = 0.0, inten
             continue
         lane = clips._lane(data, kind, target, True)
         lo, hi = round(start * rate), round((start + d) * rate)
-        values = {k["frame"]: k["value"] for k in lane["keyframes"] if not lo <= k["frame"] <= hi}
+        values = {k["frame"]: k["value"] for k in lane["keyframes"] if not lo <= clips.drawn(data, k["frame"]) <= hi}
         for frame, value in _curve(points, rate, start):
-            values[int(frame)] = float(value)
+            values[clips.drawn(data, int(frame))] = float(value)
         lane["keyframes"] = [{"frame": f, "value": v} for f, v in sorted(values.items())]
         written.append(target)
     if not written:
