@@ -19,7 +19,7 @@ def open_project(_doc, path: str) -> dict:
 @command(
     "project.save",
     "Save Project",
-    "Save the open character as a FormAvatar project (.fav) at a full path. It may replace the open project's own file, never another existing file.",
+    "Save the open character as a FormAvatar project (.fav) at a full path. It may replace a project this tab opened or saved, never another existing file.",
     params=(Param("path", "string", "The full path of the .fav file to write.", True, PATH_MAX),),
     own_state=True,
 )
