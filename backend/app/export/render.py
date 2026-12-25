@@ -243,7 +243,7 @@ def clip_export(fmt: str, clip: str, path: str | None = None, first: int | None 
             except BaseException:
                 shutil.rmtree(part, ignore_errors=True)
                 raise
-            files = sorted(str(p) for p in out.iterdir())
+            files = sorted(str(p) for p in out.glob("*.png"))
         result = {"path": str(out), "files": len(files), "first_file": files[0] if files else None, "seconds": round(wrote * step, 3), "fps": round(fps, 4), "size": [w, h], "took": round(time.monotonic() - started, 1), "voice": voiced}
         if wrote < count:
             result.update(short=[wrote, count], message="Only %d of the %d frames could be drawn, so the export is shorter than asked." % (wrote, count))
