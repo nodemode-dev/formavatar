@@ -2,6 +2,10 @@
 
 Why the native character module is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## A range export starts on its first frame · 0.28.2 (src/render.rs)
+
+`draw` moves the player on before every frame but the first, and used `index > 0` to know the first. `skip` raises `index` without drawing, so after it the player already stood on the wanted frame and `draw` moved it once more: every range was one frame late. `drawn` now says whether a frame has been drawn. `index` still counts skipped frames, since `next_rgba` and `next_png` stop on it after the clip's last frame.
+
 ## Camera, lane timing and fixed render areas · 0.26.0 (src/toonity_ik.rs, src/toonity.rs, src/character.rs, src/render.rs, src/toonity_edit.rs)
 
 `camera_set` keys only the values given, with zoom held to 0.05 to 20. `lane_set` matches channels by name with underscores dropped, so move_x finds MoveX. `toonity_show` takes whether to look through the camera and the held show remembers it, so a re-show after an edit keeps the same view. `Render` takes an optional fixed area: fitting the drawn bounds each frame cancelled any camera push-in, so a camera render names the area it frames.

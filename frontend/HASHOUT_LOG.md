@@ -2,6 +2,14 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Slow commands wait longer than the rest · 0.28.2 (src/io/api.ts)
+
+One 30 second limit covered every command, so rigging, speaking or importing a long take was reported as the engine not answering while it went on and finished. `SLOW` names the commands that read art or a whole take, and gives them 630 seconds, a little over the engine's own 600 second limits, so the engine's answer always comes first. `export.status` waits for what it was asked plus 30 seconds. Everything else keeps 30 seconds, and an engine that has stopped is still reported at once, because that request fails by itself.
+
+## Every project handed to the window opens, .ftoon too · 0.28.2 (src/ui/open-files.ts, src/ui/run.ts, src/ui/export-progress.ts)
+
+The handler kept only the last path it was given. All of them now go through the one `busy` chain in order, each to its own tab, and the engine's own sentence refuses the ninth. A dropped file of an unknown kind says so instead of doing nothing. `runCommand` shows `left_out` from a save, so every way of saving names a take whose audio is gone, and the export chip's notice carries the job's message when fewer frames were drawn than asked.
+
 ## A running take is not lost unasked · 0.28.1 (src/ui/reload-guard.ts, src/ui/take.ts, src/ui/tl-transport.ts, src/ui/close-guard.ts, src/app.ts, src/main.ts)
 
 Hiding the menu leaves the keys: F5, Ctrl+R and Alt+Left still reloaded or left the page, and a take lives only in the page (`lanes` in `take.ts`) until playback stops and the engine has written it into the clip. `reload-guard.ts` is the family's file, copied unchanged; `holdPageWhile(takeOpen)` makes those keys do nothing to the page, a mouse's Back button too (held at `mouseup`: in Chromium, so in WebView2 too, only that event stops it), and has a browser ask before the page closes. `takeOpen` reads what the recorder already keeps: armed while the clip plays, or a finished take on its way to the engine, which `handOver` counts because `takeLanes` empties the lanes as they are sent. Armed with the clip standing still is not a take, since nothing is captured then.

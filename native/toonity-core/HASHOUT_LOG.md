@@ -2,6 +2,10 @@
 
 Why Toonity's solver is the way it is, newest first. Read before editing, and add an entry in the same commit as the change.
 
+## Springs take as many steps as their values need · 0.28.2 (src/ik.rs)
+
+The spring moved in four steps a frame whatever its stiffness and damping, and a step that is long for its spring overshoots further each time until the angle is not a number. At 24 frames a second that began at a damping of about 200, inside the 0 to 1000 the panel offers. The number of steps now keeps each one well inside the stable range, never below four, so ordinary springs (stiffness 120, damping 8) give the same result as before. The accepted range is not narrowed, because saved projects may hold any value in it. An answer that is still not finite leaves the bone where the pose put it.
+
 ## Key modes, timing and the scene camera · 0.26.0 (src/timeline.rs, src/solve.rs, src/skin.rs, src/hierarchy.rs, src/doc.rs)
 
 Ease in, ease out, bounce and elastic are curves on the span after a key, like the older ease, so every keyed channel gets them with no other change. A lane's `every` holds the value at the last multiple of n frames (animating on twos or threes) and `muted` makes the lane sample nothing, so its keys stay but play no part. The camera is three lanes on the reserved node `camera` (move for pan, scale x for zoom, angle for roll). It is applied last, after IK, colliders and shapes, as a view in front of every node's world matrix and in each skin: first it was folded into the top node's local transform, and the IK targets, which live in rig space, stopped reaching (a planted ankle drifted 26 units at frame 18, which the probe caught). Zoom turns about the middle of the rig's pivots so a push-in stays on the character; about the origin it pushed the head out of frame. Parallax comes from each top node's rest depth: `near = 1 / (1 + depth / 10)`, where depth is minus z, so a plate nudged back to z -30 moves a quarter as much and one at +4 moves more. `Worlds.camera_off` lets the Stage show the rig as posed while editing. Documents with any of this are format 9.

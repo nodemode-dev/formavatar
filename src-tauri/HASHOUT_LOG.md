@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## A Toonity project opens from the file manager · 0.28.2 (src/open_files.rs, src/main.rs, tauri.conf.json)
+
+`.ftoon` came after the file association and the shell's filter, and neither was extended. `is_project` is now the one test for the command line and for macOS's open event, so the two cannot drift apart again. `.ftoon` has a mime type of its own, `application/x-formavatar-toonity`, because a system picks the program by that type and the page picks the command by the extension. Not tried after an install on any system.
+
 ## Closing the window during a take asks first · 0.28.1 (src/close_guard.rs, src/main.rs, build.rs, capabilities/default.json)
 
 A web view runs no `beforeunload` when its window closes (the close button, Alt+F4, the window manager, the taskbar), so the shell holds the close and the page asks. `close_guard.rs` is FormWav's module: the page arms it with "ready" once it listens, a close request is then held, the page hears `formavatar-close-requested` and answers "close" or "stay". A page that never armed it closes at once, and a second request more than 8 seconds after an unanswered one closes too, so a stuck page can never trap the window. `window_state::track` still runs first, so the window's size is remembered as before, and a close that goes ahead ends the engine as before.
