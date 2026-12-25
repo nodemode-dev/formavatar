@@ -104,7 +104,7 @@ def save_path(path: str) -> dict:
     now = _now()
     listed = list(manifest.get("takes") or [])
     present, left_out = _takes_to_save(listed, file)
-    scene ={"toonity": manifest["toonity"]} if isinstance(manifest.get("toonity"), dict) else {}
+    scene = {"toonity": manifest["toonity"]} if isinstance(manifest.get("toonity"), dict) else {}
     manifest = {
         **scene,
         "format": FORMAT,

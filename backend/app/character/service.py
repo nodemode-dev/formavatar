@@ -289,9 +289,11 @@ def saved_as_project(path: str, manifest: dict, size: int) -> None:
 
 
 def may_replace(path: str) -> bool:
-    """Only a project file this tab opened or saved itself."""
+    """Only a project file this tab opened or saved itself, and never one another tab has open."""
     with _lock:
-        return path == _open["project"] or path in _open.get("written", ())
+        if any(t["open"] is not _open and t["open"]["project"] == path for t in _tabs):
+            return False
+        return path == _open["project"] or path in _open["written"]
 
 
 def locks() -> list:
