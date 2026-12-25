@@ -32,6 +32,18 @@ def _file(path: str) -> Path:
     return file
 
 
+def _folders(layer: dict, by_id: dict) -> list:
+    found: list = []
+    parent = layer.get("parentID")
+    while parent is not None and len(found) < len(by_id):
+        folder = by_id.get(str(parent))
+        if folder is None:
+            break
+        found.append(folder)
+        parent = folder.get("parentID")
+    return found
+
+
 def read(path: str) -> dict:
     file = _file(path)
     try:
@@ -58,6 +70,7 @@ def read(path: str) -> dict:
             raise CommandError("%s does not say its canvas size." % file.name)
         parts, skipped, problems, notes, images = [], [], [], [], {}
         layers = manifest.get("layers") if isinstance(manifest.get("layers"), list) else []
+        by_id = {str(item.get("id")): item for item in layers if isinstance(item, dict)}
         for layer in layers:
             if not isinstance(layer, dict):
                 continue
@@ -66,6 +79,10 @@ def read(path: str) -> dict:
                 continue
             if not layer.get("isVisible", True):
                 skipped.append({"layer": name, "why": "hidden in FormVis"})
+                continue
+            folders = _folders(layer, by_id)
+            if any(not f.get("isVisible", True) for f in folders):
+                skipped.append({"layer": name, "why": "in a hidden folder in FormVis"})
                 continue
             if layer.get("adjustment") or layer.get("shape") or layer.get("fillContent"):
                 problems.append({"layer": name, "why": "an adjustment, shape or fill layer is not a part; hide it or rasterize it in FormVis"})
@@ -103,6 +120,8 @@ def read(path: str) -> dict:
                 notes.append({"layer": name, "why": "its blend mode is not used"})
             if layer.get("effects"):
                 notes.append({"layer": name, "why": "its layer style is not used"})
+            if any(float(f.get("opacity", 1)) < 1 or (f.get("blendMode") or "Normal") != "Normal" for f in folders):
+                notes.append({"layer": name, "why": "its folder's opacity or blend mode is not used"})
     count = len(parts)
     info = {
         "frame_size": [height, width],
