@@ -200,6 +200,7 @@ def clip_export(fmt: str, clip: str, path: str | None = None, first: int | None 
         render, _name = character.renderer(clip, w, h, bg, who)
         render.skip(a)
         count = b - a
+        wrote = 0
         progress.total(count, adapter=render.adapter, path=str(out))
         progress.phase("Rendering")
         started = time.monotonic()
@@ -213,7 +214,8 @@ def clip_export(fmt: str, clip: str, path: str | None = None, first: int | None 
                     if pixels is None:
                         break
                     encoder.push(pixels)
-                    progress.step(i + 1)
+                    wrote = i + 1
+                    progress.step(wrote)
                 progress.phase("Finishing the file")
                 encoder.finish()
             except BaseException:
@@ -231,7 +233,8 @@ def clip_export(fmt: str, clip: str, path: str | None = None, first: int | None 
                     if png is None:
                         break
                     (part / ("%s%06d.png" % (prefix, i))).write_bytes(png)
-                    progress.step(i + 1)
+                    wrote = i + 1
+                    progress.step(wrote)
                 if sound and info.get("found"):
                     progress.phase("Writing the voice")
                     wav(info, sound, part / "voice.wav")
@@ -241,7 +244,9 @@ def clip_export(fmt: str, clip: str, path: str | None = None, first: int | None 
                 shutil.rmtree(part, ignore_errors=True)
                 raise
             files = sorted(str(p) for p in out.iterdir())
-        result = {"path": str(out), "files": len(files), "first_file": files[0] if files else None, "seconds": round(count * step, 3), "fps": round(fps, 4), "size": [w, h], "took": round(time.monotonic() - started, 1), "voice": voiced}
+        result = {"path": str(out), "files": len(files), "first_file": files[0] if files else None, "seconds": round(wrote * step, 3), "fps": round(fps, 4), "size": [w, h], "took": round(time.monotonic() - started, 1), "voice": voiced}
+        if wrote < count:
+            result.update(short=[wrote, count], message="Only %d of the %d frames could be drawn, so the export is shorter than asked." % (wrote, count))
         if then:
             result.update(then(result, progress))
         return result
