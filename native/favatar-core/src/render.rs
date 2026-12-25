@@ -28,6 +28,7 @@ pub struct Render {
     step: f32,
     frames: u32,
     index: u32,
+    drawn: bool,
     framing: Framing,
     clear: wgpu::Color,
     adapter: String,
@@ -189,6 +190,7 @@ impl Render {
             step,
             frames,
             index: 0,
+            drawn: false,
             framing,
             clear,
             adapter,
@@ -206,7 +208,7 @@ impl Render {
     }
 
     fn draw(&mut self) -> PyResult<Vec<u8>> {
-        if self.index > 0 {
+        if self.drawn {
             self.advance();
         }
         let set = self
@@ -229,6 +231,7 @@ impl Render {
             .map_err(|why| refused("render_failed", why))?;
         unpremultiply_linear_from_srgb_inplace(&mut pixels);
         self.index += 1;
+        self.drawn = true;
         Ok(pixels)
     }
 }
