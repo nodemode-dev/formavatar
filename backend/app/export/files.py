@@ -100,7 +100,9 @@ def web(path: str | None = None, clip: str | None = None, voice: bool = True) ->
         if puppet.get("rig", {}).get("nodes"):
             carried.update(doc=puppet, frame=toonity.view()["frame"])
         pose = json.dumps(carried or None).replace("</", "<\\/")
-        page = page.replace("__TITLE__", html.escape(_name())).replace("__CLIP__", json.dumps(clip)).replace("__VOICE__", json.dumps(sound)).replace("__TOONITY__", pose)
+        # text from the character goes into a script element: "<" must never reach it raw
+        clip_js, voice_js = (json.dumps(value).replace("<", "\\u003c") for value in (clip, sound))
+        page = page.replace("__TITLE__", html.escape(_name())).replace("__CLIP__", clip_js).replace("__VOICE__", voice_js).replace("__TOONITY__", pose)
         (part / "index.html").write_text(page, encoding="utf-8")
         os.replace(part, out)
     except BaseException:
