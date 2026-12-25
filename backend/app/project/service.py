@@ -21,8 +21,10 @@ MAX_BYTES = 512 * 1024 * 1024
 def _unpack_takes(archive: zipfile.ZipFile, manifest: dict) -> None:
     kept = []
     for take in manifest.get("takes") or []:
-        member = "takes/%s.wav" % take.get("id", "")
-        if not isinstance(take, dict) or not takes.ID.match(str(take.get("id", ""))) or member not in archive.namelist():
+        if not isinstance(take, dict) or not takes.ID.match(str(take.get("id", ""))):
+            continue
+        member = "takes/%s.wav" % take["id"]
+        if member not in archive.namelist():
             continue
         target = takes.file_of(take["id"])
         if not target.is_file():
