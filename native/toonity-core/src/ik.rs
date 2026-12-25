@@ -369,14 +369,17 @@ pub fn spring_offsets(doc: &Doc, frame: f32) -> HashMap<String, f32> {
             continue;
         };
         let (mut at, mut speed) = (first, 0.0f32);
+        let steps = (dt * s.stiffness.sqrt().max(s.damping) / 0.5)
+            .ceil()
+            .max(4.0) as u32;
+        let h = dt / steps as f32;
         for &goal in &t[1..] {
-            for _ in 0..4 {
-                let h = dt / 4.0;
+            for _ in 0..steps {
                 speed += (s.stiffness * (goal - at) - s.damping * speed) * h;
                 at += speed * h;
             }
         }
-        if let Some(&last) = t.last() {
+        if let Some(&last) = t.last().filter(|_| at.is_finite()) {
             out.insert(s.bone.clone(), wrap(at - last));
         }
     }
