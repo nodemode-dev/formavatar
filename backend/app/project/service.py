@@ -31,6 +31,19 @@ def _unpack_takes(archive: zipfile.ZipFile, manifest: dict) -> None:
     manifest["takes"] = kept
 
 
+def _takes_to_save(listed: list, target: Path) -> tuple[list, list]:
+    missing = [t for t in listed if not takes.file_of(t["id"]).is_file()]
+    if missing and target.is_file():
+        # The file about to be replaced may hold the only copy left.
+        try:
+            with zipfile.ZipFile(target) as old:
+                _unpack_takes(old, {"takes": missing})
+        except (OSError, zipfile.BadZipFile):
+            pass
+    kept = [t for t in listed if takes.file_of(t["id"]).is_file()]
+    return kept, [t.get("name") or t["id"] for t in listed if t not in kept]
+
+
 def _now() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
@@ -87,7 +100,9 @@ def save_path(path: str) -> dict:
         raise CommandError("%s already exists and is not the open project, so it was not replaced. Choose another name." % file)
     data, manifest = character.snapshot()
     now = _now()
-    scene = {"toonity": manifest["toonity"]} if isinstance(manifest.get("toonity"), dict) else {}
+    listed = list(manifest.get("takes") or [])
+    present, left_out = _takes_to_save(listed, file)
+    scene ={"toonity": manifest["toonity"]} if isinstance(manifest.get("toonity"), dict) else {}
     manifest = {
         **scene,
         "format": FORMAT,
@@ -97,7 +112,7 @@ def save_path(path: str) -> dict:
         "character": CHARACTER,
         "source": manifest.get("source") or {"formvis": None},
         "locks": sorted(manifest.get("locks") or []),
-        "takes": list(manifest.get("takes") or []),
+        "takes": present,
         "created": manifest.get("created") or now,
         "saved": now,
     }
@@ -112,6 +127,6 @@ def save_path(path: str) -> dict:
     except OSError as exc:
         part.unlink(missing_ok=True)
         raise CommandError("%s could not be written: %s." % (file, exc.strerror or exc)) from exc
-    character.saved_as_project(str(file), manifest, len(data))
+    character.saved_as_project(str(file), {**manifest, "takes": listed}, len(data))
     library.touch(str(file), manifest["name"])
-    return {"saved": str(file), "bytes": file.stat().st_size}
+    return {"saved": str(file), "bytes": file.stat().st_size, **({"left_out": left_out} if left_out else {})}

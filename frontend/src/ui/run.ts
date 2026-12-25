@@ -1,7 +1,7 @@
 import { api } from '../io/api';
 import { catalogue, type CatalogueCommand } from '../io/catalogue';
 import { showAnswer } from './answer';
-import { noticeError } from './notice';
+import { notice, noticeError } from './notice';
 import { pickFile, type PickOptions } from './file-dialog';
 import { ParamForm } from './param-form';
 
@@ -10,6 +10,8 @@ export async function runCommand(name: string, params: Record<string, unknown> =
     const reply = await api.run(name, params);
     const cmd = catalogue.find(name);
     if (cmd?.readOnly) showAnswer(cmd, reply);
+    const left = (reply as { result?: { left_out?: string[] } }).result?.left_out;
+    if (left) notice(`Saved without ${left.join(', ')}: the audio is no longer in the data folder.`, 'error');
     return true;
   } catch (err) {
     noticeError(err);

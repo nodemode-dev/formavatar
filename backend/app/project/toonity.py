@@ -115,6 +115,8 @@ def from_fav(fav: str, path: str) -> dict:
 
 
 def save_path(path: str) -> dict:
+    from app.project import service as fav_project
+
     file = _file(path, "save to")
     if not file.parent.is_dir():
         raise CommandError("There is no folder %s to save into." % file.parent)
@@ -127,6 +129,8 @@ def save_path(path: str) -> dict:
     scene = held.get("scene") if isinstance(held.get("scene"), dict) else dict(EMPTY_SCENE, characters=[{"id": ident, "x": 0, "y": 0, "depth": 0}])
     name = kept.get("name") or Path(character.state().get("name") or file.stem).stem
     now = _now()
+    listed = list(kept.get("takes") or [])
+    present, left_out = fav_project._takes_to_save(listed, file)
     manifest = {
         "format": FORMAT,
         "version": VERSION,
@@ -134,7 +138,7 @@ def save_path(path: str) -> dict:
         "name": name,
         "characters": [{"id": ident, "name": name, "member": "characters/%s.clm" % ident, "source": kept.get("source") or {"formvis": None}}],
         "locks": sorted(kept.get("locks") or []),
-        "takes": list(kept.get("takes") or []),
+        "takes": present,
         "created": kept.get("created") or now,
         "saved": now,
     }
@@ -151,4 +155,4 @@ def save_path(path: str) -> dict:
         part.unlink(missing_ok=True)
         raise CommandError("%s could not be written: %s." % (file, exc.strerror or exc)) from exc
     character.saved_as_project(str(file), {**kept, "name": name, "created": manifest["created"], "toonity": {"id": ident, "scene": scene}}, len(data))
-    return {"saved": str(file), "bytes": file.stat().st_size, "marked": bool(marked)}
+    return {"saved": str(file), "bytes": file.stat().st_size, "marked": bool(marked), **({"left_out": left_out} if left_out else {})}
