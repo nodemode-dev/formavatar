@@ -32,6 +32,18 @@ def _file(path: str) -> Path:
     return file
 
 
+def _folders(layer: dict, by_id: dict) -> list:
+    found: list = []
+    parent = layer.get("parentID")
+    while parent is not None and len(found) < len(by_id):
+        folder = by_id.get(str(parent))
+        if folder is None:
+            break
+        found.append(folder)
+        parent = folder.get("parentID")
+    return found
+
+
 def read(path: str) -> dict:
     file = _file(path)
     try:
@@ -39,8 +51,14 @@ def read(path: str) -> dict:
     except zipfile.BadZipFile as exc:
         raise CommandError("%s is not a FormVis document: it is not a zip." % file.name) from exc
     with archive:
+        names = set(archive.namelist())
+        root = ""
+        if "manifest.json" not in names:
+            inside = [n for n in names if n.count("/") == 1 and n.endswith("/manifest.json") and not n.startswith("__MACOSX/")]
+            if len(inside) == 1:
+                root = inside[0][: -len("manifest.json")]
         try:
-            manifest = json.loads(archive.read("manifest.json"))
+            manifest = json.loads(archive.read(root + "manifest.json"))
         except (KeyError, ValueError) as exc:
             raise CommandError("%s has no readable manifest.json, so it is not a FormVis document." % file.name) from exc
         if not isinstance(manifest, dict) or manifest.get("format") != FORMAT:
@@ -50,9 +68,9 @@ def read(path: str) -> dict:
         width, height = int(manifest.get("width") or 0), int(manifest.get("height") or 0)
         if width <= 0 or height <= 0:
             raise CommandError("%s does not say its canvas size." % file.name)
-        names = set(archive.namelist())
         parts, skipped, problems, notes, images = [], [], [], [], {}
         layers = manifest.get("layers") if isinstance(manifest.get("layers"), list) else []
+        by_id = {str(item.get("id")): item for item in layers if isinstance(item, dict)}
         for layer in layers:
             if not isinstance(layer, dict):
                 continue
@@ -62,11 +80,16 @@ def read(path: str) -> dict:
             if not layer.get("isVisible", True):
                 skipped.append({"layer": name, "why": "hidden in FormVis"})
                 continue
+            folders = _folders(layer, by_id)
+            if any(not f.get("isVisible", True) for f in folders):
+                skipped.append({"layer": name, "why": "in a hidden folder in FormVis"})
+                continue
             if layer.get("adjustment") or layer.get("shape") or layer.get("fillContent"):
                 problems.append({"layer": name, "why": "an adjustment, shape or fill layer is not a part; hide it or rasterize it in FormVis"})
                 continue
             image = layer.get("imageFile")
-            if not image or image not in names:
+            member = "%simages/%s" % (root, image)
+            if not image or member not in names:
                 skipped.append({"layer": name, "why": "it has no pixels"})
                 continue
             if not name or name in images or "/" in name or "\\" in name:
@@ -76,7 +99,10 @@ def read(path: str) -> dict:
             if float(t.get("rotation") or 0) != 0 or t.get("flipX") or t.get("flipY"):
                 problems.append({"layer": name, "why": "it is rotated or flipped; apply the transform in FormVis first"})
                 continue
-            data = archive.read(image)
+            if archive.getinfo(member).file_size > MAX_BYTES:
+                problems.append({"layer": name, "why": "its picture is larger than the 1 GB a FormVis document may be here"})
+                continue
+            data = archive.read(member)
             size = _png_size(data)
             origin = t.get("origin") or [0, 0]
             want = t.get("size") or (list(size) if size else [0, 0])
@@ -94,6 +120,8 @@ def read(path: str) -> dict:
                 notes.append({"layer": name, "why": "its blend mode is not used"})
             if layer.get("effects"):
                 notes.append({"layer": name, "why": "its layer style is not used"})
+            if any(float(f.get("opacity", 1)) < 1 or (f.get("blendMode") or "Normal") != "Normal" for f in folders):
+                notes.append({"layer": name, "why": "its folder's opacity or blend mode is not used"})
     count = len(parts)
     info = {
         "frame_size": [height, width],

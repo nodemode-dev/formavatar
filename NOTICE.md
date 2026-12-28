@@ -65,7 +65,7 @@ The demo characters FormAvatar carries. Each is dedicated to the public domain b
 | @tauri-apps/api 2.12.5 | Apache-2.0 OR MIT | `frontend/package.json` |
 | @catchlight/player 0.11.0 (TypeScript and its WebAssembly build of catchlight's runtime and renderer), Copyright (c) 2026 The catchlight authors | MIT OR Apache-2.0, used under Apache-2.0; its third-party notices, the same text as the crates', are in `LICENSES/catchlight-THIRD-PARTY-NOTICES.txt` | `frontend/package.json`: the Stage and thumbnails |
 | @xterm/xterm 6.0.0, @xterm/addon-fit 0.11.0 | MIT, Copyright (c) 2017-2019 The xterm.js authors and others; the agent dock's terminal, loaded only when a tab opens | `frontend/package.json` |
-| @tauri-apps/cli 2.12.5, typescript 7.0.2, vite 8.3.5 | Apache-2.0 OR MIT, Apache-2.0, MIT | build tools, not shipped |
+| @tauri-apps/cli 2.12.5, typescript 7.0.2, vite 8.3.8 | Apache-2.0 OR MIT, Apache-2.0, MIT | build tools, not shipped |
 
 ### Engine (backend)
 

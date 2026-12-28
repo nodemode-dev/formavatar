@@ -11,7 +11,7 @@ SAMPLES = Path(__file__).resolve().parents[1] / "data" / "characters"
 
 _lock = threading.RLock()
 MAX_TABS = 8
-_open: dict = {"character": None, "path": None, "name": None, "bytes": 0, "saved": 0, "project": None, "manifest": None}
+_open: dict = {"character": None, "path": None, "name": None, "bytes": 0, "saved": 0, "project": None, "manifest": None, "written": set()}
 _steps: dict = {"undo": [], "redo": []}
 _revision = {"value": 0}
 _tabs: list = [{"id": "t1", "open": _open, "steps": _steps}]
@@ -19,7 +19,7 @@ _active = {"id": "t1", "next": 2}
 
 
 def _empty() -> dict:
-    return {"character": None, "path": None, "name": None, "bytes": 0, "saved": 0, "project": None, "manifest": None}
+    return {"character": None, "path": None, "name": None, "bytes": 0, "saved": 0, "project": None, "manifest": None, "written": set()}
 
 
 def _activate(tab: dict) -> None:
@@ -167,7 +167,7 @@ def open_bytes(data: bytes, name: str, path: str | None, project: str | None = N
         else:
             already = False
             _fresh_tab()
-            _open.update(character=character, path=path, name=name, bytes=len(data), saved=0, project=project, manifest=manifest, dirty=False)
+            _open.update(character=character, path=path, name=name, bytes=len(data), saved=0, project=project, manifest=manifest, dirty=False, written={project} if project else set())
             _forget_steps()
     changed("opened", switched=already)
     return state()
@@ -193,7 +193,7 @@ def open_rigged(character, name: str, source: dict, again: bool = False) -> dict
         else:
             size = len(native_call(character.save))
             _fresh_tab()
-            _open.update(character=character, path=None, name=name, bytes=size, saved=-1, project=None, manifest={"name": name, "source": source})
+            _open.update(character=character, path=None, name=name, bytes=size, saved=-1, project=None, manifest={"name": name, "source": source}, written=set())
         _forget_steps()
     if carried is None:
         changed("opened")
@@ -284,8 +284,16 @@ def gpu() -> dict:
 def saved_as_project(path: str, manifest: dict, size: int) -> None:
     with _lock:
         character = current()
-        _open.update(project=path, manifest=manifest, name=manifest.get("name"), bytes=size, saved=character.history()["entry"], dirty=False)
+        _open.update(project=path, manifest=manifest, name=manifest.get("name"), bytes=size, saved=character.history()["entry"], dirty=False, written=_open["written"] | {path})
     changed("saved")
+
+
+def may_replace(path: str) -> bool:
+    """Only a project file this tab opened or saved itself, and never one another tab has open."""
+    with _lock:
+        if any(t["open"] is not _open and t["open"]["project"] == path for t in _tabs):
+            return False
+        return path == _open["project"] or path in _open["written"]
 
 
 def locks() -> list:

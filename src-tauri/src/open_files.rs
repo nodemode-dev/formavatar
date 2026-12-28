@@ -6,10 +6,14 @@ use tauri::{AppHandle, Manager, WebviewWindow};
 #[derive(Default)]
 pub struct Waiting(pub Mutex<Vec<String>>);
 
+pub fn is_project(path: &Path) -> bool {
+    path.extension().is_some_and(|e| e.eq_ignore_ascii_case("fav") || e.eq_ignore_ascii_case("ftoon"))
+}
+
 pub fn projects_in(args: &[String], cwd: Option<&Path>) -> Vec<String> {
     args.iter()
         .skip(1)
-        .filter(|arg| !arg.starts_with('-') && arg.to_lowercase().ends_with(".fav"))
+        .filter(|arg| !arg.starts_with('-') && is_project(Path::new(arg)))
         .map(|arg| {
             let path = PathBuf::from(arg);
             match cwd {

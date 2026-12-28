@@ -110,10 +110,11 @@ def set_timing(name: str, seconds=None, rate=None, loop_start=None, loop_end=Non
         keys = {}
         for k in lane["keyframes"]:
             frame = round(k["frame"] * scale)
-            if frame > length:
+            untouched = k["frame"] == frame == clip["length"]
+            if frame > length or (frame == length and not untouched and length - 1 in keys):
                 dropped += 1
                 continue
-            keys[frame] = k["value"]
+            keys[frame if untouched else min(frame, length - 1)] = k["value"]
         lane["keyframes"] = [{"frame": f, "value": v} for f, v in sorted(keys.items())]
     clip["timestep"] = 1.0 / new_rate
     clip["length"] = length
@@ -155,10 +156,15 @@ def _frame_of(clip: dict, time) -> int:
     return frame
 
 
+def drawn(clip: dict, frame: int) -> int:
+    """A clip draws frames 0 to length - 1, so its end counts as the last of them."""
+    return min(frame, clip["length"] - 1)
+
+
 def set_key(name: str, kind: str, target: str, time, value) -> dict:
     clip = get(name)
     lane = _lane(clip, kind, target, True)
-    frame = _frame_of(clip, time)
+    frame = drawn(clip, _frame_of(clip, time))
     keys = {k["frame"]: k["value"] for k in lane["keyframes"]}
     keys[frame] = float(value)
     lane["keyframes"] = [{"frame": f, "value": v} for f, v in sorted(keys.items())]
@@ -167,7 +173,7 @@ def set_key(name: str, kind: str, target: str, time, value) -> dict:
 
 def key_pose(name: str, time) -> dict:
     clip = get(name)
-    frame = _frame_of(clip, time)
+    frame = drawn(clip, _frame_of(clip, time))
     values = dict(_native("control_values"))
     laned = {lane["control"] for lane in clip["lanes"] if "control" in lane}
     chosen = {c: v for c, v in values.items() if abs(v) > 1e-4 or c in laned}
@@ -187,7 +193,10 @@ def remove_key(name: str, kind: str, target: str, time) -> dict:
     clip = get(name)
     lane = _lane(clip, kind, target, False)
     frame = _frame_of(clip, time)
-    if lane is None or not any(k["frame"] == frame for k in lane["keyframes"]):
+    there = {k["frame"] for k in lane["keyframes"]} if lane else set()
+    if frame not in there:
+        frame = drawn(clip, frame)
+    if lane is None or frame not in there:
         raise CommandError("%s has no key of %s %s at %.3f seconds." % (name, kind, target, frame * clip["timestep"]))
     lane["keyframes"] = [k for k in lane["keyframes"] if k["frame"] != frame]
     if not lane["keyframes"]:
@@ -216,7 +225,7 @@ def move_keys(name: str, keys: list, by: int) -> dict:
     if not picked:
         raise CommandError("No keys were given to move.")
     frames = [f for _, f in picked]
-    by = max(-min(frames), min(int(by), clip["length"] - max(frames)))
+    by = max(-min(frames), min(int(by), max(0, clip["length"] - 1 - max(frames))))
     moving: dict[int, list] = {}
     for lane, frame in picked:
         moving.setdefault(id(lane), [lane, []])[1].append(frame)
@@ -255,7 +264,9 @@ def paste_keys(name: str, keys: list, at: int) -> dict:
             continue
         lane = _lane(clip, str(key["kind"]), str(key["target"]), True)
         values = {k["frame"]: k["value"] for k in lane["keyframes"]}
-        values[frame] = float(key["value"])
+        if frame == clip["length"] and frame - 1 in values:
+            continue
+        values[drawn(clip, frame)] = float(key["value"])
         lane["keyframes"] = [{"frame": f, "value": v} for f, v in sorted(values.items())]
     return _put(clip, "clip_set")
 
@@ -344,7 +355,7 @@ def set_ease(name: str, kind: str, target: str, ease: str) -> dict:
 
 def sample(name: str, time) -> dict:
     clip = get(name)
-    frame = min(max(float(time), 0.0) / clip["timestep"], clip["length"])
+    frame = drawn(clip, max(float(time), 0.0) / clip["timestep"])
     out: dict = {kind: {} for kind in KINDS}
     for kind, target, value in _native("sample_clip", name, frame):
         out[kind][target] = value
@@ -353,7 +364,7 @@ def sample(name: str, time) -> dict:
 
 def table(name: str) -> dict:
     clip = get(name)
-    last = int(clip["length"])
+    last = int(clip["length"]) - 1
     rate = 1.0 / clip["timestep"]
     step = max(1, int(rate // 60 + (1 if rate % 60 else 0)), -(-(last + 1) // 20000))
     columns: list = []
@@ -371,7 +382,7 @@ def table(name: str) -> dict:
                     earlier.append(round(value, 5))
             row[where[key]] = round(value, 5)
         rows.append(row)
-    return {"clip": name, "rate": round(rate, 4), "frames": last, "step": step, "columns": columns, "rows": rows}
+    return {"clip": name, "rate": round(rate, 4), "frames": clip["length"], "step": step, "columns": columns, "rows": rows}
 
 
 def _reduce(points: list, tolerance: float) -> list:
@@ -409,7 +420,9 @@ def record(name: str, kind: str, target: str, samples: list) -> dict:
         if not (math.isfinite(t) and math.isfinite(v)):
             raise CommandError("A sample's time and value are numbers.")
         frame = round(t / clip["timestep"])
-        if 0 <= frame <= clip["length"]:
+        if frame == clip["length"]:
+            by_frame.setdefault(frame - 1, v)
+        elif 0 <= frame < clip["length"]:
             by_frame[frame] = v
     points = sorted(by_frame.items())
     if len(points) < 2:
@@ -424,7 +437,7 @@ def record(name: str, kind: str, target: str, samples: list) -> dict:
     lane = _lane(clip, kind, target, True)
     lane["interpolation"] = "Linear"
     first, last = points[0][0], points[-1][0]
-    kept = [k for k in lane["keyframes"] if k["frame"] < first or k["frame"] > last]
+    kept = [k for k in lane["keyframes"] if k["frame"] < first or drawn(clip, k["frame"]) > last]
     lane["keyframes"] = sorted(kept + [{"frame": f, "value": v} for f, v in reduced], key=lambda k: k["frame"])
     out = _put(clip, "clip_set")
     out["take"] = {"samples": len(points), "keys": len(reduced), "frames": span + 1}

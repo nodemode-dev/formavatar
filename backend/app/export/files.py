@@ -1,6 +1,7 @@
 import html
 import json
 import os
+import re
 import shutil
 from pathlib import Path
 
@@ -99,8 +100,10 @@ def web(path: str | None = None, clip: str | None = None, voice: bool = True) ->
         carried = {"rig": posed["rig"], "pose": posed["pose"], "time": posed["time"]} if posed else {}
         if puppet.get("rig", {}).get("nodes"):
             carried.update(doc=puppet, frame=toonity.view()["frame"])
-        pose = json.dumps(carried or None).replace("</", "<\\/")
-        page = page.replace("__TITLE__", html.escape(_name())).replace("__CLIP__", json.dumps(clip)).replace("__VOICE__", json.dumps(sound)).replace("__TOONITY__", pose)
+        # text from the character goes into a script element: "<" must never reach it raw, and no value is filled in twice
+        fill = {key: json.dumps(value).replace("<", "\\u003c") for key, value in (("CLIP", clip), ("VOICE", sound), ("TOONITY", carried or None))}
+        fill["TITLE"] = html.escape(_name())
+        page = re.sub("__(%s)__" % "|".join(fill), lambda m: fill[m[1]], page)
         (part / "index.html").write_text(page, encoding="utf-8")
         os.replace(part, out)
     except BaseException:

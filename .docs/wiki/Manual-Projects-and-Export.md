@@ -7,7 +7,7 @@
 | `.fav` project | The character, its source (for Rig Again), locked parts and its voice takes | File > Open Project (Mod+O), Save Project (Mod+S) |
 | `.clm` character | The catchlight character itself: parts, meshes, controls, expressions, visemes and clips | File > Open Character (Mod+Shift+O), Save Character (Mod+Alt+S) |
 
-Close Character (Mod+Shift+W) closes the tab. A save is written beside the file first and moved into place, so a failed save never leaves half a project, and an existing file that is not the open project is never replaced. A `.fav` opened from the file manager opens in the desktop app. In a browser, Open and Save use FormAvatar's own file browser over this computer's folders; in the desktop app they use the system's dialogs. [[Project-Format]] has the format.
+Close Character (Mod+Shift+W) closes the tab. A save is written beside the file first and moved into place, so a failed save never leaves half a project, and an existing file is replaced only when this tab opened it or saved it as a project itself. A `.fav` or a Toonity `.ftoon` opened from the file manager opens in the desktop app, and one dropped on its window opens too. In a browser, Open and Save use FormAvatar's own file browser over this computer's folders; in the desktop app they use the system's dialogs. [[Project-Format]] has the format.
 
 ## Export
 

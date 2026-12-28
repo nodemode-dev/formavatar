@@ -2,6 +2,32 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A clip's end is its last drawn frame · 0.28.2 (app/clip/service.py, app/voice/bake.py, app/character/body.py, app/cmd/commands/take.py)
+
+`length` is a count of frames to the renderer, which draws 0 to `length - 1`, and it was the last index a key could have here, so a key at a clip's end was kept and never drawn. The renderer's reading holds, because changing it would lengthen every existing clip by a frame. `drawn()` is the one place that says so. A time or a frame at the end is moved to the last drawn frame rather than refused: the end is where a person puts a closing pose, and the playhead rests there after a clip has played. Where several keys arrive together (a paste, a take, a new rate) the key that belongs on that frame wins over the one moved to it.
+
+Keys at `length` in clips from before stay as they are. They are never drawn, but the frames before them lean towards them, so dropping them would flatten the end of the move. A new rate or length moves them to the last drawn frame, where the move still finishes; a change of the loop range alone leaves them. The native check still accepts a key at `length` for the same reason.
+
+## Which files a tab may save over, and what a project carries · 0.28.2 (app/character/service.py, app/project/service.py, app/project/toonity.py)
+
+A tab knew only the project it saved last, so after a Toonity copy the `.fav` it came from counted as a stranger's file. `written` holds every project file the tab opened or saved, and `may_replace` asks it. A file another tab has open is still refused, or the first tab could replace the second one's work. The agent folder rules are unchanged: an agent writes over nothing but the open project.
+
+A `.ftoon` carries `locks`, `takes` and `takes/<id>.wav` as the `.fav` does, and a `.fav` carries `toonity` (the id and the scene) so the next `.ftoon` keeps them. All are optional, so the format versions stay 1 and older files open.
+
+A take whose WAV is gone from the data folder no longer fails the save. The file about to be replaced may hold the only copy, so that is tried first; what is still missing is left out and named in `left_out`. The tab keeps listing it, because the audio may come back.
+
+## FormVis documents, read as FormVis writes them · 0.28.2 (app/rig/formvis.py)
+
+`imageFile` in the manifest is a bare name; the picture is under `images/`, and a packaged document has everything inside one named folder. The reader looked for the bare name at the top of the zip, so no real document had a layer. A layer shows in FormVis only when every folder above it is visible, so the reader walks `parentID` upwards, at most as many steps as there are layers, because a damaged file may loop.
+
+## Exports say what was written, and the web page is filled in once · 0.28.2 (app/export/render.py, app/export/files.py)
+
+The result counts the frames drawn, not the frames asked for, and `short` with a message says when they differ; the frames that were drawn are kept. The web page template takes its four values in a single pass, since replacing them one after another let a name that looked like a marker be replaced in turn, and `<` is written as `\u003c` in every value that goes into the script.
+
+## Voice: samples in compact arrays, and the server's address checked where it is read · 0.28.2 (app/voice/takes.py, app/prefs/service.py)
+
+A sample as a Python object takes about 32 bytes, and stereo built two such lists, so a take at the size limit needed gigabytes. `array.array("f")` holds four bytes a sample, mixed to mono as it is filled. The 200 MB and 600 second limits stay: either may be the one a file meets first. The loopback rule for a voice server lived only in the setter; `_load` now applies it to `preferences.json` too and falls back to the default.
+
 ## Provider keys: a status check never opens the keychain · 0.28.0 (app/services/providers.py)
 
 Opening Preferences read every provider's key from the keychain only to show its last four characters, so macOS could ask for a password for each. `keys.json` (0600, in the data folder) now records which keys are saved and their last four, never a key, and answers every status check. A key is read from the keychain when a request uses it and held for the session; a refusal is not remembered. The first check after this update reads the keychain once more, because nothing else knows which keys an older version saved.

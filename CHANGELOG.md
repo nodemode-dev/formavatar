@@ -2,6 +2,38 @@
 
 Every release of FormAvatar, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.28.2
+
+A reliability release, 25 December 2026: rigging from FormVis works again, Toonity projects keep their voice takes and locks, and exports give the frames you asked for.
+
+For the person using it:
+
+- Rigging from a FormVis document works again. Every layer was listed as having no pixels. A document that FormVis packaged in a folder is read too.
+- Layers inside a hidden FormVis folder are left out of the rig and listed as left out. They came in as parts before.
+- A Toonity project keeps its voice takes and its locked parts. Saving one dropped them. A project saved by an older FormAvatar still opens.
+- After Save as a Toonity Project, Save Project works again for the project you came from. A project that is open in another tab is never replaced.
+- A FormAvatar project made from a Toonity project keeps the character's place in its scene for the next Toonity save.
+- A project still saves when the audio of a voice take is gone from the data folder, and FormAvatar tells you which take was left out. One missing take stopped every save before.
+- An export of part of a clip starts on the frame you asked for. It started one frame late.
+- An export that stops early says how many frames were drawn. It was reported as finished at full length.
+- An export of PNG frames with a voice counts only the frames, not the voice file.
+- A key at the end of a clip goes on its last drawn frame, so the pose you end on is played and exported. It landed one frame past what is drawn.
+- A stiff or heavily damped Toonity spring settles. It could make the parts on its bone disappear.
+- Importing a long voice take uses far less memory.
+- Rigging, speaking, importing or baking a long take, and waiting for an export no longer end with a message that the engine did not answer while it is still working.
+- Opening several projects at once opens each in its own tab. Only the last one opened before.
+- A Toonity project opens with a double-click in your file manager or when you drop it on the window, and a file FormAvatar cannot open says so.
+- A clip or character name is always plain text in an exported web page, whatever it holds.
+- The voice server is always one on this computer, also when the address comes from the preferences file.
+
+For developers:
+
+- `.ftoon` gains optional `locks`, `takes` and `takes/<id>.wav`; `.fav` gains an optional `toonity`. Both formats stay at version 1.
+- `project.save` and `toonity.ftoon_save` answer `left_out` when a take's audio is missing. An export job answers `short` (written, asked) when fewer frames were drawn, and its `seconds` counts the frames written.
+- `clip.table` ends at the last drawn frame; its `frames` is the clip's length as before. A time at a clip's end is its last drawn frame in every `clip.*` command.
+- The web player is rebuilt with the Toonity solver's spring steps.
+- `apps/formavatar.json` and `apps/products-row.json` list `.ftoon` as a project extension.
+
 ## 0.28.1
 
 A small fix release: no browser menu on a right-click, and a take you are recording is not lost by accident.

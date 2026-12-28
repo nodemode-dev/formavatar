@@ -71,7 +71,8 @@ onShellMounted(({ hosts }) => {
     }
     if (job.state === 'done') {
       const where = job.app_message ?? `Exported to ${job.path ?? 'the exports folder'}`;
-      notice(`${job.title} done${typeof job.took === 'number' ? ` in ${job.took} s` : ''}. ${where}`, job.sent === false ? 'info' : 'ok');
+      const short = job.message ? `${job.message} ` : '';
+      notice(`${job.title} done${typeof job.took === 'number' ? ` in ${job.took} s` : ''}. ${short}${where}`, short || job.sent === false ? 'info' : 'ok');
     } else if (job.state === 'failed') {
       notice(job.message ?? `${job.title} stopped.`, 'error');
     } else {

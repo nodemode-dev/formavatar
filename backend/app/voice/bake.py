@@ -17,13 +17,13 @@ def _write(clip: dict, kind: str, target: str, points: list, first: int, last: i
     lane = clips._lane(clip, kind, target, True)
     lane["interpolation"] = "Linear"
     length = clip["length"]
-    kept = [k for k in lane["keyframes"] if k["frame"] < first or k["frame"] > last]
+    kept = [k for k in lane["keyframes"] if k["frame"] < first or clips.drawn(clip, k["frame"]) > last]
     new = _keys(points)
     taken = {k["frame"] for k in kept}
     closed = []
     if first > 0 and first - 1 not in taken:
         closed.append({"frame": first - 1, "value": 0.0})
-    if last < length and last + 1 not in taken:
+    if last < length - 1 and last + 1 not in taken:
         closed.append({"frame": last + 1, "value": 0.0})
     lane["keyframes"] = sorted(kept + new + closed, key=lambda k: k["frame"])
     return len(new)
@@ -44,7 +44,7 @@ def bake(take_id: str, mode: str) -> dict:
     by_frame: dict = {}
     for at, weights, level in rows:
         frame = round((start + at) / step)
-        if 0 <= frame <= clip["length"]:
+        if 0 <= frame < clip["length"]:
             by_frame[frame] = (weights, level)
     if not by_frame:
         raise CommandError("%s lies outside %s; move it inside the clip." % (take["name"], clip["name"]))

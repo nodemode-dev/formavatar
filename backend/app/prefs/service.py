@@ -19,6 +19,16 @@ _lock = threading.RLock()
 _state: dict = {}
 
 
+def _local_voice_server(value: str) -> bool:
+    from urllib.parse import urlparse
+
+    try:
+        url = urlparse(value.strip().rstrip("/"))
+        return url.scheme in ("http", "https") and (url.hostname or "") in LOOPBACK
+    except ValueError:
+        return False
+
+
 def _load() -> dict:
     if not _state:
         try:
@@ -38,7 +48,8 @@ def _load() -> dict:
             _state["wheel"] = data["wheel"]
         for key in ("voice_server", "voice_model", "voice"):
             if isinstance(data, dict) and isinstance(data.get(key), str) and data[key].strip():
-                _state[key] = data[key].strip()
+                if key != "voice_server" or _local_voice_server(data[key]):
+                    _state[key] = data[key].strip()
         for key in SECTIONS:
             if isinstance(data, dict) and isinstance(data.get(key), dict):
                 _state[key] = data[key]
@@ -89,8 +100,6 @@ def read() -> dict:
 
 
 def set_voice(server: str | None, model: str | None, voice: str | None, engine: str | None = None) -> dict:
-    from urllib.parse import urlparse
-
     with _lock:
         _load()
         if engine is not None:
@@ -98,8 +107,7 @@ def set_voice(server: str | None, model: str | None, voice: str | None, engine: 
                 raise CommandError("Speak uses the local voice (local) or a voice server on this computer (server), not %s." % engine)
             _state["voice_engine"] = engine
         if server is not None:
-            url = urlparse(server.strip().rstrip("/"))
-            if url.scheme not in ("http", "https") or (url.hostname or "") not in LOOPBACK:
+            if not _local_voice_server(server):
                 raise CommandError("A voice server is on this computer (127.0.0.1 or localhost), such as http://127.0.0.1:8880/v1; FormAvatar sends nothing over the network.")
             _state["voice_server"] = server.strip().rstrip("/")
         for key, value in (("voice_model", model), ("voice", voice)):

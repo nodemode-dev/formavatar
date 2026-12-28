@@ -28,7 +28,7 @@ def file_of(take_id: str) -> Path:
     return folder() / (take_id + ".wav")
 
 
-def decode(data: bytes, name: str) -> tuple[list, int, float]:
+def decode(data: bytes, name: str) -> tuple[array.array, int, float]:
     try:
         with wave.open(io.BytesIO(data)) as w:
             channels, width, rate, count = w.getnchannels(), w.getsampwidth(), w.getframerate(), w.getnframes()
@@ -41,29 +41,33 @@ def decode(data: bytes, name: str) -> tuple[list, int, float]:
     if seconds > MAX_SECONDS:
         raise CommandError("%s is %.0f seconds long; a take is at most %d." % (name, seconds, MAX_SECONDS))
     if width == 1:
-        values = [(b - 128) / 128.0 for b in raw]
+        values = array.array("f", ((b - 128) / 128.0 for b in raw))
     elif width == 2:
         a = array.array("h")
         a.frombytes(raw)
         if sys.byteorder == "big":
             a.byteswap()
-        values = [v / 32768.0 for v in a]
+        values = array.array("f", (v / 32768.0 for v in a)) if channels == 1 else _mono(a, channels, 32768.0)
     elif width == 3:
-        values = [int.from_bytes(raw[i:i + 3], "little", signed=True) / 8388608.0 for i in range(0, len(raw) - 2, 3)]
+        values = array.array("f", (int.from_bytes(raw[i:i + 3], "little", signed=True) / 8388608.0 for i in range(0, len(raw) - 2, 3)))
     elif width == 4:
         a = array.array("i")
         a.frombytes(raw)
         if sys.byteorder == "big":
             a.byteswap()
-        values = [v / 2147483648.0 for v in a]
+        values = array.array("f", (v / 2147483648.0 for v in a)) if channels == 1 else _mono(a, channels, 2147483648.0)
     else:
         raise CommandError("%s uses %d-byte samples, which FormAvatar does not read." % (name, width))
-    if channels > 1:
-        values = [sum(values[i:i + channels]) / channels for i in range(0, len(values), channels)]
+    if channels > 1 and width in (1, 3):
+        values = _mono(values, channels, 1.0)
     return values, rate, seconds
 
 
-def samples(take: dict) -> tuple[list, int]:
+def _mono(values: array.array, channels: int, scale: float) -> array.array:
+    return array.array("f", (sum(values[i:i + channels]) / (channels * scale) for i in range(0, len(values), channels)))
+
+
+def samples(take: dict) -> tuple[array.array, int]:
     values, rate, _seconds = decode(file_of(take["id"]).read_bytes(), take["name"])
     a = int(round(take.get("trim_in", 0) * rate))
     b = int(round((take["seconds"] - take.get("trim_out", 0)) * rate))

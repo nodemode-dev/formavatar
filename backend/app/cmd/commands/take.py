@@ -170,6 +170,6 @@ def add_visemes(_doc) -> dict:
 def clip_curve(_doc, clip: str, kind: str, target: str, points: int = 200) -> dict:
     c = clips.get(clip)
     n = max(2, min(2000, int(points)))
-    frames = [c["length"] * i / (n - 1) for i in range(n)]
+    frames = [(c["length"] - 1) * i / (n - 1) for i in range(n)]
     values = character.native_call(character.current().sample_lane, clip, kind, target, frames)
     return {"clip": clip, "kind": kind, "target": target, "frames": [round(f, 3) for f in frames], "values": list(values)}

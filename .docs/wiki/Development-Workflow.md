@@ -9,7 +9,7 @@ How changes to FormAvatar are made, checked and merged. The branch model and the
 - **Tokens and icons.** Colours, spacing, sizes and every `z-index` come from `frontend/src/styles/tokens.css`; icons are inline `currentColor` SVG from `frontend/src/ui/icons.ts`; no icon library and no interface framework.
 - **Characters.** No emoji or pictograph anywhere; no em dash and no en dash.
 - **Logs, not comments.** Near-zero comments in code. Why a thing is the way it is goes in the `HASHOUT_LOG.md` beside the code (`frontend/`, `backend/`, `src-tauri/`, `setup/`, `android/`, `native/favatar-core/`), newest first, in the same commit. Planning documents (DEV_PLAN, BUILD_NOTES, TEST_PLAN, a root HASHOUT_LOG) live in the planning sidecar.
-- **One commit identity:** `nodemode-ai <mackin@nodemode.ai>`, with no `Co-Authored-By`, `Claude-Session` or "Generated with" lines. Conventional Commits with the version in the summary.
+- **Commit identity:** `nodemode-ai <mackin@nodemode.ai>` for nodemode-ai's own work. A contributor, and any chat or agent working for one, commits under the contributor's own name and GitHub email, and nobody else's commits are re-authored, re-signed, squashed or rebased. No `Co-Authored-By`, `Claude-Session` or "Generated with" lines. Conventional Commits with the version in the summary.
 - **One command catalogue.** Every command is declared once in the engine's registry; after adding or changing one, run `./formavatar agents sync` and commit what it writes.
 - **Licences.** Permissive dependencies pinned to an exact version, each with a `NOTICE.md` row first; GPL and AGPL never in a distributed build.
 - **Versions** are written vX.Y.Z with dots, bumped by hand at every site in one release commit ([[Releasing]]).

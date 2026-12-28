@@ -13,6 +13,13 @@ export class ApiError extends Error {
 
 const TOKEN_STORE = 'formavatar-token';
 const TIMEOUT_MS = 30000;
+const SLOW_MS = 630000;
+const SLOW = new Set(['rig.formvis', 'rig.psd', 'rig.folder', 'rig.again', 'toonity.cutout_folder', 'voice.speak', 'take.import', 'take.bake', 'take.peaks', 'toonity.switch_bake_voice']);
+
+function waitFor(name: string, params: Record<string, unknown>): number {
+  if (name === 'export.status') return TIMEOUT_MS + (Number(params.wait) || 0) * 1000;
+  return SLOW.has(name) ? SLOW_MS : TIMEOUT_MS;
+}
 let cachedToken = '';
 
 function keptToken(): string {
@@ -120,5 +127,5 @@ export async function binary(method: 'GET' | 'PUT', path: string, body?: Blob): 
 export const api = {
   health: (): Promise<Health> => call('GET', '/api/health'),
   commands: (): Promise<unknown> => call('GET', '/api/commands'),
-  run: (name: string, params: Record<string, unknown> = {}): Promise<unknown> => call('POST', '/api/commands/run', { name, params }),
+  run: (name: string, params: Record<string, unknown> = {}): Promise<unknown> => call('POST', '/api/commands/run', { name, params }, waitFor(name, params)),
 };

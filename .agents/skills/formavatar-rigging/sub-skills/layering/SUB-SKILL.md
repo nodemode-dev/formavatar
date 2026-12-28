@@ -20,7 +20,7 @@ Start with a front-facing character on a transparent canvas, about 2000 pixels t
 ## What FormAvatar reads from a FormVis document
 
 - Each visible raster layer with pixels becomes a part, bottom to top in the document's order, named by its layer name.
-- Hidden layers and empty layers are left out (the preview says so).
+- Hidden layers, layers inside a hidden folder and empty layers are left out (the preview says so).
 - Problems that stop the rig until fixed: an adjustment, shape or fill layer (rasterize or hide it), a layer with no name or with a slash, a rotated or flipped layer (apply the transform), a picture that does not match its size.
 - Not used (noted, the rig goes on): masks, opacity, blend modes, layer styles. Put the look into the pixels.
 
