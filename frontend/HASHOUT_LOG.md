@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Vite 8.3.8 · 0.28.2 (package.json, package-lock.json)
+
+GHSA-p4f5-76q4-ffq7 (critical, Vite 8.3.0 to 8.3.6) lets a development server that is open to the network run foreign code. This one never is (`server.host` is false), and Vite does not ship in the app, so nobody was at risk. Pinned exactly; the lock file is npm's own and moves nothing but Vite.
+
 ## Slow commands wait longer than the rest · 0.28.2 (src/io/api.ts)
 
 One 30 second limit covered every command, so rigging, speaking or importing a long take was reported as the engine not answering while it went on and finished. `SLOW` names the commands that read art or a whole take, and gives them 630 seconds, a little over the engine's own 600 second limits, so the engine's answer always comes first. `export.status` waits for what it was asked plus 30 seconds. Everything else keeps 30 seconds, and an engine that has stopped is still reported at once, because that request fails by itself.
