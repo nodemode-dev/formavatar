@@ -170,6 +170,21 @@ FormAvatar does not host Form extensions yet: it has no Extensions menu or panel
 - **Size:** about 12,100 lines of TypeScript, 1,400 of CSS, 11,800 of Python and 4,300 of Rust (product code, the offline demos and the web player's copy of catchlight's TypeScript excluded; counted with `git ls-files` and `wc -l`).
 - **Network:** nothing on its own: no account, no telemetry, no update check. The one download is the local voice, only when you ask for it, each file checked against its pinned SHA-256. The Assistant, once you turn it on, talks only to the provider you chose.
 
+<!-- formbench:start -->
+## FormBench
+
+<p>
+  <a href="https://formai.tools/benchmarks/formavatar/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://formai.tools/benchmarks/formavatar/score-dark.svg">
+      <img src="https://formai.tools/benchmarks/formavatar/score.svg" alt="FormAvatar's current FormBench scores: Parity and Beyond" width="720">
+    </picture>
+  </a>
+</p>
+
+How FormAvatar compares with what it replaces and with its open rivals, check by check: [formai.tools/benchmarks/formavatar](https://formai.tools/benchmarks/formavatar/). The picture always shows the newest scores.
+<!-- formbench:end -->
+
 ## Download
 
 | Platform | Download | Release |
